@@ -37,7 +37,7 @@ export class Nabewerking {
       void main(){ vec2 c=vUv-uDoel; float r=dot(c,c); vec3 k=texture(uHoofd,vUv).rgb;
         if(uVervaag>.5&&uSnel>.01){ float kracht=uSnel*smoothstep(.05,.38,r)*.055; for(int i=1;i<6;i++) k+=min(texture(uHoofd,vUv-c*kracht*float(i)/5.).rgb,vec3(12.)); k/=6.; }
         vec2 t=uTexel; float s=(texture(uStraalT,vUv+vec2(t.x,t.y)).r+texture(uStraalT,vUv+vec2(-t.x,t.y)).r+texture(uStraalT,vUv+vec2(t.x,-t.y)).r+texture(uStraalT,vUv-t).r)*.25;
-        k+=uZonK*s*uStralen*.55; k+=texture(uGloedT,vUv).rgb*mix(.10,.16,uSneeuw); k=film(schouder(k*.72));
+        k+=uZonK*s*uStralen*.55; k+=texture(uGloedT,vUv).rgb*mix(.10,.16,uSneeuw); k=mix(vec3(dot(k,vec3(.32,.5,.18))),k,mix(.89,.96,uSneeuw)); k=film(schouder(k*.72));
         // kleur: schaduwen iets naar blauwgroen, lichten naar goud
         float l=dot(k,vec3(.3,.6,.1)); vec3 g=mix(k*mix(vec3(.93,1.0,1.06),vec3(1.05,1.0,.94),smoothstep(.08,.7,l)),k,uSneeuw); g=mix(vec3(l),g,mix(1.14,1.04,uSneeuw)); 
         g*=1.-.34*smoothstep(.12,.62,dot(vUv-.5,vUv-.5)*1.25); g=pow(max(g,0.),vec3(1./2.2)); g+=(fract(sin(dot(gl_FragCoord.xy+uTijd,vec2(12.9898,78.233)))*43758.5453)-.5)*.014; g=mix(g,vec3(1.),uFlits);

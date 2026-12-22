@@ -57,6 +57,11 @@ describe('take', () => {
     const L = LANDMARKS[0], q = new Take(leeg, niets), t: Toestand = nieuweToestand(); zetNeer(t, L.pos.clone().add(new Vector3(0, 0, 45)), 0, 0); for (let i = 0; i < 60; i++) q.stap(t, nieuweActies(10), DT, 99); expect(q.s.kader).toBe(0); expect(q.kaderNu?.landmark.naam).toBe('Stadhuis');
     for (let i = 0; i < 90; i++) q.stap(t, nieuweActies(10), DT, 99); expect(q.s.kader).toBe(250); expect(q.klaar(t, 'zelf').kaartjes).toEqual(['Stadhuis']);
   });
+  it('telt elke boomkruin en elke steeg één keer per take', () => {
+    const heenEnWeer = (om: Omgeving, bomen: Float32Array, y: number, keer: number) => { const k = new Take(om, bomen), t = nieuweToestand(); zetNeer(t, new Vector3(0, y, 20), 0, 12); for (let i = 0; i < keer * 400; i++) { const terug = Math.floor(i / 400) % 2; t.vel.set(0, 0, terug ? 12 : -12); t.pos.z += t.vel.z * DT; k.stap(t, nieuweActies(10), DT, 99); } return k.s; };
+    const boom = new Float32Array([0, 0, 3]), steeg: Omgeving = { ...leeg, kijk: (p, r, m) => (Math.abs(r.x) > 0.9 && Math.abs(p.z) < 8 ? 1.5 : m) };
+    for (const [om, b, y] of [[leeg, boom, 6], [steeg, niets, 3]] as const) { const een = heenEnWeer(om, b, y, 1), vier = heenEnWeer(om, b, y, 4); expect(een.doorgang).toBeGreaterThan(0); expect(vier.doorgang).toBe(een.doorgang); }
+  });
   it('is op route 1 echt te vliegen: punten, een landmark en geen crash', () => {
     const { k, t, klappen } = vliegRoute(gouda), u = k.klaar(t, 'zelf'); console.log('route 1:', JSON.stringify(u), 'klappers', klappers(u.punten));
     expect(klappen).toBe(0); expect(u.punten).toBeGreaterThan(300); expect(u.kaartjes.length).toBeGreaterThan(0); expect(u.keurmerken).toContain('Drie hoogtes');

@@ -24,7 +24,7 @@ interface Stand {
   punten: number; rakel: number; kader: number; doorgang: number; // punten per bron
   meters: number; dichtbij: number; // gevlogen meters, en meters binnen 3 m van een oppervlak
   flow: number; topFlow: number; dichtst: number; lagen: number; laag: number; klok: number;
-  kaders: Record<string, number>; steeg: number; steegLengte: number; boom: number; stil: number; radio: number;
+  kaders: Record<string, number>; steeg: number; steegLengte: number; boom: number; stil: number; radio: number; geweest: number[];
 }
 export interface Uitslag {
   reden: Reden; punten: number; rakel: number; kader: number; doorgang: number; slot: number;
@@ -38,7 +38,7 @@ const kijk = new Vector3(), naar = new Vector3(), zij = new Vector3();
 export function kijkRichting(yaw: number, klim: number, uit: Vector3) { const h = klim * tuning.camera.neus - 0.06; return vooruit(yaw, uit).multiplyScalar(Math.cos(h)).setY(Math.sin(h)); }
 
 export class Take {
-  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, stil: 0, radio: 0 };
+  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, stil: 0, radio: 0, geweest: [] };
   readonly lijn = new Opname();
   tijd = 0;
   kansen: number = T.kansen;
@@ -80,10 +80,12 @@ export class Take {
   private opening(t: Toestand, weg: number, uit: Gebeurtenis[]) {
     const s = this.s; zij.set(Math.cos(t.yaw), 0, -Math.sin(t.yaw)); const breed = this.om.kijk(t.pos, zij, 6) + this.om.kijk(t.pos, naar.copy(zij).negate(), 6);
     if (breed < T.steeg && t.pos.y > 0.8) { s.steeg = Math.min(s.steeg, breed); s.steegLengte += weg; }
-    else if (s.steegLengte) { if (s.steegLengte > T.steegLengte) this.beloon('Steeg', klem(Math.round((500 - (s.steeg - 2) * 100) / 50) * 50, 100, 500), uit); s.steeg = 99; s.steegLengte = 0; }
+    else if (s.steegLengte) { if (s.steegLengte > T.steegLengte && this.nieuw(t)) this.beloon('Steeg', klem(Math.round((500 - (s.steeg - 2) * 100) / 50) * 50, 100, 500), uit); s.steeg = 99; s.steegLengte = 0; }
     let in_ = 0; for (let i = 0; i < this.bomen.length; i += 3) { const r = this.bomen[i + 2]; if (t.pos.y > 3.4 && t.pos.y < 3.4 + r * 2.1 && Math.hypot(t.pos.x - this.bomen[i], t.pos.z - this.bomen[i + 1]) < r * 0.85) { in_ = i + 1; break; } }
-    if (s.boom && !in_) this.beloon('Boomkruin', 100, uit); s.boom = in_;
+    if (s.boom && !in_ && !s.geweest.includes(-s.boom)) { s.geweest.push(-s.boom); this.beloon('Boomkruin', T.kruin, uit); } s.boom = in_;
   }
+  /** Elke doorgang telt één keer per take: heen en weer vliegen levert niets op. Een plek is een vak van 12 bij 12 meter. */
+  private nieuw(t: Toestand) { const x = Math.floor(t.pos.x / 12) + 500, z = Math.floor(t.pos.z / 12) + 500, g = this.s.geweest; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (g.includes((x + i) * 1000 + z + j)) return false; g.push(x * 1000 + z); return true; }
   private beloon(naam: string, basis: number, uit: Gebeurtenis[]) { const p = Math.round(basis * this.s.flow); this.s.doorgang += p; this.s.punten += p; uit.push({ soort: 'doorgang', naam, punten: p }); }
 
   private zicht(t: Toestand, l: Landmark) {

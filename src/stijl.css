@@ -122,3 +122,5 @@ input[type=checkbox]{width:24px;height:24px;accent-color:var(--kaars);flex:none}
 @media (min-width:640px){.slip .knoppen{flex-wrap:nowrap}}
 .keuze.twee{grid-template-columns:1fr 1fr}
 @media (max-height:360px){#regels{font-size:14px}.regel{padding:2px 0}#keur{margin-top:6px}}
+/* iPad: de uitslag staat bij elkaar in het midden en mag groter */
+@media (min-height:600px){.slip{width:min(56%,600px);justify-content:center;padding-left:calc(44px + var(--vl))}.slip .knoppen{margin-top:30px}#regels{font-size:19px}.regel{padding:9px 0}#keur{margin-top:16px;font-size:17px}#uitslagtake{font-size:18px}.slip .knop{min-height:56px;font-size:19px;padding:12px 24px}.slip .tekst{font-size:18px}}

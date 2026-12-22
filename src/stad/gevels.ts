@@ -95,7 +95,7 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
       else b.verf(r(3) < 0.5 ? WIT : ANTRACIET).blok(0, y - 0.12, -0.02, w, y + 0.06, 0.16, 'a');
       if (oud && w > 4.2 && w < 14) { b.verf(lijst); const n = Math.round(w / 0.9); for (let i = 0; i <= n; i++) { const x = 0.12 + ((w - 0.24) * i) / n; b.blok(x - 0.06, y - 0.4, 0.18, x + 0.06, y - 0.16, 0.36, 'ab'); } } // klossen onder de lijst
       const helling = (g.achter[1] - g.achter[0]) / 2;
-      if (helling > 0.45 && g.achter[0] < y + 1.6 && r(4) < 0.42 && w > 3.4 && w < 16) { // dakkapel
+      if (helling > 0.45 && helling < 2 && g.achter[0] - y > helling * 0.4 && g.achter[0] < y + 1.6 && r(4) < 0.42 && w > 3.4 && w < 16) { // dakkapel
         const n = w > 8 ? 2 : 1; for (let i = 0; i < n; i++) { const c = (w * (i + 0.5)) / n, y0 = g.achter[0] - 0.1, y1 = y0 + 1.55, z0 = -0.95, d = z0 - 1.6 / helling; b.verf(jaar < 1935 ? WIT : ANTRACIET).blok(c - 0.68, y0 - 0.3, d, c + 0.68, y1, z0, 'ao').blok(c - 0.8, y1, d - 0.1, c + 0.8, y1 + 0.13, z0 + 0.14, 'a'); b.verf([40, 44, 52], MAT.ruit).vlak([c - 0.52, y0 + 0.22, z0 + 0.012], [c - 0.03, y0 + 0.22, z0 + 0.012], [c - 0.03, y1 - 0.14, z0 + 0.012], [c - 0.52, y1 - 0.14, z0 + 0.012]).vlak([c + 0.03, y0 + 0.22, z0 + 0.012], [c + 0.52, y0 + 0.22, z0 + 0.012], [c + 0.52, y1 - 0.14, z0 + 0.012], [c + 0.03, y1 - 0.14, z0 + 0.012]); }
       }
     }

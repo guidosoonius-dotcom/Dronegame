@@ -21,7 +21,7 @@ varying vec3 vP,vN; varying vec4 vK;
 void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing) n=-n; float ver=distance(p,uCam); int m=int(vK.a*255.+.5); vec3 b=pow(vK.rgb,vec3(2.2)), extra=vec3(0.); float glans=0., bias=.2;
   vec3 t=abs(n.y)>.97?vec3(1,0,0):normalize(vec3(-n.z,0.,n.x)), op=cross(n,t); if(op.y<0.) op=-op; vec2 q=vec2(dot(p,t),dot(p,op)), fw=max(fwidth(q),vec2(.003)); float dicht=smoothstep(.12,.02,max(fw.x,fw.y));
   if(m==3){ vec2 g=vec2(q.x/.24+.5*mod(floor(q.y/.2),2.),q.y/.2), f=fract(g); float h=h2(floor(g)); b*=.84+.3*wolk(q*.35); b*=mix(1.,.80+.4*h,dicht)*(1.-.32*dicht*max(smoothstep(.9,1.,f.x),smoothstep(.86,1.,1.-f.y))); n=normalize(n+op*(h-.5)*.1*dicht); glans=.35; }
-  else if(m==4){ vec2 g=vec2(q.x/.62+.5*mod(floor(q.y/.31),2.),q.y/.31), f=abs(fract(g)-.5); float v=max(smoothstep(.47,.5,f.x),smoothstep(.45,.5,f.y)); b*=(.82+.3*wolk(q*.6+3.))*mix(1.,(.9+.2*h2(floor(g)))*(1.-.13*v),dicht); }
+  else if(m==4){ vec2 g=vec2(q.x/.62+.5*mod(floor(q.y/.31),2.),q.y/.31), f=abs(fract(g)-.5); float v=max(smoothstep(.47,.5,f.x),smoothstep(.45,.5,f.y)); b*=(.74+.42*wolk(q*.45+3.))*(.8+.3*wolk(vec2(q.x*1.9,q.y*.14)+9.))*mix(1.,(.9+.2*h2(floor(g)))*(1.-.13*v),dicht); }
   else if(m==6){ vec2 g=vec2(q.x/.22+.5*mod(floor(q.y/.066),2.),q.y/.066), f=abs(fract(g)-.5); float z=smoothstep(9.,2.,ver); b*=(.86+.24*wolk(q*.5))*mix(1.,mix(.8+.42*h2(floor(g)),1.25,max(smoothstep(.44,.5,f.x),smoothstep(.34,.48,f.y))*.75),z); }
   else if(m==2) glans=.5;
   else if(m==7) extra=b*uZonK*max(-dot(n,uZon),0.)*zonlicht(p,-n,.05)*.45; // doek laat licht door

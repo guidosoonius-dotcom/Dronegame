@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.2 · 22 december 2026*
+*Game design document, versie 1.3 · 22 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -80,16 +80,18 @@ Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen li
 - Je start bij je piloot, een klein figuur met een bril op, op een vaste plek in de stad.
 - Je kiest zelf je lijn naar het eindshot. Het eindshot is een landmark dat je netjes in beeld brengt.
 - **De klok is de politie.** Twee agenten zijn op weg naar jou, de piloot, niet naar de drone. Na 75
-  seconden staan ze naast je en stopt de opname met een vriendelijk "Goedemiddag. Bent u de piloot?"
+  seconden staan ze naast je en stopt de opname met een vriendelijk "Goedenavond. Bent u de piloot?"
+- **De zon is de wijzer.** De take begint in de late middag. Terwijl de klok loopt, zakt de zon, worden de
+  schaduwen langer en gaan de lampen aan. Aan het licht zie je hoeveel tijd je nog hebt.
 - Vlieg je laag over mensen of blijf je hangen, dan lopen ze sneller door. Je hoort het aan de radio en
   je ziet blauw licht op de gevels. Zo leert het spel spelenderwijs wat netjes vliegen is.
 - Mensen kun je niet raken. De drone tilt zichzelf over ze heen; dat kost tijd en flow, geen bloed.
 
 ### Crash
 
-- Je hoort een filmklapper, je ziet "CUT!" en je staat binnen een seconde weer aan het begin.
-- In de stand Toerist mag je drie keer per take **drie seconden terugspoelen**. Het shot telt dan
-  gewoon, maar verliest het keurmerk *Eén take*.
+- Je hoort een filmklapper, je ziet "CUT!" en het spel spoelt zichtbaar **drie seconden terug**. Je vliegt
+  meteen verder. Dat mag drie keer per take. Het shot telt gewoon, maar verliest het keurmerk *Eén take*.
+- Bij de vierde crash is de take afgelopen en krijg je de uitslag.
 - Er is geen game over. Ook een afgebroken take levert een replay en kaartjes op.
 
 ### Race
@@ -97,7 +99,7 @@ Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen li
 - Je beste take wordt automatisch een parcours. Elke 40 meter staat er een poort op je eigen lijn, zo
   breed als je toen ruimte had. Vloog je rakelings, dan is de poort dus smal.
 - Je vliegt tegen je eigen ghost en tegen drie vaste ghosts: *Stagiair*, *Piloot* en *Meester*.
-- In de race telt alleen tijd. Een gemiste poort kost 2 seconden, een botsing kost je vaart.
+- In de race telt alleen tijd. Een gemiste poort kost 2 seconden, een botsing 1 seconde en je vaart.
 - Geen politie in de race. Eén klok per modus houdt het helder.
 
 ---
@@ -110,7 +112,7 @@ De score beloont precies wat een reel goed maakt. Er zijn drie bronnen en één 
 |---|---|---|
 | **Rakel** | Vlieg dicht langs een oppervlak. Punten per *gevlogen meter*, dus stilhangen levert niets op | < 3 m: 1 punt/m · < 1,5 m: 3 punten/m · < 0,6 m: 8 punten/m |
 | **Kader** | Breng een landmark een volle seconde groot en vrij in beeld | 250 punten, één keer per landmark per take |
-| **Doorgang** | Vlieg door een opening: poort, brug, steeg, boomkruin | 100 tot 500 punten, naar breedte |
+| **Doorgang** | Vlieg door een opening: poort, brug, steeg, boomkruin | Steeg: 100 tot 500 punten, naar breedte. Boomkruin: 50. Elke doorgang telt één keer per take |
 | **Flow** | Vloeiend sturen bouwt op, een rukkerige correctie kost een stap | × 1 tot × 5 |
 
 **Keurmerken** staan op de clapper en op je reel:
@@ -120,8 +122,9 @@ De score beloont precies wat een reel goed maakt. Er zijn drie bronnen en één 
 - **Drie hoogtes**: straat, gevel en dak in één vlucht.
 - **Nette piloot**: geen seconde laag boven mensen.
 
-Punten verschijnen nooit als getallenregen over het beeld. Je ziet alleen een dunne lijn aan de rand
-die naar het dichtstbijzijnde oppervlak wijst en oplicht. Je hoort de afstand eerder dan je hem leest.
+Punten verschijnen nooit als getallenregen over het beeld. Boven in beeld staan alleen de klok, je punten en je
+flow. Een dunne lijn aan de rand wijst naar het dichtstbijzijnde oppervlak en licht op. Je hoort de afstand
+eerder dan je hem leest.
 
 ---
 
@@ -310,6 +313,18 @@ pijpenmakerijen draaiende hield. Verse sneeuw, blauw uur, en als enige kleur het
 - **Sterk:** rustig, warm en het lichtst te renderen. Obstakels lees je meteen.
 - **Prijs:** seizoensgebonden, en minder direct verbonden met de zomerse steegjes.
 
+### Zo ziet het spel er nu uit
+
+Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de take bijna om: de zon staat laag en de lucht kleurt paars.
+
+| | |
+|---|---|
+| ![De Markt van bovenaf](concept/spel-markt.webp) | ![De gracht langs route 1](concept/spel-gracht.webp) |
+| ![Het Stadhuis bij zonsondergang](concept/spel-avond.webp) | ![Dezelfde Markt in pijpaarde](concept/spel-pijpaarde.webp) |
+
+Je kiest het gouden uur of pijpaarde onder Instellingen. Goudse Glazen als beloning is nog niet gebouwd; de ramen
+van de Sint-Jan staan er wel al in.
+
 ### Besluit: begin met pijpaarde, open met het gouden uur
 
 - **Bouw eerst in pijpaarde.** 3DBAG levert gebouwen zonder textuur, dus wit. In elke andere stijl ziet
@@ -329,6 +344,9 @@ pijpenmakerijen draaiende hield. Verse sneeuw, blauw uur, en als enige kleur het
 - **Stad:** het carillon als bakens. Je hoort de toren voordat je hem ziet.
 - **Muziek:** één thema per route in drie lagen. Flow opent de lagen, een crash laat alleen de wind over.
 - Elk geluidssignaal heeft een beeldsignaal, want veel telefoons staan op stil.
+
+**Nu gebouwd:** motor, wind, klokken met galm bij een landmark, portofoon, klapper, terugspoelen en een toon per
+trede flow. Alles wordt in het toestel zelf gemaakt. Muziek en galm per plek ontbreken nog.
 
 ---
 
@@ -364,9 +382,13 @@ Techniek: WebCodecs op iOS 26 en nieuwer, met MediaRecorder als terugval op oude
 ### Van kaart naar spel
 
 ```
-3DBAG (LoD 2.2) → knippen op de binnenstad → Blender: opschonen, vlakken labelen (muur, dak, goot)
-→ tegels van 50 × 50 m, elk één mesh → compressie → GLB → shader kleurt per stijl
+3DBAG (LoD 2.2) → knippen op de binnenstad → vlakken labelen (muur, dak, goot) → gevels herkennen
+→ topgevels, lijsten, dakkapellen, schoorstenen, bruggen en straatmeubilair erbij, volgens regels
+→ strijklicht vooraf berekenen → shader kleurt per stijl en per moment van de dag
 ```
+
+Het Stadhuis en de toren van de Sint-Jan zijn los gebouwde modellen. De andere huizen krijgen hun gevel uit bouwjaar,
+breedte en vorm. Zo staat er bij een smal pand uit 1650 een trapgevel, zonder handwerk per huis.
 
 De labels *muur* en *dak* plus het bouwjaar per pand zijn alles wat de shader nodig heeft om een stijl toe te
 passen. Zo kost een nieuwe stijl een materiaal, geen nieuwe stad.
@@ -376,17 +398,18 @@ passen. Zo kost een nieuwe stijl een materiaal, geen nieuwe stad.
 `gouda-game` haalt op de telefoon ongeveer 200 tekenopdrachten en 270.000 driehoeken in de zwaarste scène. Een
 drone ziet meer en sneller, dus we blijven eronder.
 
-| | Budget | Gemeten in de proefvlucht |
+| | Budget uit het ontwerp | Nu gemeten |
 |---|---|---|
-| Beeldsnelheid | 60 per seconde, resolutie past zich aan | Soepel op de telefoon van de opdrachtgever, op gevoel. Nog niet gemeten op een iPhone 13 |
-| Tekenopdrachten | ≤ 150 | 6 |
-| Driehoeken | ≤ 250.000 | 240.702, waarvan 133.200 gebouwen en 81.540 bomen |
-| Schaduw | Eén kaart rond de speler; de rest is ingebakken | Volledig ingebakken in één afbeelding |
-| Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Geen |
-| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 1,8 MB voor de stad, 0,9 MB voor de 3D-bibliotheek |
+| Beeldsnelheid | 60 per seconde, resolutie past zich aan | **Nog niet gemeten op een iPhone.** Bij Beeld: Automatisch gaan eerst de scherpte en dan de effecten omlaag |
+| Tekenopdrachten | ≤ 150 | 100 tot 185 |
+| Driehoeken | ≤ 250.000 | 485.000 tot 640.000 |
+| Schaduw | Eén kaart rond de speler; de rest is ingebakken | Eén hoogtekaart van de stad die met de zon meeloopt |
+| Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
+| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 1,8 MB voor alles samen |
 
-De stad past dus, maar de ruimte voor handwerk moet nog verdiend worden. De bomen zijn de eerste besparing: ver weg
-kan een boom met een kwart van de driehoeken toe. Daarna laden we alleen de tegels die je kunt zien.
+De nieuwe stad gaat dus over het oude budget heen: ruim twee keer zoveel driehoeken. Dat is een bewuste gok, want een
+iPhone 13 tekent er in theorie veel meer. **De meting op een echte iPhone 13 beslist.** Haalt hij het niet, dan gaan
+eerst de losse bladeren en de gevels in de verte eruit.
 
 ### Uit `gouda-game` te hergebruiken
 
@@ -426,18 +449,27 @@ Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet
 | **5. Reel** | Opnieuw renderen, 9:16, deelmenu | Van uitslag naar deelmenu in minder dan 30 seconden |
 | **6. Drie routes** | Steegjes, Kaarslicht, bonus door het glas, kaartjes | Klaar om te publiceren |
 
-**Wat de proefvlucht al laat zien:** de echte stad, de drie stijlen, duimen en toetsenbord, take, rakelscore, flow,
-kader, terugspoelen, politieklok, uitslag, poorten op je eigen lijn en een ghost. **Wat nog ontbreekt:** kantelen, de
-standen Filmer en Piloot, de score voor doorgangen, de reel en alle handgemaakte gevels. Het Stadhuis is een eerste, eenvoudig handmodel. De
-proefvlucht is een bewijs, geen fundament.
+### Waar we staan
+
+**Stap 0 tot en met 4 zijn gebouwd. Geen enkele toets is al gehaald**, want die vragen echte mensen en een echte iPhone.
+We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voordat we het spel breed delen.
+
+| Stap | Gebouwd | Ontbreekt nog |
+|---|---|---|
+| 1. Gouda | Route 1 door de verrijkte stad | Het oordeel van een Gouwenaar |
+| 2. Take | Rakel, flow, kader, doorgang, eindshot, terugspoelen, politie of accu, vier keurmerken, kaartjes | Standen Filmer en Piloot |
+| 3. Race | Poorten op je eigen lijn, je ghost, Stagiair, Piloot en Meester, herhaling met wisselende camera's | Meer dan één bewaarde lijn |
+| 4. Gouden uur | Zakkende zon, hoofdstijl en pijpaarde, geluid | Muziek, vergelijking met de impressie door anderen |
+
+De ghosts Stagiair, Piloot en Meester vliegen jouw lijn, maar trager of sneller. Echte ingevlogen ghosts komen later.
 
 ### Stap 0: gebouwd, nog niet gehaald
 
-Stap 0 staat op <https://rakelings.vercel.app>. De code is een schone opzet in TypeScript (`src/`), los van de proefvlucht.
+De testronde uit stap 0 zit nog steeds in het menu, onder Testronde. De code is een schone opzet in TypeScript (`src/`), los van de proefvlucht.
 
 **Waarom er lichtjes bij de toets kwamen.** De hulp van Toerist houdt een drone zonder enige besturing 20 seconden in de
 lucht. De oude toets had dus niets bewezen. Langs route 1 hangt nu een slinger die heen en weer zwaait. Wie niets doet,
-pakt er in 20 seconden hooguit 7; een handige nagebootste speler minstens 11. Het resultaat vermeldt ook hoeveel testers
+pakt er in 20 seconden hooguit 5; een handige nagebootste speler minstens 11. Het resultaat vermeldt ook hoeveel testers
 alleen de oude eis haalden.
 
 **Vooraf afgesteld met nagebootste spelers.** Zij zien met vertraging, sturen te veel bij en hebben trillende handen.
@@ -451,7 +483,7 @@ Dat is geen bewijs, wel een vaste maat: verslechtert een aanpassing het vluchtge
 | Sturen rond het midden | rechtlijnig | rustiger, bij 30° gelijk |
 
 **Wat de toets nog moet uitwijzen:** of echte mensen het zonder uitleg kunnen, met kantelen en met duimen apart. En de
-beeldsnelheid op een iPhone 13; het meetpaneel onder Instellingen laat die zien. Bomen zijn in stap 0 nog geen obstakel.
+beeldsnelheid op een iPhone 13; het meetpaneel onder Instellingen laat die zien. Bomen zijn geen obstakel: door een kruin vliegen mag en levert punten op.
 
 ### Grootste risico's
 

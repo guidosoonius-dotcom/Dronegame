@@ -60,5 +60,5 @@ vec3 mist(vec3 k, vec3 p){ vec3 v=p-uCam; float d=length(v); v/=d; float laag=ex
 /** Heel fel licht wordt samengedrukt met behoud van kleur, zodat zonbeschenen kalksteen tekening houdt. */
 vec3 schouder(vec3 x){ float h=max(x.r,max(x.g,x.b)); return h>.8?x*(.8+.62*log(h/.8+1e-6))/h:x; }
 vec3 film(vec3 x){ x*=uBel; vec3 a=x*(2.51*x+.03), b=x*(2.43*x+.59)+.14; return clamp(a/b,0.,1.); }
-vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(pow(film(schouder(k*.72)),vec3(1./2.2)),1.); return vec4(min(k,vec3(40.)),distance(p,uCam)); }
+vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(pow(film(schouder(mix(vec3(dot(k,vec3(.32,.5,.18))),k,.88)*.72)),vec3(1./2.2)),1.); return vec4(min(k,vec3(40.)),distance(p,uCam)); }
 `;

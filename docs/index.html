@@ -38,6 +38,7 @@ table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:t
 .top{padding-block:clamp(18px,2.4vw,30px) clamp(30px,4vw,52px)}.top .kies{margin-bottom:clamp(20px,3vw,34px)}
 .sterk b{color:var(--accent)}.stijl img{width:100%;aspect-ratio:1.02;object-fit:cover;margin-bottom:16px}
 
+.nu{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;margin-top:28px}.nu figure{margin:0}.nu img{display:block;width:100%;height:auto;aspect-ratio:1600/740;object-fit:cover}.nu figcaption{margin-top:8px;color:var(--zacht)}
 /* proefvlucht */
 .nacht{background:#1c1012;color:#fff}.nacht p{color:#e9dcde}
 .speler{position:relative;width:100%;aspect-ratio:16/9;max-height:82vh;background:#1c1012 url(concept/proefvlucht.webp) center/cover;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -97,13 +98,22 @@ footer{font-size:15px;line-height:1.6}footer p{max-width:90ch}
 
 <section class="band" id="stijlen"><div class="in">
   <h2>Eén stad, drie stijlen</h2>
-  <p>De drie impressies tonen hetzelfde moment: je bent net langs de toren van de Sint-Jan gescheerd, je helt, en de Markt klapt open. Alleen materiaal en licht wisselen. Zo werkt het straks ook in de game.</p>
+  <p>De drie impressies tonen hetzelfde moment: je bent net langs de toren van de Sint-Jan gescheerd, je helt, en de Markt klapt open. Alleen materiaal en licht wisselen. Zo werkt het ook in de game.</p>
   <div class="kols sterk" style="margin-top:28px">
     <div class="stijl"><img src="concept/1-detail.webp" alt="Detail van het Stadhuis in de stijl gouden uur"><h3>Gouden uur</h3><p>De reels, vertaald naar een spel. Rustige vlakken, warm strijklicht en nevel die de verte platslaat.</p><p><b>Sterk:</b> meteen herkenbaar.<br><b>Prijs:</b> duizenden gevels hebben elk een geloofwaardige kleur nodig.</p></div>
     <div class="stijl"><img src="concept/2-detail.webp" alt="Detail van het Stadhuis in de stijl Goudse Glazen"><h3>Goudse Glazen</h3><p>De stad als glas-in-lood, naar de ramen van de Sint-Jan. Loodlijnen volgen de randen van de gebouwen.</p><p><b>Sterk:</b> bestaat nergens anders.<br><b>Prijs:</b> druk op topsnelheid, dus vermoeiend als hoofdstijl.</p></div>
     <div class="stijl"><img src="concept/3-detail.webp" alt="Detail van het Stadhuis in de stijl pijpaarde"><h3>Pijpaarde</h3><p>Alles in de witte klei van de Goudse pijpenmakers. Verse sneeuw, blauw uur, en kaarslicht als enige kleur.</p><p><b>Sterk:</b> rustig, en obstakels lees je meteen.<br><b>Prijs:</b> gebonden aan de winter.</p></div>
   </div>
   <p style="margin:22px 0 0;font-size:20px;max-width:60ch"><b>Het besluit:</b> we bouwen eerst in pijpaarde, daarna wordt gouden uur de hoofdstijl. Het glas is de beloning voor een perfecte take.</p>
+</div></section>
+
+<section class="band vlak" id="nu"><div class="in">
+  <h2>Zo ziet het spel er nu uit</h2>
+  <p>Dit zijn schermbeelden uit het spel zelf. Een take begint in de late middag. Terwijl de klok loopt zakt de zon, worden de schaduwen langer en gaan de lampen aan.</p>
+  <div class="nu"><figure><img loading="lazy" src="concept/spel-markt.webp" alt="De Markt met het Stadhuis en de rode ster, van boven gezien in laag zonlicht"><figcaption>Over de daken de Markt op, met de rode ster en het Stadhuis</figcaption></figure>
+  <figure><img loading="lazy" src="concept/spel-gracht.webp" alt="Oranje en gele bomen langs een gracht met bruggetjes en lantaarns"><figcaption>Route 1 start langs de gracht, tussen de bomen</figcaption></figure>
+  <figure><img loading="lazy" src="concept/spel-avond.webp" alt="Het Stadhuis licht goud op onder een paarse avondlucht"><figcaption>De zon is bijna onder, de politie is er bijna</figcaption></figure>
+  <figure><img loading="lazy" src="concept/spel-pijpaarde.webp" alt="Dezelfde Markt in witte pijpaarde met sneeuw en verlichte ramen"><figcaption>Dezelfde stad in pijpaarde, te kiezen onder Instellingen</figcaption></figure></div>
 </div></section>
 
 <section class="nacht" id="proefvlucht">
@@ -135,14 +145,14 @@ footer{font-size:15px;line-height:1.6}footer p{max-width:90ch}
   <h2>Wat je filmt, is wat je racet</h2>
   <p>De perfecte take en de race zijn geen twee losse spellen. Elke goede vlucht maakt een nieuw parcours, en later kan een vriend jouw lijn proberen te verslaan.</p>
   <ol class="lus"><li><h3>Take</h3>Vlieg van A naar B zonder cut en breng een landmark mooi in beeld. Hooguit 75 seconden.</li><li><h3>Uitslag</h3>Je take speelt terug met score, keurmerken en een kaartje over elk landmark.</li><li><h3>Race</h3>Elke 40 meter een poort op je eigen lijn. Vloog je krap, dan is de poort dus smal.</li><li><h3>Reel</h3>De game rendert je vlucht opnieuw, mooier dan live, staand of liggend, klaar om te delen.</li></ol>
-  <div class="kols"><div><h3>De klok is de politie</h3><p>In het bijschrift van de herfstreel staan twee politiewagens. In de game lopen twee agenten naar jou, de piloot. Na 75 seconden staan ze naast je: "Goedemiddag. Bent u de piloot?" Een schakelaar maakt er voor school of museum een gewone accu van.</p></div>
-  <div><h3>Crash is een cut</h3><p>Filmklapper, "CUT!", en binnen een seconde vlieg je weer. In de makkelijkste stand spoel je drie keer per take terug. Er is geen game over.</p></div>
+  <div class="kols"><div><h3>De klok is de politie</h3><p>In het bijschrift van de herfstreel staan twee politiewagens. In de game lopen twee agenten naar jou, de piloot. Na 75 seconden staan ze naast je: "Goedenavond. Bent u de piloot?" Een schakelaar maakt er voor school of museum een gewone accu van.</p></div>
+  <div><h3>Crash is een cut</h3><p>Filmklapper, "CUT!", en het spel spoelt drie seconden terug. Dat mag drie keer per take. Er is geen game over.</p></div>
   <div><h3>Het laatste beeld is het eerste</h3><p>De steegjesreel eindigt precies waar hij begint. Lukt jou dat ook, dan krijg je het keurmerk Loop en herhaalt je reel zonder naad.</p></div></div>
   <h3 style="margin-top:36px">Zo scoort een vlucht</h3>
   <table class="stack"><thead><tr><th>Onderdeel</th><th>Wat je doet</th><th>Startwaarde</th></tr></thead><tbody>
   <tr><td>Rakel</td><td>Vlieg dicht langs een oppervlak. Je krijgt punten per gevlogen meter, dus stilhangen helpt niet.</td><td>Binnen 3 m: 1 punt per meter. Binnen 1,5 m: 3. Binnen 0,6 m: 8.</td></tr>
   <tr><td>Kader</td><td>Houd een landmark een volle seconde groot en vrij in beeld.</td><td>250 punten, één keer per landmark.</td></tr>
-  <tr><td>Doorgang</td><td>Vlieg door een poort, brug, steeg of boomkruin.</td><td>100 tot 500 punten, naar breedte.</td></tr>
+  <tr><td>Doorgang</td><td>Vlieg door een steeg of een boomkruin.</td><td>Steeg: 100 tot 500 punten, naar breedte. Boomkruin: 50.</td></tr>
   <tr><td>Flow</td><td>Vloeiend sturen bouwt op, een ruk kost een stap.</td><td>Alles maal 1 tot maal 5.</td></tr></tbody></table>
 </div></section>
 
@@ -171,16 +181,16 @@ footer{font-size:15px;line-height:1.6}footer p{max-width:90ch}
 
 <section class="band vlak" id="techniek"><div class="in kaartblok">
   <div><h2>De stad past in een telefoon</h2>
-    <p>Het grootste vraagteken was of heel het centrum licht genoeg is. Ik heb het gemeten in de proefvlucht: ongeveer 800 bij 750 meter, met bomen, water en kades.</p>
+    <p>Het grootste vraagteken was of heel het centrum licht genoeg is. De versierde stad is ongeveer 800 bij 750 meter. Hij is klein om te downloaden, maar tekent ruim twee keer zoveel als het eerste budget.</p>
     <div id="staven"></div>
-    <p style="color:var(--zacht)">Op een eerste telefoon vloog het soepel. Meten op een iPhone 13 is de toets van stap 1.</p></div>
+    <p style="color:var(--zacht)">Een iPhone 13 kan dit in theorie aan. Dat is nog niet gemeten; die meting beslist of er iets uit moet.</p></div>
   <div><h3>Zo bouwen we het</h3><p>three.js met WebGL 2, in TypeScript. De vlucht rekent 120 keer per seconde, los van het beeld, zodat ghosts en replays op elk toestel gelijk zijn.</p>
-    <h3 style="margin-top:24px">Drie ringen detail</h3><p>Tot 15 meter rond de route bouwen we gevels, bruggen en bomen met de hand. Verder weg volstaan de gebouwen uit de proefvlucht. Aan de horizon staan silhouetten in de nevel.</p>
-    <h3 style="margin-top:24px">Uit je andere Gouda-game</h3><p>De Blender-koppeling werkt in deze omgeving. Trap- en klokgevels, de Waag, bomen en lantaarns zijn een startpunt. De Sint-Jan en het Stadhuis maken we opnieuw.</p></div>
+    <h3 style="margin-top:24px">Drie ringen detail</h3><p>Het Stadhuis en de toren van de Sint-Jan zijn los gebouwd. De andere huizen krijgen hun gevel uit bouwjaar, breedte en vorm. Aan de horizon staan silhouetten in de nevel.</p>
+    <h3 style="margin-top:24px">Uit je andere Gouda-game</h3><p>De Blender-koppeling werkt in deze omgeving. Uiteindelijk bleek regels schrijven sneller dan modellen overzetten: alle gevels, bruggen en bomen komen nu uit code.</p></div>
 </div></section>
 
 <section class="band" id="plan"><div class="in">
-  <h2>Elke stap eindigt met een toets</h2><p>Halen we de toets niet, dan bouwen we niet verder.</p>
+  <h2>Elke stap eindigt met een toets</h2><p>Stap 0 tot en met 4 zijn gebouwd. De toetsen staan nog open, want die vragen echte mensen en een echte iPhone.</p>
   <ol class="plan" id="stappen"></ol>
   <h2 style="margin-top:56px">Waar het mis kan gaan</h2>
   <div class="kols vier"><div><h3>Kantelen voelt traag</h3><p>Dan valt de kern weg. Daarom gaat stap 0 alleen hierover, en zijn duimen een volwaardig alternatief.</p></div><div><h3>Van dichtbij te grof</h3><p>De open data kent geen kozijnen of stoepen. Handwerk blijft beperkt tot smalle stroken langs de route.</p></div><div><h3>Te veel gevels</h3><p>Eerst één route van begin tot eind af, dan pas de tweede.</p></div><div><h3>Misselijkheid</h3><p>Vaste horizon, smallere beeldhoek en geen schokken zijn elk apart aan te zetten, vanaf stap 0.</p></div></div>
@@ -193,7 +203,7 @@ footer{font-size:15px;line-height:1.6}footer p{max-width:90ch}
 
 <footer class="band nacht"><div class="in">
   <p>Gebouwen: <a href="https://docs.3dbag.nl/en/copyright">© 3DBAG by tudelft3d and 3DGI</a>, CC BY 4.0, bewerkt: tussenmuren verwijderd en maaiveld vlakgetrokken. Water, bruggen, bomen en bestrating: <a href="https://api.pdok.nl/lv/bgt/ogc/v1">BGT via PDOK</a>, CC0. Inspiratie: de Gouda-reels van @into.thewildt op Instagram.</p>
-  <p>De drie sfeerimpressies zijn met AI gemaakt. Het zijn ontwerpbeelden, geen screenshots. Het volledige ontwerp met alle speelwaarden en bronnen staat in de repository, in <code>docs/gdd.md</code>. Versie 1.2, 22 december 2026.</p>
+  <p>De drie sfeerimpressies zijn met AI gemaakt. Het zijn ontwerpbeelden, geen screenshots. De beelden onder 'Zo ziet het spel er nu uit' zijn wel echt. Het volledige ontwerp met alle speelwaarden en bronnen staat in de repository, in <code>docs/gdd.md</code>. Versie 1.3, 22 december 2026.</p>
 </div></footer>
 
 <script>
@@ -218,10 +228,10 @@ footer{font-size:15px;line-height:1.6}footer p{max-width:90ch}
   const L=[['Zeugstraat',128,-128,'start'],['Bostelbrug',201,-1,'start'],['Lange Tiendeweg',262,30,'end'],['Achter de Kerk',138,42,'end'],['Markt',18,-78,'start'],['Waag',64,-104,'start']];
   $('#kaart').innerHTML=`<path d="${d}" fill="none" stroke="#fff" stroke-width="8.5" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#1c1012" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffd34d" stroke-width="2.2" stroke-linecap="round"/><circle cx="104" cy="-125" r="5.5" fill="#ffd34d" stroke="#1c1012" stroke-width="2"/><path d="M39.5 9l13.5-1-7.5 11.500z" fill="#ffd34d" stroke="#1c1012" stroke-width="1.6"/>`+L.map(([t,x,y,a])=>`<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`).join('')+`<text x="108" y="80" text-anchor="middle" style="fill:#fff;stroke:none">Sint-Janskerk</text>`;
 
-  const S=[['Driehoeken in beeld',240702,250000,x=>x.toLocaleString('nl-NL')],['Tekenopdrachten',6,150,x=>x],['Download van de stad',1.8,6,x=>x.toLocaleString('nl-NL')+' MB']];
-  $('#staven').innerHTML=S.map(([n,v,m,f])=>`<div class="staaf"><div><b>${n}</b><span>${f(v)} van ${f(m)}</span></div><i><b style="width:${v/m*100}%"></b></i></div>`).join('');
+  const S=[['Driehoeken in beeld',640000,250000,x=>x.toLocaleString('nl-NL')],['Tekenopdrachten',185,150,x=>x],['Download van het spel',1.8,6,x=>x.toLocaleString('nl-NL')+' MB']];
+  $('#staven').innerHTML=S.map(([n,v,m,f])=>`<div class="staaf"><div><b>${n}</b><span>${f(v)}, budget ${f(m)}</span></div><i><b style="width:${Math.min(100,v/m*100)}%"></b></i></div>`).join('');
 
-  const P=[['Vliegt het?','Kantelen en duimen op een echte iPhone. Gebouwd, klaar om te testen.','Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash en pakken 8 lichtjes.'],['Is dit Gouda?','Route 1 op de echte stad, in pijpaarde.','Een Gouwenaar noemt drie plekken goed, en een iPhone 13 haalt 60 beelden per seconde.'],['Nog één keer','Rakel, flow, kader, CUT!, politieklok en uitslag.','Testers beginnen uit zichzelf aan een vijfde take.'],['Race','Je eigen lijn als parcours, met ghosts.','De tweede poging is gemiddeld sneller dan de eerste.'],['Gouden uur','Hoofdstijl, geluid en handgemaakte gevels langs route 1.','Een screenshot naast de impressie voelt als dezelfde game.'],['Reel','Opnieuw renderen, 9:16 en het deelmenu.','Van uitslag naar deelmenu in minder dan 30 seconden.'],['Drie routes','Steegjes, Kaarslicht, door het glas en alle kaartjes.','Klaar om te publiceren.']];
+  const P=[['Vliegt het?','Kantelen en duimen op een echte iPhone. Gebouwd.','Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash en pakken 8 lichtjes.'],['Is dit Gouda?','Route 1 door de echte stad. Gebouwd.','Een Gouwenaar noemt drie plekken goed, en een iPhone 13 haalt 60 beelden per seconde.'],['Nog één keer','Rakel, flow, kader, CUT!, politieklok en uitslag. Gebouwd.','Testers beginnen uit zichzelf aan een vijfde take.'],['Race','Je eigen lijn als parcours, met ghosts en herhaling. Gebouwd.','De tweede poging is gemiddeld sneller dan de eerste.'],['Gouden uur','Hoofdstijl met zakkende zon, gevels en geluid. Gebouwd.','Een screenshot naast de impressie voelt als dezelfde game.'],['Reel','Opnieuw renderen, 9:16 en het deelmenu.','Van uitslag naar deelmenu in minder dan 30 seconden.'],['Drie routes','Steegjes, Kaarslicht, door het glas en alle kaartjes.','Klaar om te publiceren.']];
   $('#stappen').innerHTML=P.map(([a,b,c],i)=>`<li><b>Stap ${i}. ${a}</b><span>${b}</span><span><strong>Toets:</strong> ${c}</span></li>`).join('');
 }
 </script>

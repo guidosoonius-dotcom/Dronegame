@@ -2,16 +2,28 @@
 
 **Rakelings** is een FPV-dronegame door het historische centrum van Gouda, voor iPhone en iPad in de browser.
 
-Speel stap 0 op <https://rakelings.vercel.app>, het liefst op een iPhone.
+Speel op <https://rakelings.vercel.app>, het liefst op een iPhone. Je vliegt een take van hooguit 75 seconden door Gouda
+terwijl de zon zakt. Daarna race je tegen je eigen lijn.
+
+![De Markt in het gouden uur](docs/concept/spel-markt.webp)
 
 ```
 npm install
 npm run dev      # lokaal spelen, met toetsenbord
-npm test         # rekenkern, hoeken van de sensor en nagebootste spelers
+npm test         # vlucht, sensor, take, race, herhaling en nagebootste spelers
 npm run build    # wat Vercel uitrolt
 ```
 
 Alle speelwaarden staan in [`src/tuning.ts`](src/tuning.ts). Kantelen werkt alleen via https, dus op de live site.
+
+| Map | Wat |
+|---|---|
+| `src/sim` | De vlucht, 120 stappen per seconde |
+| `src/spel` | Take, race, opname, regie van de herhaling, testronde |
+| `src/stad` | De stad uitpakken en aankleden |
+| `src/beeld` | Licht, shaders en naverwerking |
+| `src/scherm`, `src/invoer` | Menu's en besturing |
+| `tools/stad` | Van kaartdata naar de bestanden in `src/stad/data` |
 
 - [`docs/gdd.md`](docs/gdd.md): het game design document
 - [`docs/index.html`](docs/index.html): presentatie met de drie sfeerimpressies en een speelbare proefvlucht
