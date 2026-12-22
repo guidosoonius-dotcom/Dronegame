@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { bouwFiguranten, loop, zetAgenten, type Groep } from '../stad/aankleding';
+import { bouwFiguranten, loop, rijd, zetAgenten, zetStijl, type Groep } from '../stad/aankleding';
+import type { Dieren, Wie } from '../stad/dieren';
 import { bouwDrone } from '../stad/drone';
 import type { Gids } from '../spel/gids';
 import type { Houding } from '../spel/opname';
@@ -43,6 +44,9 @@ export class Beeld {
   private readonly poortBeeld: THREE.Mesh;
   private readonly spoorVorm = new THREE.BufferGeometry(); private readonly spoorBeeld: THREE.Mesh;
   private readonly losse: { g: Groep; plek: THREE.InstancedBufferAttribute; tint: THREE.InstancedBufferAttribute; vormen: THREE.InstancedBufferGeometry[]; beelden: THREE.Mesh[] }[] = [];
+  private readonly dieren: Dieren; private wie: Wie | null = null; // wie de dieren laat schrikken; zonder drone in beeld is dat de camera
+  /** Hoeveel vogels er in dit beeld opvlogen. */
+  opgevlogen = 0;
   private readonly laag: Kaartlaag;
   private readonly na: Nabewerking;
   private readonly u;
@@ -68,7 +72,7 @@ export class Beeld {
     };
     this.laag = new Kaartlaag(this.gl, vul, 2048);
     this.na = new Nabewerking(this.gl, vul, this.u);
-    this.bomen = new Bomen(g.bomen);
+    this.bomen = new Bomen(g.bomen); this.dieren = g.stad.dieren;
 
     const steen = this.mat(gebouw, { side: THREE.DoubleSide });
     for (const t of [...knip(g.stad.beeld), ...knip(g.stad.muren)]) this.wereld.add(new THREE.Mesh(t, steen));
@@ -119,7 +123,7 @@ export class Beeld {
     return lijst.map(g => {
       const v = new THREE.InstancedBufferGeometry(); for (const n in g.vorm.attributes) v.setAttribute(n, g.vorm.attributes[n]);
       const plek = new THREE.InstancedBufferAttribute(kies ? g.plek.slice() : g.plek, 4), tint = new THREE.InstancedBufferAttribute(kies ? g.tint.slice() : g.tint, 4); v.setAttribute('aPlek', plek); v.setAttribute('aTint', tint); v.instanceCount = g.plek.length / 4;
-      const los = { g, plek, tint, vormen: [v], beelden: [this.zet(new THREE.Mesh(v, m), 1)] }; if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
+      const los = { g, plek, tint, vormen: [v], beelden: g.enkelSchim ? [] : [this.zet(new THREE.Mesh(v, m), 1)] }; if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
       if (g.schim === null) return plek; // sloepen liggen in het water
       const w = g.schim ? v.clone() : v; if (g.schim) { for (const n in g.schim.attributes) w.setAttribute(n, g.schim.attributes[n]); w.setAttribute('aPlek', plek); w.setAttribute('aTint', tint); w.instanceCount = v.instanceCount; los.vormen.push(w); } los.beelden.push(this.zet(new THREE.Mesh(w, s), 3));
       return plek;
@@ -134,6 +138,7 @@ export class Beeld {
   /** Stijl en tijdstip. De zon zakt vloeiend; de schaduw volgt in kleine stappen. */
   zetSfeer(stijl: Stijl, avond: number) {
     const anders = stijl !== this.stijl || this.opKaart < -1;
+    if (anders) for (const o of this.losse) zetStijl(o.g, stijl);
     this.stijl = stijl; this.avond = avond; zetSfeer(this.u, sfeerOp(stijl, avond), stijl);
     if (anders || Math.abs(avond - this.opKaart) > 0.12) { this.laag.zetZon(this.u.uZon.value, true); this.opKaart = avond; }
     this.u.uSchaduw.value = this.laag.schaduw as never;
@@ -182,7 +187,7 @@ export class Beeld {
   /** Filmcamera voor de herhaling: staat ergens en kijkt naar een punt. */
   film(pos: THREE.Vector3, naar: THREE.Vector3, hoek: number, rol: number, tijd: number) {
     const cam = this.cam; cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(naar); cam.rotateZ(rol);
-    cam.fov = klem((2 * Math.atan(Math.tan((hoek * G) / 2) / Math.max(cam.aspect, 1.15))) / G, 8, 88); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.schets(tijd, 0);
+    cam.fov = klem((2 * Math.atan(Math.tan((hoek * G) / 2) / Math.max(cam.aspect, 1.15))) / G, 8, 88); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.wie = this.drones[0].visible ? this.drones[0].position : pos; this.schets(tijd, 0);
   }
   /** 0 niets, 1 helemaal wit. */
   flits(v: number) { this.na.u.uFlits.value = v; }
@@ -207,14 +212,16 @@ export class Beeld {
     // Helt het toestel rechtsom, dan draait de camera mee en blijft de horizon in de kamer waterpas.
     cam.rotation.set(oog.klim * K.neus - 0.06, oog.yaw, c.horizonVast ? 0 : -oog.rol, 'YXZ');
     cam.updateMatrixWorld();
-    this.schets(tijd, c.kleineHoek ? 0 : snel);
+    this.wie = oog.pos; this.schets(tijd, c.kleineHoek ? 0 : snel);
   }
 
   /** Laat de mensen lopen en houd alleen over wat in beeld kan komen, met ruimte voor de lange schaduwen. */
   private kies(tijd: number) {
     const m = this.cam.matrixWorld.elements, l = Math.hypot(m[8], m[10]), d = l > 0.3 ? 1 / l : 0, zon = this.u.uZon.value, b: Blik = { x: this.cam.position.x, z: this.cam.position.z, vx: -m[8] * d, vz: -m[10] * d, breed: Math.tan((this.cam.fov * G) / 2) * this.cam.aspect * 1.45, marge: d ? Math.min(60, 8 + 3.6 / Math.max(zon.y, 0.06)) : 400 };
+    for (const { g } of this.losse) if (g.loopt) loop(g, tijd); else if (g.rond && g.stijl === this.stijl) rijd(g, tijd);
+    this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.wie = null;
     for (const o of this.losse) {
-      if (o.g.loopt) loop(o.g, tijd); const n = kiesZichtbaar(o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht);
+      const n = o.g.stijl && o.g.stijl !== this.stijl ? 0 : kiesZichtbaar(o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal);
       o.plek.needsUpdate = o.tint.needsUpdate = true; for (const v of o.vormen) v.instanceCount = n; for (const x of o.beelden) x.visible = n > 0;
     }
   }

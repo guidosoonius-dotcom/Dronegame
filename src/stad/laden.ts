@@ -1,10 +1,12 @@
 import { LinearFilter, NoColorSpace, TextureLoader, type DataArrayTexture, type Texture } from 'three';
 import { laadPlaten } from '../beeld/platen';
 import bomenUrl from './data/bomen.txt?url';
+import dingenUrl from './data/dingen.txt?url';
 import grondUrl from './data/grond.webp?url';
 import kadeUrl from './data/kade.txt?url';
 import gevelsUrl from './data/gevels.txt?url';
 import leuningUrl from './data/leuning.txt?url';
+import modellenUrl from './data/modellen.txt?url';
 import nokkenUrl from './data/nokken.txt?url';
 import plekkenUrl from './data/plekken.txt?url';
 import stadUrl from './data/stad.txt?url';
@@ -13,7 +15,7 @@ import { bouwStad, type Stad } from './uitpakken';
 
 export interface Geladen { stad: Stad; bomen: Int16Array; volume: Texture; grond: Texture; platen: DataArrayTexture }
 
-const TEKENS = 1036484; // samen de grootte van de tekstbestanden, voor de voortgangsbalk
+const TEKENS = 1116648; // samen de grootte van de tekstbestanden, voor de voortgangsbalk
 
 async function haal(url: string, tel: (n: number) => void): Promise<ArrayBuffer> {
   const r = await fetch(url);
@@ -32,6 +34,6 @@ async function textuur(url: string): Promise<Texture> {
 
 export async function laadStad(voortgang: (deel: number) => void): Promise<Geladen> {
   let n = 0; const tel = (b: number) => voortgang(Math.min(1, (n += b) / TEKENS));
-  const [stad, kade, bomen, gevels, nokken, plekken, leuning, volume, grond, platen] = await Promise.all([haal(stadUrl, tel), haal(kadeUrl, tel), haal(bomenUrl, tel), haal(gevelsUrl, tel), haal(nokkenUrl, tel), haal(plekkenUrl, tel), haal(leuningUrl, tel), textuur(volumeUrl), textuur(grondUrl), laadPlaten()]);
-  return { stad: bouwStad(stad, kade, { gevels: new Int16Array(gevels), nokken: new Int16Array(nokken), plekken: new Int16Array(plekken), leuning: new Int16Array(leuning) }), bomen: new Int16Array(bomen), volume, grond, platen };
+  const [stad, kade, bomen, gevels, nokken, plekken, leuning, dingen, modellen, volume, grond, platen] = await Promise.all([haal(stadUrl, tel), haal(kadeUrl, tel), haal(bomenUrl, tel), haal(gevelsUrl, tel), haal(nokkenUrl, tel), haal(plekkenUrl, tel), haal(leuningUrl, tel), haal(dingenUrl, tel), haal(modellenUrl, tel), textuur(volumeUrl), textuur(grondUrl), laadPlaten()]);
+  return { stad: bouwStad(stad, kade, { gevels: new Int16Array(gevels), nokken: new Int16Array(nokken), plekken: new Int16Array(plekken), leuning: new Int16Array(leuning), dingen: new Int16Array(dingen), modellen }), bomen: new Int16Array(bomen), volume, grond, platen };
 }

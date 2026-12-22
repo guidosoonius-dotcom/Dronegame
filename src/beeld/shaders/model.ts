@@ -1,4 +1,5 @@
 import { mensGlsl } from '../../stad/mensen';
+import { HANGT } from '../../stad/straat';
 import { gedeeld } from './gedeeld';
 
 // Handgebouwde onderdelen: kleur per hoekpunt, en in de alfa welk materiaal het is (zie MAT in src/stad/bouwer.ts).
@@ -10,9 +11,10 @@ attribute vec4 aPlek, aTint;
 ${mensGlsl}
 #endif
 uniform float uTijd;
-void main(){ vec3 p=position, n=normal; vK=aKleur;
+void main(){ vec3 p=position, n=normal; vK=aKleur; float code=aKleur.a*255.;
+  if(code>37.5&&code<39.5){ float d=clamp((code<38.5?${HANGT.was}:${HANGT.vlag})-p.y,0.,1.2); p.xz+=vec2(sin(uTijd*1.7+p.x*.9+p.z*.6),cos(uTijd*1.3+p.x*.7-p.z*1.1))*d*.13; } // was en vlaggetjes wapperen
 #ifdef INSTANTIE
-  float c=cos(aPlek.w), s=sin(aPlek.w); mat2 R=mat2(c,-s,s,c); float maat=aTint.a, m=aKleur.a*255.; beweeg(p,n,m,aPlek,maat,uTijd); p*=maat; p.xz=R*p.xz; n.xz=R*n.xz; p+=aPlek.xyz; vK.rgb=kleedAan(aKleur.rgb,m,maat,aTint.rgb);
+  float c=cos(aPlek.w), s=sin(aPlek.w); mat2 R=mat2(c,-s,s,c); float maat=aTint.a, m=code; beweeg(p,n,m,aPlek,maat,uTijd); p*=maat; p.xz=R*p.xz; n.xz=R*n.xz; p+=aPlek.xyz; vK.rgb=kleedAan(aKleur.rgb,m,maat,aTint.rgb);
 #endif
 #ifdef LOS
   p=(modelMatrix*vec4(p,1.)).xyz; n=mat3(modelMatrix)*n;
@@ -29,11 +31,12 @@ void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing
   if(m==3){ b*=tx*(.84+.3*wolk(q*.35)); n=normalize(n+(op+t*.5)*(txl-1.)*.18*dicht); glans=.35; }
   else if(m==4){ b*=mix(vec3(1.),tx,.85)*(.78+.40*wolk(q*.45+3.))*(.8+.3*wolk(vec2(q.x*1.9,q.y*.14)+9.)); n=normalize(n+(op+t)*(txl-1.)*.14*dicht); }
   else if(m==6) b*=tx*(.82+.34*wolk(q*.5));
-  else if(m==2) glans=.5;
-  else if(m==7) extra=b*uZonK*max(-dot(n,uZon),0.)*zonlicht(p,-n,.05)*.45; // doek laat licht door
-  float sn=uSneeuw*smoothstep(.3,.7,n.y); if(m!=1&&m!=5) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*.8),C(250.,252.,255.),sn);
+  else if(m==2) glans=.5; else if(m==40) glans=.8;
+  else if(m==7||m==38||m==39) extra=b*uZonK*max(-dot(n,uZon),0.)*zonlicht(p,-n,.05)*.45; // doek laat licht door
+  float sn=uSneeuw*smoothstep(.3,.7,n.y); if(m==40) b*=.86+.3*wolk(p.xz*vec2(1.7,.6)); else if(m!=1&&m!=5) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*(m==41?.12:.8)),C(250.,252.,255.),m==41?sn*.45:sn); // de kerstboom blijft groen onder de sneeuw
   vec3 v=volume(p+n*1.1); float z=zonlicht(p,n,bias); vec3 k=b*schijn(n,p,v,z)+extra; vec3 r=reflect(V,n);
   k+=glans*(uZonK*z*pow(max(dot(r,uZon),0.),28.)*.6+hemelBasis(r)*.3*pow(1.-max(-dot(V,n),0.),3.));
+  if(m==40) k=mix(k,hemelBasis(r),.10+.55*pow(1.-max(-dot(V,n),0.),3.)); // ijs spiegelt de lucht
   if(m==1) k=b*(.35+5.*uLampen);
   if(m==5){ float f=.06+.94*pow(1.-max(-dot(V,n),0.),4.); vec2 kq=q*vec2(.23,-.23)+h2(floor(p.xz*.4))*3.; vec3 bin=plaatFijn(kq,11.,fw.x*.23)*(.16+1.9*uLampen); vec2 rt=abs(fract(vec2(q.x*1.35+q.y,q.x*1.35-q.y)*3.1)-.5); float lood=smoothstep(.055,.02,min(rt.x,rt.y))*smoothstep(.03,.008,fw.x); bin*=1.-.75*lood; k=mix(bin,hemelBasis(vec3(r.x,abs(r.y)+.02,r.z))*clamp(v.x*1.6,0.2,1.),clamp(f+.12*(1.-uLampen),0.,1.)); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*6.*z; }
   gl_FragColor=af(mist(k,p),p); }`,

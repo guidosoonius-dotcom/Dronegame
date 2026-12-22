@@ -1,6 +1,7 @@
 // Leest de gebakken stad (tools/stad/bak.py) en bouwt daar de geometrie van. Zonder browser te gebruiken.
 import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
-import type { Groep } from './aankleding';
+import type { Groep, Stijl } from './aankleding';
+import type { Dieren } from './dieren';
 import { leesGevels, type Pand } from './gevels';
 import type { Kerkvlak } from './kerk';
 import { verrijk, winkelsIn, type Extra } from './verrijk';
@@ -10,6 +11,8 @@ const Q = 40; // de bestanden bewaren coördinaten als 1/40 meter
 export interface Stad {
   beeld: BufferGeometry; // gebouwen en kademuren
   bots: BufferGeometry; // alleen gebouwen
+  botsStijl: Record<Stijl, BufferGeometry>; // de kramen, of de ijsbaan
+  dieren: Dieren;
   muren: BufferGeometry; // topgevels, met dezelfde steen als het huis eronder
   detail: BufferGeometry; // lijsten, schoorstenen, luifels, Stadhuis en toren
   schaduw: BufferGeometry[]; // wat daarvan een schaduw werpt
@@ -97,7 +100,8 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
   bp.set(pos.subarray(0, v * 3)); bi.set(idx.subarray(0, eindGebouw));
   let o = v; for (const a of rijk.bots) { bp.set(a, o * 3); for (let i = 0; i < a.length / 3; i++) bi[eindGebouw + o - v + i] = o + i; o += a.length / 3; }
   const bots = new BufferGeometry(); bots.setAttribute('position', new BufferAttribute(bp, 3)); bots.setIndex(new BufferAttribute(bi, 1));
-  return { beeld, bots, muren: rijk.muren, detail: rijk.detail, schaduw: rijk.schaduw, groepen: rijk.groepen, panden: nPand, driehoeken: eindGebouw / 3 };
+  const vorm = (a: Float32Array) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(a, 3)); g.setIndex(new BufferAttribute(Uint32Array.from({ length: a.length / 3 }, (_, i) => i), 1)); return g; };
+  return { beeld, bots, botsStijl: { goud: vorm(rijk.botsStijl.goud), pijpaarde: vorm(rijk.botsStijl.pijpaarde) }, dieren: rijk.dieren, muren: rijk.muren, detail: rijk.detail, schaduw: rijk.schaduw, groepen: rijk.groepen, panden: nPand, driehoeken: eindGebouw / 3 };
 }
 
 /** De buitenrand van een vlak: elke zijde die maar bij één driehoek hoort. */

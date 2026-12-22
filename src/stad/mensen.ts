@@ -58,7 +58,9 @@ export function mens(vorm: Vorm = 'jack', { grof = false, armen = true, haar = t
 export const mensGlsl = /* glsl */ `
 void draai(inout vec3 p, inout vec3 n, float h, float a){ float c=cos(a), s=sin(a), y=p.y-h; p.yz=vec2(h+y*c+p.z*s,p.z*c-y*s); n.yz=vec2(n.y*c+n.z*s,n.z*c-n.y*s); }
 void beweeg(inout vec3 p, inout vec3 n, float m, vec4 plek, inout float maat, float tijd){
-  float st=floor(maat*.5); maat-=st*2.; if(m<29.5||m>34.5) return; // ook een bril of zender heeft de gewone maat nodig
+  float st=floor(maat*.5); maat-=st*2.; if(m<29.5||m>37.5) return; // ook een bril of zender heeft de gewone maat nodig
+  if(m>36.5){ float w=tijd*(maat>1.5?17.:34.)+fract(maat*791.7)*6.28, a=plek.w>18.?.22:.12+.85*sin(w), x=abs(p.x); p.y+=x*sin(a)+max(x-.17,0.)*(plek.w>18.?-.12:.45*sin(w-1.1)); p.x*=cos(a); return; } // vleugels: klappen of zweven
+  if(m>34.5){ if(p.y<.28) draai(p,n,.28,sin(dot(plek.xz,vec2(sin(plek.w),cos(plek.w)))*7./maat+(m>35.5?3.1416:0.))*.55); return; } // hondenpoten
   float z=st<.5?1.:0., f=dot(plek.xz,vec2(sin(plek.w),cos(plek.w)))*4.5/maat; // de pas volgt de afgelegde weg, zo schuiven voeten niet
   float rust=sin(tijd*1.3+plek.x*7.); p.y+=z*.02*abs(cos(f));
   if(m<31.5){ float k=m>30.5?3.1416:0., g=sin(f+k)*.46*z, b=max(0.,cos(f+k))*.8*z; if(st>1.5){ g=1.42; b=1.46; } if(p.y<.471) draai(p,n,.47,-b); draai(p,n,.88,g); }

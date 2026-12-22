@@ -61,6 +61,8 @@ export class Geluid {
   trede(n: number) { const f = 392 * 2 ** ([0, 0, 2, 4, 7, 9][n] / 12); this.toon(f, f * 1.5, 0.05, 0.22, 'triangle'); }
   /** Portofoon: klik, ruis en twee tonen. */
   radio() { this.blaas(1700, 1500, 0.22, 0.34, 3); this.toon(1250, 1250, 0.03, 0.12, 'square'); setTimeout(() => this.toon(940, 940, 0.03, 0.16, 'square'), 170); }
+  /** Vleugels die klapperen als een groep duiven opvliegt. */
+  wieken() { for (let i = 0; i < 9; i++) setTimeout(() => this.blaas(620 + 90 * (i % 3), 420, 0.13 * (1 - i / 11), 0.07, 1.6), i * 62 + 14 * (i % 2)); }
   mis() { this.toon(240, 150, 0.12, 0.32, 'triangle'); }
   spoel() { this.blaas(3200, 420, 0.28, 0.8, 2.4); this.toon(900, 240, 0.04, 0.75, 'sawtooth'); }
   klap() { this.toon(900, 90, 0.18, 0.14, 'square'); }

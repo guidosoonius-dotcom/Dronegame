@@ -1,11 +1,14 @@
 // Wat Gouda bewoond maakt: lantaarns, fietsen, sloepen, terrassen en mensen. Elk soort is één tekenopdracht.
 import { BufferGeometry } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
+import { inMarkt, KLANTEN, opMarkt } from './markt';
 import { mens, POSE, VORMEN, type Vorm } from './mensen';
 
 export interface Plek { soort: number; x: number; y: number; hoek: number; extra: number }
-/** `schim` is de vorm van de slagschaduw; `null` is geen schaduw, en zonder keuze dezelfde vorm. Voorbij `ver` meter wordt niets getekend; over de laatste `zacht` meter krimpt het weg. */
-export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; zacht?: number }
+/** `schim` is de vorm van de slagschaduw; `null` is geen schaduw, en zonder keuze dezelfde vorm. Voorbij `ver` meter wordt niets getekend; over de laatste `zacht` meter krimpt het weg.
+ *  `straal` is hoe ver één exemplaar om zijn plek heen reikt. `rond` laat iets rondjes rijden: midden x en z, halve lengte en breedte, draai, snelheid en begin. `wissel`: wie er per stijl op een andere plek staat. */
+export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; zacht?: number; stijl?: Stijl; straal?: number; enkelSchim?: boolean; rond?: Float32Array; wissel?: { i: number; plek: Record<Stijl, number[]> }[] }
+export type Stijl = 'goud' | 'pijpaarde';
 
 export const leesPlekken = (a: Int16Array): Plek[] => Array.from({ length: a.length / 5 }, (_, i) => ({ soort: a[i * 5], x: a[i * 5 + 1] / 40, y: a[i * 5 + 2] / 40, hoek: a[i * 5 + 3] / 400, extra: a[i * 5 + 4] / 40 }));
 
@@ -48,15 +51,27 @@ export function bouwAankleding(plekken: Plek[]): Groep[] {
   let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, van = (s: number) => plekken.filter(p => p.soort === s);
   // hoek is wiskundig (oost = 0); een vorm die langs x ligt, draait daar gewoon in mee
   const groep = (vorm: BufferGeometry, lijst: { x: number; y: number; z?: number; hoek: number; tint?: Kleur; maat?: number }[]): Groep => ({ vorm, plek: Float32Array.from(lijst.flatMap(p => [p.x, p.z ?? 0, -p.y, p.hoek])), tint: Float32Array.from(lijst.flatMap(p => [...(p.tint ?? VERF).map(v => v / 255), p.maat ?? 1])) });
-  const lijn = van(0).map(p => { const v: Vorm = rnd() < 0.12 ? 'kind' : VORMEN[Math.floor(rnd() * 4)], jassen = v === 'kind' ? REGENJAS : JASSEN; return { ...p, v, hoek: p.hoek + Math.PI / 2, tint: jassen[Math.floor(rnd() * jassen.length)], maat: (v === 'kind' ? 0.62 + 0.14 * rnd() : v === 'rok' || v === 'jas' ? 0.92 + 0.1 * rnd() : 0.97 + 0.12 * rnd()) + (p.extra < 3 ? POSE.staat : POSE.loopt) }; });
+  const klanten = new Map<Plek, number>(), raakt = (p: Plek) => { for (let d = 0; d <= Math.max(p.extra, 0); d += 0.5) if (inMarkt(p.x + Math.cos(p.hoek) * d, p.y + Math.sin(p.hoek) * d, 0.6)) return true; return false; };
+  for (const p of van(0)) if (raakt(p) && klanten.size < KLANTEN.length) { klanten.set(p, klanten.size); p.extra = 0; } // wie over de markt liep, blijft daar nu staan kijken
+  const lijn: (Plek & { v: Vorm; tint: Kleur; maat: number; klant?: number })[] = van(0).map(p => { const v: Vorm = rnd() < 0.12 ? 'kind' : VORMEN[Math.floor(rnd() * 4)], jassen = v === 'kind' ? REGENJAS : JASSEN; return { ...p, v, klant: klanten.get(p), hoek: p.hoek + Math.PI / 2, tint: jassen[Math.floor(rnd() * jassen.length)], maat: (v === 'kind' ? 0.62 + 0.14 * rnd() : v === 'rok' || v === 'jas' ? 0.92 + 0.1 * rnd() : 0.97 + 0.12 * rnd()) + (p.extra < 3 ? POSE.staat : POSE.loopt) }; });
   for (const p of van(4)) for (const s of [-1, 1]) for (const t of [-1, 1]) { if (rnd() > 0.52) continue; // gasten op het terras
     const lx = s * 0.95, lz = 0.25 + t * 0.62, c = Math.cos(p.hoek), d = Math.sin(p.hoek); lijn.push({ soort: 0, x: p.x + c * lx + d * lz, y: p.y + d * lx - c * lz, extra: 0, v: rnd() < 0.6 ? 'jack' : 'pet', hoek: p.hoek + (t > 0 ? Math.PI : 0), tint: JASSEN[Math.floor(rnd() * JASSEN.length)], maat: 0.95 + 0.1 * rnd() + POSE.zit }); }
+  for (let i = klanten.size; i < KLANTEN.length; i++) lijn.push({ soort: 0, x: 0, y: 0, extra: 0, klant: i, v: VORMEN[(i * 3) % 4], hoek: 0, tint: JASSEN[(i * 7) % JASSEN.length], maat: 0.95 + 0.013 * (i % 9) + POSE.staat });
   const mensen = VORMEN.map(v => { const wie = lijn.filter(p => p.v === v), g = groep(mens(v), wie); g.schim = mens(v, { grof: true }); g.ver = 170;
-    g.loopt = Float32Array.from(wie.flatMap(p => [p.x, -p.y, Math.cos(p.hoek - Math.PI / 2), -Math.sin(p.hoek - Math.PI / 2), p.extra, (0.8 + 0.6 * rnd()) * (v === 'kind' ? 0.8 : 1), rnd() * 60])); return g; });
+    g.loopt = Float32Array.from(wie.flatMap(p => [p.x, -p.y, Math.cos(p.hoek - Math.PI / 2), -Math.sin(p.hoek - Math.PI / 2), p.extra, ...(p.x || p.y ? [(0.8 + 0.6 * rnd()) * (v === 'kind' ? 0.8 : 1), rnd() * 60] : [1, 0])]));
+    const staat = ([a, b, kijkt]: readonly number[]) => { const [x, y] = opMarkt(a, b); return [x, 0, -y, kijkt + Math.PI / 2]; }; g.wissel = wie.flatMap((p, i) => { const nr = p.klant; return nr === undefined ? [] : [{ i, plek: { goud: staat(KLANTEN[nr].goud), pijpaarde: staat(KLANTEN[nr].pijpaarde) } }]; }); zetStijl(g, 'goud'); return g; });
   return [...mensen, groep(lantaarn(), van(1)),
     { ver: 105, zacht: 20, ...groep(fiets(), van(2).flatMap(p => Array.from({ length: p.extra }, (_, i) => ({ x: p.x + Math.cos(p.hoek) * i * 0.62, y: p.y + Math.sin(p.hoek) * i * 0.62, hoek: p.hoek + 1.05 + rnd() * 0.16, tint: FIETS[Math.floor(rnd() * FIETS.length)] })))) },
     { schim: null, ...groep(sloep(), van(3).map(p => ({ ...p, z: -1.08, tint: ([[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]] as Kleur[])[Math.floor(rnd() * 4)] }))) },
     groep(terras(), van(4).map(p => ({ ...p, tint: ([[196, 62, 50], [46, 92, 78], [222, 164, 66]] as Kleur[])[Math.floor(rnd() * 3)] })))];
+}
+
+/** Zet de mensen op de Markt bij de kramen of bij de ijsbaan. */
+export function zetStijl(g: Groep, stijl: Stijl) { for (const w of g.wissel ?? []) g.plek.set(w.plek[stijl], w.i * 4); }
+
+/** Rondjes over het ijs: een ovaal, met de neus in de rijrichting. */
+export function rijd(g: Groep, tijd: number) {
+  const r = g.rond!; for (let i = 0, j = 0; j < r.length; i += 4, j += 7) { const [x, z, lang, breed, draai, vaart, begin] = r.subarray(j, j + 7), a = begin + (tijd * vaart) / ((lang + breed) / 2), c = Math.cos(draai), s = Math.sin(draai), p = Math.cos(a) * lang, q = Math.sin(a) * breed, dp = -Math.sin(a) * lang, dq = Math.cos(a) * breed; g.plek.set([x + p * c - q * s, 0.05, z - p * s - q * c, Math.atan2(dp * c - dq * s, -dp * s - dq * c)], i); }
 }
 
 export const PILOOT = { x: 97.4, y: 126.4, kijkt: -0.25 }; // op de kade, vlak achter de startplek

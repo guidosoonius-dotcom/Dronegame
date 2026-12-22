@@ -10,4 +10,6 @@ python3 -I "$h/grond.py" "$w" "$o"
 python3 -I "$h/gevels.py" "$w" "$o"
 python3 -I "$h/aankleding.py" "$w" "$o"
 python3 -I "$h/bruggen.py" "$w" "$o"
+python3 -I "$h/dingen.py" "$w" "$o" # na aankleding.py; loopt ook de vliegbanen van de vogels na
+node "$h/modellen.mjs" "$w" "$o" # modellen van Polyfork; nodig: npm i --ignore-scripts meshoptimizer in WERKMAP/npm
 python3 -I "$h/licht.py" "$w" "$o" 288 # ongeveer anderhalve minuut rekenen

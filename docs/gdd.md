@@ -238,6 +238,20 @@ kaarsen van Gouda bij Kaarslicht, normaal zo'n 1.500 achter de ramen van het Sta
 niet. In Rakelings staat het er zonder steigers, met alle kaarsen aan. Dat is een sterk verhaal voor de
 stad en voor de pers.
 
+### Leven in de stad
+
+| Plek | Gouden uur | Pijpaarde |
+|---|---|---|
+| **Markt** | Weekmarkt met tien kramen, rijen Goudse kaas, bloemenkar, notenkar, draaiorgel en ballonnen | IJsbaan met schaatsers en lichtsnoeren, vijf kersthuisjes, kerstboom van zestien meter voor het Stadhuis |
+| **Gracht** | Eenden, roeiboten, waterlelies, reddingsboeien | Hetzelfde, met sneeuw |
+| **Straten** | Banken, stoepborden, fietsen met mand, katten, honden aan de lijn | Hetzelfde, met sneeuw |
+| **Steeg en winkelstraat** | Waslijnen, en vlaggetjes waar je onderdoor vliegt | Hetzelfde |
+| **Lucht** | Twee luchtballonnen in de verte, meeuwen op nokken en lantaarns | Alleen meeuwen |
+
+**De stad reageert op je.** Kom je laag over, dan vliegen de duiven op, maken een rondje en landen weer. Eenden schieten
+opzij. In de herhaling gebeurt dat opnieuw, omdat het volgt uit waar de drone is. Botsen met dieren kan niet. Met de
+kramen, de huisjes en de kerstboom wel. Was en vlaggetjes geven mee.
+
 ### Routes
 
 | Route | Naar | Sfeer | Leert |
@@ -356,7 +370,7 @@ van de Sint-Jan staan er wel al in.
 - **Muziek:** één thema per route in drie lagen. Flow opent de lagen, een crash laat alleen de wind over.
 - Elk geluidssignaal heeft een beeldsignaal, want veel telefoons staan op stil.
 
-**Nu gebouwd:** motor, wind, klokken met galm bij een landmark, portofoon, klapper, terugspoelen en een toon per
+**Nu gebouwd:** motor, wind, klokken met galm bij een landmark, klapperende vleugels als duiven opvliegen, portofoon, klapper, terugspoelen en een toon per
 trede flow. Alles wordt in het toestel zelf gemaakt. Muziek en galm per plek ontbreken nog.
 
 ---
@@ -409,6 +423,11 @@ texturen. `tools/stad/platen.py` maakt het vel opnieuw.
 **Mensen.** Vijf figuren (jas, jack, rok, pet, kind) met eigen kleuren per persoon. Ze lopen, staan of zitten op het terras. De
 stap volgt de afgelegde weg, zodat voeten niet over de straat glijden.
 
+**Kramen, dieren en straatspullen.** Vierentwintig modellen komen van Polyfork. `tools/stad/modellen.mjs` haalt ze op,
+maakt ze lichter en zet ze samen in één bestand van zo'n 70 kB. Kaas, ballonnen, ijs, lichtsnoeren, vlaggetjes en vogels in de
+vlucht zijn zelf gebouwd. `tools/stad/dingen.py` zoekt op de echte kaart plekken die vrij zijn van muren, looproutes en
+terrassen, en loopt van elke vogel de hele vliegbaan na.
+
 De labels *muur* en *dak* plus het bouwjaar per pand zijn alles wat de shader nodig heeft om een stijl toe te
 passen. Zo kost een nieuwe stijl een materiaal, geen nieuwe stad.
 
@@ -419,14 +438,14 @@ drone ziet meer en sneller, dus we blijven eronder.
 
 | | Budget uit het ontwerp | Nu gemeten |
 |---|---|---|
-| Beeldsnelheid | 60 per seconde, resolutie past zich aan | 60 op een iPhone 15, gemeten vóór de nieuwe texturen. Bij Beeld: Automatisch gaan eerst de scherpte en dan de effecten omlaag |
-| Tekenopdrachten | ≤ 150 | 112 tot 180 |
-| Driehoeken | ≤ 250.000 | 338.000 tot 621.000 |
+| Beeldsnelheid | 60 per seconde, resolutie past zich aan | 60 op een iPhone 15, gemeten vóór de nieuwe texturen en de markt. Bij Beeld: Automatisch gaan eerst de scherpte en dan de effecten omlaag |
+| Tekenopdrachten | ≤ 150 | 120 tot 186 |
+| Driehoeken | ≤ 250.000 | 385.000 tot 701.000 |
 | Schaduw | Eén kaart rond de speler; de rest is ingebakken | Eén hoogtekaart van de stad die met de zon meeloopt |
 | Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
-| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 2,6 MB voor alles samen |
+| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 2,8 MB voor alles samen |
 
-De nieuwe stad gaat dus over het oude budget heen: ruim twee keer zoveel driehoeken. **Eerste meting op een echte
+De nieuwe stad gaat dus ruim over het oude budget heen: tot bijna drie keer zoveel driehoeken. **Eerste meting op een echte
 iPhone** (22 december, iPhone 15): 60 beelden per seconde op volle scherpte, de traagste 1% op 55, met
 569.000 driehoeken en 125 tekenopdrachten. De sensor komt 60 keer per seconde door en is 11 milliseconden oud bij het
 tekenen. De iPhone 13, de ondergrens, moet nog gemeten worden. Haalt hij het niet, dan gaan eerst de losse bladeren en de
@@ -436,6 +455,9 @@ gevels in de verte eruit.
 fietsen en lantaarns buiten beeld worden niet meer getekend. Op acht vaste plekken zijn er daardoor minder driehoeken dan
 ervoor. Een beeld kost wel iets meer rekentijd: in een nagebootste grafische kaart 308 milliseconden, tegen 266 en 300 in
 twee metingen van de oude versie. Of een iPhone dat merkt, moet de volgende testvlucht uitwijzen.
+
+**Met de markt en de dieren** komen er op dezelfde plekken 7 tot 9 tekenopdrachten bij en ongeveer 12% driehoeken. De
+rekentijd steeg in die nagebootste kaart van 305 naar 311 milliseconden, vlak na elkaar gemeten.
 
 Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
 beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.
@@ -567,6 +589,8 @@ ja, dan kan die zelf een ghost invliegen. Tot dan heet de snelste ghost *Meester
 - WebCodecs en MediaRecorder in Safari: <https://www.testmuai.com/learning-hub/webcodecs-browser-support>,
   <https://www.testmuai.com/learning-hub/mediarecorder-browser-support>
 - Droneregels, open categorie: <https://dronechiefs.nl/no-fly-zones-nederland>
+- 3D-modellen van dieren, kramen en straatspullen: <https://polyfork.dev>, vrij te gebruiken in games, ook commercieel en zonder
+  naamsvermelding: <https://polyfork.dev/licensing>
 - Reels: @into.thewildt op Instagram, als inspiratie gebruikt met medeweten van de opdrachtgever.
 
 De drie sfeerimpressies zijn met AI gemaakt (Higgsfield), met stills uit de reels als referentie. Het zijn
