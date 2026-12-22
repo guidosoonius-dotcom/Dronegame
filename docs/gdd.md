@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1 · 22 december 2026 · werktitel*
+*Game design document, versie 1.1 · 22 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -8,7 +8,7 @@ beter je shot. Daarna race je tegen de lijn die je zelf hebt gevlogen.
 
 | | |
 |---|---|
-| Platform | iPhone en iPad, Safari, liggend. Op een computer speelbaar met toetsenbord of gamepad |
+| Platform | iPhone, Safari, liggend. Ondergrens is de iPhone 13. iPad werkt mee zonder harde eis. Op een computer speelbaar met toetsenbord of gamepad |
 | Speelduur | Een take duurt hooguit 75 seconden, een sessie 5 tot 10 minuten |
 | Speler | Eén speler. Online scoreborden en ghosts komen later |
 | Doel | Eigen project, met Gouda als trotse hoofdrolspeler |
@@ -96,7 +96,7 @@ Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen li
 
 - Je beste take wordt automatisch een parcours. Elke 40 meter staat er een poort op je eigen lijn, zo
   breed als je toen ruimte had. Vloog je rakelings, dan is de poort dus smal.
-- Je vliegt tegen je eigen ghost en tegen drie vaste ghosts: *Stagiair*, *Piloot* en *De maker*.
+- Je vliegt tegen je eigen ghost en tegen drie vaste ghosts: *Stagiair*, *Piloot* en *Meester*.
 - In de race telt alleen tijd. Een gemiste poort kost 2 seconden, een botsing kost je vaart.
 - Geen politie in de race. Eén klok per modus houdt het helder.
 
@@ -310,7 +310,7 @@ pijpenmakerijen draaiende hield. Verse sneeuw, blauw uur, en als enige kleur het
 - **Sterk:** rustig, warm en het lichtst te renderen. Obstakels lees je meteen.
 - **Prijs:** seizoensgebonden, en minder direct verbonden met de zomerse steegjes.
 
-### Mijn advies: begin met pijpaarde, open met het gouden uur
+### Besluit: begin met pijpaarde, open met het gouden uur
 
 - **Bouw eerst in pijpaarde.** 3DBAG levert gebouwen zonder textuur, dus wit. In elke andere stijl ziet
   zo'n ruwe stad er onaf uit. In deze stijl is dat *het ontwerp*. Het eerste prototype oogt daardoor meteen
@@ -378,7 +378,7 @@ drone ziet meer en sneller, dus we blijven eronder.
 
 | | Budget | Gemeten in de proefvlucht |
 |---|---|---|
-| Beeldsnelheid | 60 per seconde, resolutie past zich aan | **Nog niet gemeten op een echt toestel** |
+| Beeldsnelheid | 60 per seconde, resolutie past zich aan | Soepel op de telefoon van de opdrachtgever, op gevoel. Nog niet gemeten op een iPhone 13 |
 | Tekenopdrachten | ≤ 150 | 6 |
 | Driehoeken | ≤ 250.000 | 240.702, waarvan 133.200 gebouwen en 81.540 bomen |
 | Schaduw | Eén kaart rond de speler; de rest is ingebakken | Volledig ingebakken in één afbeelding |
@@ -419,7 +419,7 @@ Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet
 | Stap | Wat er staat | Toets |
 |---|---|---|
 | **0. Vliegt het?** | Witte blokkenstad, kantelen en duimen, op een echte iPhone | Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash |
-| **1. Is dit Gouda?** | Route 1 op echte 3DBAG-data in pijpaarde | Een Gouwenaar noemt drie plekken goed. 60 beelden per seconde op een iPhone van vier jaar oud |
+| **1. Is dit Gouda?** | Route 1 op echte 3DBAG-data in pijpaarde | Een Gouwenaar noemt drie plekken goed. 60 beelden per seconde op een iPhone 13 |
 | **2. Nog één keer** | Rakel, flow, kader, CUT!, politieklok, uitslag | Testers beginnen uit zichzelf een vijfde take |
 | **3. Race** | Eigen lijn als parcours, ghosts | Een tweede poging is gemiddeld sneller dan de eerste |
 | **4. Gouden uur** | Hoofdstijl, handgemaakte gevels langs route 1, geluid | Screenshot naast de impressie: dezelfde game |
@@ -447,13 +447,20 @@ Online functies, vrije vlucht door heel Gouda, dronetuning, levende menigtes, ge
 
 ---
 
-## 14. Wat ik van jou nodig heb
+## 14. Besluiten
 
-1. **Stijl:** volg je het advies (bouwen in pijpaarde, hoofdstijl gouden uur, glas als bonus)?
-2. **Titel:** mag *Rakelings* blijven?
-3. **Toon:** is de politieklok leuk, of wordt "accu" de standaard?
-4. **De maker:** wil @into.thewildt genoemd worden, meedenken over routes, of de ghost *De maker* invliegen?
-5. **Testtoestel:** welke iPhone en iPad zijn onze ondergrens?
+Genomen op 22 december 2026.
+
+| Onderwerp | Besluit |
+|---|---|
+| **Stijl** | Bouwen in pijpaarde, gouden uur als hoofdstijl, glas als beloning voor een perfecte take |
+| **Titel** | *Rakelings* |
+| **Klok** | De politie, met een schakelaar naar een accu |
+| **De maker** | @into.thewildt krijgt een naamsvermelding. Verdere samenwerking is nog niet besproken |
+| **Ondergrens** | iPhone 13. De iPad is bijzaak: hij werkt mee, zonder harde eis |
+
+**Nog open:** aan de maker vragen of de vermelding goed is, of route 1 klopt, en of meedoen leuk lijkt. Zegt de maker
+ja, dan kan die zelf een ghost invliegen. Tot dan heet de snelste ghost *Meester*.
 
 ---
 

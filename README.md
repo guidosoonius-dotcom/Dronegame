@@ -1,6 +1,6 @@
 # Dronegame
 
-Werktitel **Rakelings**: een FPV-dronegame door het historische centrum van Gouda, voor iPhone en iPad in de browser.
+**Rakelings** is een FPV-dronegame door het historische centrum van Gouda, voor iPhone en iPad in de browser.
 
 - [`docs/gdd.md`](docs/gdd.md): het game design document
 - [`docs/index.html`](docs/index.html): presentatie met de drie sfeerimpressies en een speelbare proefvlucht
