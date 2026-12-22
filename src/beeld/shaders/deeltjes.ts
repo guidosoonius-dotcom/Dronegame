@@ -1,0 +1,34 @@
+import { gedeeld } from './gedeeld';
+
+/** Sneeuw in pijpaarde, dwarrelend blad in het gouden uur. */
+export const vlok = {
+  vertexShader: /* glsl */ `
+attribute vec3 aV; uniform vec3 uCam; uniform float uTijd,uPx,uSneeuw; varying float vA; varying vec3 vR; varying float vD;
+void main(){ float B=mix(34.,26.,uSneeuw); vec3 val=mix(vec3(1.5,-.75,.5),vec3(.6,-1.6,.3),uSneeuw); vec3 p=aV*B+val*uTijd+sin(uTijd*(.6+aV.x)+aV.yzx*30.)*mix(1.1,.4,uSneeuw); p=uCam+mod(p-uCam+B*.5,B)-B*.5;
+  vec4 v=viewMatrix*vec4(p,1.); float d=-v.z; vD=d; vA=smoothstep(.4,1.6,d)*smoothstep(B*.5,B*.25,d)*.95; vR=vec3(uTijd*(1.+aV.x*3.)+aV.y*40.,uTijd*(1.5+aV.z*2.)+aV.x*30.,aV.z);
+  gl_Position=projectionMatrix*v; float weg=uSneeuw>.5?1.:step(aV.x,.085); gl_PointSize=weg*min(uPx*mix(.13,.05,uSneeuw)/max(d,.3),uPx*mix(.07,.03,uSneeuw)); }`,
+  fragmentShader: gedeeld + /* glsl */ `varying float vA; varying vec3 vR; varying float vD;
+void main(){ vec2 q=gl_PointCoord-.5; if(uSneeuw>.5){ float a=smoothstep(.5,.25,length(q))*vA; if(a<.02) discard; gl_FragColor=vec4(vec3(uDirect>.5?1.:.95),a); return; }
+  float c=cos(vR.x), s=sin(vR.x); q=mat2(c,s,-s,c)*q; q.x/=max(abs(cos(vR.y)),.16); float r=length(q*vec2(1.,1.7)+vec2(0.,.35*q.x*q.x)); if(r>.44) discard; float nerf=smoothstep(.0,.03,abs(q.y));
+  vec3 k=mix(C(236.,150.,40.),C(196.,80.,32.),vR.z)*(.7+.3*nerf)*(uHemel*.7+uZonK*(.35+.4*abs(sin(vR.y)))); vec4 u=af(k,uCam); gl_FragColor=vec4(u.rgb,vA); }`,
+};
+
+export const lichtje = {
+  vertexShader: /* glsl */ `
+attribute vec2 aStaat; uniform vec3 uCam; uniform float uTijd,uPx; varying float vA, vEerst;
+void main(){ vec3 p=position; p.y+=sin(uTijd*1.7+p.x)*.08; vec4 v=viewMatrix*vec4(p,1.); float d=max(-v.z,.1); vEerst=aStaat.y;
+  vA=aStaat.x*smoothstep(170.,60.,d); float maat=mix(1.9,2.7+.35*sin(uTijd*5.),aStaat.y);
+  gl_Position=projectionMatrix*v; gl_PointSize=aStaat.x<.01?0.:clamp(uPx*maat*.62/d,uPx*.022,uPx*.5); }`,
+  fragmentShader: /* glsl */ `precision highp float; uniform float uDirect; varying float vA, vEerst;
+void main(){ float r=length(gl_PointCoord-.5)*2.; float kern=smoothstep(.26,.18,r), halo=pow(max(1.-r,0.),2.2);
+  vec3 k=mix(vec3(1.,.56,.12),vec3(1.,.95,.76),kern); float a=(kern+halo*(.55+.25*vEerst))*vA; gl_FragColor=vec4(uDirect>.5?k:k*k*mix(1.6,7.,kern),a); }`,
+};
+
+/** Een zwerm spreeuwen boven de daken: twee driehoeken per vogel, alles op de grafische chip. */
+export const vogel = {
+  vertexShader: /* glsl */ `
+attribute vec4 aVogel; uniform float uTijd; varying vec3 vP;
+void main(){ float t=uTijd*.11+aVogel.w*.35, z=aVogel.x*6.2831; vec3 hart=vec3(40.+95.*cos(t),33.+7.*sin(t*2.3),10.+85.*sin(t)); vec3 langs=normalize(vec3(-95.*sin(t),2.,85.*cos(t))), op=vec3(0,1,0), zij=normalize(cross(langs,op));
+  vec3 o=(aVogel.xyz-.5)*vec3(22.,8.,15.); o+=vec3(sin(uTijd*.7+z),sin(uTijd*.9+z*2.)*.6,cos(uTijd*.6+z*3.))*2.; float klap=sin(uTijd*(9.+aVogel.y*3.)+z)*.5; vec3 q=position*.62; vec3 p=hart+o+langs*q.z+zij*q.x+op*(abs(q.x)*klap); vP=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+  fragmentShader: gedeeld + /* glsl */ `varying vec3 vP; void main(){ gl_FragColor=af(mist(uHemel*.05,vP),vP); }`,
+};

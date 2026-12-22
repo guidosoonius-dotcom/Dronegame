@@ -6,3 +6,7 @@ for x in $(seq 108180 100 108780); do for y in $(seq 446900 100 447500); do echo
 for c in waterdeel overbruggingsdeel vegetatieobject_punt begroeidterreindeel wegdeel; do echo $c "$w/city/bgt"; done | xargs -P 3 -L 1 bash "$h/haal_bgt.sh"
 # zon: richting 238 graden, 17 graden hoog
 python3 -I "$h/bak.py" "$w" "$o" 238 17
+python3 -I "$h/grond.py" "$w" "$o"
+python3 -I "$h/gevels.py" "$w" "$o"
+python3 -I "$h/aankleding.py" "$w" "$o"
+python3 -I "$h/licht.py" "$w" "$o" 288 # ongeveer anderhalve minuut rekenen

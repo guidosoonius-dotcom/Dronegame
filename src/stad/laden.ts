@@ -1,14 +1,17 @@
 import { LinearFilter, NoColorSpace, TextureLoader, type Texture } from 'three';
 import bomenUrl from './data/bomen.txt?url';
-import grondUrl from './data/grond.png?url';
+import grondUrl from './data/grond.webp?url';
 import kadeUrl from './data/kade.txt?url';
-import lichtUrl from './data/licht.png?url';
+import gevelsUrl from './data/gevels.txt?url';
+import nokkenUrl from './data/nokken.txt?url';
+import plekkenUrl from './data/plekken.txt?url';
 import stadUrl from './data/stad.txt?url';
+import volumeUrl from './data/volume.webp?url';
 import { bouwStad, type Stad } from './uitpakken';
 
-export interface Geladen { stad: Stad; bomen: Int16Array; licht: Texture; grond: Texture }
+export interface Geladen { stad: Stad; bomen: Int16Array; volume: Texture; grond: Texture }
 
-const TEKENS = 902292; // samen de grootte van de drie tekstbestanden, voor de voortgangsbalk
+const TEKENS = 1036484; // samen de grootte van de tekstbestanden, voor de voortgangsbalk
 
 async function haal(url: string, tel: (n: number) => void): Promise<ArrayBuffer> {
   const r = await fetch(url);
@@ -27,6 +30,6 @@ async function textuur(url: string): Promise<Texture> {
 
 export async function laadStad(voortgang: (deel: number) => void): Promise<Geladen> {
   let n = 0; const tel = (b: number) => voortgang(Math.min(1, (n += b) / TEKENS));
-  const [stad, kade, bomen, licht, grond] = await Promise.all([haal(stadUrl, tel), haal(kadeUrl, tel), haal(bomenUrl, tel), textuur(lichtUrl), textuur(grondUrl)]);
-  return { stad: bouwStad(stad, kade), bomen: new Int16Array(bomen), licht, grond };
+  const [stad, kade, bomen, gevels, nokken, plekken, volume, grond] = await Promise.all([haal(stadUrl, tel), haal(kadeUrl, tel), haal(bomenUrl, tel), haal(gevelsUrl, tel), haal(nokkenUrl, tel), haal(plekkenUrl, tel), textuur(volumeUrl), textuur(grondUrl)]);
+  return { stad: bouwStad(stad, kade, { gevels: new Int16Array(gevels), nokken: new Int16Array(nokken), plekken: new Int16Array(plekken) }), bomen: new Int16Array(bomen), volume, grond };
 }

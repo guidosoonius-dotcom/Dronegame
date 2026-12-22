@@ -1,0 +1,60 @@
+// Wat alle shaders delen: ruis, lucht, licht en mist. Er wordt gerekend met echt licht (HDR); de nabewerking maakt er schermkleur van.
+// De alfa van elk beeldpunt bewaart de afstand tot de camera. Daar gebruikt de nabewerking het voor de zonnestralen.
+import { REGIO } from '../kaartlaag';
+
+export const KAART = { x: -396, y: -388, maat: 816 };
+const f = (v: number) => v.toFixed(3);
+
+export const gedeeld = /* glsl */ `
+precision highp float;
+precision highp int;
+uniform sampler2D uVolume, uSchaduw, uKaart, uGrond, uWolken;
+uniform vec3 uZon, uCam, uZonK, uBoven, uMidden, uOnder, uGloed, uWolk, uWolkS, uHemel, uLaag, uKaats, uKaars, uMist;
+uniform float uTijd, uSneeuw, uLampen, uBel, uDirect;
+#define C(r,g,b) pow(vec3(r,g,b)/255., vec3(2.2))
+
+float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
+float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float ruis(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(h2(i),h2(i+vec2(1,0)),f.x), mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x), f.y); }
+float wolk(vec2 p){ return ruis(p)*.55+ruis(p*2.3)*.3+ruis(p*5.1)*.15; }
+
+vec3 steenkleur(float z, float jaar){ float a=h1(z*1.7+.3), b=h1(z*3.1+7.);
+  vec3 k = a<.30?C(158.,82.,58.): a<.46?C(122.,70.,54.): a<.58?C(176.,104.,70.): a<.66?C(188.,150.,104.): a<.84?C(236.,226.,204.): a<.92?C(224.,200.,156.): C(176.,174.,166.);
+  return k*(.88+.24*b); }
+float isSteen(float z){ return step(h1(z*1.7+.3),.66); }
+
+vec3 hemelBasis(vec3 d){ float h=max(d.y,0.), z=max(dot(d,uZon),0.);
+  vec3 c=mix(uOnder,uMidden,smoothstep(0.,.16,h)); c=mix(c,uBoven,smoothstep(.10,.75,h));
+  return c+uGloed*(pow(z,5.)*.16+pow(z,40.)*.40); }
+vec2 opKoepel(vec3 d){ return vec2(atan(d.x,-d.z)/6.2831853+.5, sqrt(clamp(d.y,0.,1.))); }
+vec3 hemel(vec3 d){ vec3 c=hemelBasis(d); vec4 w=texture(uWolken,opKoepel(d)); float z=max(dot(d,uZon),0.);
+  vec3 k=mix(uWolkS,uWolk*(1.+.35*pow(z,4.)),w.g); k=mix(k,c,.10+.42*smoothstep(.16,.0,d.y)); k+=uGloed*w.b*pow(z,5.)*.8;
+  return mix(c,k,w.r*smoothstep(.0,.06,d.y)); }
+
+vec3 volLaag(vec2 g, float k){ return texture(uVolume,(vec2(mod(k,4.),floor(k*.25+.01))*408.+clamp(g,.5,407.5))/1632.).rgb; }
+// x open lucht, y weerkaatste zon, z kaarslicht; vooraf berekend door tools/stad/licht.py
+vec3 volume(vec3 p){ vec2 g=vec2(p.x-(${KAART.x}.),-p.z-(${KAART.y}.))*.5; float k=clamp((-.7+sqrt(.49+.4*max(p.y,0.)))/.2,0.,14.999), i=floor(k);
+  vec3 v=mix(volLaag(g,i),volLaag(g,i+1.),k-i); return v*v*vec3(.66,.25,1.05)*vec3(1.55,1.,1.); }
+
+vec2 kaart(vec3 p){ return vec2(p.x-(${KAART.x}.), -p.z-(${KAART.y}.))/${KAART.maat}.; }
+vec2 regio(vec3 p){ return (vec2(p.x,-p.z)-vec2(${f(REGIO.x - REGIO.half)},${f(REGIO.y - REGIO.half)}))/${f(REGIO.half * 2)}; }
+float zonlicht(vec3 p, vec3 n, float bias){ vec3 q=p+n*.6; vec2 uv=regio(q), r=abs(uv-.5)*2.; float rand=smoothstep(1.,.94,max(r.x,r.y)); if(rand<=0.) return 1.;
+  vec2 z=texture(uSchaduw,uv).rg; float a=smoothstep(-.14,.14,p.y+bias-z.r), b=smoothstep(-2.6,.9,p.y+bias-z.g);
+  float blad=smoothstep(.30,.62,ruis(p.xz*1.7+p.y)*.6+ruis(p.xz*4.3-p.y*2.)*.4); b=mix(b,1.,(1.-b)*blad*.75);
+  return mix(1.,a*b,rand); }
+
+// v: uitkomst van volume() iets voor het vlak
+vec3 schijn(vec3 n, vec3 p, vec3 v, float zon){ float z=max(dot(n,uZon),0.);
+  vec3 amb=mix(uLaag,uHemel,n.y*.5+.5)*v.x*(.72+.28*n.y+.0);
+  float tegen=.62+.38*dot(n,normalize(vec3(-uZon.x,.15,-uZon.z))); // weerkaatst licht komt vooral van de zonkant terug
+  return uZonK*z*zon + amb + uKaats*v.y*tegen + uKaars*v.z*.55; }
+vec3 belicht(vec3 basis, vec3 n, vec3 p){ return basis*schijn(n,p,volume(p+n*1.3),zonlicht(p,n,.05)); }
+
+vec3 mist(vec3 k, vec3 p){ vec3 v=p-uCam; float d=length(v); v/=d; float laag=exp(-max(p.y*.5+uCam.y*.5,0.)*uMist.z);
+  float f=1.-exp(-pow(d*uMist.x,uMist.y)*laag), z=max(dot(v,uZon),0.);
+  vec3 h=mix(uOnder,uMidden,.45)*.86+uGloed*(pow(z,5.)*.26+pow(z,24.)*.28); return mix(k,h,clamp(f,0.,.97)); }
+
+vec3 film(vec3 x){ x*=uBel; vec3 a=x*(2.51*x+.03), b=x*(2.43*x+.59)+.14; return clamp(a/b,0.,1.); }
+vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(pow(film(k*.72),vec3(1./2.2)),1.); return vec4(min(k,vec3(40.)),distance(p,uCam)); }
+`;

@@ -1,18 +1,28 @@
 // Leest de gebakken stad (tools/stad/bak.py) en bouwt daar de geometrie van. Zonder browser te gebruiken.
 import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
+import type { Groep } from './aankleding';
+import type { Pand } from './gevels';
+import { verrijk, winkelsIn, type Extra } from './verrijk';
 
 const Q = 40; // de bestanden bewaren coördinaten als 1/40 meter
 
 export interface Stad {
   beeld: BufferGeometry; // gebouwen en kademuren
   bots: BufferGeometry; // alleen gebouwen
+  muren: BufferGeometry; // topgevels, met dezelfde steen als het huis eronder
+  detail: BufferGeometry; // lijsten, schoorstenen, luifels, Stadhuis en toren
+  schaduw: BufferGeometry[]; // wat daarvan een schaduw werpt
+  groepen: Groep[]; // mensen, lantaarns, fietsen, sloepen en terrassen
   panden: number;
   driehoeken: number;
 }
 
 interface Gevel { van: number; tot: number; groep: { min: number; max: number; tx: number; tz: number } }
 
-export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer): Stad {
+/** De toren van de Sint-Jan en het Stadhuis zijn met de hand gebouwd, dus die vlakken vervallen. */
+const inToren = (x: number, z: number) => x > 44.4 && x < 54.2 && z > 80 && z < 90;
+
+export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra): Stad {
   const d = new DataView(stad), nPand = d.getUint32(4, true), nVlak = d.getUint32(8, true);
   const pandAf = 16, vlakAf = pandAf + nPand * 6;
   let nPunt = 0, nDrie = 0;
@@ -23,6 +33,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer): Stad {
   const muur = new Float32Array(totaal * 4); // plek langs de gevel, gevelbreedte, goothoogte, bouwjaar
   const pand = new Float32Array(totaal * 2); // pandnummer, soort (0 huis, 1 kerk, 2 Stadhuis, 3 kade)
   const idx = new Uint32Array(nDrie * 3 + nKade * 6);
+  const winkels = winkelsIn(extra), panden: Pand[] = Array.from({ length: nPand }, (_, i) => ({ jaar: d.getUint16(pandAf + i * 6, true), goot: d.getUint16(pandAf + i * 6 + 2, true) / Q, soort: d.getUint16(pandAf + i * 6 + 4, true) }));
   const groepen = new Map<string, Gevel['groep']>(), gevels: Gevel[] = [];
 
   let puntAf = vlakAf + nVlak * 8, idxAf = puntAf + nPunt * 6, v = 0, k = 0;
@@ -36,7 +47,9 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer): Stad {
     const breed = n > 255;
     for (let i = 0; i < t * 3; i++) { idx[k++] = v0 + (breed ? d.getUint16(idxAf, true) : d.getUint8(idxAf)); idxAf += breed ? 2 : 1; }
     const [nx, ny, nz] = normaal(pos, idx, k0, k);
-    const p = pandAf + nr * 6, jaar = d.getUint16(p, true), goot = d.getUint16(p + 2, true) / Q, soort = d.getUint16(p + 4, true);
+    const { goot, soort } = panden[nr], jaar = panden[nr].jaar + (winkels.has(nr) ? 0.5 : 0); // de halve verklapt aan de shader dat er een winkel zit
+    let weg = soort === 1; for (let i = v0; i < v && weg; i++) weg = inToren(pos[i * 3], pos[i * 3 + 2]);
+    if (weg || soort === 2) k = k0;
     for (let i = v0; i < v; i++) {
       nor[i * 4] = nx * 127; nor[i * 4 + 1] = ny * 127; nor[i * 4 + 2] = nz * 127;
       pand[i * 2] = nr; pand[i * 2 + 1] = soort; muur[i * 4 + 2] = goot; muur[i * 4 + 3] = jaar;
@@ -69,12 +82,14 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer): Stad {
   beeld.setAttribute('normal', new BufferAttribute(nor, 4, true));
   beeld.setAttribute('aMuur', new BufferAttribute(muur, 4));
   beeld.setAttribute('aPand', new BufferAttribute(pand, 2));
-  beeld.setIndex(new BufferAttribute(idx, 1));
+  beeld.setIndex(new BufferAttribute(idx.slice(0, k), 1));
   beeld.boundingSphere = new Sphere(new Vector3(), 620);
-  const bots = new BufferGeometry();
-  bots.setAttribute('position', posA);
-  bots.setIndex(new BufferAttribute(idx.slice(0, eindGebouw), 1));
-  return { beeld, bots, panden: nPand, driehoeken: eindGebouw / 3 };
+  const rijk = verrijk(extra, panden, winkels), nExtra = rijk.bots.reduce((s, a) => s + a.length / 3, 0);
+  const bp = new Float32Array((v + nExtra) * 3), bi = new Uint32Array(eindGebouw + nExtra);
+  bp.set(pos.subarray(0, v * 3)); bi.set(idx.subarray(0, eindGebouw));
+  let o = v; for (const a of rijk.bots) { bp.set(a, o * 3); for (let i = 0; i < a.length / 3; i++) bi[eindGebouw + o - v + i] = o + i; o += a.length / 3; }
+  const bots = new BufferGeometry(); bots.setAttribute('position', new BufferAttribute(bp, 3)); bots.setIndex(new BufferAttribute(bi, 1));
+  return { beeld, bots, muren: rijk.muren, detail: rijk.detail, schaduw: rijk.schaduw, groepen: rijk.groepen, panden: nPand, driehoeken: eindGebouw / 3 };
 }
 
 function normaal(pos: Float32Array, idx: Uint32Array, van: number, tot: number): [number, number, number] {

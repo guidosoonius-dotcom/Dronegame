@@ -1,4 +1,4 @@
-"""Bakes the city for the test flight: faces (stad.txt) and two maps (licht.png, grond.png)."""
+"""Bakes the city for the test flight: faces (stad.txt) and two maps (licht.png, grond.png in the work folder)."""
 import json,glob,sys,struct,zlib,base64,numpy as np,mapbox_earcut as ec
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
@@ -127,7 +127,7 @@ wp=[r for p,g in feats('waterdeel') if 'sloot' not in str(p['type']) for r in po
 br=[r for p,g in feats('overbruggingsdeel') if p['relatieve_hoogteligging']!=-1 for r in polys(g)]
 wat=np.maximum(layer(wp)-layer(br),0); gr=layer([r for p,g in feats('begroeidterreindeel') for r in polys(g)])
 rd=layer([r for p,g in feats('wegdeel') if 'rijbaan' in p['functie'] or 'fiets' in p['functie'] for r in polys(g)])
-Image.fromarray(np.dstack([wat,gr,rd]).astype(np.uint8)).quantize(64,dither=0).save(O+'/grond.png',optimize=True)
+Image.fromarray(np.dstack([wat,gr,rd]).astype(np.uint8)).quantize(64,dither=0).save(S+'/city/grond.png',optimize=True) # grond.py maakt hier de vloeiende versie van
 # quays: exact water edges, minus the parts under a bridge
 bi=layer(br); quay=[]
 for r in wp:

@@ -30,6 +30,7 @@ const kantel = new Kantel(), geluid = new Geluid(), acties = nieuweActies(tuning
 const kwaliteit = new Kwaliteit(devicePixelRatio || 1), DT = 1 / tuning.ritme.hz;
 const oog: Oog = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0, vaart: 0, schok: 0 }, vorige = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 };
 
+let stil = false; // voor schermbeelden: de lus staat stil
 let beeld: Beeld, omgeving: Omgeving, teller: Teller;
 let fase: Fase = 'menu', besturing: Besturing = 'duimen', ronde: Ronde | null = null, nul: Nulstand | null = null;
 let tijd = 0, rest = 0, faseTijd = 0, stilTijd = 0, rustPunt: readonly number[] = [0, 0, 0], klok = 0, vorigNu = 0, demoWeg = 0, uitlegAf = false, hervat = false, zonderKantel = '', meterTijd = 0, sensorOud = 0;
@@ -39,7 +40,7 @@ const draai = new Draai($('spel'), () => kantel.u, omgeklapt => { maat(); if (om
 const duimen = new Duimen({ vlak: $('spel'), stippen: [$('stipL'), $('stipR')], lokaal: e => draai.lokaal(e), actief, tweeTik: () => zetNul() });
 const toetsen = new Toetsen(actief, () => naarMenu());
 
-function maat() { beeld?.maat(draai.breed, draai.hoog, kwaliteit.px); }
+function maat() { beeld?.maat(draai.breed, draai.hoog, kwaliteit.px, kwaliteit.trap.mooi); }
 function naarFase(f: Fase) { fase = f; faseTijd = 0; $('spel').classList.toggle('vliegt', actief()); }
 
 // ---- invoer: één lijstje acties, wie het ook vult
@@ -172,7 +173,7 @@ function demo(dt: number) {
 function lus(nu: number) {
   requestAnimationFrame(lus);
   const dt = Math.min(0.1, Math.max(0, (nu - vorigNu) / 1000)); vorigNu = nu;
-  if (document.hidden) return;
+  if (document.hidden || stil) return;
   klok += dt; faseTijd += dt;
   if (fase === 'menu') demo(dt);
   else {
@@ -224,4 +225,4 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pauze
 koppelPanelen(bewaard, (b, r) => void begin(b, r));
 void laad();
 
-if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get cijfers() { return beeld.cijfers; } } });
+if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get cijfers() { return beeld.cijfers; }, get beeld() { return beeld; }, set stil(v: boolean) { stil = v; } } });
