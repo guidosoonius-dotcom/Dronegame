@@ -40,7 +40,7 @@ export const tuning = {
   camera: { rol: 30 * graden, neus: 20 * graden, hoek: 100, hoekSnel: 112, hoekRustig: 82 },
   ritme: { hz: 120, maxStappen: 14, klap: 0.85, aanloop: 1.1, stil: 0.6 },
   // Een slinger lichtjes langs route 1. Hij zwaait heen en weer, dus zonder sturen pak je er weinig.
-  lichtjes: { afstand: 12, eerste: 20, straal: 2.5, opzij: 2.8, golfOpzij: 72, fase: 0.8, omhoog: 1, golfOmhoog: 46, vrij: 2.6, lijnVrij: 2 },
+  lichtjes: { afstand: 12, eerste: 20, straal: 2.5, opzij: 2.8, golfOpzij: 72, fase: 0.8, omhoog: 1, golfOmhoog: 46, vrij: 2.6, lijnVrij: 2, klim: 2.6 },
   proef: { doel: 20, lichtjes: 8, pogingen: 3, testers: 5, nodig: 4 },
 } as const;
 

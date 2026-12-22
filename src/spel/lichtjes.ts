@@ -19,6 +19,8 @@ export function hangLichtjes(om: Omgeving): Vector3[] {
     p.y = Math.max(1.6, p.y);
     uit.push(p);
   }
+  // Een klim begint op tijd: van achter naar voren mag het hoogteverschil per lichtje niet te groot zijn.
+  for (let i = uit.length - 1; i > 0; i--) uit[i - 1].y = Math.max(uit[i - 1].y, uit[i].y - L.klim);
   // Spelers vliegen recht van lichtje naar lichtje, dus ook die lijn moet vrij van gevels lopen.
   const q = new Vector3();
   for (let ronde = 0; ronde < 12; ronde++) for (let i = 1; i < uit.length; i++) for (let s = 0.25; s < 1; s += 0.25) {
