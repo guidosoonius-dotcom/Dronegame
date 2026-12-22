@@ -11,6 +11,7 @@ import { tuning } from '../tuning';
 import { Bomen } from './bomen';
 import { kiesZichtbaar, type Blik } from './keuze';
 import { Kaartlaag } from './kaartlaag';
+import { Lint } from './lint';
 import { Nabewerking } from './nabewerking';
 import { sfeerOp, sfeerUniforms, zetSfeer, type Stijl } from './sfeer';
 import { lichtje, poort, spoor, vlok, vogel } from './shaders/deeltjes';
@@ -23,6 +24,8 @@ import { Vlakvuller } from './vlakvuller';
 
 /** Alles wat de camera nodig heeft om één beeld te tekenen. */
 export interface Oog { pos: THREE.Vector3; yaw: number; rol: number; klim: number; vaart: number; schok: number }
+/** Een vaste camera. `hoek` is de beeldhoek in de breedte; `schuif` en `hef` verschuiven het beeld naar rechts en omhoog, zonder dat muren scheef gaan staan. */
+export interface Stand { pos: THREE.Vector3; yaw: number; neus: number; hoek: number; schuif: number; hef: number }
 export interface Comfort { horizonVast: boolean; kleineHoek: boolean; geenSchok: boolean; rustigeRand: boolean }
 interface Shader { vertexShader: string; fragmentShader: string }
 
@@ -47,6 +50,8 @@ export class Beeld {
   private readonly dieren: Dieren; private wie: Wie | null = null; // wie de dieren laat schrikken; zonder drone in beeld is dat de camera
   /** Hoeveel vogels er in dit beeld opvlogen. */
   opgevlogen = 0;
+  /** De rode lijn van het menu en de uitslag. */
+  readonly lint: Lint;
   private readonly laag: Kaartlaag;
   private readonly na: Nabewerking;
   private readonly u;
@@ -58,6 +63,8 @@ export class Beeld {
   private opKaart = -9;
   /** Schuift het midden van het beeld naar rechts, om plaats te maken voor de uitslag. */
   schuif = 0;
+  /** En omhoog. */
+  private hef = 0;
   private maten = { breed: 0, hoog: 0 };
   private telling = { oproepen: 0, driehoeken: 0 };
 
@@ -111,6 +118,8 @@ export class Beeld {
     for (const [n, m] of [['position', 3], ['aLijn', 4]] as const) this.spoorVorm.setAttribute(n, new THREE.BufferAttribute(new Float32Array(nS * 4 * m), m).setUsage(THREE.DynamicDrawUsage)); this.spoorVorm.setIndex(plat);
     this.spoorBeeld = this.zet(new THREE.Mesh(this.spoorVorm, this.mat(spoor, { ...this.door, side: THREE.DoubleSide })), 6); this.spoorBeeld.visible = false;
 
+    this.lint = new Lint((s, e) => this.mat(s, e), this.u, this.door); this.zet(this.lint.beelden[0], 1); this.zet(this.lint.beelden[1], 6);
+
     this.zetSfeer('goud', 0);
     const wolk = new THREE.WebGLRenderTarget(2048, 512, { depthBuffer: false, wrapS: THREE.RepeatWrapping, generateMipmaps: false, minFilter: THREE.LinearFilter });
     const wm = vul.materiaal(wolken, { uZon: this.u.uZon }); vul.teken(wm, wolk); wm.dispose(); this.u.uWolken.value = wolk.texture as never;
@@ -136,10 +145,10 @@ export class Beeld {
   zet<T extends THREE.Object3D>(o: T, volgorde = 0) { o.frustumCulled = false; o.renderOrder = volgorde; this.wereld.add(o); return o; }
 
   /** Stijl en tijdstip. De zon zakt vloeiend; de schaduw volgt in kleine stappen. */
-  zetSfeer(stijl: Stijl, avond: number) {
+  zetSfeer(stijl: Stijl, avond: number, licht = sfeerOp(stijl, avond)) {
     const anders = stijl !== this.stijl || this.opKaart < -1;
     if (anders) for (const o of this.losse) zetStijl(o.g, stijl); this.bomen.kerst(stijl === 'pijpaarde');
-    this.stijl = stijl; this.avond = avond; zetSfeer(this.u, sfeerOp(stijl, avond), stijl);
+    this.stijl = stijl; this.avond = avond; zetSfeer(this.u, licht, stijl);
     if (anders || Math.abs(avond - this.opKaart) > 0.12) { this.laag.zetZon(this.u.uZon.value, true); this.opKaart = avond; }
     this.u.uSchaduw.value = this.laag.schaduw as never;
   }
@@ -186,9 +195,17 @@ export class Beeld {
 
   /** Filmcamera voor de herhaling: staat ergens en kijkt naar een punt. */
   film(pos: THREE.Vector3, naar: THREE.Vector3, hoek: number, rol: number, tijd: number) {
-    const cam = this.cam; cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(naar); cam.rotateZ(rol);
+    const cam = this.cam; this.hef = 0; cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(naar); cam.rotateZ(rol);
     cam.fov = klem((2 * Math.atan(Math.tan((hoek * G) / 2) / Math.max(cam.aspect, 1.15))) / G, 8, 88); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.wie = this.drones[0].visible ? this.drones[0].position : pos; this.schets(tijd, 0);
   }
+  /** Een stilstaande camera, voor het menu en de kaart van je vlucht. */
+  kijk(s: Stand, tijd: number) {
+    const cam = this.cam; this.richt(s); this.schuif = s.schuif; this.hef = s.hef; this.wie = this.drones[0].visible ? this.drones[0].position : cam.position; this.schets(tijd, 0);
+  }
+  private richt(s: Stand) { const cam = this.cam; if (cam.view?.enabled) cam.clearViewOffset(); cam.position.copy(s.pos); cam.rotation.set(s.neus, s.yaw, 0, 'YXZ'); cam.fov = (2 * Math.atan(Math.tan(s.hoek / 2) / cam.aspect)) / G; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+  /** De plek in de stad die vanuit deze camera op punt (x, y) van het scherm ligt, `diep` meter ver. x en y lopen van 0 tot 1. */
+  uitScherm(s: Stand, x: number, y: number, diep: number) { this.richt(s); return new THREE.Vector3((x - s.schuif) * 2 - 1, 1 - (y + s.hef) * 2, 0.5).unproject(this.cam).sub(s.pos).normalize().multiplyScalar(diep).add(s.pos); }
+
   /** 0 niets, 1 helemaal wit. */
   flits(v: number) { this.na.u.uFlits.value = v; }
 
@@ -201,6 +218,7 @@ export class Beeld {
   }
 
   teken(oog: Oog, tijd: number, dt: number, c: Comfort) {
+    this.hef = 0;
     const K = tuning.camera, cam = this.cam;
     const snel = klem((oog.vaart - tuning.vlucht.kruis) / (tuning.vlucht.top - tuning.vlucht.kruis), 0, 1);
     const doel = c.kleineHoek ? K.hoekRustig : K.hoek + (K.hoekSnel - K.hoek) * snel;
@@ -229,7 +247,7 @@ export class Beeld {
   /** Tekent wat de camera nu ziet. */
   schets(tijd: number, snel = 0, uit: THREE.WebGLRenderTarget | null = null) {
     this.gl.info.reset();
-    if (this.schuif) this.cam.setViewOffset(1000, 1000 / this.cam.aspect, -1000 * this.schuif, 0, 1000, 1000 / this.cam.aspect); else if (this.cam.view?.enabled) this.cam.clearViewOffset();
+    if (this.schuif || this.hef) this.cam.setViewOffset(1000, 1000 / this.cam.aspect, -1000 * this.schuif, (1000 * this.hef) / this.cam.aspect, 1000, 1000 / this.cam.aspect); else if (this.cam.view?.enabled) this.cam.clearViewOffset();
     this.u.uCam.value.copy(this.cam.position); this.u.uTijd.value = tijd;
     this.bomen.volg(this.cam.position);
     this.kies(tijd);

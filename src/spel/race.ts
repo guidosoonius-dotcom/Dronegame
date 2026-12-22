@@ -13,6 +13,8 @@ export const geschikt = (o: Opname | null): o is Opname => !!o && o.duur > 8 && 
 export class Race {
   readonly poorten: Poort[] = []; readonly tegen: Tegenstander[];
   readonly lijn: Opname; readonly lengte: number;
+  /** De poorten die je miste, voor de kaart op de uitslag. */
+  readonly misPlek: Poort[] = [];
   bij = 0; gemist = 0; straf = 0; tijd = 0;
   private readonly spoor = new Opname(); private readonly h: Houding = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 };
 
@@ -34,7 +36,7 @@ export class Race {
     if (this.bij >= this.poorten.length) return 'klaar';
     for (let i = this.bij; i < Math.min(this.poorten.length, this.bij + 3); i++) { // wie een bocht afsnijdt, mist de poorten ertussen
       const p = this.poorten[i], r = this.h.pos.copy(t.pos).sub(p.pos), langs = r.dot(vooruit(p.yaw, weg)); if (langs <= 0 || r.lengthSq() > R.mis * R.mis) continue;
-      const mis = i - this.bij + (Math.sqrt(Math.max(0, r.lengthSq() - langs * langs)) > p.straal + 0.2 ? 1 : 0); this.bij = i + 1; this.gemist += mis; this.straf += mis * R.straf;
+      const mis = i - this.bij + (Math.sqrt(Math.max(0, r.lengthSq() - langs * langs)) > p.straal + 0.2 ? 1 : 0); this.misPlek.push(...this.poorten.slice(this.bij, i), ...(mis > i - this.bij ? [p] : [])); this.bij = i + 1; this.gemist += mis; this.straf += mis * R.straf;
       return this.bij >= this.poorten.length ? 'klaar' : mis ? 'mis' : 'door';
     }
     return null;

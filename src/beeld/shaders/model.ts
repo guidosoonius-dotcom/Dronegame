@@ -34,7 +34,12 @@ void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing
   else if(m==6) b*=tx*(.82+.34*wolk(q*.5));
   else if(m==2) glans=.5; else if(m==40) glans=.8;
   else if(m==7||m==38||m==39) extra=b*uZonK*max(-dot(n,uZon),0.)*zonlicht(p,-n,.05)*.45; // doek laat licht door
-  float sn=uSneeuw*smoothstep(.3,.7,n.y); if(m==40) b*=.86+.3*wolk(p.xz*vec2(1.7,.6)); else if(m!=1&&m!=5) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*(m==41?.12:.5)),C(250.,252.,255.),m==41?sn*.45:sn); // de kerstboom blijft groen onder de sneeuw
+  float sn=uSneeuw*smoothstep(.3,.7,n.y);
+#ifdef LOS
+  sn=0.; // een toestel in de lucht blijft vrij van sneeuw, anders valt het weg tegen de witte stad
+#else
+  if(m==40) b*=.86+.3*wolk(p.xz*vec2(1.7,.6)); else if(m!=1&&m!=5) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*(m==41?.12:.5)),C(250.,252.,255.),m==41?sn*.45:sn); // de kerstboom blijft groen onder de sneeuw
+#endif
   vec3 v=volume(p+n*1.1); float z=zonlicht(p,n,bias); vec3 k=b*schijn(n,p,v,z)+extra; vec3 r=reflect(V,n);
   k+=glans*(uZonK*z*pow(max(dot(r,uZon),0.),28.)*.6+hemelBasis(r)*.3*pow(1.-max(-dot(V,n),0.),3.));
   if(m==40) k=mix(k,hemelBasis(r),.10+.55*pow(1.-max(-dot(V,n),0.),3.)); // ijs spiegelt de lucht

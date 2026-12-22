@@ -20,11 +20,14 @@ export type Gebeurtenis =
   | { soort: 'flow'; stap: number }
   | { soort: 'radio'; deel: number };
 
+/** Iets moois onderweg, voor de kaart op de uitslag. */
+export interface Moment { soort: 'kader' | 'doorgang'; naam: string; punten: number; tijd: number }
 interface Stand {
   punten: number; rakel: number; kader: number; doorgang: number; // punten per bron
   meters: number; dichtbij: number; // gevlogen meters, en meters binnen 3 m van een oppervlak
   flow: number; topFlow: number; dichtst: number; lagen: number; laag: number; klok: number;
   kaders: Record<string, number>; steeg: number; steegLengte: number; boom: number; stil: number; radio: number; geweest: number[];
+  momenten: Moment[]; dichtstOp: number;
 }
 export interface Uitslag {
   reden: Reden; punten: number; rakel: number; kader: number; doorgang: number; slot: number;
@@ -38,7 +41,7 @@ const kijk = new Vector3(), naar = new Vector3(), zij = new Vector3();
 export function kijkRichting(yaw: number, klim: number, uit: Vector3) { const h = klim * tuning.camera.neus - 0.06; return vooruit(yaw, uit).multiplyScalar(Math.cos(h)).setY(Math.sin(h)); }
 
 export class Take {
-  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, stil: 0, radio: 0, geweest: [] };
+  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, stil: 0, radio: 0, geweest: [], momenten: [], dichtstOp: 0 };
   readonly lijn = new Opname();
   tijd = 0;
   kansen: number = T.kansen;
@@ -65,7 +68,7 @@ export class Take {
     s.klok += dt * (politie ? 1 + (laag ? T.haast : 0) + (s.stil > 2 ? T.haast * 0.6 : 0) : 1);
     // rakel en flow
     const per = d < 0.6 ? 8 : d < 1.5 ? 3 : d < 3 ? 1 : 0, r = per * weg * s.flow;
-    s.meters += weg; s.rakel += r; s.punten += r; if (d < 3) s.dichtbij += weg; s.dichtst = Math.min(s.dichtst, d);
+    s.meters += weg; s.rakel += r; s.punten += r; if (d < 3) s.dichtbij += weg; if (d < s.dichtst) { s.dichtst = d; s.dichtstOp = this.tijd; }
     s.lagen |= t.pos.y < 4 ? 1 : t.pos.y < 12 ? 2 : 4;
     const ruk = Math.max(0, Math.abs(a.bocht - t.bocht) - 0.5), voor = Math.floor(s.flow);
     s.flow = klem(s.flow + ((per ? 0.28 : 0.05) * Math.min(1, vaart / 8) - ruk * 4) * dt, 1, 5); s.topFlow = Math.max(s.topFlow, s.flow);
@@ -86,7 +89,7 @@ export class Take {
   }
   /** Elke doorgang telt één keer per take: heen en weer vliegen levert niets op. Een plek is een vak van 12 bij 12 meter. */
   private nieuw(t: Toestand) { const x = Math.floor(t.pos.x / 12) + 500, z = Math.floor(t.pos.z / 12) + 500, g = this.s.geweest; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (g.includes((x + i) * 1000 + z + j)) return false; g.push(x * 1000 + z); return true; }
-  private beloon(naam: string, basis: number, uit: Gebeurtenis[]) { const p = Math.round(basis * this.s.flow); this.s.doorgang += p; this.s.punten += p; uit.push({ soort: 'doorgang', naam, punten: p }); }
+  private beloon(naam: string, basis: number, uit: Gebeurtenis[]) { const p = Math.round(basis * this.s.flow); this.s.doorgang += p; this.s.punten += p; this.s.momenten.push({ soort: 'doorgang', naam, punten: p, tijd: this.tijd }); uit.push({ soort: 'doorgang', naam, punten: p }); }
 
   private zicht(t: Toestand, l: Landmark) {
     naar.copy(l.pos).sub(t.pos); const d = naar.length(); naar.divideScalar(d); kijkRichting(t.yaw, t.klim, kijk);
@@ -97,7 +100,7 @@ export class Take {
     for (const l of LANDMARKS) {
       if (this.s.kaders[l.naam] >= 1) continue;
       const v = this.zicht(t, l) ? (this.s.kaders[l.naam] ?? 0) + dt : 0; this.s.kaders[l.naam] = v;
-      if (v >= 1) { const p = Math.round(250 * this.s.flow); this.s.kader += p; this.s.punten += p; uit.push({ soort: 'kader', landmark: l, punten: p }); }
+      if (v >= 1) { const p = Math.round(250 * this.s.flow); this.s.kader += p; this.s.punten += p; this.s.momenten.push({ soort: 'kader', naam: l.naam, punten: p, tijd: this.tijd }); uit.push({ soort: 'kader', landmark: l, punten: p }); }
       else if (v > 0 && !this.kaderNu) this.kaderNu = { landmark: l, deel: v };
     }
   }
@@ -121,6 +124,3 @@ export class Take {
     return { reden, punten: Math.round(s.punten + slot), rakel: Math.round(s.rakel), kader: s.kader, doorgang: s.doorgang, slot, meters: Math.round(s.meters), dichtst: s.dichtst, topFlow: s.topFlow, duur: this.tijd, keurmerken: k, kaartjes: LANDMARKS.filter(l => s.kaders[l.naam] >= 1).map(l => l.naam) };
   }
 }
-
-/** Hoe goed is dit shot? Van één tot vijf klappers op de uitslag. */
-export const klappers = (punten: number) => T.klappers.filter(g => punten >= g).length;

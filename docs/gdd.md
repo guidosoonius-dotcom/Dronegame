@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.5 · 22 december 2026*
+*Game design document, versie 1.6 · 22 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -353,8 +353,29 @@ Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de 
 | ![De weekmarkt naast het Stadhuis](concept/spel-markt.webp) | ![De gracht langs route 1](concept/spel-gracht.webp) |
 | ![Het Stadhuis bij zonsondergang](concept/spel-avond.webp) | ![De Markt met kerst, in pijpaarde](concept/spel-pijpaarde.webp) |
 
-Je kiest het gouden uur of pijpaarde onder Instellingen. Goudse Glazen als beloning is nog niet gebouwd; de ramen
+Je kiest het gouden uur of winter (pijpaarde) met het schuifje op het startscherm, of onder Instellingen. Goudse Glazen als beloning is nog niet gebouwd; de ramen
 van de Sint-Jan staan er wel al in.
+
+### Menu's: Eén lijn
+
+| | |
+|---|---|
+| ![Het startscherm in het gouden uur](concept/menu-goud.webp) | ![Hetzelfde startscherm in de winter](concept/menu-winter.webp) |
+
+De menu's hebben één idee: **je vlucht is een rode lijn**. Die lijn is echt, geen plaatje. Hij hangt in de stad, loopt
+door de keuzes van het menu, draait om de toren van de Sint-Jan en eindigt bij de drone. Kies je Vliegen, dan begint daar je take.
+
+- **Startscherm:** Vliegen, Race, Oefenen en Instellingen zijn punten op de lijn. Daaronder kies je je besturing en
+  schuif je tussen gouden uur en winter. De stad erachter verandert meteen mee.
+- **Instellingen:** drie bladen, Spel, Vliegen en Meer. Elke keuze is een kort stuk lijn met punten.
+- **Uitslag:** Gouda als wit kleimodel, met jouw vlucht als rode lijn en de drone die hem navliegt. Hooguit vier
+  bijschriften wijzen je beste momenten aan, bij een race de gemiste poorten. Met één knop wissel je naar de film.
+- **Letters:** Federo voor titels en knoppen, een heruitgave van de Feder-Grotesk van Jakob Erbar uit 1909, die past
+  bij het Goudse plateel uit die tijd. Hanken Grotesk voor kleine tekst en cijfers. Beide zijn vrij te gebruiken (OFL).
+- **Kleuren:** crème, donker wijnrood en het rood uit het wapen van Gouda.
+- **Staand:** een telefoon met schermvergrendeling toont het menu rechtop. Daar loopt de lijn van boven naar beneden.
+
+![De uitslag: een nagemaakte vlucht als lijn door de stad](concept/uitslag-kaart.webp)
 
 ### Besluit: begin met pijpaarde, open met het gouden uur
 
@@ -523,7 +544,7 @@ De ghosts Stagiair, Piloot en Meester vliegen jouw lijn, maar trager of sneller.
 
 ### Stap 0: gebouwd, nog niet gehaald
 
-De testronde uit stap 0 zit nog steeds in het menu, onder Testronde. De code is een schone opzet in TypeScript (`src/`), los van de proefvlucht.
+De testronde uit stap 0 zit onder Instellingen, op het blad Meer. De code is een schone opzet in TypeScript (`src/`), los van de proefvlucht.
 
 **Waarom er lichtjes bij de toets kwamen.** De hulp van Toerist houdt een drone zonder enige besturing 20 seconden in de
 lucht. De oude toets had dus niets bewezen. Langs route 1 hangt nu een slinger die heen en weer zwaait. Wie niets doet,

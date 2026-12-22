@@ -61,7 +61,7 @@ export class Nabewerking {
     for (let i = 0; i < LAGEN; i++) { const doel = L[i * 2]; o.uBron.value = bron.texture; o.uTexel.value.set(1 / bron.width, 1 / bron.height); o.uEerst.value = i ? 0 : 1; vul.teken(this.omlaag, doel); bron = doel; }
     for (let i = LAGEN - 2; i >= 0; i--) { p.uBron.value = L[i * 2].texture; p.uGrof.value = bron.texture; p.uTexel.value.set(1 / bron.width, 1 / bron.height); vul.teken(this.omhoog, L[i * 2 + 1]); bron = L[i * 2 + 1]; }
     const s = this.stralen.uniforms, m = cam.matrixWorld.elements, ty = Math.tan((cam.fov * Math.PI) / 360), tx = ty * cam.aspect;
-    s.uHoofd.value = h.texture; s.uSchaduw.value = schaduw; s.uX.value.set(m[0], m[1], m[2]).multiplyScalar(tx); s.uY.value.set(m[4], m[5], m[6]).multiplyScalar(ty); s.uZ.value.set(-m[8], -m[9], -m[10]); if (cam.view?.enabled) s.uZ.value.addScaledVector(s.uX.value, (2 * cam.view.offsetX) / cam.view.width);
+    s.uHoofd.value = h.texture; s.uSchaduw.value = schaduw; s.uX.value.set(m[0], m[1], m[2]).multiplyScalar(tx); s.uY.value.set(m[4], m[5], m[6]).multiplyScalar(ty); s.uZ.value.set(-m[8], -m[9], -m[10]); if (cam.view?.enabled) s.uZ.value.addScaledVector(s.uX.value, (2 * cam.view.offsetX) / cam.view.width).addScaledVector(s.uY.value, (-2 * cam.view.offsetY) / cam.view.height);
     vul.teken(this.stralen, S);
     const a = this.af.uniforms; a.uHoofd.value = h.texture; a.uGloedT.value = bron.texture; a.uStraalT.value = S.texture; a.uTexel.value.set(1 / S.width, 1 / S.height);
     vul.teken(this.af, uit);

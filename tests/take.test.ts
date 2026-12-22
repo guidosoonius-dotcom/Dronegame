@@ -6,7 +6,7 @@ import { nieuweToestand, stap, zetNeer, type Omgeving, type Toestand } from '../
 import { Opname } from '../src/spel/opname';
 import { geschikt, Race } from '../src/spel/race';
 import { Regie } from '../src/spel/regie';
-import { klappers, LANDMARKS, Take } from '../src/spel/take';
+import { LANDMARKS, Take } from '../src/spel/take';
 import { tuning } from '../src/tuning';
 import { gouda } from './hulp';
 
@@ -48,6 +48,11 @@ describe('take', () => {
     expect(toen - k.tijd).toBeGreaterThan(2.9); expect(toen - k.tijd).toBeLessThan(3.3); expect(k.s.punten).toBeLessThan(p); expect(k.s.flow).toBe(1); expect(k.lijn.duur).toBeLessThanOrEqual(k.tijd + 1e-6); expect(-t.pos.z).toBeCloseTo(k.tijd * 12, 0);
     expect(k.klaar(t, 'politie').keurmerken).not.toContain('Eén take'); k.terug(t); k.terug(t); expect(k.terug(t)).toBe(false);
   });
+  it('vergeet bij terugspoelen ook wat je in die drie seconden haalde', () => {
+    const { k, t } = recht(leeg, 20, { d: 1 }), voor = { soort: 'doorgang' as const, naam: 'Steeg', punten: 400, tijd: 5 }; k.s.momenten.push(voor); const { k: ref } = recht(leeg, 1); expect(ref.s.momenten).toEqual([]);
+    for (let i = 0; i < 480; i++) { t.pos.addScaledVector(t.vel, DT); k.stap(t, nieuweActies(10), DT, 99, true); } k.s.momenten.push({ ...voor, naam: 'Boomkruin', tijd: k.tijd - 0.5 }); k.terug(t);
+    expect(k.s.momenten.map(m => m.naam)).toEqual(['Steeg']); expect(k.s.dichtstOp).toBeLessThanOrEqual(k.tijd);
+  });
   it('kent de keurmerken toe', () => {
     const { k, t } = recht(leeg, 25); expect(k.klaar(t, 'politie').keurmerken).toEqual(['Eén take', 'Nette piloot']);
     k.s.lagen = 7; expect(k.klaar(t, 'politie').keurmerken).toContain('Drie hoogtes'); t.pos.set(0, 3, -0.1); expect(k.klaar(t, 'politie').keurmerken).toContain('Loop'); expect(k.klaar(t, 'crash').keurmerken).not.toContain('Eén take');
@@ -63,7 +68,7 @@ describe('take', () => {
     for (const [om, b, y] of [[leeg, boom, 6], [steeg, niets, 3]] as const) { const een = heenEnWeer(om, b, y, 1), vier = heenEnWeer(om, b, y, 4); expect(een.doorgang).toBeGreaterThan(0); expect(vier.doorgang).toBe(een.doorgang); }
   });
   it('is op route 1 echt te vliegen: punten, een landmark en geen crash', () => {
-    const { k, t, klappen } = vliegRoute(gouda), u = k.klaar(t, 'zelf'); console.log('route 1:', JSON.stringify(u), 'klappers', klappers(u.punten));
+    const { k, t, klappen } = vliegRoute(gouda), u = k.klaar(t, 'zelf'); console.log('route 1:', JSON.stringify(u));
     expect(klappen).toBe(0); expect(u.punten).toBeGreaterThan(300); expect(u.kaartjes.length).toBeGreaterThan(0); expect(u.keurmerken).toContain('Drie hoogtes');
   });
 });
@@ -81,7 +86,7 @@ describe('opname en race', () => {
   it('telt poorten, straft een gemiste, en je eigen geest komt precies op tijd aan', () => {
     const r = new Race(lijn, gouda), t = nieuweToestand(); let uit: string | null = null; for (let i = 0; i < 120 * 90 && uit !== 'klaar'; i++) { lijn.op(r.tijd, t as never); uit = r.stap(t, DT); }
     expect(uit).toBe('klaar'); expect(r.gemist).toBe(0); expect(r.eind).toBeCloseTo(lijn.duur, 0);
-    const m = new Race(lijn, gouda); for (let i = 0; i < 120 * 90 && uit; i++) { lijn.op(m.tijd, t as never); if (m.bij === 2) t.pos.y += 6; if (m.stap(t, DT) === 'klaar') break; } expect(m.gemist).toBe(1); expect(m.eind - m.tijd).toBe(tuning.race.straf);
+    const m = new Race(lijn, gouda); for (let i = 0; i < 120 * 90 && uit; i++) { lijn.op(m.tijd, t as never); if (m.bij === 2) t.pos.y += 6; if (m.stap(t, DT) === 'klaar') break; } expect(m.gemist).toBe(1); expect(r.misPlek).toEqual([]); expect(m.misPlek).toEqual([m.poorten[2]]); expect(m.eind - m.tijd).toBe(tuning.race.straf);
   });
   it('heeft vier tegenstanders in volgorde en zoekt steeds de volgende', () => {
     const r = new Race(lijn, gouda); expect(r.tegen.map(g => g.naam)).toEqual(['Stagiair', 'Je eigen take', 'Piloot', 'Meester']); expect(r.rivaal(Infinity).naam).toBe('Stagiair'); expect(r.rivaal(lijn.duur * 0.95).naam).toBe('Piloot'); expect(r.rivaal(1).naam).toBe('Meester');

@@ -6,7 +6,7 @@
 <title>Rakelings</title>
 <meta name="description" content="Vlieg een drone door de binnenstad van Gouda. Jouw telefoon is de drone.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0f1830">
+<meta name="theme-color" content="#f0cfa8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -53,60 +53,52 @@
   </div>
   <div class="scherm" id="klaar" hidden><h2 id="klaarkop"></h2><p id="klaartekst"></p><div class="knoppen"><button class="knop" id="volgende"></button><button class="knop stil" id="klaarstop">Naar het menu</button></div></div>
   <div id="uitslag" hidden>
+    <div id="kaartrand" aria-hidden="true"><svg id="kaartlijn"></svg><div id="bijschriften"></div></div>
     <div class="slip">
       <p id="uitslagtake"></p><h2 id="uitslagkop"></h2>
-      <p class="score"><b id="punten"></b> <span id="puntlabel"></span></p>
-      <div id="klappers" role="img"></div>
+      <p class="score"><b id="punten"></b><span id="puntlabel"></span></p>
       <div id="regels"></div>
       <ul id="keur"></ul>
-      <div class="knoppen"><button class="knop" id="nogeens">Nog een take</button><button class="knop stil" id="racen">Race je eigen lijn</button><button class="tekst" id="uitslagstop">Menu</button></div>
+      <div class="knoppen"><button class="knop" id="nogeens">Nog een take</button><button class="knop stil" id="racen">Race je lijn</button><button class="knop stil" id="uitslagstop">Menu</button></div>
     </div>
+    <button id="wissel" hidden></button>
   </div>
   <pre id="meter" hidden></pre>
 </div>
 
-<main id="menu">
-  <div class="blok">
-    <h1>Rakelings</h1>
-    <p id="intro">Vlieg een drone door Gouda. Jouw telefoon is de drone.</p>
-    <div id="laad"><progress id="laadbalk" max="1" value="0" aria-label="Gouda laden"></progress><p id="laadtekst">Gouda laden</p></div>
-    <div id="start" hidden>
-      <div class="knoppen"><button class="knop" id="kantelen">Vliegen met kantelen</button><button class="knop stil" id="duimen">Vliegen met duimen</button></div>
-      <p id="tip"></p>
-      <div class="rij"><button class="tekst" id="raceknop" hidden>Race je beste lijn</button><button class="tekst" id="oefenknop">Oefenvlucht</button><button class="tekst" id="proefknop">Testronde</button><button class="tekst" id="instelknop">Instellingen</button><span id="beste"></span></div>
+<main id="menu" class="laadt">
+  <div class="blad">
+    <header><h1>Rakelings</h1><p id="intro">Vlieg een drone door Gouda, in één take.</p><p id="tip"></p></header>
+    <p id="beste" hidden></p>
+    <div id="laad"><progress id="laadbalk" max="1" value="0" aria-label="Gouda laden"></progress><p id="laadtekst">Gouda laden</p>
+      <p class="bron">Gebouwen: © 3DBAG by tudelft3d and 3DGI, bewerkt. Water, bruggen en bomen: BGT via PDOK.</p></div>
+    <nav id="start" aria-label="Menu" hidden>
+      <button class="halte groot" id="vliegknop"><span>Vliegen</span><svg class="punt" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5"/><path d="M16 12.5L28 20L16 27.5Z"/></svg></button>
+      <button class="halte" id="raceknop" hidden><span>Race</span><i class="punt"></i></button>
+      <button class="halte" id="oefenknop"><span>Oefenen</span><i class="punt"></i></button>
+      <button class="halte" id="instelknop"><span>Instellingen</span><i class="punt"></i></button>
+    </nav>
+    <div id="onder" hidden>
+      <div class="pilrij" id="sturen" role="group" aria-label="Sturen met" hidden><span>Sturen met</span><button data-v="kantelen">kantelen</button><button data-v="duimen">duimen</button></div>
+      <button class="pilrij" id="moment" role="switch" aria-label="Winter"><span>Gouden uur</span><i><b></b></i><span>Winter</span></button>
     </div>
-    <p class="bron">Gebouwen: <a href="https://docs.3dbag.nl/en/copyright" target="_blank" rel="noreferrer">© 3DBAG by tudelft3d and 3DGI</a>, bewerkt. Water, bruggen en bomen: BGT via PDOK. Inspiratie: @into.thewildt.</p>
   </div>
 </main>
 
-<dialog id="instel" aria-labelledby="instelkop">
-  <h2 id="instelkop">Instellingen</h2>
-  <fieldset><legend>Moment</legend>
-    <div class="keuze twee" id="stijl" role="group" aria-label="Moment"><button data-v="goud">Gouden uur</button><button data-v="pijpaarde">Sneeuw en pijpaarde</button></div>
-    <label><input type="checkbox" id="i-politie"><span>De politie is de klok. Uit: je accu</span></label>
-    <label><input type="checkbox" id="i-slinger"><span>Lichtspoor langs de route</span></label></fieldset>
-  <fieldset><legend>Beeld</legend>
-    <div class="keuze" id="beeldkeuze" role="group" aria-label="Beeldkwaliteit"><button data-v="auto">Automatisch</button><button data-v="mooi">Mooi</button><button data-v="vlot">Vlot</button></div></fieldset>
-  <fieldset><legend>Kantelen</legend>
-    <div class="keuze" id="gevoel" role="group" aria-label="Gevoeligheid"><button data-v="rustig">Rustig</button><button data-v="normaal">Normaal</button><button data-v="scherp">Scherp</button></div>
-    <label><input type="checkbox" id="i-omgekeerd"><span>Omhoog en omlaag omkeren</span></label></fieldset>
-  <fieldset><legend>Rustig beeld</legend>
-    <label><input type="checkbox" id="i-horizonVast"><span>Horizon vastzetten</span></label>
-    <label><input type="checkbox" id="i-kleineHoek"><span>Kleinere beeldhoek</span></label>
-    <label><input type="checkbox" id="i-geenSchok"><span>Geen schokken</span></label>
-    <label><input type="checkbox" id="i-rustigeRand"><span>Donkere rand in bochten</span></label></fieldset>
-  <fieldset><legend>Verder</legend>
-    <label><input type="checkbox" id="i-geluid"><span>Geluid</span></label>
-    <label><input type="checkbox" id="i-meetpaneel"><span>Meetpaneel tijdens het vliegen</span></label></fieldset>
-  <form method="dialog"><button class="knop">Klaar</button></form>
+<dialog id="instel" class="vel" aria-labelledby="instelkop">
+  <form method="dialog" class="kop"><h2 id="instelkop">Instellingen</h2><div id="bladen" role="group" aria-label="Soort instelling"></div><button class="knop">Klaar</button></form>
+  <div id="rijen"></div>
+  <div id="over" hidden>
+    <button class="knop stil" id="proefknop">Testronde</button>
+    <p class="bron">Gebouwen: <a href="https://docs.3dbag.nl/en/copyright" target="_blank" rel="noreferrer">© 3DBAG by tudelft3d and 3DGI</a>, bewerkt. Water, bruggen en bomen: BGT via PDOK. Inspiratie: @into.thewildt.</p>
+  </div>
 </dialog>
 
-<dialog id="proef" aria-labelledby="proefkop">
-  <h2 id="proefkop">Testronde</h2>
+<dialog id="proef" class="vel" aria-labelledby="proefkop">
+  <form method="dialog" class="kop"><h2 id="proefkop">Testronde</h2><button class="knop">Terug</button></form>
   <p id="proefuitleg"></p>
   <div id="borden"></div>
   <p id="kopie" role="status"></p>
-  <form method="dialog"><button class="knop stil">Terug</button></form>
 </dialog>
 <script type="module" src="/src/main.ts"></script>
 </body>

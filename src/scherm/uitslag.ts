@@ -1,6 +1,6 @@
 // De uitslag van een take of race, naast de herhaling die doorloopt.
 import type { Race } from '../spel/race';
-import { klappers, type Uitslag } from '../spel/take';
+import type { Uitslag } from '../spel/take';
 import { tuning } from '../tuning';
 import { $, nl } from './hud';
 
@@ -18,19 +18,17 @@ const KOP = { politie: 'De zon is onder', accu: 'De accu is leeg', zelf: 'Dat st
 const ALLES = ['Eén take', 'Loop', 'Drie hoogtes', 'Nette piloot'];
 
 export function toonTake(u: Uitslag, nummer: number, record: boolean, kanRacen: boolean) {
-  $('uitslagkop').textContent = KOP[u.reden]; $('uitslagtake').textContent = `Take ${nummer}`; telOp(u.punten); $('puntlabel').textContent = record ? 'punten, je beste shot' : 'punten';
-  const n = klappers(u.punten); $('klappers').replaceChildren(...tuning.take.klappers.map((_, i) => el('i', i < n ? 'aan' : ''))); $('klappers').setAttribute('aria-label', `${n} van de 5 klappers`); $('klappers').hidden = false;
+  $('uitslagkop').textContent = KOP[u.reden]; $('uitslagtake').textContent = `Take ${nummer}, ${nl(u.meters)} m in ${nl(u.duur, 0)} s`; telOp(u.punten); $('puntlabel').textContent = record ? 'Je beste take' : '';
   $('regels').replaceChildren(
-    regel('Rakel', nl(u.rakel)), regel('Kader', nl(u.kader), u.kader > 0), regel('Doorgang', nl(u.doorgang), u.doorgang > 0), regel('Eindshot', nl(u.slot), u.slot > 0),
-    regel('Dichtst bij', u.dichtst < 20 ? `${nl(Math.round(u.dichtst * 100))} cm` : 'ver weg'), regel('Gevlogen', `${nl(u.meters)} m in ${nl(u.duur, 0)} s`));
-  $('keur').replaceChildren(...ALLES.map(k => el('li', u.keurmerken.includes(k) ? 'aan' : '', k))); $('keur').hidden = false;
-  $('racen').hidden = !kanRacen; $('racen').textContent = 'Race je eigen lijn'; $('nogeens').textContent = 'Nog een take'; $('uitslag').hidden = false;
+    regel('Rakel', nl(u.rakel)), regel('Kader', nl(u.kader), u.kader > 0), regel('Doorgang', nl(u.doorgang), u.doorgang > 0), regel('Eindshot', nl(u.slot), u.slot > 0));
+  $('keur').replaceChildren(...ALLES.map(k => { const aan = u.keurmerken.includes(k), e = el('li', aan ? 'aan' : '', k); e.append(el('span', 'stem', aan ? ': gehaald' : ': niet gehaald')); return e; })); $('keur').hidden = false; $('uitslag').classList.remove('race');
+  $('racen').hidden = !kanRacen; $('racen').textContent = 'Race je lijn'; $('nogeens').textContent = 'Nog een take'; $('uitslag').hidden = false;
 }
 
 export function toonRace(r: Race, beste: number, record: boolean) {
   const gewonnen = r.tegen.filter(g => r.eind < g.tijd); $('uitslagkop').textContent = gewonnen.length === r.tegen.length ? 'Sneller dan de Meester' : gewonnen.length ? `Sneller dan ${naam(gewonnen.at(-1)!.naam)}` : 'Net te langzaam';
-  $('uitslagtake').textContent = 'Race'; cancelAnimationFrame(teller); $('punten').textContent = nl(r.eind, 2); $('puntlabel').textContent = record ? 'seconden, je snelste' : `seconden, je snelste is ${nl(beste, 2)}`; $('klappers').hidden = true; $('keur').hidden = true;
-  $('regels').replaceChildren(...[...r.tegen.map(g => ({ naam: g.naam, tijd: g.tijd, jij: false })), { naam: 'Jij', tijd: r.eind, jij: true }].sort((a, b) => a.tijd - b.tijd).map(x => { const e = regel(x.naam, tijd(x.tijd)); if (x.jij) e.classList.add('jij'); return e; }), regel('Gemiste poorten', r.gemist ? `${r.gemist}, plus ${nl(r.gemist * tuning.race.straf)} s` : 'geen', r.gemist > 0));
+  $('uitslagtake').textContent = 'Race'; cancelAnimationFrame(teller); $('punten').textContent = nl(r.eind, 2); $('puntlabel').textContent = record ? 'Seconden, je snelste race' : `Seconden. Je snelste is ${nl(beste, 2)}`; $('keur').hidden = true; $('uitslag').classList.add('race');
+  $('regels').replaceChildren(...[...r.tegen.map(g => ({ naam: g.naam, tijd: g.tijd, jij: false })), { naam: 'Jij', tijd: r.eind, jij: true }].sort((a, b) => a.tijd - b.tijd).map(x => { const e = regel(x.naam, tijd(x.tijd)); if (x.jij) e.classList.add('jij'); return e; }), ...(r.gemist ? [regel('Gemiste poorten', `${r.gemist}, plus ${nl(r.gemist * tuning.race.straf)} s`)] : []));
   $('racen').hidden = false; $('racen').textContent = 'Nog een race'; $('nogeens').textContent = 'Nieuwe take'; $('uitslag').hidden = false;
 }
 export const naam = (n: string) => (n === 'Je eigen take' ? 'je eigen take' : `de ${n}`);

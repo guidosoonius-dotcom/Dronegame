@@ -43,6 +43,14 @@ export function sfeerOp(stijl: Stijl, avond: number): Sfeer {
   return t < 0.5 ? meng(middag, goud, t * 2) : meng(goud, schemer, t * 2 - 1);
 }
 
+/** Het licht achter het menu: hetzelfde moment als in het spel, iets ruimer belicht zodat donkere letters goed leesbaar zijn. */
+export const affiche: Record<Stijl, Sfeer> = {
+  goud: { ...sfeerOp('goud', 0.08), boven: s(196, 178, 178), midden: s(238, 194, 160), belichting: 1.16, stralen: 0.14 },
+  pijpaarde: { ...winter, boven: s(116, 142, 190), midden: s(168, 182, 214), onder: s(236, 208, 202), wolk: s(224, 218, 230), wolkSchaduw: s(146, 156, 190), belichting: 1.2 },
+};
+/** Gouda als wit kleimodel, voor de kaart op de uitslag: de winterstad zonder lampen, in zacht wit licht. */
+export const klei: Sfeer = { ...winter, zon: [1.9, 1.72, 1.62], hemel: s(208, 200, 210, 1.12), laag: s(198, 184, 186, 0.7), kaats: [1.3, 1.2, 1.16], kaars: [0, 0, 0], midden: s(226, 214, 212), onder: s(240, 228, 220), gloed: [0, 0, 0], mist: [0.0014, 1.2, 0.01], stralen: 0, belichting: 1.12, lampen: 0 };
+
 export function zonRichting(f: Sfeer, uit = new Vector3()) {
   const a = (f.richting * Math.PI) / 180, h = (f.hoogte * Math.PI) / 180;
   return uit.set(Math.sin(a) * Math.cos(h), Math.sin(h), -Math.cos(a) * Math.cos(h));
