@@ -452,7 +452,7 @@ drone ziet meer en sneller, dus we blijven eronder.
 | Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
 | Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 2,9 MB voor alles samen |
 
-De nieuwe stad gaat dus ruim over het oude budget heen: tot bijna drie keer zoveel driehoeken (pijpaarde rekent zo'n 8% langer dan zonder de kerstversiering en de drukte op straat). **Eerste meting op een echte
+De nieuwe stad gaat dus ruim over het oude budget heen: tot bijna drie keer zoveel driehoeken (met de markt, de dieren en de kerst rekent een beeld zo'n 7 tot 8% langer dan daarvoor, gemeten zonder grafische kaart). **Eerste meting op een echte
 iPhone** (22 december, iPhone 15): 60 beelden per seconde op volle scherpte, de traagste 1% op 55, met
 569.000 driehoeken en 125 tekenopdrachten. De sensor komt 60 keer per seconde door en is 11 milliseconden oud bij het
 tekenen. De iPhone 13, de ondergrens, moet nog gemeten worden. Haalt hij het niet, dan gaan eerst de losse bladeren en de
