@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.7 · 22 december 2026*
+*Game design document, versie 1.8 · 22 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -78,13 +78,13 @@ Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen li
 ### Take
 
 - Je start bij je piloot, een klein figuur met een bril op, op een vaste plek in de stad.
+- Je kiest eerst een route: Gracht en Markt, Haven of Stegen. Elke route heeft drie opdrachten.
 - Je kiest zelf je lijn naar het eindshot. Het eindshot is een landmark dat je netjes in beeld brengt.
-- **De klok is de politie.** Twee agenten zijn op weg naar jou, de piloot, niet naar de drone. Na 75
-  seconden staan ze naast je en stopt de opname met een vriendelijk "Goedenavond. Bent u de piloot?"
+- **De klok is je accu.** Boven in beeld loopt een accu in 75 seconden zichtbaar leeg, met het percentage erin. Onder
+  de 30% wordt hij oranje, onder de 12% rood. Is hij leeg, dan landt de drone en krijg je de uitslag.
 - **De zon is de wijzer.** De take begint in de late middag. Terwijl de klok loopt, zakt de zon, worden de
   schaduwen langer en gaan de lampen aan. Aan het licht zie je hoeveel tijd je nog hebt.
-- Vlieg je laag over mensen of blijf je hangen, dan lopen ze sneller door. Je hoort het aan de radio en
-  je ziet blauw licht op de gevels. Zo leert het spel spelenderwijs wat netjes vliegen is.
+- Vlieg je laag over mensen, dan mis je het keurmerk *Nette piloot*. Zo leert het spel spelenderwijs wat netjes vliegen is.
 - Mensen kun je niet raken. De drone tilt zichzelf over ze heen; dat kost tijd en flow, geen bloed.
 
 ### Crash
@@ -101,19 +101,21 @@ Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen li
   breed als je toen ruimte had. Vloog je rakelings, dan is de poort dus smal.
 - Je vliegt tegen je eigen ghost en tegen drie vaste ghosts: *Stagiair*, *Piloot* en *Meester*.
 - In de race telt alleen tijd. Een gemiste poort kost 2 seconden, een botsing 1 seconde en je vaart.
-- Geen politie in de race. Eén klok per modus houdt het helder.
+- Geen accu in de race. Eén klok per modus houdt het helder.
+- Elke route bewaart een eigen beste take en een eigen snelste race.
 
 ---
 
 ## 4. Score: hoe een vlucht een shot wordt
 
-De score beloont precies wat een reel goed maakt. Er zijn drie bronnen en één vermenigvuldiger.
+De score beloont precies wat een reel goed maakt. Er zijn vier bronnen en één vermenigvuldiger.
 
 | Onderdeel | Wat je doet | Startwaarde |
 |---|---|---|
 | **Rakel** | Vlieg dicht langs een oppervlak. Punten per *gevlogen meter*, dus stilhangen levert niets op | < 3 m: 1 punt/m · < 1,5 m: 3 punten/m · < 0,6 m: 8 punten/m |
 | **Kader** | Breng een landmark een volle seconde groot en vrij in beeld | 250 punten, één keer per landmark per take |
 | **Doorgang** | Vlieg door een opening: poort, brug, steeg, boomkruin | Steeg: 100 tot 500 punten, naar breedte. Boomkruin: 50. Elke doorgang telt één keer per take |
+| **Opdracht** | Haal een van de drie opdrachten van de route | 500 punten per opdracht |
 | **Flow** | Vloeiend sturen bouwt op, een rukkerige correctie kost een stap | × 1 tot × 5 |
 
 **Keurmerken** staan op de clapper en op je reel:
@@ -229,9 +231,25 @@ vliegt, ziet alles. Wie eroverheen vliegt, ziet daken.
 |---|---|---|
 | **Stadhuis** | Gebouwd tussen 1448 en 1450, vrij op de Markt vanwege brandgevaar | Eindshot van bijna elke route |
 | **Sint-Janskerk** | Met 123 meter de langste kerk van Nederland, 72 Goudse Glazen | Dakenparcours en toegang tot de glaswereld |
-| **Waag** | Weeghuis aan de Markt, ontworpen door Pieter Post | Kader en krappe bocht |
+| **De Waag** | Weeghuis aan de Markt uit 1668, ontworpen door Pieter Post | Icoon op Gracht en Markt |
+| **De Zalm** | Herberg sinds 1551, met de gouden zalm boven de luifel | Icoon op Gracht en Markt |
+| **Agnietenkapel** | Wat over is van het Sint-Agnietenklooster, van rond 1450 | Achter de Waag, voor wie buiten de route kijkt |
+| **Arti Legi** | Tekenschool en kantongerecht uit 1855 | Aan de Markt |
+| **Gouwekerk** | Gebouwd tussen 1902 en 1904, met een toren van 80 meter | Icoon en filmshot op Haven |
+| **De Moriaan** | Gevel uit 1617, lang een tabakswinkel | Icoon op Haven |
+| **Museum Gouda** | Het Catharina Gasthuis, voorgevel uit 1665 | Icoon op Haven |
+| **Visbanken** | Vismarkt sinds 1588 | Precies vliegen op Haven |
+| **Weeshuis, Jeruzalemkapel, Lazaruspoortje** | Uit 1643, 1497 en 1609 | De drie iconen op Stegen |
 | **Ster op de Markt** | Rode en lichte steen in het plaveisel | Richtpunt voor de duik vanaf de daken |
 | **De Roode Leeuw** | Korenmolen uit 1727 aan de rand van de binnenstad | Verre horizon, later een doorgang tussen draaiende wieken |
+
+**Zo zijn ze gemaakt.** De plek, de breedte en de hoogte van elk pand komen uit 3DBAG. De Waag, De Zalm, de Agnietenkapel en de
+Gouwekerk zijn nagebouwd met foto's ernaast. De andere zeven zijn gemaakt naar beschrijvingen, kaarten en maten, omdat er
+geen foto's van te downloaden waren. Goede eigen foto's van die gevels zouden ze een stuk preciezer maken. Enkele bomen
+die pal voor een bekende gevel stonden, zijn een paar meter opgeschoven.
+
+**Gewone gevels** kregen meer te zien: ramen, deuren en stoepen op kale muren aan straten en stegen, muurankers en geschilderde
+muurreclames met verzonnen namen.
 
 **Het Stadhuis brandt in de game wel.** Het echte gebouw staat in de steigers tot ongeveer midden 2027. De
 kaarsen van Gouda bij Kaarslicht, normaal zo'n 1.500 achter de ramen van het Stadhuis, branden er dit jaar
@@ -265,7 +283,24 @@ grote gloed en een spoor van pijlen, zodat je ze niet met de versiering verwart.
 | **3. Kaarslicht** | Sneeuwreel | Sneeuw, blauw uur, kaarsen | Lange lijn, orbit om het Stadhuis |
 | **Bonus: door het glas** | Geen reel | Glas-in-lood | Vlieg door een kerkraam en de hele stad verandert in glas |
 
-**Route 1 op straatniveau, 560 meter:**
+**Zo is het nu gebouwd:** drie routes, elk met een ronde die op één accu past.
+
+| Route | Lengte | Karakter | Iconen filmen | Precies vliegen | Filmshot |
+|---|---|---|---|---|---|
+| **Gracht en Markt** | 781 m | Rustig | Stadhuis, De Waag en De Zalm | 80 meter vlak langs gevels of water | Een rondje om de toren van de Sint-Jan |
+| **Haven** | 692 m | Pittig | Gouwekerk, De Moriaan en Museum Gouda | Onder het dak van de Visbanken door | Van het water omhoog met de Gouwekerk in beeld |
+| **Stegen** | 604 m | Lastig | Weeshuis, Jeruzalemkapel en Lazaruspoortje | De Stoofsteeg en de Kerksteeg helemaal uit | De Kerksteeg uit met het Stadhuis in beeld |
+
+Het keuzescherm toont de route als rode lijn over het witte stadsmodel, met drie stippen voor de opdrachten. Een gehaalde
+opdracht blijft gehaald. In het spel zie je de drie stippen onder je punten, en bij elk doel hangt een klein bordje. Alle
+routes zijn vanaf het begin open. Kaarslicht en het glas blijven op de plank.
+
+![Het keuzescherm met de route Gracht en Markt](concept/routes.webp)
+
+Nagebootste spelers die nooit afremmen halen de hele ronde zonder crash in 30 van de 30 keer op Gracht en Markt, 26 op Haven
+en 22 op Stegen. Bij nagebootste beginners is dat 8, 12 en 1. Of echte spelers dezelfde volgorde ervaren, moet blijken.
+
+**Gracht en Markt op straatniveau, 560 meter zonder de terugweg:**
 
 | Stuk | Hoogte | Wat er gebeurt |
 |---|---|---|
@@ -348,12 +383,13 @@ pijpenmakerijen draaiende hield. Verse sneeuw, blauw uur, en als enige kleur het
 
 ### Zo ziet het spel er nu uit
 
-Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de take bijna om: de zon staat laag en de lucht kleurt paars.
+Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de take bijna om: de zon staat laag en de lucht kleurt paars. Daaronder een steeg en vier bekende panden.
 
 | | |
 |---|---|
 | ![De weekmarkt naast het Stadhuis](concept/spel-markt.webp) | ![De gracht langs route 1](concept/spel-gracht.webp) |
 | ![Het Stadhuis bij zonsondergang](concept/spel-avond.webp) | ![De Markt met kerst, in pijpaarde](concept/spel-pijpaarde.webp) |
+| ![Laag door de straten op de route Stegen](concept/spel-stegen.webp) | ![De Waag, De Zalm, de Agnietenkapel en de Gouwekerk](concept/panden.webp) |
 
 Je kiest het gouden uur of winter (pijpaarde) met het schuifje op het startscherm, of onder Instellingen. Goudse Glazen als beloning is nog niet gebouwd; de ramen
 van de Sint-Jan staan er wel al in.
@@ -489,6 +525,9 @@ twee metingen van de oude versie. Of een iPhone dat merkt, moet de volgende test
 **Met de markt en de dieren** komen er op dezelfde plekken 7 tot 9 tekenopdrachten bij en ongeveer 12% driehoeken. De
 rekentijd steeg in die nagebootste kaart van 305 naar 311 milliseconden, vlak na elkaar gemeten.
 
+**Met de bekende panden, rijkere gevels en nieuwe mensen** komen er in de vlucht 12% driehoeken bij (464.000 naar 521.000) en
+8 tekenopdrachten (128 naar 136). De rekentijd per beeld bleef gelijk: 400 tegen 396 milliseconden. Het menu werd 13% zwaarder.
+
 Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
 beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.
 
@@ -506,10 +545,7 @@ beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen bee
 ## 12. Toegankelijkheid en toon
 
 - Volledig speelbaar met één duim: automatisch gas, alleen sturen.
-- Knoppen minstens 44 punten groot, tekstcontrast minstens 4,5 op 1, geen flitsen boven 3 keer per seconde.
-  Het zwaailicht is dus een langzame gloed.
-- Een schakelaar **"Zonder politie"** voor gebruik door de stad, het museum of op school. De klok heet dan
-  gewoon accu.
+- Knoppen minstens 44 punten groot, tekstcontrast minstens 4,5 op 1, geen flitsen boven 3 keer per seconde. De bijna lege accu gloeit alleen langzaam.
 - Geen echte winkelnamen of herkenbare mensen in de straten. Uithangborden krijgen Goudse knipogen.
 - In het laadscherm één eerlijke zin: in het echt vlieg je niet boven mensenmenigten en houd je je drone in
   zicht.
@@ -524,7 +560,7 @@ Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet
 |---|---|---|
 | **0. Vliegt het?** | De echte stad in eenvoudig pijpaarde, kantelen en duimen, op een echte iPhone | Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash **en pakken 8 lichtjes** |
 | **1. Is dit Gouda?** | Route 1 op echte 3DBAG-data in pijpaarde | Een Gouwenaar noemt drie plekken goed. 60 beelden per seconde op een iPhone 13 |
-| **2. Nog één keer** | Rakel, flow, kader, CUT!, politieklok, uitslag | Testers beginnen uit zichzelf een vijfde take |
+| **2. Nog één keer** | Rakel, flow, kader, CUT!, accu, uitslag | Testers beginnen uit zichzelf een vijfde take |
 | **3. Race** | Eigen lijn als parcours, ghosts | Een tweede poging is gemiddeld sneller dan de eerste |
 | **4. Gouden uur** | Hoofdstijl, handgemaakte gevels langs route 1, geluid | Screenshot naast de impressie: dezelfde game |
 | **5. Reel** | Opnieuw renderen, 9:16, deelmenu | Van uitslag naar deelmenu in minder dan 30 seconden |
@@ -532,15 +568,16 @@ Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet
 
 ### Waar we staan
 
-**Stap 0 tot en met 4 zijn gebouwd. Geen enkele toets is al gehaald**, want die vragen echte mensen en een echte iPhone.
+**Stap 0 tot en met 4 zijn gebouwd, en van stap 6 de drie routes. Geen enkele toets is al gehaald**, want die vragen echte mensen en een echte iPhone.
 We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voordat we het spel breed delen.
 
 | Stap | Gebouwd | Ontbreekt nog |
 |---|---|---|
-| 1. Gouda | Route 1 door de verrijkte stad | Het oordeel van een Gouwenaar |
-| 2. Take | Rakel, flow, kader, doorgang, eindshot, terugspoelen, politie of accu, vier keurmerken, kaartjes | Standen Filmer en Piloot |
-| 3. Race | Poorten op je eigen lijn, je ghost, Stagiair, Piloot en Meester, herhaling met wisselende camera's | Meer dan één bewaarde lijn |
+| 1. Gouda | De verrijkte stad met veertien herkenbare panden | Het oordeel van een Gouwenaar |
+| 2. Take | Rakel, flow, kader, doorgang, eindshot, terugspoelen, accu, vier keurmerken, kaartjes | Standen Filmer en Piloot |
+| 3. Race | Poorten op je eigen lijn, je ghost, Stagiair, Piloot en Meester, herhaling met wisselende camera's | Echte ingevlogen ghosts |
 | 4. Gouden uur | Zakkende zon, hoofdstijl en pijpaarde, geluid | Muziek, vergelijking met de impressie door anderen |
+| 6. Drie routes | Gracht en Markt, Haven en Stegen, elk met drie opdrachten | Kaarslicht, door het glas |
 
 De ghosts Stagiair, Piloot en Meester vliegen jouw lijn, maar trager of sneller. Echte ingevlogen ghosts komen later.
 
@@ -590,7 +627,8 @@ Genomen op 22 december 2026.
 |---|---|
 | **Stijl** | Bouwen in pijpaarde, gouden uur als hoofdstijl, glas als beloning voor een perfecte take |
 | **Titel** | *Rakelings* |
-| **Klok** | De politie, met een schakelaar naar een accu |
+| **Klok** | Een accu die zichtbaar leegloopt. De politieagenten uit eerdere versies zijn eruit |
+| **Routes** | Drie routes met elk drie opdrachten, allemaal direct open |
 | **De maker** | @into.thewildt krijgt een naamsvermelding. Verdere samenwerking is nog niet besproken |
 | **Ondergrens** | iPhone 13. De iPad is bijzaak: hij werkt mee, zonder harde eis |
 

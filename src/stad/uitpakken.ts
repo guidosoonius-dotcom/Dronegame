@@ -2,7 +2,7 @@
 import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
 import type { Groep, Stijl } from './aankleding';
 import type { Dieren } from './dieren';
-import { verfVan, vervalt } from './iconen';
+import { verfVan, druk, vervalt } from './iconen';
 import { kans, leesGevels, winkelpanden, type Pand } from './gevels';
 import type { Kerkvlak } from './kerk';
 import { verrijk, type Extra } from './verrijk';
@@ -51,18 +51,20 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
       pos[v * 3 + 1] = d.getInt16(puntAf + 4, true) / Q;
       pos[v * 3 + 2] = -d.getInt16(puntAf + 2, true) / Q;
     }
+    druk(nr, pos, v0, v);
     const breed = n > 255;
     for (let i = 0; i < t * 3; i++) { idx[k++] = v0 + (breed ? d.getUint16(idxAf, true) : d.getUint8(idxAf)); idxAf += breed ? 2 : 1; }
-    const [nx, ny, nz] = normaal(pos, idx, k0, k);
+    let [nx, ny, nz] = normaal(pos, idx, k0, k);
     const { goot, soort, jaar } = panden[nr];
     let weg = soort === 1; for (let i = v0; i < v && weg; i++) weg = inToren(pos[i * 3], pos[i * 3 + 2]);
     if (soort === 0) weg = vervalt(nr, isMuur, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], -pos[(v0 + i) * 3 + 2], pos[(v0 + i) * 3 + 1]]));
+    let opstand = false; if (isMuur && soort === 0 && verfVan(nr) !== undefined) { let laag = 1e3; for (let i = v0; i < v; i++) laag = Math.min(laag, pos[i * 3 + 1]); opstand = laag > goot + 0.5 && oppervlak(pos, idx, k0, k) < 5; if (opstand) { nx *= 0.8; nz *= 0.8; ny = 0.6; } } // een opstandje tussen twee dakvlakken hoort bij het dak
     if (weg || soort === 2) k = k0; const kleur = verfVan(nr) ?? soort;
     for (let i = v0; i < v; i++) {
       nor[i * 4] = nx * 127; nor[i * 4 + 1] = ny * 127; nor[i * 4 + 2] = nz * 127;
       pand[i * 2] = nr; pand[i * 2 + 1] = kleur; muur[i * 4 + 2] = goot; muur[i * 4 + 3] = jaar;
     }
-    if (isMuur) { // gevelstukken in hetzelfde vlak delen één raamindeling
+    if (isMuur && !opstand) { // gevelstukken in hetzelfde vlak delen één raamindeling
       const g = muren.bij(nr, soort === 0, nx, nz, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], pos[(v0 + i) * 3 + 1], pos[(v0 + i) * 3 + 2]]), soort === 1);
       gevels.push({ van: v0, tot: v, k0, k1: k, kerk: soort === 1, groep: g });
     }
@@ -103,6 +105,12 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
   const bots = new BufferGeometry(); bots.setAttribute('position', new BufferAttribute(bp, 3)); bots.setIndex(new BufferAttribute(bi, 1));
   const vorm = (a: Float32Array) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(a, 3)); g.setIndex(new BufferAttribute(Uint32Array.from({ length: a.length / 3 }, (_, i) => i), 1)); return g; };
   return { beeld, bots, botsStijl: { goud: vorm(rijk.botsStijl.goud), pijpaarde: vorm(rijk.botsStijl.pijpaarde) }, dieren: rijk.dieren, muren: rijk.muren, detail: rijk.detail, schaduw: rijk.schaduw, groepen: rijk.groepen, panden: nPand, driehoeken: eindGebouw / 3 };
+}
+
+/** Hoeveel vierkante meter een vlak meet. */
+function oppervlak(pos: Float32Array, idx: Uint32Array, van: number, tot: number): number {
+  let som = 0; for (let i = van; i < tot; i += 3) { const [a, b, c] = [idx[i] * 3, idx[i + 1] * 3, idx[i + 2] * 3], ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2], wx = pos[c] - pos[a], wy = pos[c + 1] - pos[a + 1], wz = pos[c + 2] - pos[a + 2]; som += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2; }
+  return som;
 }
 
 /** De buitenrand van een vlak: elke zijde die maar bij één driehoek hoort. */

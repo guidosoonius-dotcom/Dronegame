@@ -223,17 +223,18 @@ function klokStand() {
 const scherm = new Vector3();
 const bezet = [0, 1, 2, 3].map(() => ({ x: 0, y: 0 }));
 /** Bordjes bij de plekken van je opdrachten, zolang ze voor je liggen en niet te ver weg zijn. */
+const zoeker = { x: 0, y: 0, h: 0 };
 function bordStand() {
   let n = 0; if (fase === 'vliegt' && take) for (const m of borden) {
     if (n > 3 || take.kaderNu?.landmark.naam === m.naam) continue; const d = scherm.copy(m.pos).distanceTo(oog.pos); if (d > m.ver || d < 7) continue;
-    scherm.project(beeld.cam); const x = scherm.x / 2 + 0.5, y = Math.min(0.8, Math.max(0.27, 0.5 - scherm.y / 2)); if (scherm.z > 1 || Math.abs(scherm.x) > 0.94 || bezet.slice(0, n).some(q => Math.abs(q.x - x) < 0.2 && Math.abs(q.y - y) < 0.09)) continue; // geen twee bordjes over elkaar
+    scherm.project(beeld.cam); const x = scherm.x / 2 + 0.5, y = Math.min(0.8, Math.max(0.27, 0.5 - scherm.y / 2)); if (scherm.z > 1 || Math.abs(scherm.x) > 0.94 || bezet.slice(0, n).some(q => Math.abs(q.x - x) < 0.2 && Math.abs(q.y - y) < 0.09) || (zoeker.h && Math.abs(zoeker.x - x) < 0.2 && Math.abs(zoeker.y - y) < zoeker.h / 2 + 0.06)) continue; // geen twee bordjes over elkaar, en geen bordje door de zoeker
     bezet[n].x = x; bezet[n].y = y; hud.merk(n++, { tekst: m.tekst, x, y, helder: Math.min(1, (m.ver - d) / 14, (d - 7) / 5) });
   }
   for (; n < 4; n++) hud.merk(n, null);
 }
 function kaderStand() {
-  const k = fase === 'vliegt' ? take?.kaderNu : null; if (!k) return hud.kader();
-  const d = scherm.copy(k.landmark.pos).distanceTo(oog.pos); scherm.project(beeld.cam); hud.kader(Math.min(0.8, Math.max(0.2, scherm.x / 2 + 0.5)), Math.min(0.7, Math.max(0.3, 0.5 - scherm.y / 2)), Math.min(0.62, Math.max(0.2, (k.landmark.straal / d) * 0.62)), k.deel);
+  const k = fase === 'vliegt' ? take?.kaderNu : null; zoeker.h = 0; if (!k) return hud.kader();
+  const d = scherm.copy(k.landmark.pos).distanceTo(oog.pos); scherm.project(beeld.cam); zoeker.x = Math.min(0.8, Math.max(0.2, scherm.x / 2 + 0.5)); zoeker.y = Math.min(0.7, Math.max(0.3, 0.5 - scherm.y / 2)); zoeker.h = Math.min(0.62, Math.max(0.2, (k.landmark.straal / d) * 0.62)); hud.kader(zoeker.x, zoeker.y, zoeker.h, k.deel);
 }
 
 // ---- einde van een take of race, met de herhaling erachter

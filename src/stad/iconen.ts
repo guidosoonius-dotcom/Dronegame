@@ -288,6 +288,7 @@ function moriaan(k: Bouwer) {
 
 // ---------------------------------------------------------------- Museum Gouda: het Catharina Gasthuis (1665) en de gasthuiskapel (1474)
 const GASTHUIS: [Punt, Punt] = [[82.9, -168.3], [93.2, -177.8]], KAPEL: [Punt, Punt] = [[73.85, -160.1], [81.4, -167]];
+const GASTDAK = { goot: 12.3, nok: 18.4, in: 4.4, diep: 9 };
 function gasthuis(k: Bouwer, los: Bouwer) {
   const [A, B] = GASTHUIS, w = opGevel(k, A, B), m = w / 2, H = 12.3, steen: [Kleur, number] = [[146, 80, 62], MAT.baksteen], Z: Kleur = [206, 194, 168], vak = w / 5, X = [0.5, 1.5, 2.5, 3.5, 4.5].map(f => f * vak), D = 9;
   const laag: Gat[] = X.filter((_, i) => i !== 2).map(x => ({ x, b: 1.35, onder: 1.7, top: 5 })), hoog: Gat[] = X.map(x => ({ x, b: 1.35, onder: 6.7, top: 9.7 })), poort: Gat = { x: m, b: 1.7, onder: 0.4, top: 4.1, boog: 0.85, rond: true, kruis: false };
@@ -305,7 +306,7 @@ function gasthuis(k: Bouwer, los: Bouwer) {
   k.verf([222, 212, 188], MAT.steen); for (const s of [-1, 1]) for (let i = 0; i < 8; i++) { const u = i / 7, x = m + s * (0.95 + 1.75 * u), y = H + 1.25 - 0.85 * u - 0.28 * Math.sin(u * Math.PI); k.ring(x, 0.14, 0.12 - 0.05 * u, 0.03, y - 0.09, y + 0.1, 5); }
   k.verf(LEI, MAT.lei).vlak([x0 - 0.3, H + 0.05, 0.4], [m, t + 0.3, 0.4], [m, t + 0.3, -3], [x0 - 0.3, H + 0.05, -0.2]).vlak([m, t + 0.3, 0.4], [x1 + 0.3, H + 0.05, 0.4], [x1 + 0.3, H + 0.05, -0.2], [m, t + 0.3, -3]);
   // het hoge schilddak met twee schoorstenen
-  const u = 0.4, y1 = 18.4, i0 = 4.4, a0: P = [-u, H, u], b0: P = [w + u, H, u], c0: P = [w + u, H, -D - u], d0: P = [-u, H, -D - u], a1: P = [i0, y1, -D / 2], b1: P = [w - i0, y1, -D / 2]; k.vlak(a0, b0, b1, a1).drie(b0, c0, b1).vlak(c0, d0, a1, b1).drie(d0, a0, a1); k.verf(...steen).vlak([w, 0, 0], [w, 0, -D], [w, H, -D], [w, H, 0]).vlak([0, 0, -D], [0, 0, 0], [0, H, 0], [0, H, -D]).vlak([w, 8, -D], [0, 8, -D], [0, H, -D], [w, H, -D]);
+  const u = 0.4, { nok: y1, in: i0 } = GASTDAK, a0: P = [-u, H, u], b0: P = [w + u, H, u], c0: P = [w + u, H, -D - 1.6], d0: P = [-u, H, -D - 1.6], a1: P = [i0, y1, -D / 2], b1: P = [w - i0, y1, -D / 2]; k.vlak(a0, b0, b1, a1).drie(b0, c0, b1).vlak(c0, d0, a1, b1).drie(d0, a0, a1); k.verf(...steen).vlak([w, 0, 0], [w, 0, -D], [w, H, -D], [w, H, 0]).vlak([0, 0, -D], [0, 0, 0], [0, H, 0], [0, H, -D]).vlak([w, 8, -D], [0, 8, -D], [0, H, -D], [w, H, -D]);
   for (const x of [i0 - 0.4, w - i0 + 0.4]) k.verf(...steen).blok(x - 0.6, 16.4, -D / 2 - 0.42, x + 0.6, 19.5, -D / 2 + 0.42, 'o').verf(Z, MAT.steen).blok(x - 0.72, 19.5, -D / 2 - 0.54, x + 0.72, 19.68, -D / 2 + 0.54);
   k.verf(IJZER, MAT.glans).staaf([X[1] - vak / 2 + 0.1, 5.4, 0.2], [X[1] - vak / 2 - 0.1, 8.6, 1.7], 0.035, 5); opGevel(los, A, B); vlag(los, X[1] - vak / 2 - 0.1, 8.55, 1.66, STAD, 1.6, 1.1);
 }
@@ -431,6 +432,11 @@ export function vervalt(nr: number, isMuur: boolean, p: P[]): boolean {
   if (isMuur && i.weg?.some(rij => rij.some((a, j) => { const b = rij[j + 1]; if (!b) return false; const l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l; return p.every(([x, y]) => { const u = (x - a[0]) * tx + (y - a[1]) * ty, d = (x - a[0]) * ty - (y - a[1]) * tx; return Math.abs(d) < 0.75 && u > -1.1 && u < l + 1.1; }); }))) return true;
   if (i.strook) { const { a, b, z, rand } = i.strook, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l; if (p.every(([x, y]) => { const u = (x - a[0]) * tx + (y - a[1]) * ty, d = (x - a[0]) * ty - (y - a[1]) * tx; return d > z && u > -rand && u < l + rand; })) return true; }
   return !!i.rond && p.every(([x, y, h]) => h > i.rond!.y && Math.hypot(x - i.rond!.p[0], y - i.rond!.p[1]) < i.rond!.r);
+}
+/** Het oude dak van het gasthuis loopt achter de gevel door. Wat boven het nieuwe schilddak uitsteekt, zakt eronder. */
+export function druk(nr: number, pos: Float32Array, van: number, tot: number) {
+  if (nr !== 653) return; const [a, b] = GASTHUIS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, { goot, nok, in: i0, diep } = GASTDAK;
+  for (let i = van; i < tot; i++) { const x = pos[i * 3] - a[0], y = -pos[i * 3 + 2] - a[1], u = x * tx + y * ty, z = x * ty - y * tx; if (u < -1 || u > l + 1 || z > 0.5 || z < -diep - 1.4) continue; const f = Math.min(1, (0.4 - z) / (diep / 2 + 0.4), (z + diep + 1.6) / (diep / 2 + 1.6), (u + 0.4) / (i0 + 0.4), (l + 0.4 - u) / (i0 + 0.4)); pos[i * 3 + 1] = Math.min(pos[i * 3 + 1], goot - 0.4 + (nok - goot) * Math.max(0, f)); }
 }
 export const verfVan = (nr: number) => OP_NR.get(nr)?.verf;
 
