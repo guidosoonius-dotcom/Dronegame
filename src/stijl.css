@@ -141,6 +141,10 @@ dialog::backdrop{background:none}
 #cut b{position:relative;font:400 min(28cqh,140px)/.9 var(--kop);transform:rotate(-7deg)}
 #cut span{position:relative;font-weight:700;font-size:18px;transform:rotate(-7deg);margin-top:8px}
 #meter{position:absolute;left:50%;bottom:calc(8px + var(--vo));transform:translateX(-50%);font:600 10px/1.45 ui-monospace,Menlo,monospace;background:rgba(var(--donker),.74);padding:5px 9px;border-radius:6px;pointer-events:none}
+#straat{position:absolute;left:50%;bottom:calc(20px + var(--vo));transform:translateX(-50%);display:flex;align-items:center;gap:10px;font:400 clamp(22px,2.7cqw,32px)/1.2 var(--kop);color:#fffaf0;white-space:nowrap;text-shadow:0 0 18px rgba(var(--donker),.9),0 0 7px rgba(var(--donker),.75),0 1px 2px rgba(var(--donker),.7);pointer-events:none;opacity:0;transition:opacity .35s}
+#straat.aan{opacity:.94;transition-duration:.5s}
+#straat::before,#straat::after{content:"";width:26px;height:2px;border-radius:1px;background:currentColor;opacity:.75;box-shadow:0 0 8px rgba(var(--donker),.9)}
+#spel:has(#meter:not([hidden])) #straat{bottom:calc(88px + var(--vo))}
 #kader{position:absolute;width:var(--m);aspect-ratio:1.25;transform:translate(-50%,-50%);pointer-events:none}
 #kader i{position:absolute;width:26px;height:26px;border:3px solid #fff;border-right:0;border-bottom:0;filter:drop-shadow(0 1px 4px rgba(var(--donker),.7))}
 #kader i:nth-child(1){left:0;top:0}#kader i:nth-child(2){right:0;top:0;transform:rotate(90deg)}#kader i:nth-child(3){right:0;bottom:0;transform:rotate(180deg)}#kader i:nth-child(4){left:0;bottom:0;transform:rotate(270deg)}

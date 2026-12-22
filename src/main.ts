@@ -31,13 +31,14 @@ import { LANDMARKS, Take, type Gebeurtenis, type Reden } from './spel/take';
 import { naam, toonRace, toonTake } from './scherm/uitslag';
 import type { Groep } from './stad/aankleding';
 import { laadStad } from './stad/laden';
+import { Straatnaam } from './stad/straten';
 import { tuning } from './tuning';
 
 type Fase = 'menu' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'agenten' | 'uitslag' | 'pauze' | 'klaar';
 type Soort = 'take' | 'race' | 'oefen' | 'proef';
 
 const bewaard = lees(), rustig = matchMedia('(prefers-reduced-motion: reduce)').matches, grof = navigator.maxTouchPoints > 0;
-const kantel = new Kantel(), geluid = new Geluid(), acties = nieuweActies(tuning.duim.vlot), t = nieuweToestand(), tijden = new Beeldtijden();
+const kantel = new Kantel(), geluid = new Geluid(), acties = nieuweActies(tuning.duim.vlot), t = nieuweToestand(), tijden = new Beeldtijden(), straten = new Straatnaam();
 const kwaliteit = new Kwaliteit(devicePixelRatio || 1), DT = 1 / tuning.ritme.hz;
 const oog: Oog = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0, vaart: 0, schok: 0 }, vorige = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 };
 
@@ -111,7 +112,7 @@ function startPoging() {
   } else { race = null; beeld.zetPoorten(null); }
   for (const i of [0, 1, 2]) beeld.zetDrone(i, null); beeld.zetAgenten(null); beeld.zwaai(0);
   beeld.zetSfeer(bewaard.stijl, avondNu()); beeld.zetLichtjes(teller.aan, metLichtjes());
-  gids = !metLichtjes() && !(race && bewaard.slinger) ? null : race ? vluchtLijn(laatste!) : ronde1; gids?.opnieuw(); topRonden = kwijt = 0; wijst = false; beeld.zetSpoor(gids);
+  gids = !metLichtjes() && !(race && bewaard.slinger) ? null : race ? vluchtLijn(laatste!) : ronde1; straten.opnieuw(); gids?.opnieuw(); topRonden = kwijt = 0; wijst = false; beeld.zetSpoor(gids);
   duimen.laatLos(); hud.leeg(); $('klaar').hidden = $('pauze').hidden = $('uitslag').hidden = $('slot').hidden = true; hud.toon(besturing, !uitlegAf); hud.flow(take ? 1 : null); klokStand();
   bewaarVorige(); naarFase('aanloop'); stilTijd = 0;
 }
@@ -321,6 +322,7 @@ function lus(nu: number) {
   }
   geluid.volg(fase === 'vliegt' || fase === 'aanloop', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2));
   if (kantel.u) sensorOud += (performance.now() - kantel.tijdstip - sensorOud) * 0.05;
+  if (fase === 'vliegt') { const s = straten.stap(t.pos, t.vel, omgeving, dt); if (s) hud.straat(s); } else hud.straat(null);
   wijsWeg(dt); if (!getekend) beeld.teken(oog, klok, dt, bewaard.comfort); if (beeld.opgevlogen > 1 && fase === 'vliegt') geluid.wieken();
   kaderStand();
   if (klok > 1 && kwaliteit.meet(dt)) maat();

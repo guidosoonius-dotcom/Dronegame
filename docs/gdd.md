@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.6 · 22 december 2026*
+*Game design document, versie 1.7 · 22 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -284,6 +284,8 @@ meter, die in één take past. Bij de piloot gaan de lichtjes weer aan.
 - **Lichtspoor:** een dunne draad met lichtende pijlen, zestig meter vooruit, net onder de lijn waar je vliegt. De pijlen hellen mee in de bocht en gaan door elk lichtje.
 - **Volgende plek:** rechtsboven staat waar je heen vliegt en hoe ver het nog is, bijvoorbeeld "Bostelbrug 120 m".
 - **Pijl aan de rand:** alleen als je de route kwijt bent of de verkeerde kant op kijkt.
+- **Straatnaam:** vlieg je een straat in, dan komt onderin de naam op, bijvoorbeeld "Lange Tiendeweg". Na ruim drie seconden
+  vervaagt hij weer. Een zijstraat die je alleen kruist telt niet mee, en boven de twintig meter blijft het stil.
 - Bij een race loopt het spoor langs je eigen lijn. Uitzetten kan bij Instellingen, voor wie zijn eigen shot zoekt.
 
 De route zonder terugweg duurt op kruissnelheid 47 seconden, vol gas 28. De volgorde van ruimtes past precies op de herfstreel en op de
@@ -602,6 +604,8 @@ ja, dan kan die zelf een ghost invliegen. Tot dan heet de snelste ghost *Meester
 - 3DBAG, licentie en verplichte vermelding "© 3DBAG by tudelft3d and 3DGI": <https://docs.3dbag.nl/en/copyright>
 - Water, bruggen, bomen en bestrating: BGT via PDOK, CC0 1.0: <https://api.pdok.nl/lv/bgt/ogc/v1>. Straatnamen langs
   de route gecontroleerd met de PDOK Locatieserver.
+- Straatnamen in beeld: Nationaal Wegenbestand (NWB) via PDOK, CC0 1.0, in de schrijfwijze van de BAG:
+  <https://service.pdok.nl/rws/nationaal-wegenbestand-wegen/wfs/v1_0>
 - Sint-Janskerk, 123 meter: <https://www.canonvannederland.nl/nl/page/439570/de-goudse-glazen>, 72 ramen:
   <https://sintjan.com/english>
 - Stadhuis, bouwjaren en verbouwing: <https://www.goudsepost.nl/nieuws/nieuws/433950/stadhuis-nog-een-keer-open-voor-publiek-gratis-rondleidingen->,

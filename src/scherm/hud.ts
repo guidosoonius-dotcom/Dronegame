@@ -7,7 +7,7 @@ export const lampjes = (n: number) => `${n} ${n === 1 ? 'lichtje' : 'lichtjes'}`
 /** Schrijft alleen naar het scherm als er iets verandert; dat scheelt werk in elk beeld. */
 function tekst(el: HTMLElement, t: string) { if (el.textContent !== t) el.textContent = t; }
 
-let meldKlok = 0, kaartKlok = 0;
+let meldKlok = 0, kaartKlok = 0, straatKlok = 0;
 export const hud = {
   toon(besturing: Besturing | null, uitleg = false) {
     const aan = besturing !== null, kantelt = besturing === 'kantelen', grof = navigator.maxTouchPoints > 0;
@@ -35,7 +35,12 @@ export const hud = {
     const e = $('wijzer'); e.hidden = !w; if (!w) return;
     e.style.left = `${50 + 31 * Math.cos(w.hoek)}%`; e.style.top = `${50 - 30 * Math.sin(w.hoek)}%`; (e.firstElementChild as HTMLElement).style.transform = `rotate(${((-w.hoek * 180) / Math.PI).toFixed(1)}deg)`; tekst($('wijzertekst'), w.ver > 15 ? `Route, ${nl(Math.round(w.ver / 5) * 5)} m` : 'Route');
   },
-  leeg() { this.doel(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = $('gesprek').hidden = true; },
+  /** De naam van de straat waar je in vliegt: komt rustig op, blijft even staan en vervaagt weer. */
+  straat(naam: string | null) {
+    const s = $('straat'), aan = s.classList.contains('aan'); if (!naam) { if (aan || straatKlok) { clearTimeout(straatKlok); straatKlok = 0; s.classList.remove('aan'); } return; }
+    clearTimeout(straatKlok); s.classList.remove('aan'); straatKlok = window.setTimeout(() => { tekst(s, naam); s.classList.add('aan'); straatKlok = window.setTimeout(() => this.straat(null), 3400); }, aan ? 350 : 0);
+  },
+  leeg() { this.straat(null); this.doel(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = $('gesprek').hidden = true; },
   meld(t: string, sec = 2.2) { const m = $('melding'); tekst(m, t); m.hidden = !t; clearTimeout(meldKlok); if (t) meldKlok = window.setTimeout(() => { m.hidden = true; }, sec * 1000); },
   aanloop(t: string | null, helling = 0, vol = 0) {
     $('aanloop').hidden = t === null; if (t === null) return;

@@ -31,7 +31,7 @@ Alle speelwaarden staan in [`src/tuning.ts`](src/tuning.ts). Kantelen werkt alle
 
 Bekijk de presentatie lokaal met `cd docs && python3 -m http.server` en open <http://localhost:8000>.
 
-Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0).
+Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0).
 
 De stadsbestanden in `src/stad/data/` maak je opnieuw met `bash tools/stad/maak.sh WERKMAP src/stad/data`. De proefvlucht in
 `docs/` heeft een eigen kopie.
