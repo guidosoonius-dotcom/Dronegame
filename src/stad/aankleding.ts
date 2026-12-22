@@ -1,6 +1,7 @@
 // Wat Gouda bewoond maakt: lantaarns, fietsen, sloepen, terrassen en mensen. Elk soort is één tekenopdracht.
 import { BufferGeometry } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
+import { omDeBoom } from './kerst';
 import { inMarkt, KLANTEN, opMarkt } from './markt';
 import { mens, POSE, VORMEN, type Vorm } from './mensen';
 
@@ -51,7 +52,7 @@ export function bouwAankleding(plekken: Plek[]): Groep[] {
   let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, van = (s: number) => plekken.filter(p => p.soort === s);
   // hoek is wiskundig (oost = 0); een vorm die langs x ligt, draait daar gewoon in mee
   const groep = (vorm: BufferGeometry, lijst: { x: number; y: number; z?: number; hoek: number; tint?: Kleur; maat?: number }[]): Groep => ({ vorm, plek: Float32Array.from(lijst.flatMap(p => [p.x, p.z ?? 0, -p.y, p.hoek])), tint: Float32Array.from(lijst.flatMap(p => [...(p.tint ?? VERF).map(v => v / 255), p.maat ?? 1])) });
-  const klanten = new Map<Plek, number>(), raakt = (p: Plek) => { for (let d = 0; d <= Math.max(p.extra, 0); d += 0.5) if (inMarkt(p.x + Math.cos(p.hoek) * d, p.y + Math.sin(p.hoek) * d, 0.6)) return true; return false; };
+  van(0).forEach(omDeBoom); const klanten = new Map<Plek, number>(), raakt = (p: Plek) => { for (let d = 0; d <= Math.max(p.extra, 0); d += 0.5) if (inMarkt(p.x + Math.cos(p.hoek) * d, p.y + Math.sin(p.hoek) * d, 0.6)) return true; return false; };
   for (const p of van(0)) if (raakt(p) && klanten.size < KLANTEN.length) { klanten.set(p, klanten.size); p.extra = 0; } // wie over de markt liep, blijft daar nu staan kijken
   const lijn: (Plek & { v: Vorm; tint: Kleur; maat: number; klant?: number })[] = van(0).map(p => { const v: Vorm = rnd() < 0.12 ? 'kind' : VORMEN[Math.floor(rnd() * 4)], jassen = v === 'kind' ? REGENJAS : JASSEN; return { ...p, v, klant: klanten.get(p), hoek: p.hoek + Math.PI / 2, tint: jassen[Math.floor(rnd() * jassen.length)], maat: (v === 'kind' ? 0.62 + 0.14 * rnd() : v === 'rok' || v === 'jas' ? 0.92 + 0.1 * rnd() : 0.97 + 0.12 * rnd()) + (p.extra < 3 ? POSE.staat : POSE.loopt) }; });
   for (const p of van(4)) for (const s of [-1, 1]) for (const t of [-1, 1]) { if (rnd() > 0.52) continue; // gasten op het terras

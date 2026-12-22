@@ -58,9 +58,22 @@ const klok = (k: Bouwer, y: number, z: number, r: number, plaat: Kleur) => {
   k.staaf([0, y, z + 0.07], [r * 0.32, y - r * 0.42, z + 0.07], r * 0.04).staaf([0, y, z + 0.07], [-r * 0.74, y, z + 0.07], r * 0.028); // kwart voor vijf: dan staat de zon eind oktober zo laag in het zuidwesten
 };
 
+/** Midden van de voorgevel van het Stadhuis, op de kaart. */
+export const STADHUIS = { x: 38.6, y: -0.6 };
+/** Lampjes voor de kerst langs de dakrand, de trapgevels en de toren: x, hoogte, z en maat, ten opzichte van STADHUIS. */
+export function stadhuisRanden(): [number, number, number, number][] {
+  const l = Math.hypot(13, 40), a = [13 / l, 40 / l], uit: [number, number, number, number][] = [], zet = (x: number, y: number, z: number, r = 0.055) => uit.push([x * a[1] - z * a[0], y, x * a[0] + z * a[1], r]); // zelfde draai als in bouwStadhuis
+  const W = 5.2, L = 41, E = 11, R = 18.5, n = 6, X = (i: number) => W - ((W - 1.7) * i) / n, Y = (i: number) => E + 1.1 + ((R + 0.7 - E - 1.1) * i) / (n - 1);
+  for (const s of [-1, 1]) for (let i = 0, z = -1.1; z > -L + 1; z -= 0.46, i++) for (let j = 0; j <= [2, 0, 1, 0, 3, 1][i % 6]; j++) zet(s * (W + 0.4), E - 0.42 - j * 0.2, z, 0.045); // ijspegels onder de goot
+  for (const z of [0.14, -L - 0.14]) for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const y0 = i ? Y(i - 1) : E + 0.3, y1 = Y(i); for (let y = y0 + 0.1; y < y1; y += 0.42) zet(s * X(i), y, z); for (let x = X(i) - 0.35; x > (i < n - 1 ? X(i + 1) : 0); x -= 0.42) zet(s * x, y1 + 0.22, z); }
+  for (const s of [-1, 1]) for (const t of [0, -3.44]) for (let y = 11; y < 21.2; y += 0.55) zet(s * 1.96, y, 1.15 + 0.22 + t - (t ? 0.44 : 0)); // hoeken van de toren
+  for (let k = 0; k < 5; k++) for (let i = 0; i < 12 - 2 * k; i++) { const b = (i / (12 - 2 * k)) * Math.PI * 2, r = [1.5, 0.98, 0.72, 0.5, 0.3][k]; zet(Math.cos(b) * r, [25.7, 27.4, 28.8, 30.3, 31.9][k], -0.57 + Math.sin(b) * r); }
+  return uit;
+}
+
 export function bouwStadhuis(k: Bouwer, doek: Bouwer) {
   // plaatselijk: x naar rechts als je voor het bordes staat, z naar je toe, de voorgevel op z = 0
-  const o = [38.6, -0.6], l = Math.hypot(13, 40), ax = [13 / l, 40 / l], sx = [ax[1], -ax[0]], M = new Matrix4().set(sx[0], 0, -ax[0], o[0], 0, 1, 0, 0, -sx[1], 0, ax[1], -o[1], 0, 0, 0, 1);
+  const o = [STADHUIS.x, STADHUIS.y], l = Math.hypot(13, 40), ax = [13 / l, 40 / l], sx = [ax[1], -ax[0]], M = new Matrix4().set(sx[0], 0, -ax[0], o[0], 0, 1, 0, 0, -sx[1], 0, ax[1], -o[1], 0, 0, 0, 1);
   const W = 5.2, L = 41, E = 11, R = 18.5, S: [Kleur, number] = [ZAND, MAT.steen], hier = (b: Bouwer, x: number, y: number, z: number, draai: number) => b.matrix(M.clone().multiply(new Matrix4().makeRotationY(draai).setPosition(x, y, z)));
   const kop = (z: number, draai: number, voor: boolean) => { // trapgevel met pinakels, voor en achter
     hier(k, 0, 0, z, draai); const n = 6, X = (i: number) => W - ((W - 1.7) * i) / n, Y = (i: number) => E + 1.1 + ((R + 0.7 - E - 1.1) * i) / (n - 1);

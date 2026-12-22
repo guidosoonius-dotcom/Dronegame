@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.4 · 22 december 2026*
+*Game design document, versie 1.5 · 22 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -242,15 +242,19 @@ stad en voor de pers.
 
 | Plek | Gouden uur | Pijpaarde |
 |---|---|---|
-| **Markt** | Weekmarkt met tien kramen, rijen Goudse kaas, bloemenkar, notenkar, draaiorgel en ballonnen | IJsbaan met schaatsers en lichtsnoeren, vijf kersthuisjes, kerstboom van zestien meter voor het Stadhuis |
-| **Gracht** | Eenden, roeiboten, waterlelies, reddingsboeien | Hetzelfde, met sneeuw |
-| **Straten** | Banken, stoepborden, fietsen met mand, katten, honden aan de lijn | Hetzelfde, met sneeuw |
-| **Steeg en winkelstraat** | Waslijnen, en vlaggetjes waar je onderdoor vliegt | Hetzelfde |
+| **Markt** | Weekmarkt met tien kramen, rijen Goudse kaas, bloemenkar, notenkar, draaiorgel en ballonnen | IJsbaan met schaatsers en lichtsnoeren, vijf kersthuisjes, vuurkorven en verse kerstbomen te koop. Voor het Stadhuis een kerstboom van zestien meter met cadeaus, een arrenslee en rendieren van licht |
+| **Gracht** | Eenden, roeiboten, waterlelies, reddingsboeien | Dennenslingers op de brugleuningen, lichtsnoeren met sterren van gevel tot gevel, boompjes op de sloepen |
+| **Straten** | Banken, stoepborden, fietsen met mand, katten, honden aan de lijn | Kransen op deuren en lantaarns, boompjes bij de winkels, lampjes in de bomen en onder de dakrand |
+| **Steeg en winkelstraat** | Waslijnen, en vlaggetjes waar je onderdoor vliegt | Waslijnen, en zeven lichtsnoeren met een ster |
 | **Lucht** | Twee luchtballonnen in de verte, meeuwen op nokken en lantaarns | Alleen meeuwen |
 
 **De stad reageert op je.** Kom je laag over, dan vliegen de duiven op, maken een rondje en landen weer. Eenden schieten
 opzij. In de herhaling gebeurt dat opnieuw, omdat het volgt uit waar de drone is. Botsen met dieren kan niet. Met de
-kramen, de huisjes en de kerstboom wel. Was en vlaggetjes geven mee.
+kramen, de huisjes en de kerstboom wel. Was, vlaggetjes en lichtsnoeren geven mee.
+
+**Kaarsen achter de ramen.** In pijpaarde staat bij veel huizen een kaarsenboog op de vensterbank, een knipoog naar Gouda bij
+Kaarslicht. Hoe later op de avond, hoe feller alle lampjes branden. De lichtjes die je moet pakken hebben als enige een
+grote gloed en een spoor van pijlen, zodat je ze niet met de versiering verwart.
 
 ### Routes
 
@@ -337,6 +341,8 @@ pijpenmakerijen draaiende hield. Verse sneeuw, blauw uur, en als enige kleur het
 
 - **Sterk:** rustig, warm en het lichtst te renderen. Obstakels lees je meteen.
 - **Prijs:** seizoensgebonden, en minder direct verbonden met de zomerse steegjes.
+- **Aangepast tijdens het bouwen:** helemaal wit maakte de huizen te gelijk. Nu ligt er een waas van klei en rijp over de
+  gevels en zie je baksteen, pleister en deuren eronder terug. Kerstgroen, rood en kaarslicht mogen volle kleur hebben.
 
 ### Zo ziet het spel er nu uit
 
@@ -423,9 +429,10 @@ texturen. `tools/stad/platen.py` maakt het vel opnieuw.
 **Mensen.** Vijf figuren (jas, jack, rok, pet, kind) met eigen kleuren per persoon. Ze lopen, staan of zitten op het terras. De
 stap volgt de afgelegde weg, zodat voeten niet over de straat glijden.
 
-**Kramen, dieren en straatspullen.** Vierentwintig modellen komen van Polyfork. `tools/stad/modellen.mjs` haalt ze op,
-maakt ze lichter en zet ze samen in één bestand van zo'n 70 kB. Kaas, ballonnen, ijs, lichtsnoeren, vlaggetjes en vogels in de
-vlucht zijn zelf gebouwd. `tools/stad/dingen.py` zoekt op de echte kaart plekken die vrij zijn van muren, looproutes en
+**Kramen, dieren en straatspullen.** Zevenendertig modellen komen van Polyfork, waarvan zeventien voor de winter. `tools/stad/modellen.mjs` haalt ze op,
+maakt ze lichter en zet ze samen in één bestand van 100 kB. Kaas, ballonnen, ijs, lichtsnoeren, vlaggetjes, sterren en vogels in de
+vlucht zijn zelf gebouwd. Kaarsen, deurkransen en lampjes onder de dakrand tekent de gevelshader, en de lampjes in de
+bomen zitten in de boom zelf; dat kost geen extra tekenopdrachten. `tools/stad/dingen.py` zoekt op de echte kaart plekken die vrij zijn van muren, looproutes en
 terrassen, en loopt van elke vogel de hele vliegbaan na.
 
 De labels *muur* en *dak* plus het bouwjaar per pand zijn alles wat de shader nodig heeft om een stijl toe te
@@ -439,13 +446,13 @@ drone ziet meer en sneller, dus we blijven eronder.
 | | Budget uit het ontwerp | Nu gemeten |
 |---|---|---|
 | Beeldsnelheid | 60 per seconde, resolutie past zich aan | 60 op een iPhone 15, gemeten vóór de nieuwe texturen en de markt. Bij Beeld: Automatisch gaan eerst de scherpte en dan de effecten omlaag |
-| Tekenopdrachten | ≤ 150 | 120 tot 186 |
-| Driehoeken | ≤ 250.000 | 385.000 tot 701.000 |
+| Tekenopdrachten | ≤ 150 | 120 tot 192 |
+| Driehoeken | ≤ 250.000 | 385.000 tot 736.000, het meest in pijpaarde |
 | Schaduw | Eén kaart rond de speler; de rest is ingebakken | Eén hoogtekaart van de stad die met de zon meeloopt |
 | Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
-| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 2,8 MB voor alles samen |
+| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 2,9 MB voor alles samen |
 
-De nieuwe stad gaat dus ruim over het oude budget heen: tot bijna drie keer zoveel driehoeken. **Eerste meting op een echte
+De nieuwe stad gaat dus ruim over het oude budget heen: tot bijna drie keer zoveel driehoeken (pijpaarde rekent zo'n 8% langer dan zonder de kerstversiering en de drukte op straat). **Eerste meting op een echte
 iPhone** (22 december, iPhone 15): 60 beelden per seconde op volle scherpte, de traagste 1% op 55, met
 569.000 driehoeken en 125 tekenopdrachten. De sensor komt 60 keer per seconde door en is 11 milliseconden oud bij het
 tekenen. De iPhone 13, de ondergrens, moet nog gemeten worden. Haalt hij het niet, dan gaan eerst de losse bladeren en de
@@ -589,7 +596,7 @@ ja, dan kan die zelf een ghost invliegen. Tot dan heet de snelste ghost *Meester
 - WebCodecs en MediaRecorder in Safari: <https://www.testmuai.com/learning-hub/webcodecs-browser-support>,
   <https://www.testmuai.com/learning-hub/mediarecorder-browser-support>
 - Droneregels, open categorie: <https://dronechiefs.nl/no-fly-zones-nederland>
-- 3D-modellen van dieren, kramen en straatspullen: <https://polyfork.dev>, vrij te gebruiken in games, ook commercieel en zonder
+- 3D-modellen van dieren, kramen, straatspullen en kerstversiering: <https://polyfork.dev>, vrij te gebruiken in games, ook commercieel en zonder
   naamsvermelding: <https://polyfork.dev/licensing>
 - Reels: @into.thewildt op Instagram, als inspiratie gebruikt met medeweten van de opdrachtgever.
 

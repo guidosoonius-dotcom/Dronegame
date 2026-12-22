@@ -95,5 +95,19 @@ print('waslijnen',n); n=0
 for q in np.linspace(0,1,8):
     a,b=np.array((184,-16.)),np.array((156.5,-31.)); x,y=a+(b-a)*q; t=np.arctan2(*(b-a)[::-1])+np.pi/2; w=breedte(x,y,t,7)
     if w: zet(10,x+np.cos(t)*(w[0]-w[1])/2,y+np.sin(t)*(w[0]-w[1])/2,6.9,t,sum(w)); n+=1
-print('vlaggenlijnen',n,'banken',len(B)+len(M),'boeien',len(K),'roeiboten',len(V),'lelies',len(A),'fietsen',len(F),'katten',len(C))
+# 11 lichtsnoer in de winter, dwars over de gracht en de straat: van gevel tot gevel, en nergens door een boomkruin
+Bm=lees('bomen',3)/Q; L_=np.hypot(*np.diff(R[:,:2],axis=0).T); S_=np.r_[0,np.cumsum(L_)]; punt=lambda s:np.array([np.interp(s,S_,R[:,0]),np.interp(s,S_,R[:,1])]); lang=[]; laatst=-99.
+def gevel(x,y,t):
+    for d in np.arange(.5,17,.1):
+        if H[cel(x+np.cos(t)*d,y+np.sin(t)*d)]>1.2: return d if min(H[cel(x+np.cos(t)*(d+.6),y+np.sin(t)*(d+.6))],H[cel(x+np.cos(t)*(d+1),y+np.sin(t)*(d+1))])>7.2 else None
+for s in np.arange(4,158,1.):
+    if s-laatst<10: continue
+    x,y=punt(s); r=punt(s+2)-punt(s-2); mooi=[]
+    for dt in np.arange(-.5,.51,.1):
+        t=np.arctan2(r[1],r[0])+np.pi/2+dt; p,q=gevel(x,y,t),gevel(x,y,t+np.pi)
+        if p and q and p+q<27:
+            l=np.linspace(-q,p,40); krap=min(np.min(np.hypot(x+np.cos(t)*l-bx,y+np.sin(t)*l-by))-br*1.16 for bx,by,br in Bm)
+            if krap>.1: mooi.append((p+q+4*abs(dt),t,p,q))
+    if mooi and all(np.hypot(x-u[1]*1.,y-u[2])>7 for u in uit if u[0]*Q==10): _,t,p,q=min(mooi); lang.append(s); laatst=s; zet(11,x+np.cos(t)*(p-q)/2,y+np.sin(t)*(p-q)/2,7.0,t,p+q)
+print('lichtsnoeren',len(lang),[int(s) for s in lang],[round(u[5],1) for u in uit if u[0]*Q==11]); print('vlaggenlijnen',n,'banken',len(B)+len(M),'boeien',len(K),'roeiboten',len(V),'lelies',len(A),'fietsen',len(F),'katten',len(C))
 a=np.round(np.array(uit)*Q).astype('<i2').tobytes(); c=zlib.compressobj(9,zlib.DEFLATED,-15); t=base64.b64encode(c.compress(a)+c.flush()); open(O+'/dingen.txt','wb').write(t); print('dingen',len(uit),len(t),'bytes')

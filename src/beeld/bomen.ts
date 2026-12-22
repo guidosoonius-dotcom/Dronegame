@@ -25,7 +25,12 @@ function vorm(detail: number, bollen: number, plukken: number): THREE.InstancedB
     const t = new THREE.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).cross(c).normalize(), s = new THREE.Vector3().crossVectors(c, t).addScaledVector(c, (rnd() - 0.5) * 1.8).normalize(), m = 0.13 + 0.06 * rnd(), k = rnd();
     for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { p.push(...op.clone().addScaledVector(t, a * m).addScaledVector(s, b * m).toArray()); nor.push(...c.toArray()); deel.push(a, b, k, i < BASIS ? 2 : 3); }
   }
-  const g = new THREE.InstancedBufferGeometry();
+  const blad = p.length / 3; zaad = 11; // lampjes voor de kerst, net buiten het blad, in elke laag op dezelfde plek; ze staan achteraan, zodat ze in het gouden uur gewoon worden overgeslagen
+  for (let i = 0; i < (plukken ? 84 : 0); i++) for (let keer = 0; keer < 12; keer++) {
+    const [x, y, z, r] = BOLLEN[Math.floor(rnd() * BOLLEN.length)]; c.set(rnd() - 0.5, rnd() - 0.46, rnd() - 0.5).normalize(); const op = c.clone().multiplyScalar(r * 1.07).add(v.set(x, y, z)); if (BOLLEN.some(([a, b, d, q]) => Math.hypot(op.x - a, op.y - b, op.z - d) < q)) continue;
+    const k = rnd(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { p.push(...op.toArray()); nor.push(...c.toArray()); deel.push(a, b, k, 4); } break;
+  }
+  const g = new THREE.InstancedBufferGeometry(); g.userData = { blad, alles: p.length / 3 };
   g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('aDeel', new THREE.Float32BufferAttribute(deel, 4));
   return g;
 }
@@ -44,6 +49,9 @@ export class Bomen {
     this.lagen = [zet(vorm(1, 8, 900)), zet(vorm(1, 8, BASIS)), zet(vorm(1, 8, 0)), zet(vorm(0, 5, 0))]; this.alle = zet(vorm(1, 6, 0));
     (this.alle.attributes.aBoom.array as Float32Array).set(this.plek); this.alle.instanceCount = n;
   }
+
+  /** Lampjes in de kruinen aan of uit. */
+  kerst(aan: boolean) { for (const g of this.lagen) g.setDrawRange(0, aan ? g.userData.alles : g.userData.blad); }
 
   volg(cam: THREE.Vector3) {
     if (cam.distanceToSquared(this.vorige) < 9) return; this.vorige.copy(cam);

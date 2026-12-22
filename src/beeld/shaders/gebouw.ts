@@ -13,7 +13,7 @@ float lijn(float a, float dik, float w){ return 1.-smoothstep(dik-w,dik+w,abs(a)
 vec2 boogje(vec2 q, float bol, float breed){ return vec2(q.x,q.y>0.?q.y+bol*q.x*q.x/(breed*breed):q.y); } // een ronde bovenkant wordt zo een gewone rechthoek
 vec3 verfkleur(float z){ float a=h1(z*5.3); return a<.24?C(48.,88.,72.):a<.44?C(56.,76.,110.):a<.58?C(132.,54.,50.):a<.72?C(210.,200.,178.):a<.86?C(84.,90.,96.):C(62.,110.,116.); }
 
-vec3 klei(vec3 b){ return uSneeuw>.5?mix(b,C(226.,222.,216.)*(.80+.34*dot(b,vec3(.3,.5,.2))),.9):b; } // pijpaarde: alles van witte klei
+vec3 klei(vec3 b){ return uSneeuw>.5?mix(b*1.12+.02,C(226.,222.,216.)*(.80+.34*dot(b,vec3(.3,.5,.2))),.42):b; } // pijpaarde: een waas van witte klei, met de eigen kleur van het huis eronder
 
 void main(){
   vec3 n=normalize(vN), p=vP, gloed=vec3(0.), basis; if(!gl_FrontFacing) n=-n;
@@ -71,6 +71,9 @@ void main(){
         float dp=smoothstep(.2,.18,abs(p.y-jaar+.17))*step(abs(x),br+.35); basis=mix(basis,C(204.,196.,178.),dp); ao*=1.-.45*step(p.y,jaar-.36)*smoothstep(1.4,.36,jaar-p.y)*step(abs(x),br+.3); }
       if(hoogK){ float hk=min(u,w-u); basis=mix(basis,C(200.,192.,174.)*(.7+.3*txl),step(hk,.34+.2*step(.5,fract(p.y/.7)))*step(1.2,w)); }
     }
+    if(uSneeuw>.5&&huis&&!zij&&w>2.5&&goot>3.&&h1(zaad*6.1+.3)<.62){ // kerst: lampjes als ijspegels onder de dakrand
+      vec2 l=vec2(u/.2,(goot-.52-p.y)/.16); float r=max(.021,px*.55), a=smoothstep(r,r*.25,length((fract(l)-.5)*vec2(.2,.16)))*min(1.,.0011/(r*r)); a=mix(a,.055,smoothstep(.035,.09,px));
+      gloed+=C(255.,200.,118.)*(.35+5.*uLampen)*a*step(0.,l.y)*step(l.y,1.+floor(h1(floor(l.x)*1.37+zaad)*4.))*step(.12,min(u,w-u)); }
     // ---- in de diepte kijken
     vec2 qh=glasin>.5?q:boogje(q,bol,hs.x); float inR=glasin>.5?raam:vak(qh,hs,fw)*raam;
     if(inR>.001){ float zicht=smoothstep(.12,.03,px); vec2 g=q+kijk*diepte*zicht, gb=glasin>.5?g:boogje(g,bol,hs.x), hg=hs; float bin; // op het glas, anders op de dagkant
@@ -89,14 +92,21 @@ void main(){
       else { vec2 in_=g+kijk*(winkel>.5?.55:.8); vec2 gu=clamp(vec2(.5+in_.x/(hg.x*2.9),.5-in_.y/(hg.y*2.7)),.02,.98); float pf=px/(hg.x*2.9);
         if(winkel>.5) glasK=plaatFijn(gu,5.+floor(h1(zaad*6.7)*5.99),pf)*(.40+2.6*uLampen)*mix(.12,1.,aan); else { float kn=floor(h1(cz*61.)*3.99); glasK=plaatFijn((vec2(mod(kn,2.),floor(kn*.5))+gu)*.5,11.,pf*.5)*mix(.14,.55+2.6*uLampen,aan); }
         glasK*=mix(vec3(1.),vec3(1.12,.94,.74),.6*aan); float gordijn=deur>.5||winkel>.5?0.:smoothstep(.50,.62,abs(g.x)/hg.x+.05*sin(g.x*46.))*step(.45,h1(cz*21.)); glasK=mix(glasK,C(214.,206.,192.)*(.10+.20*aan)*(.8+.2*sin(g.x*46.)),gordijn*.85); }
+      if(uSneeuw>.5&&deur<.5&&winkel<.5&&glasin<.5&&h1(cz*53.)<.4){ // kaarsenboog op de vensterbank
+        float i=clamp(floor(g.x/.1+.5),-3.,3.); vec2 kq=vec2(g.x-i*.1,g.y+hg.y-.33-(3.-abs(i))*.065); float fl=max(.021,px*.6), vlam=smoothstep(1.,.1,length(kq/vec2(fl,fl*1.8)))*min(1.,.0009/(fl*fl)); float by=g.y+hg.y-.17-.195*(1.-g.x*g.x/.12);
+        glasK=mix(glasK,vec3(.03,.02,.015),(1.-smoothstep(.016,.016+px,abs(by)))*step(abs(g.x),.34)); glasK=mix(glasK,C(236.,226.,204.)*(.25+uLampen),vak(kq+vec2(0.,.085),vec2(.011,.055),fw)); glasK+=C(255.,176.,84.)*(.3+uLampen)*(vlam*9.+.55*exp(-dot(kq,kq)*70.)); }
       vec3 glas=mix(glasK,spiegel,clamp(fr*1.1+.06*(1.-uLampen),0.,1.)*(glasin>.5?.55:.92));
       vec3 hout=(deur>.5?houtk*1.25:kozijn); float dl=deur>.5?1.:raamhout; if(deur>.5){ vec2 pn=vec2(abs(g.x)-hg.x*.45,abs(g.y)-hg.y*.38); hout*=.76+.24*smoothstep(.0,.04,abs(max(abs(pn.x)-hg.x*.28,abs(pn.y)-hg.y*.26))); float bv=step(hg.y*.62,g.y); dl=mix(1.,raamhout,bv); if(winkel>.5) dl=max(raamhout,step(g.y,-hg.y*.55)); }
-      hout=klei(hout); float zd=zonlicht(pz,n,.05)*smoothstep(-.05,.25,hs.y-g.y-diepte*uZon.y/max(dot(n,uZon),.25)*1.); // het kozijn vangt schaduw van de rand
+      hout=klei(hout); vec3 feest=vec3(0.);
+      if(uSneeuw>.5&&deur>.5&&h1(zaad*7.7)<.85){ // krans op de deur
+        vec2 kr=g-vec2(0.,hg.y*.14); float r=length(kr), a=atan(kr.y,kr.x), ring=1.-smoothstep(-px,px,abs(r-.19)-.055-.016*sin(a*11.)-.010*sin(a*23.+1.)), strik=max(vak(vec2(abs(kr.x)-.055,kr.y+.2),vec2(.05,.032),fw),vak(vec2(abs(kr.x)-.035,kr.y+.28),vec2(.02,.07),fw));
+        hout=mix(hout,C(46.,92.,56.)*(.6+.7*ruis(kr*70.)),ring); hout=mix(hout,C(186.,36.,38.),strik); dl=max(dl,max(ring,strik)); float lr=max(.013,px*.6); feest=C(255.,204.,124.)*(.3+5.*uLampen)*smoothstep(lr,lr*.3,length(vec2((fract(a*1.2732)-.5)*.149,r-.19)))*min(1.,.0004/(lr*lr)); }
+      float zd=zonlicht(pz,n,.05)*smoothstep(-.05,.25,hs.y-g.y-diepte*uZon.y/max(dot(n,uZon),.25)*1.); // het kozijn vangt schaduw van de rand
       vec3 lichtR=schijn(n,p,vv,zd)*(.72+.28*smoothstep(.0,.35,min(hs.x-abs(g.x),hs.y-g.y)));
-      vec3 binnenK=mix(glas,hout*lichtR,clamp(dl,0.,1.));
+      vec3 binnenK=mix(glas,hout*lichtR,clamp(dl,0.,1.))+feest;
       // dagkant: de zijkant van het gat in de muur
       vec2 over=abs(gb)-hg; vec3 dn=glasin>.5?(abs(g.x)>hs.x?-sign(g.x)*T:g.y<-hs.y?vec3(0.,1.,0.):normalize(vec3(0.,-.6,0.)-sign(g.x)*T*.8)):over.x>over.y?-sign(g.x)*T:vec3(0.,g.y>0.?-1.:1.,0.); vec3 dagK=dag*schijn(dn,p,vv,zonlicht(pz,n,.05)*.8);
-      vec3 vol=mix(dagK,binnenK,bin); vec3 muurK=klei(basis)*ao*schijn(n,p,vv,zonlicht(pz,n,.05)); vec3 uitK=mix(muurK,vol,inR);
+      vec3 vol=mix(dagK,binnenK,bin); vec3 muurK=klei(basis)*ao*schijn(n,p,vv,zonlicht(pz,n,.05))+gloed; vec3 uitK=mix(muurK,vol,inR);
       gl_FragColor=af(mist(uitK,p),p); return; }
     basis=mix(basis,C(248.,250.,255.),smoothstep(.35,.0,p.y)*.8*uSneeuw);
     ao*=.72+.28*smoothstep(.0,.9,p.y);

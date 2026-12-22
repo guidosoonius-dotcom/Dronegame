@@ -25,7 +25,8 @@ varying vec3 vP,vN; varying vec4 vK;
 void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing) n=-n; float ver=distance(p,uCam); int m=int(vK.a*255.+.5); vec3 b=pow(vK.rgb,vec3(2.2)), extra=vec3(0.); float glans=0., bias=.2;
   vec3 t=abs(n.y)>.97?vec3(1,0,0):normalize(vec3(-n.z,0.,n.x)), op=cross(n,t); if(op.y<0.) op=-op; vec2 q=vec2(dot(p,t),dot(p,op)), fw=max(fwidth(q),vec2(.003)); float dicht=smoothstep(.12,.02,max(fw.x,fw.y));
   if(m==8){ // plant: uitgeknipt plaatje, zacht belicht en een beetje doorschijnend
-    float w=floor(vK.b*2.55+.5); vec4 g=texture(uPlaat,vec3((vec2(mod(w,2.),floor(w*.5))*256.+4.+vK.rg*248.)/512.,14.)); if(g.a<mix(.5,.22,smoothstep(6.,50.,ver))) discard; vec3 k=pow(g.rgb,vec3(2.2)); k=mix(k,vec3(dot(k,vec3(.3,.5,.2))*.4+.45),uSneeuw*.75);
+    float w=floor(vK.b*2.55+.5); if(w<.5&&uSneeuw>.5) discard; // geen geraniums in de winter: daar hangen dan slingers
+    vec4 g=texture(uPlaat,vec3((vec2(mod(w,2.),floor(w*.5))*256.+4.+vK.rg*248.)/512.,14.)); if(g.a<mix(.5,.22,smoothstep(6.,50.,ver))) discard; vec3 k=pow(g.rgb,vec3(2.2)); k=mix(k,vec3(dot(k,vec3(.3,.5,.2))*.4+.45),uSneeuw*.75);
     n=normalize(n*.5+vec3(0.,.8,0.)); vec3 v=volume(p+vec3(0.,.6,0.)+n*.6); float z=zonlicht(p,n,.35); k=k*(schijn(n,p,v,z)+uZonK*z*.22); gl_FragColor=af(mist(k,p),p); return; }
   float lg=m==3?3.:m==6?0.:2.; vec3 tx=plaat(vec2(q.x,-q.y)/(m==3?4.1:m==6?2.4:2.7)+floor(p.xz*.02).x*.37,lg)*2.; float txl=dot(tx,vec3(.3,.5,.2));
   if(m==3){ b*=tx*(.84+.3*wolk(q*.35)); n=normalize(n+(op+t*.5)*(txl-1.)*.18*dicht); glans=.35; }
@@ -33,7 +34,7 @@ void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing
   else if(m==6) b*=tx*(.82+.34*wolk(q*.5));
   else if(m==2) glans=.5; else if(m==40) glans=.8;
   else if(m==7||m==38||m==39) extra=b*uZonK*max(-dot(n,uZon),0.)*zonlicht(p,-n,.05)*.45; // doek laat licht door
-  float sn=uSneeuw*smoothstep(.3,.7,n.y); if(m==40) b*=.86+.3*wolk(p.xz*vec2(1.7,.6)); else if(m!=1&&m!=5) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*(m==41?.12:.8)),C(250.,252.,255.),m==41?sn*.45:sn); // de kerstboom blijft groen onder de sneeuw
+  float sn=uSneeuw*smoothstep(.3,.7,n.y); if(m==40) b*=.86+.3*wolk(p.xz*vec2(1.7,.6)); else if(m!=1&&m!=5) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*(m==41?.12:.5)),C(250.,252.,255.),m==41?sn*.45:sn); // de kerstboom blijft groen onder de sneeuw
   vec3 v=volume(p+n*1.1); float z=zonlicht(p,n,bias); vec3 k=b*schijn(n,p,v,z)+extra; vec3 r=reflect(V,n);
   k+=glans*(uZonK*z*pow(max(dot(r,uZon),0.),28.)*.6+hemelBasis(r)*.3*pow(1.-max(-dot(V,n),0.),3.));
   if(m==40) k=mix(k,hemelBasis(r),.10+.55*pow(1.-max(-dot(V,n),0.),3.)); // ijs spiegelt de lucht

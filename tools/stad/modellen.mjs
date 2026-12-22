@@ -23,6 +23,11 @@ const WIT = 'ffffff', STREEP = { a5423a: WIT, '9a3b32': WIT, c2a87e: 'efe3c8', b
   boei: ['lifebuoy-on-a-post-57421b', 300, { verf: { e4e2de: 'a09a92', ece7de: 'c4beb2' } }], roeiboot: ['painted-rowing-boat-ca5c1a', 1300, { verf: { '5180ae': WIT } }], lelies: ['lily-pads-b0c5d0', 170], ballon: ['hot-air-balloon-a2a511', 138, { verf: { d83f2c: WIT }, mat: { d83f2c: 'doek', f2e6cf: 'doek' } }],
   kerstboom: ['village-christmas-tree-54277a', 1500, { mat: { '2ee860': 'lamp', ff3b2f: 'lamp', '2f9bff': 'lamp', ffb300: 'lamp' }, verf: { '2ee860': 'ffd98a', ff3b2f: 'ffb45a', '2f9bff': 'ffe2ae', ffb300: 'ffc25a' }, deel: (x, y) => (y > 8.35 ? 'lamp' : null), stof: 'den' }],
   kerstkraam: ['christmas-market-stall-e0ebe9', 1300, { mat: LICHT }], chocola: ['hot-cocoa-stand-884f36', 1000, { mat: LICHT, zonder: ['steam-puff-0', 'steam-puff-1', 'steam-puff-2'] }], boarding: ['rink-board-run-59a111', 140], sneeuwpop: ['snowman-18c02d', 420],
+  // kerst langs de route; `den` houdt zijn kleur onder de sneeuw, en de lampjes zet src/stad/kerst.ts er zelf in
+  slinger: ['porch-rail-garland-run-e2ba7e', 250, { zonder: ['bulbs'], stof: 'den' }], krans: ['evergreen-door-wreath-b126aa', 170, { stof: 'den' }], boompje: ['cut-fir-in-a-21d18a', 230, { zonder: ['price-tag-card'], stof: 'den' }],
+  rendier: ['light-up-wireframe-reindeer-8627df', 620, { verf: { dfe2e3: 'ffd296', ffefc2: 'fff0c8' }, mat: { dfe2e3: 'lamp', ffefc2: 'lamp' }, stof: 'den' }], slee: ['santa-s-sleigh-f1a047', 1250, { mat: LICHT, stof: 'den' }],
+  cadeaus: ['wrapped-present-pile-b2ddd9', 380, { stof: 'den' }], cadeau: ['big-wrapped-present-57b639', 300, { stof: 'den' }], kerstbal: ['giant-lawn-ornament-ball-a92ef6', 300, { stof: 'den' }], vuurkorf: ['kagaribi-fire-basket-d28c11', 330, { zonder: ['ring-mesh'] }],
+  bomenkraam: ['tree-lot-stand-89557d', 640, { mat: LICHT, zonder: ['price-board-panel'], stof: 'den' }], bomenrek: ['a-frame-cut-tree-7bb743', 480, { stof: 'den' }], brievenbus: ['letters-to-santa-mailbox-f223e5', 300, { zonder: ['letters-mesh'], stof: 'den' }],
 };
 
 const hex = k => [0, 2, 4].map(i => parseInt(k.slice(i, i + 2), 16)), srgb = v => Math.round(255 * (v < 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055));

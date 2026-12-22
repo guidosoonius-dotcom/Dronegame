@@ -15,7 +15,7 @@ import { bouwStad, type Stad } from './uitpakken';
 
 export interface Geladen { stad: Stad; bomen: Int16Array; volume: Texture; grond: Texture; platen: DataArrayTexture }
 
-const TEKENS = 1116648; // samen de grootte van de tekstbestanden, voor de voortgangsbalk
+const TEKENS = 1144240; // samen de grootte van de tekstbestanden, voor de voortgangsbalk
 
 async function haal(url: string, tel: (n: number) => void): Promise<ArrayBuffer> {
   const r = await fetch(url);

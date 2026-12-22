@@ -5,13 +5,14 @@ const HASH = 'float h(float n){ return fract(sin(n*12.9898)*43758.5453); }';
 // Blad groeit en krimpt met de afstand, en verre bollen worden vanzelf hoekig. Wisselt een boom van laag, dan is aan
 // beide kanten van de grens precies hetzelfde te zien. De maten horen bij GRENS in bomen.ts.
 const plaats = /* glsl */ `
-attribute vec4 aBoom; attribute vec4 aDeel; varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vMaat; uniform float uTijd; uniform vec3 uCam;
+attribute vec4 aBoom; attribute vec4 aDeel; varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vMaat; uniform float uTijd, uSneeuw; uniform vec3 uCam;
 ${HASH}
 void main(){ float z=h(aBoom.x*.37+aBoom.y*.71), rr=aBoom.z*1.12, stam=2.5+z*1.3, hoog=rr*(1.08+z*.3); vec3 p=position; float dr=z*6.2831; mat2 R=mat2(cos(dr),sin(dr),-sin(dr),cos(dr));
   vSoort=vec3(aDeel.w,z,h(z*77.)); vK=aDeel.xy; vZaad=aDeel.z; vMaat=1.;
 #ifndef KAART
   float ver=distance(vec2(aBoom.x,-aBoom.y),uCam.xz);
-  if(aDeel.w>2.5) vMaat=1.-smoothstep(0.,6.,ver-22.-aDeel.z*14.); else if(aDeel.w>1.5) vMaat=1.-smoothstep(0.,8.,ver-78.-aDeel.z*32.);
+  if(aDeel.w>3.5) vMaat=uSneeuw*step(z,.82)*(1.-smoothstep(92.,114.,ver)); // lampje
+  else if(aDeel.w>2.5) vMaat=1.-smoothstep(0.,6.,ver-22.-aDeel.z*14.); else if(aDeel.w>1.5) vMaat=1.-smoothstep(0.,8.,ver-78.-aDeel.z*32.);
   else if(aDeel.w>.5){ float hoekig=smoothstep(122.,160.,ver); p+=normal*aDeel.z*(mix(.8,1.,smoothstep(80.,118.,ver))*mix(1.,aDeel.x>.5?0.:1.12,hoekig)*mix(1.,aDeel.y>.5?.8507:1.,hoekig)-1.); }
 #endif
   if(aDeel.w>.5){ p.xz=R*p.xz; vec3 o=normalize(p*vec3(1.,.9,1.)); vec3 nn=normal; nn.xz=R*nn.xz; vN=normalize(mix(o,nn,.55));
@@ -20,13 +21,18 @@ void main(){ float z=h(aBoom.x*.37+aBoom.y*.71), rr=aBoom.z*1.12, stam=2.5+z*1.3
   #ifndef KAART
   p*=1.-smoothstep(400.,455.,ver);
 #endif
-  p+=vec3(aBoom.x,0.,-aBoom.y); vP=p; gl_Position=vMaat<.02?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.); }`;
+  p+=vec3(aBoom.x,0.,-aBoom.y); vP=p; vec4 oog=viewMatrix*vec4(p,1.);
+#ifndef KAART
+  if(aDeel.w>3.5) oog.xy+=aDeel.xy*max(.042,ver*.0017)*vMaat;
+#endif
+  gl_Position=vMaat<.02?vec4(2.,2.,2.,1.):projectionMatrix*oog; }`;
 
 export const boom = {
   vertexShader: plaats,
   fragmentShader: gedeeld + /* glsl */ `
 varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vMaat;
 void main(){ vec3 p=vP, n=normalize(vN), naar=p-uCam; float a=length(naar); vec3 V=naar/a; vec3 b;
+  if(vSoort.x>3.5){ float r=length(vK); if(r>1.) discard; gl_FragColor=af(mist(mix(C(255.,232.,180.),C(255.,186.,96.),smoothstep(.2,1.,r))*(.45+4.5*uLampen)*(.8+.2*sin(uTijd*(1.+vZaad*2.)+vZaad*40.)),p),p); return; }
   if(vSoort.x<.5){ b=C(92.,74.,62.)*(.7+.5*ruis(vec2(p.x*9.+p.z*9.,p.y*2.5))); b=mix(b,C(200.,200.,206.),uSneeuw*.5); gl_FragColor=af(mist(belicht(b,n,p),p),p); return; }
   float fijn=smoothstep(55.,8.,a), diep=vSoort.x>1.5?1.:mix(1.,.62,smoothstep(130.,30.,a));
   float tint=0.;

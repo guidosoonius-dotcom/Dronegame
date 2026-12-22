@@ -4,7 +4,7 @@ import { hangLichtjes } from '../src/spel/lichtjes';
 import { maakOmgeving } from '../src/sim/botsing';
 import { route } from '../src/route';
 import { Dieren, DIER } from '../src/stad/dieren';
-import { KLANTEN, opMarkt } from '../src/stad/markt';
+import { KERSTBOOM, KLANTEN, opMarkt } from '../src/stad/markt';
 import { Kist } from '../src/stad/modellen';
 import { DING, leesDingen } from '../src/stad/straat';
 import { gouda, lees, stad } from './hulp';
@@ -48,4 +48,19 @@ describe('de Markt', () => {
   it('is stevig: je botst tegen een kraam, en alleen in het gouden uur', () => {
     const [x, y] = opMarkt(-9, -5.6), p = new Vector3(x, 2.2, -y); expect(gouda.afstand(p, uit)).toBeLessThan(0.3); expect(winter.afstand(p, uit)).toBeGreaterThan(0.5);
   });
+});
+
+describe('de kerst', () => {
+  const groep = (g: { plek: Float32Array }) => Array.from({ length: g.plek.length / 4 }, (_, i) => plek(g, i)), wit = stad.groepen.filter(g => g.stijl === 'pijpaarde' && !g.loopt);
+  it('hangt alleen in pijpaarde: in het gouden uur wappert er een vlaggenlijn', () => {
+    expect(wit.length).toBeGreaterThan(6); const v = dingen.find(d => d.soort === DING.vlaggen)!; expect(stad.groepen.some(g => g.stijl === 'goud' && g.plek[0] === Math.fround(v.x) && g.plek[2] === Math.fround(-v.y))).toBe(true);
+  });
+  it('spant lichtsnoeren ver boven de vlieghoogte, over de gracht en over de straat', () => {
+    const licht = dingen.filter(d => d.soort === DING.licht); expect(licht.length).toBeGreaterThan(8);
+    for (const d of licht) for (let i = 0; i <= 200; i++) { const p = route.getPointAt(i / 200); if (Math.hypot(p.x - d.x, -p.z - d.y) < d.a / 2) expect(d.h - 2.2 - p.y).toBeGreaterThan(0.8); }
+  });
+  it('laat niemand door de kerstboom of de slee lopen', () => {
+    for (const g of stad.groepen.filter(x => x.loopt)) for (let i = 0; i < g.plek.length / 4; i++) { const p = plek(g, i); expect(Math.hypot(p.x - KERSTBOOM.x, p.z + KERSTBOOM.y)).toBeGreaterThan(5.5); }
+  });
+  it('zet elk boompje, elke krans en elke slinger op een getal dat klopt', () => { for (const g of wit) for (const p of groep(g)) { expect(Number.isFinite(p.x + p.y + p.z)).toBe(true); expect(p.y).toBeGreaterThan(-1.5); } });
 });

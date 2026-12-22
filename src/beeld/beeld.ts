@@ -138,7 +138,7 @@ export class Beeld {
   /** Stijl en tijdstip. De zon zakt vloeiend; de schaduw volgt in kleine stappen. */
   zetSfeer(stijl: Stijl, avond: number) {
     const anders = stijl !== this.stijl || this.opKaart < -1;
-    if (anders) for (const o of this.losse) zetStijl(o.g, stijl);
+    if (anders) for (const o of this.losse) zetStijl(o.g, stijl); this.bomen.kerst(stijl === 'pijpaarde');
     this.stijl = stijl; this.avond = avond; zetSfeer(this.u, sfeerOp(stijl, avond), stijl);
     if (anders || Math.abs(avond - this.opKaart) > 0.12) { this.laag.zetZon(this.u.uZon.value, true); this.opKaart = avond; }
     this.u.uSchaduw.value = this.laag.schaduw as never;
