@@ -26,6 +26,7 @@ import { geschikt, Race, type Tegenstander } from './spel/race';
 import { Regie } from './spel/regie';
 import { LANDMARKS, Take, type Gebeurtenis, type Reden } from './spel/take';
 import { naam, toonRace, toonTake } from './scherm/uitslag';
+import type { Groep } from './stad/aankleding';
 import { laadStad } from './stad/laden';
 import { tuning } from './tuning';
 
@@ -38,7 +39,7 @@ const kwaliteit = new Kwaliteit(devicePixelRatio || 1), DT = 1 / tuning.ritme.hz
 const oog: Oog = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0, vaart: 0, schok: 0 }, vorige = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 };
 
 let stil = false, bot: ((a: typeof acties) => void) | null = null; // voor schermbeelden en proefvluchten zonder handen
-let beeld: Beeld, omgeving: Omgeving, teller: Teller, mensen: Float32Array[] = [], bomen: Float32Array = new Float32Array();
+let beeld: Beeld, omgeving: Omgeving, teller: Teller, mensen: Groep[] = [], bomen: Float32Array = new Float32Array();
 let soort: Soort = 'oefen', take: Take | null = null, race: Race | null = null, laatste: Opname | null = null, rivaal: Tegenstander | null = null, besteRace = Infinity;
 let regie: { r: Regie; o: Opname; tijd: number; avond: [number, number] } | null = null, terugVan = 0, versneld = 1;
 let fase: Fase = 'menu', besturing: Besturing = 'duimen', ronde: Ronde | null = null, nul: Nulstand | null = null;
@@ -160,7 +161,7 @@ function rondeRond() {
 function bewaarVorige() { vorige.pos.copy(t.pos); vorige.yaw = t.yaw; vorige.rol = t.rol; vorige.klim = t.klim; }
 
 /** Afstand over de grond tot de dichtstbijzijnde voorbijganger. */
-function mensBij() { let d = 1e9; for (const m of mensen) for (let i = 0; i < m.length; i += 4) d = Math.min(d, (m[i] - t.pos.x) ** 2 + (m[i + 2] - t.pos.z) ** 2); return Math.sqrt(d); }
+function mensBij() { let d = 1e9; for (const { plek: m, stijl } of mensen) if (!stijl || stijl === bewaard.stijl) for (let i = 0; i < m.length; i += 4) d = Math.min(d, (m[i] - t.pos.x) ** 2 + (m[i + 2] - t.pos.z) ** 2); return Math.sqrt(d); }
 
 function vlieg(dt: number) {
   versneld = Math.min(1, versneld + dt * 0.9); rest += dt * Math.max(0, versneld); let n = 0; const mens = mensBij();
@@ -333,7 +334,7 @@ async function laad() {
     const g = await laadStad(deel => { $<HTMLProgressElement>('laadbalk').value = deel; });
     omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); teller = new Teller(hangLichtjes(omgeving)); ronde1 = rondeLijn(teller.lichtjes);
     beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); beeld.zetSfeer(bewaard.stijl, 0.42);
-    mensen = g.stad.groepen.filter(x => x.loopt).map(x => x.plek); bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
+    mensen = g.stad.groepen.filter(x => x.loopt || x.rond); bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
     maat(); demoWeg = routeLengte * 0.55; demo(0); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); });
     $('laad').hidden = true; $('start').hidden = false; menuTekst();
   } catch (e) {
