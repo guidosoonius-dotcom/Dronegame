@@ -434,7 +434,8 @@ gevels in de verte eruit.
 
 **Na de grafische ronde** (texturen, nieuwe Sint-Jan, nieuwe mensen) is die meting op de iPhone nog niet herhaald. Mensen,
 fietsen en lantaarns buiten beeld worden niet meer getekend. Op acht vaste plekken zijn er daardoor minder driehoeken dan
-ervoor. De rekentijd per beeld ligt in een nagebootste grafische kaart ongeveer gelijk: 308 tegen 300 milliseconden.
+ervoor. Een beeld kost wel iets meer rekentijd: in een nagebootste grafische kaart 308 milliseconden, tegen 266 en 300 in
+twee metingen van de oude versie. Of een iPhone dat merkt, moet de volgende testvlucht uitwijzen.
 
 Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
 beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.
