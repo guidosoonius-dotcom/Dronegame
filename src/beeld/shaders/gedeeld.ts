@@ -20,7 +20,7 @@ precision highp sampler2DArray;
 uniform sampler2DArray uPlaat;
 uniform sampler2D uVolume, uSchaduw, uKaart, uGrond, uWolken;
 uniform vec3 uZon, uCam, uZonK, uBoven, uMidden, uOnder, uGloed, uWolk, uWolkS, uHemel, uLaag, uKaats, uKaars, uMist;
-uniform float uTijd, uSneeuw, uLampen, uBel, uDirect, uZwaai;
+uniform float uTijd, uSneeuw, uLampen, uBel, uDirect;
 #define C(r,g,b) pow(vec3(r,g,b)/255., vec3(2.2))
 
 float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
@@ -63,7 +63,6 @@ vec3 schijn(vec3 n, vec3 p, vec3 v, float zon){ float z=max(dot(n,uZon),0.);
   vec3 amb=mix(uLaag,uHemel,n.y*.5+.5)*v.x*(.72+.28*n.y+.0);
   float tegen=.62+.38*dot(n,normalize(vec3(-uZon.x,.15,-uZon.z))); // weerkaatst licht komt vooral van de zonkant terug
   vec3 k=uZonK*z*zon + amb + uKaats*v.y*tegen + uKaars*v.z*.55;
-  if(uZwaai>.001){ vec2 r=p.xz-uCam.xz; float d=length(r), a=atan(r.y,r.x); float w=pow(max(cos(a-uTijd*7.),0.),10.)+pow(max(cos(a-uTijd*7.+2.6),0.),10.); k+=vec3(.05,.22,1.6)*uZwaai*w*exp(-d*.028)*(.35+.65*max(-dot(n.xz,r/max(d,.1)),0.)); }
   return k; }
 vec3 belicht(vec3 basis, vec3 n, vec3 p){ return basis*schijn(n,p,volume(p+n*1.3),zonlicht(p,n,.05)); }
 

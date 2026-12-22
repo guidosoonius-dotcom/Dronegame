@@ -13,9 +13,9 @@ import { gouda } from './hulp';
 const DT = 1 / 120, leeg: Omgeving = { afstand: (_, u) => { u.set(0, 1, 0); return 14; }, kijk: (_, __, m) => m };
 const niets = new Float32Array();
 /** Vliegt rechtuit met vaste vaart en vaste afstand tot een muur. */
-function recht(om: Omgeving, sec: number, o: { d?: number; vaart?: number; hoog?: number; mens?: number; politie?: boolean; neus?: boolean } = {}) {
+function recht(om: Omgeving, sec: number, o: { d?: number; vaart?: number; hoog?: number; mens?: number; neus?: boolean } = {}) {
   const k = new Take(om, niets), t = nieuweToestand(), a = nieuweActies(10); zetNeer(t, new Vector3(0, o.hoog ?? 3, 0), 0, o.vaart ?? 12); t.dichtst = o.d ?? 99;
-  for (let i = 0; i < sec * 120; i++) { t.pos.addScaledVector(t.vel, DT); k.stap(t, a, DT, o.mens ?? 99, o.politie ?? true); }
+  for (let i = 0; i < sec * 120; i++) { t.pos.addScaledVector(t.vel, DT); k.stap(t, a, DT, o.mens ?? 99); }
   return { k, t };
 }
 /** Volgt route 1 met een simpele piloot. */
@@ -39,23 +39,24 @@ describe('take', () => {
     const { k, t } = recht(leeg, 20, { d: 1 }); expect(k.s.flow).toBe(5); const a = nieuweActies(10);
     for (let i = 0; i < 240; i++) { a.bocht = i % 40 < 20 ? 1 : -1; k.stap(t, a, DT, 99); } expect(k.s.flow).toBeLessThan(5);
   });
-  it('is na 75 seconden om, en sneller als je mensen lastigvalt', () => {
-    expect(recht(leeg, 74).k.avond).toBeLessThan(1); expect(recht(leeg, 75.1).k.avond).toBe(1);
-    expect(recht(leeg, 40, { mens: 1 }).k.avond).toBe(1); expect(recht(leeg, 40, { mens: 1, politie: false }).k.avond).toBeLessThan(0.55);
+  it('heeft een accu van 75 seconden die gelijkmatig leegloopt, en piept bij 30, 12 en 5 procent', () => {
+    expect(recht(leeg, 74.9).k.avond).toBeLessThan(1); expect(recht(leeg, 75.1).k.avond).toBe(1); expect(recht(leeg, 37.5, { mens: 1, vaart: 2 }).k.avond).toBeCloseTo(0.5, 2);
+    const k = new Take(leeg, niets), t = nieuweToestand(), a = nieuweActies(10), P: [number, number][] = []; zetNeer(t, new Vector3(0, 3, 0), 0, 12); for (let i = 0; i < 75 * 120; i++) for (const g of k.stap(t, a, DT, 99)) if (g.soort === 'accu') P.push([g.deel, Math.round(k.tijd)]);
+    expect(P).toEqual([[0.3, 53], [0.12, 66], [0.05, 71]]);
   });
   it('spoelt drie seconden terug, drie keer, en haalt dan het keurmerk weg', () => {
     const { k, t } = recht(leeg, 30, { d: 1 }), toen = k.tijd, p = k.s.punten; expect(k.terug(t)).toBe(true);
     expect(toen - k.tijd).toBeGreaterThan(2.9); expect(toen - k.tijd).toBeLessThan(3.3); expect(k.s.punten).toBeLessThan(p); expect(k.s.flow).toBe(1); expect(k.lijn.duur).toBeLessThanOrEqual(k.tijd + 1e-6); expect(-t.pos.z).toBeCloseTo(k.tijd * 12, 0);
-    expect(k.klaar(t, 'politie').keurmerken).not.toContain('Eén take'); k.terug(t); k.terug(t); expect(k.terug(t)).toBe(false);
+    expect(k.klaar(t, 'accu').keurmerken).not.toContain('Eén take'); k.terug(t); k.terug(t); expect(k.terug(t)).toBe(false);
   });
   it('vergeet bij terugspoelen ook wat je in die drie seconden haalde', () => {
     const { k, t } = recht(leeg, 20, { d: 1 }), voor = { soort: 'doorgang' as const, naam: 'Steeg', punten: 400, tijd: 5 }; k.s.momenten.push(voor); const { k: ref } = recht(leeg, 1); expect(ref.s.momenten).toEqual([]);
-    for (let i = 0; i < 480; i++) { t.pos.addScaledVector(t.vel, DT); k.stap(t, nieuweActies(10), DT, 99, true); } k.s.momenten.push({ ...voor, naam: 'Boomkruin', tijd: k.tijd - 0.5 }); k.terug(t);
+    for (let i = 0; i < 480; i++) { t.pos.addScaledVector(t.vel, DT); k.stap(t, nieuweActies(10), DT, 99); } k.s.momenten.push({ ...voor, naam: 'Boomkruin', tijd: k.tijd - 0.5 }); k.terug(t);
     expect(k.s.momenten.map(m => m.naam)).toEqual(['Steeg']); expect(k.s.dichtstOp).toBeLessThanOrEqual(k.tijd);
   });
   it('kent de keurmerken toe', () => {
-    const { k, t } = recht(leeg, 25); expect(k.klaar(t, 'politie').keurmerken).toEqual(['Eén take', 'Nette piloot']);
-    k.s.lagen = 7; expect(k.klaar(t, 'politie').keurmerken).toContain('Drie hoogtes'); t.pos.set(0, 3, -0.1); expect(k.klaar(t, 'politie').keurmerken).toContain('Loop'); expect(k.klaar(t, 'crash').keurmerken).not.toContain('Eén take');
+    const { k, t } = recht(leeg, 25); expect(k.klaar(t, 'accu').keurmerken).toEqual(['Eén take', 'Nette piloot']);
+    k.s.lagen = 7; expect(k.klaar(t, 'accu').keurmerken).toContain('Drie hoogtes'); t.pos.set(0, 3, -0.1); expect(k.klaar(t, 'accu').keurmerken).toContain('Loop'); expect(k.klaar(t, 'crash').keurmerken).not.toContain('Eén take');
   });
   it('beloont een steeg naar breedte en een landmark dat een seconde in beeld blijft', () => {
     const steeg: Omgeving = { ...leeg, kijk: (p, r, m) => (Math.abs(r.x) > 0.9 && p.z < -10 && p.z > -30 ? 1.5 : m) }, { k } = recht(steeg, 4); expect(k.s.doorgang).toBeGreaterThanOrEqual(400);

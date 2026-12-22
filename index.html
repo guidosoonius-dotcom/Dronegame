@@ -23,7 +23,7 @@
 
   <div id="hud" hidden>
     <button class="rond" id="stop" aria-label="Stoppen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div id="klok"><b id="tijd">0,0</b><i><i id="balk"></i></i><span id="licht"></span></div>
+    <div id="klok"><b id="tijd">0,0</b><i id="balkvak"><i id="balk"></i></i><div id="accu" hidden><i><i id="accuvol"></i></i><b id="accudeel"></b><b id="accudonker" aria-hidden="true"></b></div><span id="licht"></span></div>
     <div id="flow" hidden><b id="flowx"></b><i><i id="flowbalk"></i></i></div>
     <button class="pil" id="nul">Nulstand</button>
     <p class="duim links" id="duimL"></p><p class="duim rechts" id="duimR"></p>
@@ -45,7 +45,6 @@
   <div id="kader" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <div id="kaartje" role="status" hidden><b id="kaartkop"></b><span id="kaarttekst"></span></div>
   <p id="melding" role="status" hidden></p>
-  <div id="gesprek" role="status" hidden><p>Goedenavond. Bent u de piloot?</p></div>
   <div id="cut" hidden><b>CUT!</b><span id="cuttekst"></span></div>
   <div class="scherm" id="pauze" hidden><h2>Pauze</h2><p id="pauzetekst"></p><div class="knoppen"><button class="knop" id="verder">Verder vliegen</button><button class="knop stil" id="pauzestop">Stoppen</button></div></div>
   <div class="scherm" id="slot" hidden>

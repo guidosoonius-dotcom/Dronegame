@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { bouwFiguranten, loop, rijd, zetAgenten, zetStijl, type Groep } from '../stad/aankleding';
+import { bouwPiloot, loop, rijd, zetStijl, type Groep } from '../stad/aankleding';
 import type { Dieren, Wie } from '../stad/dieren';
 import { bouwDrone } from '../stad/drone';
 import type { Gids } from '../spel/gids';
@@ -42,7 +42,6 @@ export class Beeld {
   private readonly slingerBeeld: THREE.Points;
   private readonly bomen: Bomen;
   private readonly drones: THREE.Mesh[] = [];
-  private readonly agenten: { plek: Float32Array; attr: THREE.InstancedBufferAttribute };
   private readonly poortVorm = new THREE.InstancedBufferGeometry();
   private readonly poortBeeld: THREE.Mesh;
   private readonly spoorVorm = new THREE.BufferGeometry(); private readonly spoorBeeld: THREE.Mesh;
@@ -75,7 +74,7 @@ export class Beeld {
     const vul = new Vlakvuller(this.gl), vak = (v: unknown) => ({ value: v as never });
     this.u = {
       ...sfeerUniforms(), uVolume: vak(g.volume), uGrond: vak(g.grond), uPlaat: vak(g.platen), uSchaduw: vak(null), uKaart: vak(null), uWolken: vak(null),
-      uCam: { value: new THREE.Vector3() }, uTijd: { value: 0 }, uPx: { value: 1000 }, uDirect: { value: 0 }, uZwaai: { value: 0 },
+      uCam: { value: new THREE.Vector3() }, uTijd: { value: 0 }, uPx: { value: 1000 }, uDirect: { value: 0 },
     };
     this.laag = new Kaartlaag(this.gl, vul, 2048);
     this.na = new Nabewerking(this.gl, vul, this.u);
@@ -85,7 +84,7 @@ export class Beeld {
     for (const t of [...knip(g.stad.beeld), ...knip(g.stad.muren)]) this.wereld.add(new THREE.Mesh(t, steen));
     const detail = this.mat(model, { side: THREE.DoubleSide });
     for (const t of knip(g.stad.detail)) this.wereld.add(new THREE.Mesh(t, detail));
-    const f = bouwFiguranten(); this.groepen(g.stad.groepen, true); const [, a] = this.groepen([f.piloot, f.agenten]); this.agenten = { plek: f.agenten.plek, attr: a };
+    this.groepen(g.stad.groepen, true); this.groepen([bouwPiloot()]);
     const los = this.mat(model, { side: THREE.DoubleSide, defines: { LOS: 1 } }); // eigen toestel, je vorige zelf en de rivaal
     for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; this.drones.push(m); }
     const ring = new THREE.TorusGeometry(1, 0.045, 8, 48); for (const n of ['position', 'normal']) this.poortVorm.setAttribute(n, ring.attributes[n]); this.poortVorm.setIndex(ring.index);
@@ -153,8 +152,6 @@ export class Beeld {
     this.u.uSchaduw.value = this.laag.schaduw as never;
   }
 
-  /** Zwaailicht op de gevels als de politie dichtbij is. */
-  zwaai(v: number) { this.u.uZwaai.value = v; }
 
   zetLichtjes(aan: boolean[], zichtbaar: boolean) {
     this.slingerBeeld.visible = zichtbaar;
@@ -184,8 +181,6 @@ export class Beeld {
     const m = this.drones[i]; m.visible = !!h; if (!h) return;
     m.position.copy(h.pos); m.rotation.set(h.klim * 0.35 - 0.16, h.yaw, -h.rol, 'YXZ'); m.scale.setScalar(maat);
   }
-  /** Waar de agenten zijn op weg naar de piloot, of `null` als ze er niet zijn. */
-  zetAgenten(deel: number | null) { zetAgenten(this.agenten.plek, deel); this.agenten.attr.needsUpdate = true; }
 
   zetPoorten(p: Poort[] | null, bij = 0) {
     this.poortBeeld.visible = !!p; if (!p) return;

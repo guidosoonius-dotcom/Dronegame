@@ -14,7 +14,7 @@ function telOp(doel: number) { // de punten lopen op, tenzij iemand rust wil
   const tik = () => { const k = duur ? Math.min(1, (performance.now() - van) / duur) : 1; b.textContent = nl(Math.round(doel * (1 - (1 - k) ** 3))); if (k < 1) teller = requestAnimationFrame(tik); }; tik();
 }
 
-const KOP = { politie: 'De zon is onder', accu: 'De accu is leeg', zelf: 'Dat staat erop', crash: 'CUT!' } as const;
+const KOP = { accu: 'De accu is leeg', zelf: 'Dat staat erop', crash: 'CUT!' } as const;
 const ALLES = ['Eén take', 'Loop', 'Drie hoogtes', 'Nette piloot'];
 
 export function toonTake(u: Uitslag, nummer: number, record: boolean, kanRacen: boolean) {

@@ -77,19 +77,11 @@ export function rijd(g: Groep, tijd: number) {
 
 export const PILOOT = { x: 97.4, y: 126.4, kijkt: -0.25 }; // op de kade, vlak achter de startplek
 
-/** De piloot met zijn bril en zender, en de twee agenten die hem komen halen. */
-export function bouwFiguranten(): { piloot: Groep; agenten: Groep } {
+/** De piloot met zijn bril en zender. */
+export function bouwPiloot(): Groep {
   const HUIDTOON: Kleur = [255, 255, 0], arm = (b: Bouwer) => { for (const s of [-1, 1]) { b.verf(VERF, MAT.lijf).staaf([s * 0.19, 1.38, 0], [s * 0.25, 1.12, 0.06], 0.056, 6).staaf([s * 0.25, 1.13, 0.05], [s * 0.12, 1.1, 0.27], 0.046, 6).verf(HUIDTOON, MAT.lijf).staaf([s * 0.13, 1.1, 0.25], [s * 0.1, 1.1, 0.32], 0.036, 6); } };
   const piloot = mens('jack', { armen: false, extra: b => { arm(b); b.verf([24, 24, 28], MAT.glans).blok(-0.12, 1.59, 0.08, 0.12, 1.7, 0.21).verf([255, 170, 60], MAT.lamp).blok(-0.085, 1.625, 0.21, 0.085, 1.67, 0.215).verf([40, 42, 48]).blok(-0.13, 1.07, 0.27, 0.13, 1.13, 0.4).staaf([-0.09, 1.13, 0.36], [-0.12, 1.27, 0.4], 0.007).staaf([0.09, 1.13, 0.36], [0.12, 1.27, 0.4], 0.007); } });
-  const agent = mens('jack', { extra: b => { b.verf([22, 30, 58], MAT.lijf).romp([[1.735, 0.122, 0.13], [1.77, 0.15, 0.158], [1.83, 0.15, 0.158], [1.85, 0.02, 0.02]], 10).verf([16, 18, 26], MAT.lijf).blok(-0.09, 1.728, 0.1, 0.09, 1.745, 0.23).verf([214, 232, 40], MAT.lijf); for (const y of [1.0, 1.2]) b.romp([[y, 0.196, 0.144], [y + 0.07, 0.2, 0.147]], 10); b.verf([28, 30, 36], MAT.lijf).romp([[0.85, 0.182, 0.14], [0.92, 0.184, 0.142]], 10); } });
-  const g = (vorm: BufferGeometry, n: number, tint: number[]): Groep => ({ vorm, plek: Float32Array.from({ length: n * 4 }, (_, i) => (i % 4 === 1 ? -50 : 0)), tint: Float32Array.from(Array.from({ length: n }, () => tint).flat()), schim: mens('jack', { grof: true }) });
-  const p = g(piloot, 1, [0.94, 0.5, 0.16, 1.02 + POSE.staat]); p.plek.set([PILOOT.x, 0, -PILOOT.y, PILOOT.kijkt + Math.PI / 2]);
-  return { piloot: p, agenten: g(agent, 2, [0.1, 0.15, 0.34, 1.04]) };
-}
-
-/** De agenten lopen vanuit de Zeugstraat naar de piloot; `deel` 1 is naast hem. */
-export function zetAgenten(plek: Float32Array, deel: number | null) {
-  for (const i of [0, 1]) { if (deel === null) { plek[i * 4 + 1] = -50; continue; } const s = 1 - Math.min(1, deel) ** 0.8, x = PILOOT.x - 1.35 - i * 0.5 - s * 9, y = PILOOT.y + (i ? 0.85 : -0.75) + s * (i ? 2.4 : 1.2); plek.set([x, 0, -y, Math.PI / 2 + (i ? 0.25 : -0.12)], i * 4); }
+  return { vorm: piloot, plek: Float32Array.of(PILOOT.x, 0, -PILOOT.y, PILOOT.kijkt + Math.PI / 2), tint: Float32Array.of(0.94, 0.5, 0.16, 1.02 + POSE.staat), schim: mens('jack', { grof: true }) };
 }
 
 /** Laat de mensen heen en weer lopen over hun eigen stukje straat. */

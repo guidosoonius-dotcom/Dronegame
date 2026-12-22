@@ -1,4 +1,4 @@
-// De take: 75 seconden voor één mooi shot. De zon is de klok; staat hij onder, dan staat de politie naast de piloot.
+// De take: één accu van 75 seconden voor één mooi shot. Terwijl hij leegloopt zakt ook de zon.
 // Zuivere logica, zonder browser. Punten tellen per gevlogen meter, dus stilhangen levert niets op.
 import { Vector3 } from 'three';
 import type { Acties } from '../invoer/acties';
@@ -13,12 +13,12 @@ export const LANDMARKS: Landmark[] = [
   { naam: 'Toren van de Sint-Jan', pos: new Vector3(49.3, 38, 84.9), straal: 14, feit: 'In de lantaarn boven op de toren hangt het carillon.' },
 ];
 
-export type Reden = 'politie' | 'accu' | 'zelf' | 'crash';
+export type Reden = 'accu' | 'zelf' | 'crash';
 export type Gebeurtenis =
   | { soort: 'kader'; landmark: Landmark; punten: number }
   | { soort: 'doorgang'; naam: string; punten: number }
   | { soort: 'flow'; stap: number }
-  | { soort: 'radio'; deel: number };
+  | { soort: 'accu'; deel: number };
 
 /** Iets moois onderweg, voor de kaart op de uitslag. */
 export interface Moment { soort: 'kader' | 'doorgang'; naam: string; punten: number; tijd: number }
@@ -26,7 +26,7 @@ interface Stand {
   punten: number; rakel: number; kader: number; doorgang: number; // punten per bron
   meters: number; dichtbij: number; // gevlogen meters, en meters binnen 3 m van een oppervlak
   flow: number; topFlow: number; dichtst: number; lagen: number; laag: number; klok: number;
-  kaders: Record<string, number>; steeg: number; steegLengte: number; boom: number; stil: number; radio: number; geweest: number[];
+  kaders: Record<string, number>; steeg: number; steegLengte: number; boom: number; piep: number; geweest: number[];
   momenten: Moment[]; dichtstOp: number;
 }
 export interface Uitslag {
@@ -41,7 +41,7 @@ const kijk = new Vector3(), naar = new Vector3(), zij = new Vector3();
 export function kijkRichting(yaw: number, klim: number, uit: Vector3) { const h = klim * tuning.camera.neus - 0.06; return vooruit(yaw, uit).multiplyScalar(Math.cos(h)).setY(Math.sin(h)); }
 
 export class Take {
-  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, stil: 0, radio: 0, geweest: [], momenten: [], dichtstOp: 0 };
+  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, piep: 0, geweest: [], momenten: [], dichtstOp: 0 };
   readonly lijn = new Opname();
   tijd = 0;
   kansen: number = T.kansen;
@@ -54,18 +54,16 @@ export class Take {
   /** `bomen`: oost, -noord en straal per boom. */
   constructor(om: Omgeving, bomen: Float32Array) { this.om = om; this.bomen = bomen; }
 
-  /** 0 bij de start, 1 als de tijd op is. */
+  /** 0 bij de start, 1 als de accu leeg is. */
   get avond() { return klem(this.s.klok / T.duur, 0, 1); }
   get over() { return Math.max(0, T.duur - this.s.klok); }
 
   /** Eén simulatiestap na de vlucht. `mens`: afstand over de grond tot de dichtstbijzijnde voorbijganger. */
-  stap(t: Toestand, a: Acties, dt: number, mens: number, politie = true): Gebeurtenis[] {
+  stap(t: Toestand, a: Acties, dt: number, mens: number): Gebeurtenis[] {
     const s = this.s, uit: Gebeurtenis[] = [], vaart = t.vel.length(), weg = vaart * dt, d = t.dichtst;
     if (this.tijd === 0) { this.begin.copy(t.pos); this.beginYaw = t.yaw; }
     this.tijd += dt;
-    // de klok loopt harder als je mensen lastigvalt of blijft hangen
-    const laag = mens < T.mens && t.pos.y < T.mensHoogte; s.laag += laag ? dt : 0; s.stil = vaart < 3 ? s.stil + dt : 0;
-    s.klok += dt * (politie ? 1 + (laag ? T.haast : 0) + (s.stil > 2 ? T.haast * 0.6 : 0) : 1);
+    s.klok += dt; if (mens < T.mens && t.pos.y < T.mensHoogte) s.laag += dt; // laag over mensen heen kost het keurmerk
     // rakel en flow
     const per = d < 0.6 ? 8 : d < 1.5 ? 3 : d < 3 ? 1 : 0, r = per * weg * s.flow;
     s.meters += weg; s.rakel += r; s.punten += r; if (d < 3) s.dichtbij += weg; if (d < s.dichtst) { s.dichtst = d; s.dichtstOp = this.tijd; }
@@ -74,7 +72,7 @@ export class Take {
     s.flow = klem(s.flow + ((per ? 0.28 : 0.05) * Math.min(1, vaart / 8) - ruk * 4) * dt, 1, 5); s.topFlow = Math.max(s.topFlow, s.flow);
     if (Math.floor(s.flow) > voor) uit.push({ soort: 'flow', stap: Math.floor(s.flow) });
     if ((this.tel++ & 7) === 0) { this.opening(t, weg * 8, uit); this.kader(t, dt * 8, uit); }
-    const radio = [0.4, 0.7, 0.88]; if (politie && s.radio < radio.length && this.avond > radio[s.radio]) uit.push({ soort: 'radio', deel: radio[s.radio++] });
+    if (s.piep < T.piep.length && 1 - this.avond <= T.piep[s.piep]) uit.push({ soort: 'accu', deel: T.piep[s.piep++] });
     this.lijn.voeg(t, this.tijd, s.punten);
     if (this.tel % 24 === 0) { this.film.push({ tijd: this.tijd, t: { ...t, pos: t.pos.clone(), vel: t.vel.clone() }, s: structuredClone(s) }); if (this.film.length > (T.terug + 1) * 5) this.film.shift(); }
     return uit;

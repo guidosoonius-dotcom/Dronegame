@@ -24,7 +24,6 @@ export function koppelPanelen(b: Bewaard, anders: (id: string) => void, open: (a
   const BLADEN: [string, Rij[]][] = [
     ['Spel', [
       { id: 'stijl', naam: 'Moment', keus: [['goud', 'Gouden uur'], ['pijpaarde', 'Winter']], lees: () => b.stijl, zet: v => { b.stijl = v as Stijl; } },
-      { id: 'politie', naam: 'Klok', keus: [['aan', 'Politie'], ['uit', 'Accu']], lees: () => (b.politie ? 'aan' : 'uit'), zet: v => { b.politie = v === 'aan'; } },
       los('slinger', 'Lichtspoor'),
       { id: 'beeld', naam: 'Beeld', keus: [['vlot', 'Vlot'], ['auto', 'Automatisch'], ['mooi', 'Mooi']], lees: () => b.beeld, zet: v => { b.beeld = v as Bewaard['beeld']; } },
       los('geluid', 'Geluid')]],

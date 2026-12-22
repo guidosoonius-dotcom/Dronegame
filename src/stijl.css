@@ -119,7 +119,12 @@ dialog::backdrop{background:none}
 #klok>i{margin:4px auto 4px;width:150px}
 #klok>i>i,#flow>i>i{display:block;height:100%;width:100%;background:var(--kaars);transform:scaleX(0);transform-origin:0 50%}
 #klok span{font-weight:600;font-size:15px}
-#klok.blauw>i>i{background:#8db9ff}#klok.blauw b{color:#d9e6ff}
+#accu{position:relative;width:112px;height:36px;margin:2px auto 5px}#accu>i{position:absolute;inset:0;border:2.5px solid #fff6e4;border-radius:10px;background:rgba(var(--donker),.5);box-shadow:0 1px 10px rgba(var(--donker),.5);overflow:hidden;padding:3px}
+#accu::after{content:"";position:absolute;left:calc(100% + 2px);top:11px;width:5px;height:14px;border-radius:0 4px 4px 0;background:#fff6e4;box-shadow:0 1px 6px rgba(var(--donker),.5)}
+#accuvol{display:block;height:100%;border-radius:5px;background:linear-gradient(#ffe48a,var(--kaars) 45%,#f0b52e);transform-origin:0 50%}
+#klok #accu b{position:absolute;inset:0;font-size:20px;line-height:36px;letter-spacing:0;color:#fff6e4}#klok #accudonker{color:#3a0d1a;text-shadow:none}
+#accu.laag #accuvol{background:linear-gradient(#ffb469,#f58a2c 45%,#dd6a14)}#accu.leeg #accuvol{background:linear-gradient(#ff7a66,#e23a2c 45%,#c4122c)}#accu.leeg>i{animation:gloei .9s ease-in-out infinite alternate}
+@keyframes gloei{to{box-shadow:0 0 18px 3px rgba(255,80,60,.75)}}
 #flow{position:absolute;left:calc(84px + var(--vl));top:calc(12px + var(--vb));min-width:74px}
 #flow b{display:block;font-weight:700;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
 #flow>i{width:74px;margin-top:3px}#flow>i>i{background:#fff}
@@ -153,8 +158,6 @@ dialog::backdrop{background:none}
 #kaartje b{display:block;font:400 25px/1.1 var(--kop)}#kaartje span{display:block;font-size:15px;line-height:1.35;margin-top:3px}
 @keyframes in{from{transform:translateX(-24px);opacity:0}}
 @keyframes op{from{opacity:0}}
-#gesprek{position:absolute;inset:0;pointer-events:none}
-#gesprek p{position:absolute;left:50%;bottom:calc(34px + var(--vo));transform:translateX(-50%);width:max-content;max-width:84%;padding:11px 24px;background:var(--room);color:var(--inkt);font:400 28px/1.1 var(--kop);border-radius:28px;animation:op .3s}
 #doel{position:absolute;right:calc(18px + var(--vr));top:calc(12px + var(--vb));font-size:15px;font-weight:600;line-height:48px;pointer-events:none;white-space:nowrap}
 #doel b{color:var(--kaars);font-variant-numeric:tabular-nums}
 #hud:has(#nul:not([hidden]))~#doel{top:calc(62px + var(--vb));line-height:1.3}

@@ -34,7 +34,7 @@ import { laadStad } from './stad/laden';
 import { Straatnaam } from './stad/straten';
 import { tuning } from './tuning';
 
-type Fase = 'menu' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'agenten' | 'uitslag' | 'pauze' | 'klaar';
+type Fase = 'menu' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'leeg' | 'uitslag' | 'pauze' | 'klaar';
 type Soort = 'take' | 'race' | 'oefen' | 'proef';
 
 const bewaard = lees(), rustig = matchMedia('(prefers-reduced-motion: reduce)').matches, grof = navigator.maxTouchPoints > 0;
@@ -110,7 +110,7 @@ function startPoging() {
     race = new Race(laatste!, omgeving); besteRace = bewaard.race?.lijn === lijnNummer(laatste!) ? bewaard.race.tijd : Infinity; rivaal = race.rivaal(besteRace);
     laatste!.op(0, geest); zetNeer(t, geest.pos, geest.yaw); beeld.zetPoorten(race.poorten, 0);
   } else { race = null; beeld.zetPoorten(null); }
-  for (const i of [0, 1, 2]) beeld.zetDrone(i, null); beeld.zetAgenten(null); beeld.zwaai(0);
+  for (const i of [0, 1, 2]) beeld.zetDrone(i, null);
   beeld.zetSfeer(bewaard.stijl, avondNu()); beeld.zetLichtjes(teller.aan, metLichtjes());
   gids = !metLichtjes() && !(race && bewaard.slinger) ? null : race ? vluchtLijn(laatste!) : ronde1; straten.opnieuw(); gids?.opnieuw(); topRonden = kwijt = 0; wijst = false; beeld.zetSpoor(gids);
   duimen.laatLos(); hud.leeg(); $('klaar').hidden = $('pauze').hidden = $('uitslag').hidden = $('slot').hidden = true; hud.toon(besturing, !uitlegAf); hud.flow(take ? 1 : null); klokStand();
@@ -182,11 +182,11 @@ function vlieg(dt: number) {
     }
     if (klap) return crash();
     if (metLichtjes() && teller.kijk(t.pos) >= 0) { geluid.bel(teller.gepakt - 1); beeld.zetLichtjes(teller.aan, true); if (take) take.s.flow = Math.min(5, take.s.flow + 0.2); }
-    if (take) { for (const g of take.stap(t, acties, DT, mens, bewaard.politie)) gebeurt(g); if (take.avond >= 1) return eindTake(bewaard.politie ? 'politie' : 'accu'); }
+    if (take) { for (const g of take.stap(t, acties, DT, mens)) gebeurt(g); if (take.avond >= 1) return eindTake('accu'); }
     if (ronde && tijd >= tuning.proef.doel) return eindPoging();
   }
   if (n > tuning.ritme.maxStappen) rest = 0;
-  if (take) { const a = take.avond; beeld.zetSfeer(bewaard.stijl, avondNu()); beeld.zwaai(bewaard.politie ? Math.max(0, (a - 0.74) / 0.26) ** 1.5 * 1.4 : 0); }
+  if (take) beeld.zetSfeer(bewaard.stijl, avondNu());
   if (soort === 'oefen') {
     if (tijd >= tuning.proef.doel && tijd - dt < tuning.proef.doel) hud.meld('20 seconden gehaald');
   }
@@ -197,7 +197,7 @@ function gebeurt(g: Gebeurtenis) {
   if (g.soort === 'kader') { geluid.carillon(); hud.kaartje(g.landmark.naam, g.landmark.feit); if (!bewaard.kaartjes.includes(g.landmark.naam)) { bewaard.kaartjes.push(g.landmark.naam); bewaar(bewaard); } }
   else if (g.soort === 'doorgang') { geluid.zoefje(); hud.meld(`${g.naam}, plus ${nl(g.punten)}`, 1.3); }
   else if (g.soort === 'flow') geluid.trede(g.stap);
-  else { geluid.radio(); hud.meld(g.deel > 0.8 ? 'De agenten zien je piloot. Zoek je eindshot' : g.deel > 0.6 ? 'De politie is in de Zeugstraat' : 'De politie is onderweg naar je piloot', 2.6); }
+  else { geluid.piep(g.deel > 0.2 ? 1 : g.deel > 0.08 ? 2 : 3); if (g.deel < 0.2 && g.deel > 0.08) hud.meld('De accu is bijna leeg. Zoek je eindshot', 2.4); }
 }
 function poortje(w: 'door' | 'mis' | 'klaar') {
   beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(`Poort gemist, plus ${tuning.race.straf} seconden`, 1.4); return; }
@@ -206,7 +206,7 @@ function poortje(w: 'door' | 'mis' | 'klaar') {
 
 /** De regels boven in beeld; per soort vlucht een andere klok. */
 function klokStand() {
-  if (take) { const s = Math.ceil(take.over); hud.klok(String(s), `${nl(Math.round(take.s.punten))} ${bewaard.politie ? 'punten' : 'punten op de accu'}`, take.over / tuning.take.duur, bewaard.politie && take.avond > 0.7); hud.flow(take.s.flow); }
+  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} punten`); hud.flow(take.s.flow); }
   else if (race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), `poort ${Math.min(race.bij + 1, race.poorten.length)} van ${race.poorten.length}`, race.bij / race.poorten.length);
   else hud.klok(nl(Math.floor(tijd * 10) / 10, 1), lampjes(teller.gepakt), tijd / tuning.proef.doel);
 }
@@ -220,7 +220,7 @@ function kaderStand() {
 function eindTake(reden: Reden) {
   const T = take!; laatsteUitslag = T.klaar(t, reden); laatste = T.lijn; uitlegAf = true; bewaard.takes++; duimen.laatLos(); hud.leeg(); hud.toon(null); hud.flow(null); beeld.zetLichtjes(teller.aan, false);
   record = laatsteUitslag.punten > (bewaard.shot?.punten ?? 0) && geschikt(laatste); if (record) bewaard.shot = { punten: laatsteUitslag.punten, lijn: laatste.bewaar() };
-  bewaar(bewaard); if (reden === 'politie') { naarFase('agenten'); geluid.radio(); $('gesprek').hidden = false; } else naarUitslag();
+  bewaar(bewaard); if (reden === 'accu') { naarFase('leeg'); geluid.leeg(); hud.meld('De accu is leeg', 1.6); } else naarUitslag();
 }
 let laatsteUitslag: ReturnType<Take['klaar']>, record = false;
 function eindRace() {
@@ -228,7 +228,7 @@ function eindRace() {
   if (R.eind < rivaal!.tijd) geluid.carillon(); duimen.laatLos(); hud.leeg(); hud.toon(null); beeld.zetPoorten(null); naarUitslag();
 }
 function naarUitslag() {
-  naarFase('uitslag'); hud.leeg(); beeld.zetAgenten(null); beeld.zwaai(0); for (const i of [0, 1, 2]) beeld.zetDrone(i, null); void wakker?.release().catch(() => {}); wakker = null;
+  naarFase('uitslag'); hud.leeg(); for (const i of [0, 1, 2]) beeld.zetDrone(i, null); void wakker?.release().catch(() => {}); wakker = null;
   const o = race ? race.herhaling : laatste!; regie = o.duur > 1.5 ? { r: new Regie(o, omgeving), o, tijd: 0, avond: race ? [0.45, 0.45] : [0.08, avondNu()] } : null;
   const lijn = o.duur > 1.5 ? hoogtepuntenNu() : null; kaart = lijn && new Kaart(beeld, o, lijn, rustig); $('wissel').hidden = !kaart || !regie; metKaart = !!kaart; flits();
   if (race) toonRace(race, besteRace, record); else toonTake(laatsteUitslag, bewaard.takes, record, geschikt(laatste));
@@ -247,8 +247,9 @@ function herhaal(dt: number) {
   beeld.zetDrone(0, c.eigen ? null : geest, 1.9); if (c.eigen) { oog.pos.copy(geest.pos); oog.yaw = geest.yaw; oog.rol = geest.rol; oog.klim = geest.klim; oog.vaart = tuning.vlucht.kruis; oog.schok = 0; return false; }
   beeld.film(c.pos, c.naar, c.hoek, bewaard.comfort.horizonVast ? 0 : c.rol, klok); return true;
 }
-const camP = new Vector3(103.6, 1.75, -123.6), kijkP = new Vector3(97.2, 1.45, -126.3);
-function agenten() { beeld.zetSfeer(bewaard.stijl, 1); beeld.zwaai(1.6); beeld.zetAgenten(faseTijd / 2.4); beeld.film(scherm.copy(camP).addScaledVector(kijkP, 0.0).setX(camP.x - faseTijd * 0.25), kijkP, 62, 0, klok); if (faseTijd > 3.6) naarUitslag(); }
+/** De accu is leeg: het toestel remt af en zakt rustig, en dan volgt de uitslag. */
+const slap = Object.assign(nieuweActies(6), { hoogte: -0.45, rem: 1 });
+function landen(dt: number) { rest += dt; while (rest >= DT) { rest -= DT; bewaarVorige(); stap(t, slap, omgeving, DT); } if (faseTijd > 1.7) naarUitslag(); }
 
 /** Drie seconden terug, zichtbaar achteruit gevlogen. */
 function terugspoelen() {
@@ -289,7 +290,7 @@ function hervatten() { geluid.start(); void blijfWakker(); $('pauze').hidden = t
 function naarMenu() {
   if (fase === 'vliegt' && take && take.tijd > 3) return eindTake('zelf');
   if (fase === 'vliegt' && soort === 'oefen') onthoud();
-  naarFase('menu'); take = race = null; regie = null; kaart?.toon(false); kaart = null; beeld.schuif = 0; for (const i of [0, 1, 2]) beeld.zetDrone(i, null); beeld.zetPoorten(null); beeld.zetAgenten(null); beeld.zwaai(0); $('uitslag').hidden = true; hud.flow(null); menuLicht(); duimen.laatLos(); toetsen.laatLos(); hud.leeg(); hud.toon(null); $('klaar').hidden = $('pauze').hidden = true;
+  naarFase('menu'); take = race = null; regie = null; kaart?.toon(false); kaart = null; beeld.schuif = 0; for (const i of [0, 1, 2]) beeld.zetDrone(i, null); beeld.zetPoorten(null); $('uitslag').hidden = true; hud.flow(null); menuLicht(); duimen.laatLos(); toetsen.laatLos(); hud.leeg(); hud.toon(null); $('klaar').hidden = $('pauze').hidden = true;
   kantel.stop(); void wakker?.release().catch(() => {}); wakker = null; ronde = null;
   beeld.zetLichtjes(teller.aan, false); beeld.zetSpoor(null); $('slot').hidden = true; draai.zet(false); $('menu').hidden = false; menuTekst(); menubeeld.begin(false); flits();
 }
@@ -309,12 +310,11 @@ function lus(nu: number) {
   let getekend = false;
   if (fase === 'menu') { menubeeld.stap(dt, klok); getekend = true; }
   else if (fase === 'uitslag') getekend = herhaal(dt);
-  else if (fase === 'agenten') { agenten(); getekend = true; }
   else {
     leesInvoer(); if (fase === 'terug') terugspoelen();
     if (fase === 'slot') { draai.legUit(true); stilTijd = draai.vast ? stilTijd + dt : 0; if (stilTijd > 0.4) slotKlaar(true); }
-    else if (fase === 'aanloop') { aanloop(dt); bewaarVorige(); } else if (fase === 'vliegt') { tijden.voeg(dt); vlieg(dt); } else if (fase === 'cut' && faseTijd > tuning.ritme.klap) { hud.cut(null); naCut(); }
-    const a = fase === 'vliegt' ? rest / DT : 1; // teken tussen de laatste twee stappen in, dan blijft het beeld vloeiend
+    else if (fase === 'aanloop') { aanloop(dt); bewaarVorige(); } else if (fase === 'vliegt') { tijden.voeg(dt); vlieg(dt); } else if (fase === 'leeg') landen(dt); else if (fase === 'cut' && faseTijd > tuning.ritme.klap) { hud.cut(null); naCut(); }
+    const a = fase === 'vliegt' || fase === 'leeg' ? rest / DT : 1; // teken tussen de laatste twee stappen in, dan blijft het beeld vloeiend
     oog.pos.lerpVectors(vorige.pos, t.pos, a); oog.yaw = vorige.yaw + (t.yaw - vorige.yaw) * a; oog.rol = vorige.rol + (t.rol - vorige.rol) * a; oog.klim = vorige.klim + (t.klim - vorige.klim) * a;
     oog.vaart = t.vel.length(); oog.schok = fase === 'cut' ? Math.max(0, 1 - faseTijd * 3) : 0;
     if (race && rivaal) { const toon = (i: number, g: Tegenstander | null) => { if (!g || fase === 'klaar') return beeld.zetDrone(i, null); race!.geest(g, geest); beeld.zetDrone(i, geest.pos.distanceTo(oog.pos) > 1.1 ? geest : null, 2.2); }; toon(2, rivaal); const eigen = race.tegen.find(g => g.deel === 1)!; toon(1, eigen === rivaal ? null : eigen); }
