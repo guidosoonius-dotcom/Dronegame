@@ -1,0 +1,483 @@
+# Rakelings
+
+*Game design document, versie 1 · 22 december 2026 · werktitel*
+
+**Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
+take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
+beter je shot. Daarna race je tegen de lijn die je zelf hebt gevlogen.
+
+| | |
+|---|---|
+| Platform | iPhone en iPad, Safari, liggend. Op een computer speelbaar met toetsenbord of gamepad |
+| Speelduur | Een take duurt hooguit 75 seconden, een sessie 5 tot 10 minuten |
+| Speler | Eén speler. Online scoreborden en ghosts komen later |
+| Doel | Eigen project, met Gouda als trotse hoofdrolspeler |
+| Taal | Nederlands. Teksten staan los van de code, zodat Engels later kan |
+
+**Bekijk en vlieg:** [`docs/index.html`](index.html) is de presentatie bij dit document, met een speelbare
+proefvlucht boven het echte Gouda. Open hem via een webserver, bijvoorbeeld `python3 -m http.server` in `docs/`.
+
+---
+
+## 1. De kern in vier zinnen
+
+1. **Film.** Je vliegt van A naar B, zonder cut, en kiest zelf je lijn.
+2. **Scheer.** Dicht langs dingen vliegen levert punten op, vloeiend vliegen vermenigvuldigt ze.
+3. **Race.** Je beste take wordt een parcours: poortjes op jouw eigen lijn, jouw ghost als tegenstander.
+4. **Deel.** De game rendert je vlucht opnieuw als reel, mooier dan het spel live kon tonen.
+
+De perfecte take en de race zijn dus geen twee losse spellen. **Wat je filmt, is wat je racet.** Elke
+goede vlucht maakt nieuwe inhoud, en later kan een vriend jouw lijn proberen te verslaan.
+
+### Pijlers
+
+Elke ontwerpkeuze moet minstens één pijler dienen en mag geen andere schaden.
+
+- **Eén take.** Geen cuts, geen laadschermen tijdens het vliegen, binnen een seconde opnieuw.
+- **Rakelings.** De spanning zit in centimeters, niet in snelheid alleen.
+- **Dit is Gouda.** Wie er woont, herkent zijn straat. Wie er niet woont, wil erheen.
+- **Iedereen kan opstijgen.** Dertig seconden na de eerste tik vlieg je. Meesterschap duurt weken.
+
+---
+
+## 2. Wat de reels ons leren
+
+Ik heb de drie reels van @into.thewildt per seconde bekeken. Ze bevatten het complete levelontwerp.
+
+| Reel | Duur | Opbouw | Les voor de game |
+|---|---|---|---|
+| Herfst | 22 s | Gracht, bruggetje, winkelstraat, boomkruin, kerkdaken, toren, Markt met Stadhuis | Zeven ruimtes in 22 seconden: **elke 3 seconden een nieuwe ruimte** |
+| Sneeuwstorm | 41 s | Toren, Stadhuis, winkelstraat, daken, plein, spleet tussen twee gebouwen, Markt, daken, toren, Stadhuis | Het Stadhuis komt drie keer terug, telkens anders: **landmarks zijn refreinen** |
+| Steegjes | 20 s | Steeg, gracht, poortje, donkere gang, binnenplaats, daken, terug in dezelfde steeg | **Het laatste beeld is het eerste beeld.** De reel loopt naadloos door |
+
+Vijf patronen worden regels:
+
+1. **Knijp en ontlaad.** Een smalle doorgang wordt altijd gevolgd door ruimte: poort naar gracht,
+   daken naar Markt. Elk parcours wisselt smal en wijd af.
+2. **Drie hoogtes.** Straat (1 tot 3 m), gevel (5 tot 9 m) en dak (12 m en hoger). Een goede take raakt
+   ze alle drie.
+3. **Het landmark verschijnt schuin.** De camera helt in de bocht, en dan staat het Stadhuis er. Dat
+   moment is ook het beeld van de drie sfeerimpressies.
+4. **Licht vertelt mee.** In de donkere steeg knijpt het beeld dicht, bij de uitgang bloeit het op. De
+   belichting past zich in ongeveer 0,4 seconde aan.
+5. **De loop is een prestatie.** Zie de Loop-bonus in hoofdstuk 4.
+
+Een detail uit het bijschrift van de herfstreel is te mooi om te laten liggen: *"Two police cars
+rolled up on me for this shot."* Dat wordt de klok van het spel.
+
+---
+
+## 3. Het spel van minuut tot minuut
+
+```
+Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen lijn  →  Deel je reel
+                    ↑ crash: "CUT!"                              |
+                    └──────────── binnen 1 s opnieuw ────────────┘
+```
+
+### Take
+
+- Je start bij je piloot, een klein figuur met een bril op, op een vaste plek in de stad.
+- Je kiest zelf je lijn naar het eindshot. Het eindshot is een landmark dat je netjes in beeld brengt.
+- **De klok is de politie.** Twee agenten zijn op weg naar jou, de piloot, niet naar de drone. Na 75
+  seconden staan ze naast je en stopt de opname met een vriendelijk "Goedemiddag. Bent u de piloot?"
+- Vlieg je laag over mensen of blijf je hangen, dan lopen ze sneller door. Je hoort het aan de radio en
+  je ziet blauw licht op de gevels. Zo leert het spel spelenderwijs wat netjes vliegen is.
+- Mensen kun je niet raken. De drone tilt zichzelf over ze heen; dat kost tijd en flow, geen bloed.
+
+### Crash
+
+- Je hoort een filmklapper, je ziet "CUT!" en je staat binnen een seconde weer aan het begin.
+- In de stand Toerist mag je drie keer per take **drie seconden terugspoelen**. Het shot telt dan
+  gewoon, maar verliest het keurmerk *Eén take*.
+- Er is geen game over. Ook een afgebroken take levert een replay en kaartjes op.
+
+### Race
+
+- Je beste take wordt automatisch een parcours. Elke 40 meter staat er een poort op je eigen lijn, zo
+  breed als je toen ruimte had. Vloog je rakelings, dan is de poort dus smal.
+- Je vliegt tegen je eigen ghost en tegen drie vaste ghosts: *Stagiair*, *Piloot* en *De maker*.
+- In de race telt alleen tijd. Een gemiste poort kost 2 seconden, een botsing kost je vaart.
+- Geen politie in de race. Eén klok per modus houdt het helder.
+
+---
+
+## 4. Score: hoe een vlucht een shot wordt
+
+De score beloont precies wat een reel goed maakt. Er zijn drie bronnen en één vermenigvuldiger.
+
+| Onderdeel | Wat je doet | Startwaarde |
+|---|---|---|
+| **Rakel** | Vlieg dicht langs een oppervlak. Punten per *gevlogen meter*, dus stilhangen levert niets op | < 3 m: 1 punt/m · < 1,5 m: 3 punten/m · < 0,6 m: 8 punten/m |
+| **Kader** | Breng een landmark een volle seconde groot en vrij in beeld | 250 punten, één keer per landmark per take |
+| **Doorgang** | Vlieg door een opening: poort, brug, steeg, boomkruin | 100 tot 500 punten, naar breedte |
+| **Flow** | Vloeiend sturen bouwt op, een rukkerige correctie kost een stap | × 1 tot × 5 |
+
+**Keurmerken** staan op de clapper en op je reel:
+
+- **Eén take**: geen crash, niet teruggespoeld.
+- **Loop**: eindig binnen 2 meter en 15 graden van je beginbeeld. Je reel herhaalt dan naadloos.
+- **Drie hoogtes**: straat, gevel en dak in één vlucht.
+- **Nette piloot**: geen seconde laag boven mensen.
+
+Punten verschijnen nooit als getallenregen over het beeld. Je ziet alleen een dunne lijn aan de rand
+die naar het dichtstbijzijnde oppervlak wijst en oplicht. Je hoort de afstand eerder dan je hem leest.
+
+---
+
+## 5. Besturing
+
+Hier wint of verliest het spel. Daarom is dit het eerste wat we bouwen en testen.
+
+### Kantelen: de telefoon is de drone
+
+Je houdt het toestel liggend en draait het als een stuur. Kantel je het 20 graden, dan helt de drone ook
+20 graden. **De horizon blijft daardoor waterpas in jouw kamer**: je draait het toestel om het landschap
+heen. Dat voelt logisch en geeft minder kans op misselijkheid.
+
+| Beweging | Drone | Bereik |
+|---|---|---|
+| Draaien als een stuur | Helling en bocht | ± 30°, dode zone 2° |
+| Voorover of achterover | Dalen of klimmen | ± 20° vanaf je eigen houding |
+| Rechterduim ingedrukt | Gas | 12 naar 20 m/s |
+| Linkerduim ingedrukt | Remmen, krappe bocht | 12 naar 6 m/s |
+| Tik met twee vingers | Nulstand opnieuw instellen | |
+
+Je begint nooit met een kalibratiescherm. De houding waarin je op "Vliegen" tikt, is de nulstand.
+
+### Duimen: het scherm is de zender
+
+- **Links** sturen: links en rechts voor de bocht, omhoog en omlaag voor de hoogte. De stick verschijnt
+  waar je duim neerkomt.
+- **Rechts** gas: omhoog is sneller, omlaag is remmen.
+- In de stand Piloot worden het twee echte zendersticks (mode 2: gas en yaw links, pitch en roll rechts).
+
+Beide manieren sturen dezelfde vier acties aan (*bocht*, *hoogte*, *gas*, *rem*). Toetsenbord en gamepad
+haken op dezelfde laag in.
+
+### Makkelijk in, diep onderin
+
+| Stand | Hulp | Score |
+|---|---|---|
+| **Toerist** | Houdt hoogte en vaart vast, stuurt bochten mooi rond, duwt je zacht weg van muren, terugspoelen aan | × 1 |
+| **Filmer** | Geen duwtje meer, zelf gas en rem, camerahoek instelbaar | × 1,5 |
+| **Piloot** | Volledig handmatig, zwaartekracht, geen automatisch rechttrekken | × 2 |
+
+### Wat Safari ons oplegt
+
+| Beperking | Oplossing |
+|---|---|
+| Bewegingssensoren mogen pas na toestemming, gevraagd vanuit een tik | De vraag zit onder de knop "Vliegen met kantelen". Bij weigeren ga je zonder omweg verder met duimen |
+| iPhone kan het scherm niet vergrendelen in landschap, ook niet als geïnstalleerde web-app | Staat het toestel op staandvergrendeling, dan **tekent de game zichzelf 90 graden gedraaid**. Kantelen draait het scherm dan nooit per ongeluk om. Dat raden we spelers actief aan |
+| iPhone kent geen volledig scherm voor webpagina's | Uitnodiging om de game op het beginscherm te zetten, pas na de eerste geslaagde take |
+| Geen trilfunctie in Safari op iPhone | Lage bonk in het geluid en een korte schok in beeld |
+| De sensoren werken alleen op de eigen site over https, niet zomaar in een ingesloten venster | De game krijgt een eigen domein en wordt niet in andere sites ingesloten |
+
+---
+
+## 6. Vluchtgevoel
+
+Startwaarden voor de stand Toerist. Alles komt in één bestand (`tuning.ts`), nooit los in de code.
+
+| Waarde | Start | Waarom |
+|---|---|---|
+| Kruissnelheid | 12 m/s | Past bij het ritme van de reels in smalle straten |
+| Topsnelheid | 20 m/s | Voelt snel over de daken, blijft leesbaar |
+| Draaisnelheid | 110°/s | Een steeghoek haal je zonder te stoppen |
+| Vertraging invoer tot beeld | ≤ 60 ms | Daarboven voelt kantelen als varen |
+| Beeldhoek | 100°, naar 112° bij gas | Groothoek geeft FPV zijn snelheid |
+| Camera omhoog gekanteld | 20° | Zo zie je de horizon terwijl je naar voren helt |
+| Botsstraal drone | 0,25 m | Kleiner dan hij oogt: net niet geraakt voelt als talent |
+| Zachte duw (Toerist) | vanaf 0,8 m | Alleen bij schampen, nooit recht vooruit |
+
+**Snelheid voelen zonder zwaar te rekenen.** Bladeren, regen of sneeuw schieten langs de lens. De randen
+krijgen strepen. De motor zingt hoger, de wind trekt aan. Bij een passage onder 0,6 meter hoor je een
+korte *zoef* die klinkt naar het materiaal: steen is droog, blad ritselt, water sist, een steeg galmt.
+
+**Misselijkheid.** Horizon vastzetten, kleinere beeldhoek, geen schokken en een rustige rand zijn elk
+apart aan te zetten. Bij de systeeminstelling "Verminder beweging" staan ze meteen aan.
+
+---
+
+## 7. De stad
+
+### Echte plattegrond, drie ringen detail
+
+De basis is **3DBAG** van de TU Delft en 3DGI: alle gebouwen in Nederland met hun echte dakvorm, vrij te
+gebruiken onder CC BY 4.0. We bouwen niet overal even gedetailleerd:
+
+| Ring | Waar | Hoe |
+|---|---|---|
+| **A. Aanraakbaar** | Tot 15 m rond de routes | Met de hand gebouwde gevels, stoepen, bruggen, bomen en uithangborden |
+| **B. Herkenbaar** | Rest van de binnenstad | 3DBAG-gebouwen; ramen, deuren en dakpannen komen uit de shader |
+| **C. Silhouet** | Horizon | Vlakke daken in de nevel |
+
+**Gemeten, niet aangenomen.** De binnenstad (ongeveer 800 bij 750 meter) telt in 3DBAG 2.335 gebouwen en 152.000
+driehoeken. Zonder de onzichtbare tussenmuren blijven er 133.000 over. 339 van die gebouwen dateren van vóór 1700.
+Water, bruggen, bestrating, groen en 906 bomen komen uit de Basisregistratie Grootschalige Topografie (BGT).
+
+De ringen zijn het belangrijkste besluit voor de haalbaarheid. Wie op een meter afstand langs een gevel
+vliegt, ziet alles. Wie eroverheen vliegt, ziet daken.
+
+### Landmarks
+
+| Landmark | Feit voor het kaartje | Rol in het spel |
+|---|---|---|
+| **Stadhuis** | Gebouwd tussen 1448 en 1450, vrij op de Markt vanwege brandgevaar | Eindshot van bijna elke route |
+| **Sint-Janskerk** | Met 123 meter de langste kerk van Nederland, 72 Goudse Glazen | Dakenparcours en toegang tot de glaswereld |
+| **Waag** | Weeghuis aan de Markt, ontworpen door Pieter Post | Kader en krappe bocht |
+| **Ster op de Markt** | Rode en lichte steen in het plaveisel | Richtpunt voor de duik vanaf de daken |
+| **De Roode Leeuw** | Korenmolen uit 1727 aan de rand van de binnenstad | Verre horizon, later een doorgang tussen draaiende wieken |
+
+**Het Stadhuis brandt in de game wel.** Het echte gebouw staat in de steigers tot ongeveer midden 2027. De
+kaarsen van Gouda bij Kaarslicht, normaal zo'n 1.500 achter de ramen van het Stadhuis, branden er dit jaar
+niet. In Rakelings staat het er zonder steigers, met alle kaarsen aan. Dat is een sterk verhaal voor de
+stad en voor de pers.
+
+### Routes
+
+| Route | Naar | Sfeer | Leert |
+|---|---|---|---|
+| **1. Van gracht naar Markt** | Herfstreel | Gouden uur | Sturen, hoogte, de duik |
+| **2. Steegjes** | Steegjesreel | Avondschemer, hard licht en donker | Precisie, de Loop-bonus |
+| **3. Kaarslicht** | Sneeuwreel | Sneeuw, blauw uur, kaarsen | Lange lijn, orbit om het Stadhuis |
+| **Bonus: door het glas** | Geen reel | Glas-in-lood | Vlieg door een kerkraam en de hele stad verandert in glas |
+
+**Route 1 op straatniveau, 560 meter:**
+
+| Stuk | Hoogte | Wat er gebeurt |
+|---|---|---|
+| Gracht langs de Zeugstraat | 3 m | Start onder de bomen, laag boven het water |
+| Bostelbrug | 3 m | Scherp naar rechts, van gracht naar straat |
+| Lange Tiendeweg | 4 m | Winkelstraat, smal, gevels aan beide kanten |
+| Achter de Kerk | 8 naar 25 m | Omhoog langs de noordkant van de Sint-Jan, kerk aan je linkerhand |
+| Toren | 26 m | Onthulling: alles helt naar rechts en de Markt ligt voor je |
+| Markt | 5 tot 12 m | Duik, rondje om het Stadhuis, eindshot op de voorgevel |
+
+Op kruissnelheid duurt dat 47 seconden, vol gas 28. De volgorde van ruimtes past precies op de herfstreel en op de
+kaart. Of de maker ook echt deze straten vloog, moet de maker bevestigen. De straten van de steegjesreel kan ik uit
+het beeld niet met zekerheid benoemen.
+
+![Kaart van het centrum, gebouwen gekleurd naar bouwjaar](concept/kaart.webp)
+
+*Donkerrood is van vóór 1700, roze van vóór 1900, grijs is jonger, zwart zijn de Sint-Jan en het Stadhuis.*
+
+### Kaartjes
+
+Elk landmark dat je goed kadert, levert een kaartje op met jouw eigen shot, één feit en de bron. Zo leer je
+Gouda kennen zonder ooit een leesscherm te openen. Het laatste kaartje nodigt je uit om de route te lopen.
+
+---
+
+## 8. Beeld: drie richtingen, één stad
+
+Alle drie de impressies tonen hetzelfde moment: je bent net langs de toren van de Sint-Jan gescheerd, je
+helt, en de Markt klapt open. De gebouwen staan steeds op dezelfde plek. **Dat is ook hoe het technisch
+werkt:** één stad, waarbij alleen materiaal en licht wisselen.
+
+De proefvlucht bewijst dat. Dit zijn echte schermbeelden van dezelfde plek in de drie stijlen, zonder handwerk aan
+de huizen. Je wisselt live, terwijl je vliegt.
+
+![Drie schermbeelden uit de proefvlucht](concept/proefvlucht-stijlen.webp)
+
+### 1. Gouden uur
+
+![Gouden uur](concept/1-gouden-uur.webp)
+
+De reels, vertaald naar een spel. Grote rustige vlakken, geschilderde kleurverlopen, warm strijklicht tegen
+blauwgroene schaduw, nevel die de verte platslaat.
+
+- **Sterk:** meest herkenbaar, meest directe vertaling van de reels.
+- **Prijs:** duizenden gevels moeten elk een geloofwaardige kleur en raamindeling krijgen.
+
+### 2. Goudse Glazen
+
+![Goudse Glazen](concept/2-goudse-glazen.webp)
+
+De stad als glas-in-lood, naar de beroemde ramen van de Sint-Jan. Loodlijnen volgen de echte randen van de
+gebouwen, het licht komt van achteren, kleur valt over het plein.
+
+- **Sterk:** bestaat nergens anders. Eén screenshot en je weet welk spel het is.
+- **Prijs:** minder leesbaar op topsnelheid, dus vermoeiend als hoofdstijl.
+
+### 3. Pijpaarde
+
+![Pijpaarde](concept/3-pijpaarde.webp)
+
+Alles gemodelleerd in witte pijpaarde, de klei waarmee Gouda in de achttiende eeuw honderden
+pijpenmakerijen draaiende hield. Verse sneeuw, blauw uur, en als enige kleur het kaarslicht achter de ramen.
+
+- **Sterk:** rustig, warm en het lichtst te renderen. Obstakels lees je meteen.
+- **Prijs:** seizoensgebonden, en minder direct verbonden met de zomerse steegjes.
+
+### Mijn advies: begin met pijpaarde, open met het gouden uur
+
+- **Bouw eerst in pijpaarde.** 3DBAG levert gebouwen zonder textuur, dus wit. In elke andere stijl ziet
+  zo'n ruwe stad er onaf uit. In deze stijl is dat *het ontwerp*. Het eerste prototype oogt daardoor meteen
+  als een echte game.
+- **Maak het gouden uur daarna de hoofdstijl.** Het is de belofte van de reels en het beeld waarmee je de
+  game laat zien.
+- **Bewaar het glas als beloning.** Haal je een perfecte take, dan vlieg je door een raam van de Sint-Jan en
+  verandert de wereld. Kort, spectaculair en precies daarom bijzonder.
+
+---
+
+## 9. Geluid
+
+- **Drone:** motortoon volgt gas en belasting, met een lichte zwaai in bochten.
+- **Ruimte:** droog op de Markt, galm in de steeg, dof onder een brug.
+- **Stad:** het carillon als bakens. Je hoort de toren voordat je hem ziet.
+- **Muziek:** één thema per route in drie lagen. Flow opent de lagen, een crash laat alleen de wind over.
+- Elk geluidssignaal heeft een beeldsignaal, want veel telefoons staan op stil.
+
+---
+
+## 10. De reel: waarom mensen dit delen
+
+Tijdens het vliegen bewaren we geen video, maar je bewegingen. Na afloop rendert de game de vlucht opnieuw,
+beeld voor beeld, zonder haast. Dat heeft drie voordelen:
+
+1. **Mooier dan live.** Omdat het niet in real time hoeft, middelen we per beeld acht tussenstappen. Je
+   krijgt echte bewegingsonscherpte, die tijdens het spel te zwaar is.
+2. **Staand of liggend.** We draaien de camera naar 9:16 in plaats van je beeld af te snijden.
+3. **Een kleine regie.** Kies normaal, vloeiend of een vertraging op je beste rakelmoment.
+
+De reel duurt hooguit 30 seconden, eindigt met routenaam, keurmerken en "Gevlogen in Rakelings, Gouda", en
+gaat via het deelmenu van de telefoon naar elke app. Er gaat niets naar een server.
+
+Techniek: WebCodecs op iOS 26 en nieuwer, met MediaRecorder als terugval op oudere toestellen.
+
+---
+
+## 11. Techniek
+
+| Onderdeel | Keuze | Reden |
+|---|---|---|
+| Bouw | Vite en TypeScript | Lichter dan een webframework; het spel is één scherm |
+| 3D | three.js met WebGL 2 | De shaders uit `gouda-game` zijn herbruikbaar en het draait ook op toestellen zonder iOS 26. Overstap naar WebGPU blijft open |
+| Botsing en afstand | `three-mesh-bvh` | Eén structuur voor botsen, rakelen en doorgangen |
+| Simulatie | Vaste stap van 120 Hz, los van het beeld | Zelfde vlucht op elk toestel; nodig voor ghosts en replays |
+| Menu's en HUD | HTML boven het canvas | Scherpe tekst, toegankelijk, veilig rond Dynamic Island |
+| Opslag | Lokaal op het toestel | Geen account, geen privacyvraag in versie 1 |
+| Later online | Supabase | Een ghost is een klein bestand met bewegingen, geen video |
+
+### Van kaart naar spel
+
+```
+3DBAG (LoD 2.2) → knippen op de binnenstad → Blender: opschonen, vlakken labelen (muur, dak, goot)
+→ tegels van 50 × 50 m, elk één mesh → compressie → GLB → shader kleurt per stijl
+```
+
+De labels *muur* en *dak* plus het bouwjaar per pand zijn alles wat de shader nodig heeft om een stijl toe te
+passen. Zo kost een nieuwe stijl een materiaal, geen nieuwe stad.
+
+### Budget per beeld
+
+`gouda-game` haalt op de telefoon ongeveer 200 tekenopdrachten en 270.000 driehoeken in de zwaarste scène. Een
+drone ziet meer en sneller, dus we blijven eronder.
+
+| | Budget | Gemeten in de proefvlucht |
+|---|---|---|
+| Beeldsnelheid | 60 per seconde, resolutie past zich aan | **Nog niet gemeten op een echt toestel** |
+| Tekenopdrachten | ≤ 150 | 6 |
+| Driehoeken | ≤ 250.000 | 240.702, waarvan 133.200 gebouwen en 81.540 bomen |
+| Schaduw | Eén kaart rond de speler; de rest is ingebakken | Volledig ingebakken in één afbeelding |
+| Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Geen |
+| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 1,8 MB voor de stad, 0,9 MB voor de 3D-bibliotheek |
+
+De stad past dus, maar de ruimte voor handwerk moet nog verdiend worden. De bomen zijn de eerste besparing: ver weg
+kan een boom met een kwart van de driehoeken toe. Daarna laden we alleen de tegels die je kunt zien.
+
+### Uit `gouda-game` te hergebruiken
+
+- **Blender-MCP** (`bpy-mcp`): Blender zonder scherm, draait in deze omgeving al (versie 5.2.3).
+- **Modellen als startpunt:** trap-, klok- en tuitgevels, Waag, De Zalm, ophaalbrug, kade, bomen,
+  lantaarn, eend en duif. De Sint-Jan is daar alleen een silhouet en moet opnieuw, net als het Stadhuis.
+- **Lessen:** één tekenopdracht per model, vast aantal lampen, aanpasbare resolutie, getallen in `tuning.ts`.
+- **Skills:** `game-feel`, `camera-systems`, `input-systems`, `level-design`, `performance-optimization` en de
+  drie `threejs`-skills. De overige zijn voor andere engines en blijven hier weg.
+
+---
+
+## 12. Toegankelijkheid en toon
+
+- Volledig speelbaar met één duim: automatisch gas, alleen sturen.
+- Knoppen minstens 44 punten groot, tekstcontrast minstens 4,5 op 1, geen flitsen boven 3 keer per seconde.
+  Het zwaailicht is dus een langzame gloed.
+- Een schakelaar **"Zonder politie"** voor gebruik door de stad, het museum of op school. De klok heet dan
+  gewoon accu.
+- Geen echte winkelnamen of herkenbare mensen in de straten. Uithangborden krijgen Goudse knipogen.
+- In het laadscherm één eerlijke zin: in het echt vlieg je niet boven mensenmenigten en houd je je drone in
+  zicht.
+
+---
+
+## 13. Bouwplan
+
+Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet, dan gaan we niet verder.
+
+| Stap | Wat er staat | Toets |
+|---|---|---|
+| **0. Vliegt het?** | Witte blokkenstad, kantelen en duimen, op een echte iPhone | Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash |
+| **1. Is dit Gouda?** | Route 1 op echte 3DBAG-data in pijpaarde | Een Gouwenaar noemt drie plekken goed. 60 beelden per seconde op een iPhone van vier jaar oud |
+| **2. Nog één keer** | Rakel, flow, kader, CUT!, politieklok, uitslag | Testers beginnen uit zichzelf een vijfde take |
+| **3. Race** | Eigen lijn als parcours, ghosts | Een tweede poging is gemiddeld sneller dan de eerste |
+| **4. Gouden uur** | Hoofdstijl, handgemaakte gevels langs route 1, geluid | Screenshot naast de impressie: dezelfde game |
+| **5. Reel** | Opnieuw renderen, 9:16, deelmenu | Van uitslag naar deelmenu in minder dan 30 seconden |
+| **6. Drie routes** | Steegjes, Kaarslicht, bonus door het glas, kaartjes | Klaar om te publiceren |
+
+**Wat de proefvlucht al laat zien:** de echte stad, de drie stijlen, duimen en toetsenbord, take, rakelscore, flow,
+kader, terugspoelen, politieklok, uitslag, poorten op je eigen lijn en een ghost. **Wat nog ontbreekt:** kantelen, de
+standen Filmer en Piloot, de score voor doorgangen, de reel en alle handgemaakte gevels. Het Stadhuis is een eerste, eenvoudig handmodel. De
+proefvlucht is een bewijs, geen fundament: stap 0 begint met een schone opzet in TypeScript.
+
+### Grootste risico's
+
+| Risico | Gevolg | Aanpak |
+|---|---|---|
+| Kantelen voelt traag of onnauwkeurig | De kern valt weg | Stap 0 gaat alleen hierover. Duimen is een volwaardig alternatief, geen noodoplossing |
+| Scherm draait om tijdens een bocht | Crash buiten je schuld | Gedraaid tekenen bij staandvergrendeling, bereik tot 30° |
+| 3DBAG is van dichtbij te grof | Vlakke dozen op ooghoogte | Ring A met de hand; routes smal houden |
+| Te veel handwerk aan gevels | Project strandt halverwege | Eerst één route van begin tot eind af, dan pas de tweede |
+| Misselijkheid | Mensen haken af | Horizonkoppeling, comfortopties vanaf stap 0 testen |
+
+### Bewust niet in versie 1
+
+Online functies, vrije vlucht door heel Gouda, dronetuning, levende menigtes, geld verdienen.
+
+---
+
+## 14. Wat ik van jou nodig heb
+
+1. **Stijl:** volg je het advies (bouwen in pijpaarde, hoofdstijl gouden uur, glas als bonus)?
+2. **Titel:** mag *Rakelings* blijven?
+3. **Toon:** is de politieklok leuk, of wordt "accu" de standaard?
+4. **De maker:** wil @into.thewildt genoemd worden, meedenken over routes, of de ghost *De maker* invliegen?
+5. **Testtoestel:** welke iPhone en iPad zijn onze ondergrens?
+
+---
+
+## Bronnen
+
+- 3DBAG, licentie en verplichte vermelding "© 3DBAG by tudelft3d and 3DGI": <https://docs.3dbag.nl/en/copyright>
+- Water, bruggen, bomen en bestrating: BGT via PDOK, CC0 1.0: <https://api.pdok.nl/lv/bgt/ogc/v1>. Straatnamen langs
+  de route gecontroleerd met de PDOK Locatieserver.
+- Sint-Janskerk, 123 meter: <https://www.canonvannederland.nl/nl/page/439570/de-goudse-glazen>, 72 ramen:
+  <https://sintjan.com/english>
+- Stadhuis, bouwjaren en verbouwing: <https://www.goudsepost.nl/nieuws/nieuws/433950/stadhuis-nog-een-keer-open-voor-publiek-gratis-rondleidingen->,
+  vrijstaand vanwege brand: <https://erfgoedbekeken.nl/gouda-stadhuis>, rijksmonument 16843:
+  <https://monumentenregister.cultureelerfgoed.nl/monumenten/16843>
+- Gouda bij Kaarslicht 2026, kaarsen, Waag en renovatie tot midden 2027:
+  <https://marches-de-noel.fr/nl/kerstactiviteiten/gouda>
+- Pijpenmakers in Gouda, 349 fabrieken in 1749: <http://www.maanstof.nl/goudsepijpen/geschiedenis.html>
+- De Roode Leeuw: <https://isgeschiedenis.nl/nieuws/de-geschiedenis-van-gouda-in-5-historische-gebouwen>
+- Schermvergrendeling en volledig scherm op iOS: <https://openpwa.net/reference/manifest/orientation>,
+  <https://videojs.org/docs/guides/fullscreen>
+- Bewegingssensoren in Safari: <https://www.privacypixtools.com/blog-why-tilt-games-do-not-work-on-game-portals.html>
+- WebCodecs en MediaRecorder in Safari: <https://www.testmuai.com/learning-hub/webcodecs-browser-support>,
+  <https://www.testmuai.com/learning-hub/mediarecorder-browser-support>
+- Droneregels, open categorie: <https://dronechiefs.nl/no-fly-zones-nederland>
+- Reels: @into.thewildt op Instagram, als inspiratie gebruikt met medeweten van de opdrachtgever.
+
+De drie sfeerimpressies zijn met AI gemaakt (Higgsfield), met stills uit de reels als referentie. Het zijn
+ontwerpbeelden, geen screenshots.
