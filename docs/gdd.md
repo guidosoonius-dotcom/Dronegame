@@ -350,8 +350,8 @@ Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de 
 
 | | |
 |---|---|
-| ![De Markt van bovenaf](concept/spel-markt.webp) | ![De gracht langs route 1](concept/spel-gracht.webp) |
-| ![Het Stadhuis bij zonsondergang](concept/spel-avond.webp) | ![Dezelfde Markt in pijpaarde](concept/spel-pijpaarde.webp) |
+| ![De weekmarkt naast het Stadhuis](concept/spel-markt.webp) | ![De gracht langs route 1](concept/spel-gracht.webp) |
+| ![Het Stadhuis bij zonsondergang](concept/spel-avond.webp) | ![De Markt met kerst, in pijpaarde](concept/spel-pijpaarde.webp) |
 
 Je kiest het gouden uur of pijpaarde onder Instellingen. Goudse Glazen als beloning is nog niet gebouwd; de ramen
 van de Sint-Jan staan er wel al in.
