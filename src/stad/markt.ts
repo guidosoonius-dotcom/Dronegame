@@ -99,7 +99,7 @@ function ijsbaan(k: Kist): Plein {
 /** Schaatsers die rondjes rijden over de baan. */
 function schaatsers(): Groep {
   const n = 8, JAS: Kleur[] = [[196, 60, 54], [52, 92, 140], [226, 176, 70], [64, 112, 92], [150, 70, 110], [232, 226, 214], [70, 74, 96], [208, 110, 60]], [x, y] = opMarkt(BAAN.a, BAAN.b);
-  return { vorm: mens('jack'), schim: mens('jack', { grof: true }), stijl: 'pijpaarde', ver: 150, plek: new Float32Array(n * 4), tint: Float32Array.from(JAS.flatMap((k, i) => [...k.map(v => v / 255), 0.86 + 0.028 * i + POSE.staat])),
+  return { vorm: mens('winter'), schim: mens('winter', { fijn: 'grof' }), stijl: 'pijpaarde', ver: 150, plek: new Float32Array(n * 4), tint: Float32Array.from(JAS.flatMap((k, i) => [...k.map(v => v / 255), 0.86 + 0.028 * i + POSE.staat])),
     rond: Float32Array.from(JAS.flatMap((_, i) => [x, -y, 5.2 + 0.72 * i, 0.9 + 0.29 * i, M.hoek, 2.4 + 0.42 * ((i * 5) % 8), i * 2.4])) };
 }
 

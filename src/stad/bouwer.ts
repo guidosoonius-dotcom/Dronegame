@@ -1,11 +1,14 @@
 // Een kleine bouwkit voor modellen van blokken, buizen en vlakken. Zonder browser, dus ook te testen.
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from 'three';
 
-export const MAT = { mat: 0, lamp: 1, glans: 2, lei: 3, steen: 4, ruit: 5, baksteen: 6, doek: 7, plant: 8, beenL: 30, beenR: 31, armL: 32, armR: 33, lijf: 34, pootA: 35, pootB: 36, vleugel: 37, was: 38, vlag: 39, ijs: 40, den: 41 } as const;
+export const MAT = { mat: 0, lamp: 1, glans: 2, lei: 3, steen: 4, ruit: 5, baksteen: 6, doek: 7, plant: 8, glas: 9, lood: 10, pleister: 11, beenL: 30, beenR: 31, armL: 32, armR: 33, lijf: 34, pootA: 35, pootB: 36, vleugel: 37, was: 38, vlag: 39, ijs: 40, den: 41 } as const;
 export type Kleur = readonly [number, number, number];
 type P = [number, number, number];
 /** Doorsnede van een rond lichaam: hoogte, halve breedte, halve diepte, en hoe ver naar voren en opzij. */
 export type Schijf = [y: number, rx: number, rz: number, dz?: number, dx?: number];
+
+/** Wat `net` per punt mag veranderen: dikte, plek en kleur. */
+export interface Bult { r?: number; dx?: number; dy?: number; dz?: number; k?: Kleur }
 
 const a = new Vector3(), b = new Vector3(), n = new Vector3();
 
@@ -25,12 +28,12 @@ export class Bouwer {
   zet(x = 0, y = 0, z = 0, draai = 0) { this.m.makeRotationY(draai).setPosition(x, y, z); return this; }
   matrix(m: Matrix4) { this.m.copy(m); return this; }
 
-  drie(p: P, q: P, r: P, normaal?: P[]) {
+  drie(p: P, q: P, r: P, normaal?: P[], kleuren?: Kleur[]) {
     const V = [p, q, r].map(v => a.set(...v).applyMatrix4(this.m).toArray());
     if (!normaal) { a.set(V[1][0] - V[0][0], V[1][1] - V[0][1], V[1][2] - V[0][2]); b.set(V[2][0] - V[0][0], V[2][1] - V[0][1], V[2][2] - V[0][2]); n.crossVectors(a, b); if (n.lengthSq() < 1e-12) return this; n.normalize(); }
     for (let i = 0; i < 3; i++) {
       if (normaal) n.set(...normaal[i]).transformDirection(this.m);
-      this.pos.push(...V[i]); this.nor.push(n.x, n.y, n.z); this.kl.push(...this.kleur, this.mat); this.pnd.push(this.nr, 0);
+      this.pos.push(...V[i]); this.nor.push(n.x, n.y, n.z); this.kl.push(...(kleuren ? kleuren[i] : this.kleur), this.mat); this.pnd.push(this.nr, 0);
     }
     return this;
   }
@@ -68,6 +71,15 @@ export class Bouwer {
       const [A, B, D, E] = [punt(s[i], c, t), punt(s[i], d, u), punt(s[i + 1], d, u), punt(s[i + 1], c, t)], [nA, nB, nD, nE] = [N(i, c, t), N(i, d, u), N(i + 1, d, u), N(i + 1, c, t)];
       this.drie(B, A, E, [nB, nA, nE]).drie(B, E, D, [nB, nE, nD]);
     }
+    return this;
+  }
+  /** Vrij gevormd lichaam: doorsneden van onder naar boven, met per hoek (0 = voorkant, tegen +x op) een eigen uitstulping en kleur. `hoekig` maakt de doorsnede voller dan een ovaal. */
+  net(s: Schijf[], hoeken: number[], f?: (h: number, y: number, i: number) => Bult, { hoekig = 2, open = false } = {}) {
+    const m = hoeken.length, e = 2 / hoekig, macht = (v: number) => Math.sign(v) * Math.abs(v) ** e, kl: Kleur[][] = [];
+    const g = s.map(([y, rx, rz, dz = 0, dx = 0], i) => { kl.push([]); return hoeken.map((h, j): P => { const q = f?.(h, y, i) ?? {}, r = q.r ?? 0; kl[i][j] = q.k ?? this.kleur; return [dx + macht(Math.sin(h)) * (rx + r) + (q.dx ?? 0), y + (q.dy ?? 0), dz + macht(Math.cos(h)) * (rz + r) + (q.dz ?? 0)]; }); });
+    const na = (j: number) => (open ? Math.min(m - 1, j + 1) : (j + 1) % m), voor = (j: number) => (open ? Math.max(0, j - 1) : (j + m - 1) % m);
+    const N = g.map((rij, i) => rij.map((_, j): P => { const A = rij[na(j)], B = rij[voor(j)], C = g[Math.min(s.length - 1, i + 1)][j], D = g[Math.max(0, i - 1)][j]; n.crossVectors(a.set(A[0] - B[0], A[1] - B[1], A[2] - B[2]), b.set(C[0] - D[0], C[1] - D[1], C[2] - D[2])); if (n.lengthSq() < 1e-14) n.set(0, i > s.length / 2 ? 1 : -1, 0); return n.normalize().toArray() as P; }));
+    for (let i = 0; i < s.length - 1; i++) for (let j = 0; j < (open ? m - 1 : m); j++) { const k = na(j); this.drie(g[i][j], g[i][k], g[i + 1][k], [N[i][j], N[i][k], N[i + 1][k]], [kl[i][j], kl[i][k], kl[i + 1][k]]).drie(g[i][j], g[i + 1][k], g[i + 1][j], [N[i][j], N[i + 1][k], N[i + 1][j]], [kl[i][j], kl[i + 1][k], kl[i + 1][j]]); }
     return this;
   }
   /** Ronde plaat rechtop, die naar +z kijkt. */

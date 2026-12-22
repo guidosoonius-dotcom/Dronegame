@@ -234,7 +234,7 @@ export class Beeld {
     for (const { g } of this.losse) if (g.loopt) loop(g, tijd); else if (g.rond && g.stijl === this.stijl) rijd(g, tijd);
     this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.wie = null;
     for (const o of this.losse) {
-      const n = o.g.stijl && o.g.stijl !== this.stijl ? 0 : kiesZichtbaar(o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal);
+      const n = o.g.stijl && o.g.stijl !== this.stijl ? 0 : kiesZichtbaar(o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal, o.g.vanaf);
       o.plek.needsUpdate = o.tint.needsUpdate = true; for (const v of o.vormen) v.instanceCount = n; for (const x of o.beelden) x.visible = n > 0;
     }
   }

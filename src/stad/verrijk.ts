@@ -2,7 +2,8 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 import { bouwAankleding, leesPlekken, type Groep, type Stijl } from './aankleding';
 import { Bouwer, MAT } from './bouwer';
-import { bouwGevels, kans, leesGevels, winkelpanden, type Pand } from './gevels';
+import { bouwGevels, kans, type Gevel, type Pand } from './gevels';
+import { bouwIconen } from './iconen';
 import { bouwKerk, type Kerkvlak } from './kerk';
 import { Dieren } from './dieren';
 import { bouwSintJan, bouwStadhuis } from './landmarks';
@@ -13,8 +14,6 @@ import { bouwStraat, leesDingen } from './straat';
 
 export interface Extra { gevels: Int16Array; nokken: Int16Array; plekken: Int16Array; leuning: Int16Array; dingen: Int16Array; modellen: ArrayBuffer; kade?: Int16Array }
 export interface Verrijking { muren: BufferGeometry; detail: BufferGeometry; schaduw: BufferGeometry[]; groepen: Groep[]; bots: Float32Array[]; botsStijl: Record<Stijl, Float32Array>; dieren: Dieren; winkels: Set<number> }
-
-export const winkelsIn = (e: Extra) => winkelpanden(leesGevels(e.gevels));
 
 /** Een vorm waar alleen tegen gebotst wordt: palen van lantaarns en parasols. */
 function botsvorm(e: Extra) {
@@ -52,11 +51,11 @@ function bouwOevers(e: Extra, b: Bouwer) {
     } }
 }
 
-export function verrijk(e: Extra, panden: Pand[], winkels: Set<number>, kerk: Kerkvlak[]): Verrijking {
+export function verrijk(e: Extra, panden: Pand[], gevels: Gevel[], winkels: Set<number>, kerk: Kerkvlak[], blind: Gevel[]): Verrijking {
   const vast = new Bouwer(), los = new Bouwer(), hoog = new Bouwer(), oever = new Bouwer();
-  const k = new Kist(e.modellen), dingen = leesDingen(e.dingen), gevels = leesGevels(e.gevels), plekken = leesPlekken(e.plekken);
-  const muren = bouwGevels(gevels, e.nokken, panden, winkels, vast, los);
-  hoog.nr = panden.findIndex(p => p.soort === 2); bouwStadhuis(hoog, los); hoog.nr = panden.findIndex(p => p.soort === 1); bouwSintJan(hoog); bouwKerk(hoog, kerk);
+  const k = new Kist(e.modellen), dingen = leesDingen(e.dingen), plekken = leesPlekken(e.plekken);
+  const muren = bouwGevels(gevels, e.nokken, panden, winkels, vast, los, blind);
+  hoog.nr = panden.findIndex(p => p.soort === 2); bouwStadhuis(hoog, los); hoog.nr = panden.findIndex(p => p.soort === 1); bouwSintJan(hoog); bouwKerk(hoog, kerk); bouwIconen(hoog, los);
   bouwOevers(e, oever); const straat = bouwStraat(k, dingen, plekken, gevels, winkels, los), mensen = bouwAankleding(plekken), markt = bouwMarkt(k), dieren = new Dieren(k, dingen, mensen), kerst = bouwKerst(k, dingen, plekken, gevels, winkels, e.leuning);
   const detail = samen([vast, hoog, los, oever]), schim = (b: Bouwer) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(b.punten), 3)); g.setAttribute('aPand', new BufferAttribute(new Float32Array(b.nummers), 2)); return g; };
   return { muren, detail, schaduw: [muren, schim(vast), schim(hoog)], groepen: [...mensen, ...straat, ...markt.groepen, ...dieren.groepen, ...kerst], dieren, botsStijl: markt.bots, bots: [muren.attributes.position.array as Float32Array, new Float32Array(vast.punten), new Float32Array(hoog.punten), new Float32Array(botsvorm(e).punten)], winkels };

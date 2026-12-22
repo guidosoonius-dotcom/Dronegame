@@ -18,11 +18,12 @@ vec3 klei(vec3 b){ return uSneeuw>.5?mix(b*1.12+.02,C(226.,222.,216.)*(.80+.34*d
 void main(){
   vec3 n=normalize(vN), p=vP, gloed=vec3(0.), basis; if(!gl_FrontFacing) n=-n;
   vec3 naar=p-uCam; float ver=length(naar); vec3 V=naar/ver;
-  float zaad=vPand.x, soort=vPand.y, u=vU, w=vMaat.x, goot=vMaat.y, jaar=vMaat.z;
-  float glans=0., ao=1., zonBias=.05; vec3 nl=n; bool muur=w>.01, zij=w>500., plat=abs(n.y)>.97; if(zij) w-=1000.;
+  float zaad=vPand.x, soort=vPand.y, ik=soort-10., u=vU, w=vMaat.x, goot=vMaat.y, jaar=vMaat.z;
+  float glans=0., ao=1., zonBias=.05; vec3 nl=n; bool muur=w>.01, zij=w>500., steeg=w>1500.&&w<2500., blind=w>2500., plat=abs(n.y)>.97; if(zij) w-=blind?3000.:steeg?2000.:1000.;
   vec3 pz=p+n*.6; // een kroonlijst steekt uit en staat dus vóór de muur op de kaart; kijk daar voorbij, anders krijgt de schaduw tandjes
-  bool kerk=soort>.5&&soort<1.5, huis=soort<.5, hoogK=kerk&&jaar>99.; if(hoogK) jaar-=100.; float steen=kerk?1.:isSteen(zaad), k1=h1(zaad*2.9+.7);
-  bool lei=!muur&&!plat&&((soort>.5&&soort<2.5)||k1>.70);
+  bool icoon=ik>-.5; if(icoon) soort=0.; // een bekend pand houdt zijn eigen kleuren
+  bool kerk=soort>.5&&soort<1.5, huis=soort<.5, hoogK=kerk&&jaar>99.; if(hoogK) jaar-=100.; float steen=kerk?1.:icoon?(ik<.5||(ik>2.5&&ik<3.5)?0.:1.):isSteen(zaad), k1=h1(zaad*2.9+.7);
+  bool lei=!muur&&!plat&&((soort>.5&&soort<2.5)||(icoon?ik<.5||(ik>1.5&&ik<2.5):k1>.70));
   // eerst kiezen welke textuur, dan één keer lezen
   vec3 t=plat?vec3(1,0,0):normalize(vec3(-n.z,0.,n.x)), b=cross(n,t); if(b.y<0.) b=-b; vec2 dq=vec2(dot(p,t),dot(p,b)); float laag=0.; vec2 uvT;
   if(muur){ laag=kerk?(hoogK?0.:2.):steen>.5||soort>2.5?0.:1.; uvT=vec2(u+h1(zaad)*9.,-p.y)/(laag<.5?2.4:laag<1.5?3.6:2.7); } else { laag=lei?3.:1.; uvT=vec2(dq.x,-dq.y)/(lei?4.1:4.6)+h1(zaad)*vec2(5.,3.); }
@@ -30,7 +31,7 @@ void main(){
   if(muur){
     vec3 T=normalize(vec3(-vN.z,0.,vN.x)); vec2 kijk=vec2(dot(V,T),V.y)/max(-dot(V,n),.12); // u loopt langs T
     vec2 fw=max(fwidth(vec2(u,p.y)),vec2(.004)); float dicht=smoothstep(30.,6.,ver), px=max(fw.x,fw.y);
-    basis=kerk?(hoogK?C(176.,128.,106.):C(198.,190.,172.)):steenkleur(zaad,jaar);
+    basis=kerk?(hoogK?C(176.,128.,106.):C(198.,190.,172.)):icoon?(ik<.5?C(234.,229.,218.):ik<1.5?C(176.,152.,118.):ik<2.5?C(150.,98.,76.):ik<3.5?C(166.,154.,130.):C(152.,90.,68.)):steenkleur(zaad,jaar);
     float vlek=wolk(vec2(u*.42+zaad*3.,p.y*.34)), regen=wolk(vec2(u*2.7+zaad,p.y*.16)), nat=smoothstep(1.5,.0,p.y+vlek*.9-.3);
     basis*=mix(vec3(1.),tx,laag<.5?.95:.9); basis*=.80+.38*vlek;
     basis*=mix(vec3(1.),vec3(.70,.69,.68),smoothstep(.52,.82,regen)*(steen>.5?.42:.55)*(zij?1.25:1.)); basis=mix(basis,basis*vec3(.60,.64,.58),nat*.8);
@@ -41,7 +42,7 @@ void main(){
       float winkelpand=zij?0.:step(abs(fract(jaar)-.5),.3)*step(3.2,w), et=max(1.,floor(goot/3.05+.5)), eh=goot/et; bool pui=p.y<eh;
       float ko=pui&&winkelpand>.5?max(1.,floor(w/2.1)):max(1.,floor(w/(1.75+.5*h1(zaad*2.3)))), kb=w/ko; cel=vec2(floor(u/kb),floor(p.y/eh)); q=vec2(u-(cel.x+.5)*kb,p.y-(cel.y+.5)*eh);
       float vorm=h1(zaad*4.1); bool rond=steen>.5&&jaar>1650.&&vorm<.55, neo=rond&&vorm<.30, omlijst=steen<.5?vorm<.6:vorm>.72; bol=rond?.17:0.;
-      float ok=step(cel.y+1.,et+.01)*step(cel.x+1.,ko+.01)*(zij?step(.66,h2(cel+zaad*3.1)):1.); hs=vec2(min(.58,kb*.31),min(.98,eh*.34)*(cel.y>1.5?.86:1.)); diepte=.17; q.y+=.02;
+      float ok=step(cel.y+1.,et+.01)*step(cel.x+1.,ko+.01)*(zij?step(blind?2.:steeg?.42:.72,h2(cel+zaad*3.1)):1.); hs=vec2(min(.58,kb*.31),min(.98,eh*.34)*(cel.y>1.5?.86:1.)); diepte=.17; q.y+=.02;
       if(pui){ if(winkelpand>.5){ winkel=1.; bol=0.; hs=vec2(kb*.44,eh*.355); q.y+=eh*.055; diepte=.22; kozijn=houtk*1.25; if(cel.x==floor(h1(zaad*8.)*ko)&&ko>1.){ deur=1.; hs=vec2(min(.56,kb*.4),eh*.42); q.y+=eh*.03; diepte=.5; } }
         else { hs.y=min(1.0,eh*.33); if(!zij&&cel.x==floor(h1(zaad*8.)*ko)){ deur=1.; bol=0.; hs=vec2(min(.52,kb*.34),eh*.40); q.y+=eh*.085; diepte=.32; } } }
       if(p.y>goot&&w>3.){ q=vec2(u-w*.5,p.y-goot-1.05); hs=vec2(.42,.62); ok=zij?0.:1.; cel=vec2(0.,9.); diepte=.15; winkel=deur=0.; }
@@ -117,7 +118,7 @@ void main(){
     vec2 fw=max(fwidth(dq),vec2(.004)); float dicht=smoothstep(.13,.03,max(fw.x,fw.y)); zonBias=.22;
     if(plat){ basis=mix(C(118.,116.,114.),C(158.,150.,140.),wolk(dq*.4+zaad))*mix(vec3(1.),tx,.9); basis*=.86+.28*wolk(dq*1.7+zaad*3.); }
     else {
-      basis=lei?mix(C(88.,98.,110.),C(116.,120.,122.),h1(zaad)):k1<.44?C(196.,100.,66.):C(176.,84.,58.); if(!lei&&k1>.60) basis=C(122.,82.,68.); if(kerk) basis=C(112.,124.,134.);
+      basis=lei?mix(C(88.,98.,110.),C(116.,120.,122.),h1(zaad)):k1<.44?C(196.,100.,66.):C(176.,84.,58.); if(!lei&&k1>.60) basis=C(122.,82.,68.); if(kerk) basis=C(112.,124.,134.); if(icoon) basis=ik<.5?C(96.,102.,112.):ik<1.5?C(190.,92.,58.):ik<2.5?C(104.,112.,120.):ik<3.5?C(122.,82.,68.):C(192.,96.,62.);
       if(lei){ basis*=tx; nl=normalize(n+(b+t*.5)*(txl-1.)*.18*dicht); glans=.35; basis*=.84+.3*wolk(dq*.35+zaad*2.); if(kerk){ float st=ruis(vec2(dq.x*2.3,dq.y*.10)), lood=smoothstep(.62,.86,st)*.5; basis=mix(basis,C(196.,202.,204.),lood*.55); } }
       else { vec2 tg=vec2(dq.x/.22,dq.y/.32), tf=fract(tg); float tt=h2(floor(tg)+zaad), gol=cos(tf.x*6.2831853); basis*=mix(1.,.80+.40*tt,dicht*.9); basis*=.84+.3*wolk(dq*.35+zaad*2.); basis*=mix(vec3(1.),tx,.6);
         nl=normalize(n+t*sin(tf.x*6.2831853)*.42*dicht-b*(smoothstep(.75,1.,1.-tf.y))*.5*dicht); basis*=1.-.42*dicht*smoothstep(.80,1.,1.-tf.y); basis*=mix(1.,.86+.14*gol,dicht); glans=.12; }

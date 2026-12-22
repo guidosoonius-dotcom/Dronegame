@@ -2,9 +2,11 @@
 import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
 import type { Groep, Stijl } from './aankleding';
 import type { Dieren } from './dieren';
-import { leesGevels, type Pand } from './gevels';
+import { verfVan, vervalt } from './iconen';
+import { kans, leesGevels, winkelpanden, type Pand } from './gevels';
 import type { Kerkvlak } from './kerk';
-import { verrijk, winkelsIn, type Extra } from './verrijk';
+import { verrijk, type Extra } from './verrijk';
+import { Muren, type Muurstuk } from './vrij';
 
 const Q = 40; // de bestanden bewaren coördinaten als 1/40 meter
 
@@ -21,9 +23,7 @@ export interface Stad {
   driehoeken: number;
 }
 
-interface Gevel { van: number; tot: number; k0: number; k1: number; kerk: boolean; groep: { min: number; max: number; tx: number; tz: number; zij: boolean } }
-/** Bij een muur zonder voordeur komt dit bij de breedte. De shader laat daar ramen weg en toont meer steen. */
-export const ZIJMUUR = 1000;
+interface Gevel { van: number; tot: number; k0: number; k1: number; kerk: boolean; groep: Muurstuk }
 
 /** De toren van de Sint-Jan en het Stadhuis zijn met de hand gebouwd, dus die vlakken vervallen. */
 const inToren = (x: number, z: number) => x > 44.4 && x < 54.2 && z > 80 && z < 90;
@@ -37,11 +37,11 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
 
   const pos = new Float32Array(totaal * 3), nor = new Int8Array(totaal * 4);
   const muur = new Float32Array(totaal * 4); // plek langs de gevel, gevelbreedte, goothoogte, bouwjaar
-  const pand = new Float32Array(totaal * 2); // pandnummer, soort (0 huis, 1 kerk, 2 Stadhuis, 3 kade)
+  const pand = new Float32Array(totaal * 2); // pandnummer, soort (0 huis, 1 kerk, 2 Stadhuis, 3 kade, vanaf 10 een bekend pand met vaste kleuren)
   const idx = new Uint32Array(nDrie * 3 + nKade * 6);
-  const winkels = winkelsIn(extra), panden: Pand[] = Array.from({ length: nPand }, (_, i) => ({ jaar: d.getUint16(pandAf + i * 6, true), goot: d.getUint16(pandAf + i * 6 + 2, true) / Q, soort: d.getUint16(pandAf + i * 6 + 4, true) }));
-  const groepen = new Map<string, Gevel['groep']>(), gevels: Gevel[] = [], kerk: Kerkvlak[] = [], voor = new Map<number, [number, number, number][]>(); // per pand: richting en plek van de gevels aan de straat
-  for (const g of leesGevels(extra.gevels)) if (g.straat) voor.set(g.nr, [...(voor.get(g.nr) ?? []), [g.ty, g.tx, g.x * g.ty + -g.y * g.tx]]);
+  const panden: Pand[] = Array.from({ length: nPand }, (_, i) => ({ jaar: d.getUint16(pandAf + i * 6, true), goot: d.getUint16(pandAf + i * 6 + 2, true) / Q, soort: d.getUint16(pandAf + i * 6 + 4, true) }));
+  const muren = new Muren(), gevels: Gevel[] = [], bekend = leesGevels(extra.gevels), kerk: Kerkvlak[] = [], voor = new Map<number, [number, number, number][]>(); // per pand: richting en plek van de gevels aan de straat
+  for (const g of bekend) if (g.straat) voor.set(g.nr, [...(voor.get(g.nr) ?? []), [g.ty, g.tx, g.x * g.ty + -g.y * g.tx]]);
 
   let puntAf = vlakAf + nVlak * 8, idxAf = puntAf + nPunt * 6, v = 0, k = 0;
   for (let f = 0; f < nVlak; f++) {
@@ -54,26 +54,27 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
     const breed = n > 255;
     for (let i = 0; i < t * 3; i++) { idx[k++] = v0 + (breed ? d.getUint16(idxAf, true) : d.getUint8(idxAf)); idxAf += breed ? 2 : 1; }
     const [nx, ny, nz] = normaal(pos, idx, k0, k);
-    const { goot, soort } = panden[nr], jaar = panden[nr].jaar + (winkels.has(nr) ? 0.5 : 0); // de halve verklapt aan de shader dat er een winkel zit
+    const { goot, soort, jaar } = panden[nr];
     let weg = soort === 1; for (let i = v0; i < v && weg; i++) weg = inToren(pos[i * 3], pos[i * 3 + 2]);
-    if (weg || soort === 2) k = k0;
+    if (soort === 0) weg = vervalt(nr, isMuur, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], -pos[(v0 + i) * 3 + 2], pos[(v0 + i) * 3 + 1]]));
+    if (weg || soort === 2) k = k0; const kleur = verfVan(nr) ?? soort;
     for (let i = v0; i < v; i++) {
       nor[i * 4] = nx * 127; nor[i * 4 + 1] = ny * 127; nor[i * 4 + 2] = nz * 127;
-      pand[i * 2] = nr; pand[i * 2 + 1] = soort; muur[i * 4 + 2] = goot; muur[i * 4 + 3] = jaar;
+      pand[i * 2] = nr; pand[i * 2 + 1] = kleur; muur[i * 4 + 2] = goot; muur[i * 4 + 3] = jaar;
     }
     if (isMuur) { // gevelstukken in hetzelfde vlak delen één raamindeling
-      const h = Math.hypot(nx, nz) || 1, plek = pos[v0 * 3] * nx + pos[v0 * 3 + 2] * nz, sleutel = soort === 1 ? `kerk${f}` : `${nr}|${Math.round(Math.atan2(nz, nx) * 14)}|${Math.round(plek * 1.5)}`;
-      let g = groepen.get(sleutel);
-      if (!g) groepen.set(sleutel, (g = { min: Infinity, max: -Infinity, tx: -nz / h, tz: nx / h, zij: soort === 0 && !(voor.get(nr) ?? []).some(([a, b, c]) => (a * nx + b * nz) / h > 0.94 && Math.abs(c - plek / h) < 0.9) }));
-      for (let i = v0; i < v; i++) { const u = pos[i * 3] * g.tx + pos[i * 3 + 2] * g.tz; g.min = Math.min(g.min, u); g.max = Math.max(g.max, u); }
+      const g = muren.bij(nr, soort === 0, nx, nz, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], pos[(v0 + i) * 3 + 1], pos[(v0 + i) * 3 + 2]]), soort === 1);
       gevels.push({ van: v0, tot: v, k0, k1: k, kerk: soort === 1, groep: g });
     }
     if (soort === 1 && k > k0) kerk.push({ muur: isMuur, n: [nx, ny, nz], rand: omtrek(pos, idx, k0, k) });
   }
+  muren.beoordeel((nr, nx, nz, plek) => (voor.get(nr) ?? []).some(([a, b, c]) => a * nx + b * nz > 0.94 && Math.abs(c - plek) < 0.9));
+  const alle = [...bekend, ...muren.extra(bekend)], winkels = winkelpanden(alle), straatPand = new Set(alle.filter(g => g.straat && g.w > 2.6).map(g => g.nr)), blind = muren.blind(nr => straatPand.has(nr) && !winkels.has(nr) && verfVan(nr) === undefined && panden[nr].jaar < 1945 && kans(nr, 70) < 0.36);
+  for (let i = 0; i < v; i++) if (pand[i * 2 + 1] === 0 && winkels.has(pand[i * 2])) muur[i * 4 + 3] += 0.5; // de halve verklapt aan de shader dat er een winkel zit
   for (const { van, tot, k0, k1, kerk, groep: g } of gevels) {
     const raam = kerk && k1 > k0 ? kerkraam(pos, idx, k0, k1, g) : null;
     for (let i = van; i < tot; i++) {
-      muur[i * 4] = pos[i * 3] * g.tx + pos[i * 3 + 2] * g.tz - g.min; muur[i * 4 + 1] = g.max - g.min + (g.zij ? ZIJMUUR : 0);
+      muur[i * 4] = pos[i * 3] * g.tx + pos[i * 3 + 2] * g.tz - g.min; muur[i * 4 + 1] = g.max - g.min + (kerk ? 0 : g.soort);
       if (kerk) { muur[i * 4 + 2] = raam?.top ?? 0; muur[i * 4 + 3] = (raam?.onder ?? 0) + (raam?.baksteen ? 100 : 0); }
     }
   }
@@ -95,7 +96,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
   beeld.setAttribute('aPand', new BufferAttribute(pand, 2));
   beeld.setIndex(new BufferAttribute(idx.slice(0, k), 1));
   beeld.boundingSphere = new Sphere(new Vector3(), 620);
-  const rijk = verrijk({ ...extra, kade }, panden, winkels, kerk), nExtra = rijk.bots.reduce((s, a) => s + a.length / 3, 0);
+  const rijk = verrijk({ ...extra, kade }, panden, alle, winkels, kerk, blind), nExtra = rijk.bots.reduce((s, a) => s + a.length / 3, 0);
   const bp = new Float32Array((v + nExtra) * 3), bi = new Uint32Array(eindGebouw + nExtra);
   bp.set(pos.subarray(0, v * 3)); bi.set(idx.subarray(0, eindGebouw));
   let o = v; for (const a of rijk.bots) { bp.set(a, o * 3); for (let i = 0; i < a.length / 3; i++) bi[eindGebouw + o - v + i] = o + i; o += a.length / 3; }

@@ -3,11 +3,16 @@ import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 
 const ZAND: Kleur = [160, 151, 135], LICHT: Kleur = [190, 182, 166], LEI: Kleur = [74, 92, 114], ROOD: Kleur = [178, 30, 44], WIT: Kleur = [246, 242, 234], GLAS: Kleur = [44, 50, 58], GOUD: Kleur = [236, 184, 74], DONKER: Kleur = [40, 38, 44], TUF: Kleur = [176, 154, 130], LOOD: Kleur = [112, 128, 146];
-export interface Gat { x: number; b: number; onder: number; top: number; boog?: number; luik?: boolean; kruis?: boolean; galm?: boolean }
+export interface Gat { x: number; b: number; onder: number; top: number; boog?: number; rond?: boolean; luik?: boolean; kruis?: boolean; galm?: boolean }
 type P = [number, number, number];
 
+/** Bovenrand van een gat, `d` meter naar buiten geschoven: recht, spits of rond. */
+export function boogLijn(g: Gat, n: number, d = 0): [number, number][] {
+  const h = g.b / 2 + d, bg = g.boog ?? 0; return Array.from({ length: n + 1 }, (_, i) => { if (g.rond) { const a = Math.PI * (1 - i / n), s = Math.cos(a); return [g.x + s * h, g.top - bg + Math.sin(a) * (bg + d)]; } const s = (i / n) * 2 - 1; return [g.x + s * h, g.top + d - bg * Math.pow(Math.abs(s), 1.8)]; });
+}
+
 /** Muur in het vlak z = 0 met echte gaten: glas ligt terug, dagkanten vangen licht. Gaten in één kolom hebben dezelfde breedte. */
-export function wand(k: Bouwer, x0: number, x1: number, y0: number, y1: number, gaten: Gat[], steen: [Kleur, number], diep = 0.32) {
+export function wand(k: Bouwer, x0: number, x1: number, y0: number, y1: number, gaten: Gat[], steen: [Kleur, number], diep = 0.32, op: { hout?: Kleur; glas?: boolean; lood?: boolean } = {}) {
   const kol = new Map<number, Gat[]>(); for (const g of gaten) kol.set(g.x, [...(kol.get(g.x) ?? []), g]);
   let x = x0; const muur = () => k.verf(...steen);
   for (const [cx, rij] of [...kol].sort((a, b) => a[0] - b[0])) {
@@ -15,22 +20,24 @@ export function wand(k: Bouwer, x0: number, x1: number, y0: number, y1: number, 
     let y = y0;
     for (const g of rij.sort((a, b) => a.onder - b.onder)) {
       muur().vlak([l, y, 0], [r, y, 0], [r, g.onder, 0], [l, g.onder, 0]);
-      const bg = g.boog ?? 0, n = bg ? 8 : 1, rand: [number, number][] = Array.from({ length: n + 1 }, (_, i) => { const s = (i / n) * 2 - 1; return [cx + s * h, g.top - bg * Math.pow(Math.abs(s), 1.8)]; });
+      const bg = g.boog ?? 0, n = bg ? 8 : 1, rand = boogLijn(g, n);
       const boven = g.top + (bg ? 0.02 : 0);
       for (let i = 0; i < n; i++) { const [a, b] = [rand[i], rand[i + 1]]; if (bg) muur().vlak([a[0], a[1], 0], [b[0], b[1], 0], [b[0], boven, 0], [a[0], boven, 0]); muur().vlak([a[0], a[1], -diep], [b[0], b[1], -diep], [b[0], b[1], 0], [a[0], a[1], 0]); }
       muur().vlak([l, g.onder, -diep], [l, g.onder, 0], [l, rand[0][1], 0], [l, rand[0][1], -diep]).vlak([r, g.onder, 0], [r, g.onder, -diep], [r, rand[n][1], -diep], [r, rand[n][1], 0]).vlak([l, g.onder, 0], [r, g.onder, 0], [r, g.onder, -diep], [l, g.onder, -diep]);
-      k.verf(g.galm ? DONKER : GLAS, g.galm ? MAT.mat : MAT.ruit); for (let i = 0; i < n; i++) k.vlak([rand[i][0], g.onder, -diep], [rand[i + 1][0], g.onder, -diep], [rand[i + 1][0], rand[i + 1][1], -diep], [rand[i][0], rand[i][1], -diep]);
-      k.verf(LICHT, MAT.steen); const d = -diep + 0.07;
+      k.verf(g.galm ? DONKER : GLAS, g.galm ? MAT.mat : op.glas ? MAT.glas : op.lood ? MAT.lood : MAT.ruit); for (let i = 0; i < n; i++) k.vlak([rand[i][0], g.onder, -diep], [rand[i + 1][0], g.onder, -diep], [rand[i + 1][0], rand[i + 1][1], -diep], [rand[i][0], rand[i][1], -diep]);
+      if (op.hout) k.verf(op.hout); else k.verf(LICHT, MAT.steen); const d = -diep + 0.07;
       if (g.galm) { // schuine borden in een galmgat
         k.verf([92, 88, 86], MAT.lei); for (let v = g.onder + 0.3; v < g.top - bg * 0.35; v += 0.52) { const m = h * (v < g.top - bg ? 1 : Math.pow((g.top - v) / bg, 0.55)); k.vlak([cx - m, v, -0.1], [cx + m, v, -0.1], [cx + m, v + 0.4, -diep + 0.04], [cx - m, v + 0.4, -diep + 0.04]).vlak([cx - m, v - 0.05, -0.1], [cx + m, v - 0.05, -0.1], [cx + m, v, -0.1], [cx - m, v, -0.1]); }
         k.verf(LICHT, MAT.steen).blok(cx - 0.09, g.onder, -0.2, cx + 0.09, g.top - 0.1, -0.02, 'ao');
+      } else if (g.kruis !== false && g.rond) { // schuifraam met een waaier in de ronde top
+        const y = g.top - bg, z = -diep + 0.05; k.blok(cx - 0.045, g.onder, -diep, cx + 0.045, y, d, 'a').blok(l, y - 0.05, -diep, r, y + 0.05, d, 'a').blok(l, (g.onder + y) / 2 - 0.035, -diep, r, (g.onder + y) / 2 + 0.035, d, 'a'); for (const a of [0.22, 0.5, 0.78]) k.staaf([cx, y, z], [cx + Math.cos(a * Math.PI) * h, y + Math.sin(a * Math.PI) * bg, z], 0.03, 3);
       } else if (g.kruis !== false && bg) { // twee spitse lichten met een rondje erboven
         const q = h / 2, voet = g.top - bg - 0.05, punt = g.top - bg * 0.42, z = -diep + 0.09, dik = 0.04; k.blok(cx - 0.05, g.onder, -diep, cx + 0.05, voet + 0.1, d, 'ao');
         for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const P = (t: number): P => [cx + s * q + (t * 2 - 1) * q, punt - (punt - voet) * Math.pow(Math.abs(t * 2 - 1), 1.8), z]; k.staaf(P(i / 6), P((i + 1) / 6), dik, 3); }
         for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, b = ((i + 1) / 8) * Math.PI * 2, r = bg * 0.27, y = g.top - bg * 0.34; k.staaf([cx + Math.cos(a) * r, y + Math.sin(a) * r, z], [cx + Math.cos(b) * r, y + Math.sin(b) * r, z], dik * 0.8, 3); }
         const dy = g.onder + (voet - g.onder) * 0.5; k.blok(l, dy - 0.045, -diep, r, dy + 0.045, d, 'alr');
       } else if (g.kruis !== false) { k.blok(cx - 0.05, g.onder, -diep, cx + 0.05, g.top - 0.05, d, 'ao'); const dy = g.onder + (g.top - bg - g.onder) * 0.62; k.blok(l, dy - 0.05, -diep, r, dy + 0.05, d, 'alr'); }
-      k.blok(l - 0.1, g.onder - 0.14, 0, r + 0.1, g.onder, 0.12, 'a');
+      if (op.hout) k.verf(LICHT, MAT.steen); k.blok(l - 0.1, g.onder - 0.14, 0, r + 0.1, g.onder, 0.12, 'a');
       if (g.luik) for (const s of [-1, 1]) { // rood met witte zandloper, het patroon van Gouda
         const a = s < 0 ? l - h - 0.06 : r + 0.06, e = s < 0 ? l - 0.06 : r + h + 0.06, b = g.onder, t = g.top - bg, m = (a + e) / 2, c = (b + t) / 2, z = 0.09;
         k.verf(ROOD).blok(a, b, 0, e, t, 0.07, 'a').verf(WIT).drie([a + 0.03, b + 0.05, z], [e - 0.03, b + 0.05, z], [m, c, z]).drie([e - 0.03, t - 0.05, z], [a + 0.03, t - 0.05, z], [m, c, z]);
