@@ -91,7 +91,8 @@ Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen li
 
 - Je hoort een filmklapper, je ziet "CUT!" en het spel spoelt zichtbaar **drie seconden terug**. Je vliegt
   meteen verder. Dat mag drie keer per take. Het shot telt gewoon, maar verliest het keurmerk *Eén take*.
-- Bij de vierde crash is de take afgelopen en krijg je de uitslag.
+- Bij de vierde crash is de take afgelopen en krijg je de uitslag. Vloog je nog geen zes seconden, dan begint
+  meteen een nieuwe take.
 - Er is geen game over. Ook een afgebroken take levert een replay en kaartjes op.
 
 ### Race
