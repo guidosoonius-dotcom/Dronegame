@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { hangLichtjes } from '../src/spel/lichtjes';
 import { maakOmgeving } from '../src/sim/botsing';
-import { route } from '../src/route';
+import { BANEN } from '../src/route';
 import { Dieren, DIER } from '../src/stad/dieren';
 import { KERSTBOOM, KLANTEN, opMarkt } from '../src/stad/markt';
 import { Kist } from '../src/stad/modellen';
 import { DING, leesDingen } from '../src/stad/straat';
 import { gouda, lees, stad } from './hulp';
 
-const dingen = leesDingen(new Int16Array(lees('dingen.txt'))), kist = new Kist(lees('modellen.txt')), nieuw = () => new Dieren(kist, dingen, stad.groepen.filter(g => g.loopt));
+const route = BANEN[0].lijn, dingen = leesDingen(new Int16Array(lees('dingen.txt'))), kist = new Kist(lees('modellen.txt')), nieuw = () => new Dieren(kist, dingen, stad.groepen.filter(g => g.loopt));
 const winter = maakOmgeving(stad.bots, stad.botsStijl, () => 'pijpaarde'), weg = { x: 0, y: 400, z: 0 }, uit = new Vector3();
 const plek = (g: { plek: Float32Array }, i: number) => new Vector3(g.plek[i * 4], g.plek[i * 4 + 1], g.plek[i * 4 + 2]);
 
@@ -37,7 +37,7 @@ it('eenden schieten opzij, maar blijven bij hun eigen stuk water', () => {
 describe('de Markt', () => {
   it('laat in beide stijlen de route vrij, met de lichtjes op dezelfde plek', () => {
     let krapst = 99; for (let i = 0; i <= 400; i++) krapst = Math.min(krapst, winter.afstand(route.getPointAt(i / 400), uit)); expect(krapst).toBeGreaterThan(1.2);
-    const a = hangLichtjes(gouda), b = hangLichtjes(winter); expect(a.length).toBe(b.length); a.forEach((p, i) => expect(p.distanceTo(b[i])).toBeLessThan(1e-6));
+    for (const baan of BANEN) { const a = hangLichtjes(gouda, baan), b = hangLichtjes(winter, baan); expect(a.length).toBe(b.length); a.forEach((p, i) => expect(p.distanceTo(b[i])).toBeLessThan(1e-6)); }
   });
   it('zet niemand in een kraam, in een huisje of op een ander', () => {
     for (const [stijl, om] of [['goud', gouda], ['pijpaarde', winter]] as const) KLANTEN.forEach((k, i) => {

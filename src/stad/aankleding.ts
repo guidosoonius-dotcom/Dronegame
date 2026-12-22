@@ -1,5 +1,6 @@
 // Wat Gouda bewoond maakt: lantaarns, fietsen, sloepen, terrassen en mensen. Elk soort is één tekenopdracht.
 import { BufferGeometry } from 'three';
+import { BANEN } from '../route';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { omDeBoom } from './kerst';
 import { inMarkt, KLANTEN, opMarkt } from './markt';
@@ -11,7 +12,9 @@ export interface Plek { soort: number; x: number; y: number; hoek: number; extra
 export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; vanaf?: number; zacht?: number; stijl?: Stijl; straal?: number; enkelSchim?: boolean; rond?: Float32Array; wissel?: { i: number; plek: Record<Stijl, number[]> }[] }
 export type Stijl = 'goud' | 'pijpaarde';
 
-export const leesPlekken = (a: Int16Array): Plek[] => Array.from({ length: a.length / 5 }, (_, i) => ({ soort: a[i * 5], x: a[i * 5 + 1] / 40, y: a[i * 5 + 2] / 40, hoek: a[i * 5 + 3] / 400, extra: a[i * 5 + 4] / 40 }));
+// Twee lantaarns stonden midden in de Stoofsteeg; die staan nu tegen de muur, zodat je erlangs kunt vliegen.
+const VERZET = [[127.75, 26.575, 128.65, 25.45], [151.25, 44.9, 152.3, 43.75]];
+export const leesPlekken = (a: Int16Array): Plek[] => Array.from({ length: a.length / 5 }, (_, i) => { const x = a[i * 5 + 1] / 40, y = a[i * 5 + 2] / 40, v = VERZET.find(v => v[0] === x && v[1] === y); return { soort: a[i * 5], x: v ? v[2] : x, y: v ? v[3] : y, hoek: a[i * 5 + 3] / 400, extra: a[i * 5 + 4] / 40 }; });
 
 const IJZER: Kleur = [34, 44, 42], HOUT: Kleur = [150, 104, 66], VERF: Kleur = [255, 255, 255];
 const JASSEN: Kleur[] = [[52, 84, 98], [74, 66, 56], [214, 200, 172], [84, 98, 70], [132, 84, 66], [66, 66, 76], [178, 92, 58], [196, 156, 96], [104, 74, 88], [70, 88, 122]], REGENJAS: Kleur[] = [[232, 188, 66], [206, 84, 62], [84, 140, 158], [118, 150, 92]];
@@ -78,13 +81,11 @@ export function rijd(g: Groep, tijd: number) {
   const r = g.rond!; for (let i = 0, j = 0; j < r.length; i += 4, j += 7) { const [x, z, lang, breed, draai, vaart, begin] = r.subarray(j, j + 7), a = begin + (tijd * vaart) / ((lang + breed) / 2), c = Math.cos(draai), s = Math.sin(draai), p = Math.cos(a) * lang, q = Math.sin(a) * breed, dp = -Math.sin(a) * lang, dq = Math.cos(a) * breed; g.plek.set([x + p * c - q * s, 0.05, z - p * s - q * c, Math.atan2(dp * c - dq * s, -dp * s - dq * c)], i); }
 }
 
-export const PILOOT = { x: 97.4, y: 126.4, kijkt: -0.25 }; // op de kade, vlak achter de startplek
-
-/** De piloot met zijn bril en zender. */
+/** De piloot met zijn bril en zender: bij elke start staat er een. */
 export function bouwPiloot(): Groep {
   const HUIDTOON: Kleur = [3, 204, 255], arm = (b: Bouwer) => { for (const s of [-1, 1]) { b.verf(VERF, MAT.lijf).staaf([s * 0.19, 1.38, 0], [s * 0.25, 1.12, 0.06], 0.056, 6).staaf([s * 0.25, 1.13, 0.05], [s * 0.12, 1.1, 0.27], 0.046, 6).verf(HUIDTOON, MAT.lijf).staaf([s * 0.13, 1.1, 0.25], [s * 0.1, 1.1, 0.32], 0.036, 6); } };
   const piloot = mens('jack', { armen: false, extra: b => { arm(b); b.verf([24, 24, 28], MAT.glans).blok(-0.092, 1.612, 0.06, 0.092, 1.692, 0.17).verf([255, 170, 60], MAT.lamp).blok(-0.066, 1.632, 0.17, 0.066, 1.668, 0.174).verf([40, 42, 48]).blok(-0.13, 1.07, 0.27, 0.13, 1.13, 0.4).staaf([-0.09, 1.13, 0.36], [-0.12, 1.27, 0.4], 0.007).staaf([0.09, 1.13, 0.36], [0.12, 1.27, 0.4], 0.007); } });
-  return { vorm: piloot, plek: Float32Array.of(PILOOT.x, 0, -PILOOT.y, PILOOT.kijkt + Math.PI / 2), tint: Float32Array.of(0.94, 0.5, 0.16, 1.02 + POSE.staat), schim: mens('jack', { fijn: 'grof' }) };
+  return { vorm: piloot, plek: Float32Array.from(BANEN.flatMap(({ piloot: p }) => [p.x, 0, -p.y, p.kijkt + Math.PI / 2])), tint: Float32Array.from(BANEN.flatMap(() => [0.94, 0.5, 0.16, 1.02 + POSE.staat])), schim: mens('jack', { fijn: 'grof' }) };
 }
 
 /** Laat de mensen heen en weer lopen over hun eigen stukje straat. */

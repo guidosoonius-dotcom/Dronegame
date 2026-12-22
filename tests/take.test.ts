@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { nieuweActies } from '../src/invoer/acties';
-import { route, routeLengte, start } from '../src/route';
+import { BANEN } from '../src/route';
 import { nieuweToestand, stap, zetNeer, type Omgeving, type Toestand } from '../src/sim/vlucht';
 import { Opname } from '../src/spel/opname';
 import { geschikt, Race } from '../src/spel/race';
@@ -10,7 +10,7 @@ import { LANDMARKS, Take } from '../src/spel/take';
 import { tuning } from '../src/tuning';
 import { gouda } from './hulp';
 
-const DT = 1 / 120, leeg: Omgeving = { afstand: (_, u) => { u.set(0, 1, 0); return 14; }, kijk: (_, __, m) => m };
+const { lijn: route, lengte: routeLengte, start } = BANEN[0], DT = 1 / 120, leeg: Omgeving = { afstand: (_, u) => { u.set(0, 1, 0); return 14; }, kijk: (_, __, m) => m };
 const niets = new Float32Array();
 /** Vliegt rechtuit met vaste vaart en vaste afstand tot een muur. */
 function recht(om: Omgeving, sec: number, o: { d?: number; vaart?: number; hoog?: number; mens?: number; neus?: boolean } = {}) {

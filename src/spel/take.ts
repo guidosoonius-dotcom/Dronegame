@@ -5,32 +5,31 @@ import type { Acties } from '../invoer/acties';
 import { vooruit, type Omgeving, type Toestand } from '../sim/vlucht';
 import { tuning } from '../tuning';
 import { Opname } from './opname';
+import { nieuweStand, stapOpdracht, type Opdracht, type OpStand } from './opdrachten';
+import { LANDMARKS, vind, type Landmark } from './panden';
 
-export interface Landmark { naam: string; pos: Vector3; straal: number; feit: string }
-export const LANDMARKS: Landmark[] = [
-  { naam: 'Stadhuis', pos: new Vector3(44, 12, -19), straal: 24, feit: 'Gebouwd tussen 1448 en 1450, los op de Markt vanwege brandgevaar.' },
-  { naam: 'Sint-Janskerk', pos: new Vector3(100, 20, 76), straal: 55, feit: 'Met 123 meter de langste kerk van Nederland, met 72 Goudse Glazen.' },
-  { naam: 'Toren van de Sint-Jan', pos: new Vector3(49.3, 38, 84.9), straal: 14, feit: 'In de lantaarn boven op de toren hangt het carillon.' },
-];
+export { LANDMARKS, type Landmark };
 
 export type Reden = 'accu' | 'zelf' | 'crash';
 export type Gebeurtenis =
   | { soort: 'kader'; landmark: Landmark; punten: number }
   | { soort: 'doorgang'; naam: string; punten: number }
   | { soort: 'flow'; stap: number }
-  | { soort: 'accu'; deel: number };
+  | { soort: 'accu'; deel: number }
+  | { soort: 'opdracht'; nummer: number; klaar: boolean; tekst: string };
 
 /** Iets moois onderweg, voor de kaart op de uitslag. */
-export interface Moment { soort: 'kader' | 'doorgang'; naam: string; punten: number; tijd: number }
+export interface Moment { soort: 'kader' | 'doorgang' | 'opdracht'; naam: string; punten: number; tijd: number }
 interface Stand {
   punten: number; rakel: number; kader: number; doorgang: number; // punten per bron
   meters: number; dichtbij: number; // gevlogen meters, en meters binnen 3 m van een oppervlak
   flow: number; topFlow: number; dichtst: number; lagen: number; laag: number; klok: number;
   kaders: Record<string, number>; steeg: number; steegLengte: number; boom: number; piep: number; geweest: number[];
   momenten: Moment[]; dichtstOp: number;
+  opdrachten: OpStand[]; bonus: number;
 }
 export interface Uitslag {
-  reden: Reden; punten: number; rakel: number; kader: number; doorgang: number; slot: number;
+  reden: Reden; punten: number; rakel: number; kader: number; doorgang: number; slot: number; bonus: number; opdrachten: boolean[];
   meters: number; dichtst: number; topFlow: number; duur: number; keurmerken: string[]; kaartjes: string[];
 }
 
@@ -41,18 +40,18 @@ const kijk = new Vector3(), naar = new Vector3(), zij = new Vector3();
 export function kijkRichting(yaw: number, klim: number, uit: Vector3) { const h = klim * tuning.camera.neus - 0.06; return vooruit(yaw, uit).multiplyScalar(Math.cos(h)).setY(Math.sin(h)); }
 
 export class Take {
-  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, piep: 0, geweest: [], momenten: [], dichtstOp: 0 };
+  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, piep: 0, geweest: [], momenten: [], dichtstOp: 0, opdrachten: [], bonus: 0 };
   readonly lijn = new Opname();
   tijd = 0;
   kansen: number = T.kansen;
   kaderNu: { landmark: Landmark; deel: number } | null = null;
-  private readonly om: Omgeving; private readonly bomen: Float32Array;
+  private readonly om: Omgeving; private readonly bomen: Float32Array; readonly opdrachten: Opdracht[];
   private film: { tijd: number; t: Toestand; s: Stand }[] = [];
   private tel = 0;
   private readonly begin = new Vector3(); private beginYaw = 0;
 
   /** `bomen`: oost, -noord en straal per boom. */
-  constructor(om: Omgeving, bomen: Float32Array) { this.om = om; this.bomen = bomen; }
+  constructor(om: Omgeving, bomen: Float32Array, opdrachten: Opdracht[] = []) { this.om = om; this.bomen = bomen; this.opdrachten = opdrachten; this.s.opdrachten = opdrachten.map(nieuweStand); }
 
   /** 0 bij de start, 1 als de accu leeg is. */
   get avond() { return klem(this.s.klok / T.duur, 0, 1); }
@@ -71,7 +70,7 @@ export class Take {
     const ruk = Math.max(0, Math.abs(a.bocht - t.bocht) - 0.5), voor = Math.floor(s.flow);
     s.flow = klem(s.flow + ((per ? 0.28 : 0.05) * Math.min(1, vaart / 8) - ruk * 4) * dt, 1, 5); s.topFlow = Math.max(s.topFlow, s.flow);
     if (Math.floor(s.flow) > voor) uit.push({ soort: 'flow', stap: Math.floor(s.flow) });
-    if ((this.tel++ & 7) === 0) { this.opening(t, weg * 8, uit); this.kader(t, dt * 8, uit); }
+    if ((this.tel++ & 7) === 0) { this.opening(t, weg * 8, uit); this.kader(t, dt * 8, uit); this.opdracht(t, weg * 8, uit); }
     if (s.piep < T.piep.length && 1 - this.avond <= T.piep[s.piep]) uit.push({ soort: 'accu', deel: T.piep[s.piep++] });
     this.lijn.voeg(t, this.tijd, s.punten);
     if (this.tel % 24 === 0) { this.film.push({ tijd: this.tijd, t: { ...t, pos: t.pos.clone(), vel: t.vel.clone() }, s: structuredClone(s) }); if (this.film.length > (T.terug + 1) * 5) this.film.shift(); }
@@ -103,6 +102,14 @@ export class Take {
     }
   }
 
+  private opdracht(t: Toestand, weg: number, uit: Gebeurtenis[]) {
+    const s = this.s, k = { t, tijd: this.tijd, weg, gefilmd: (n: string) => s.kaders[n] >= 1, inBeeld: (n: string) => this.zicht(t, vind(n)) > 0 };
+    this.opdrachten.forEach((o, nummer) => {
+      const st = s.opdrachten[nummer], tekst = stapOpdracht(o, st, k); if (tekst === null) return;
+      if (st.klaar) { s.bonus += T.opdracht; s.punten += T.opdracht; s.momenten.push({ soort: 'opdracht', naam: o.soort, punten: T.opdracht, tijd: this.tijd }); } uit.push({ soort: 'opdracht', nummer, klaar: st.klaar, tekst });
+    });
+  }
+
   /** Spoelt drie seconden terug. Geeft `false` als dat niet meer kan. */
   terug(t: Toestand): boolean {
     if (this.kansen <= 0 || !this.film.length) return false;
@@ -119,6 +126,6 @@ export class Take {
     if (lang && t.pos.distanceTo(this.begin) < 2 && Math.abs(draai) < 0.262) k.push('Loop');
     if (lang && s.lagen === 7) k.push('Drie hoogtes');
     if (lang && s.laag < 0.05) k.push('Nette piloot');
-    return { reden, punten: Math.round(s.punten + slot), rakel: Math.round(s.rakel), kader: s.kader, doorgang: s.doorgang, slot, meters: Math.round(s.meters), dichtst: s.dichtst, topFlow: s.topFlow, duur: this.tijd, keurmerken: k, kaartjes: LANDMARKS.filter(l => s.kaders[l.naam] >= 1).map(l => l.naam) };
+    return { reden, punten: Math.round(s.punten + slot), rakel: Math.round(s.rakel), kader: s.kader, doorgang: s.doorgang, slot, bonus: s.bonus, opdrachten: s.opdrachten.map(o => o.klaar), meters: Math.round(s.meters), dichtst: s.dichtst, topFlow: s.topFlow, duur: this.tijd, keurmerken: k, kaartjes: LANDMARKS.filter(l => s.kaders[l.naam] >= 1).map(l => l.naam) };
   }
 }

@@ -5,11 +5,11 @@ import { alsTekst, gehaald, nieuweRonde, noteer, stand } from '../src/spel/proef
 import { hangLichtjes, Teller } from '../src/spel/lichtjes';
 import { nieuweActies } from '../src/invoer/acties';
 import { nieuweToestand, stap, zetNeer } from '../src/sim/vlucht';
-import { start } from '../src/route';
+import { BANEN } from '../src/route';
 import { tuning } from '../src/tuning';
 import { gouda } from './hulp';
 
-const goed = { tijd: 20, lichtjes: 12, fps: 60 }, mis = { tijd: 7.2, lichtjes: 3, fps: 58 }, traag = { tijd: 20, lichtjes: 4, fps: 60 };
+const { start } = BANEN[0], goed = { tijd: 20, lichtjes: 12, fps: 60 }, mis = { tijd: 7.2, lichtjes: 3, fps: 58 }, traag = { tijd: 20, lichtjes: 4, fps: 60 };
 
 describe('testronde', () => {
   it('geeft elke tester hooguit drie pogingen en stopt bij vijf testers', () => {

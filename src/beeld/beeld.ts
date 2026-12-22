@@ -108,8 +108,7 @@ export class Beeld {
     vlokken.setAttribute('aV', new THREE.BufferAttribute(Float32Array.from({ length: n * 3 }, Math.random), 3));
     this.zet(new THREE.Points(vlokken, this.mat(vlok, this.door)), 7);
 
-    this.slinger.setAttribute('position', new THREE.Float32BufferAttribute(lichtjes.flatMap(p => p.toArray()), 3));
-    this.slinger.setAttribute('aStaat', new THREE.Float32BufferAttribute(lichtjes.flatMap(() => [1, 0]), 2));
+    this.hangSlinger(lichtjes);
     this.slingerBeeld = this.zet(new THREE.Points(this.slinger, this.mat(lichtje, this.door)), 6);
 
     const nS = SPOOR.draad + SPOOR.pijlen, plat: number[] = []; for (let i = 0; i < SPOOR.draad - 1; i++) { const a = i * 2; plat.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -153,6 +152,11 @@ export class Beeld {
   }
 
 
+  /** De lichtjes van een route; een andere route hangt een nieuwe slinger op. */
+  hangSlinger(lichtjes: THREE.Vector3[]) {
+    const G = this.slinger; G.dispose(); G.boundingSphere = null;
+    G.setAttribute('position', new THREE.Float32BufferAttribute(lichtjes.flatMap(p => p.toArray()), 3)); G.setAttribute('aStaat', new THREE.Float32BufferAttribute(lichtjes.flatMap(() => [1, 0]), 2));
+  }
   zetLichtjes(aan: boolean[], zichtbaar: boolean) {
     this.slingerBeeld.visible = zichtbaar;
     const s = this.slinger.attributes.aStaat as THREE.BufferAttribute, laatst = aan.lastIndexOf(false);

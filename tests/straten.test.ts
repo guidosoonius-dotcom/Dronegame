@@ -1,11 +1,11 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { route, routeLengte } from '../src/route';
+import { BANEN } from '../src/route';
 import type { Omgeving } from '../src/sim/vlucht';
 import { Straatnaam } from '../src/stad/straten';
 import { gouda } from './hulp';
 
-const DT = 1 / 60, leeg: Omgeving = { afstand: (_, u) => { u.set(0, 1, 0); return 14; }, kijk: (_, __, m) => m };
+const { lijn: route, lengte: routeLengte } = BANEN[0], DT = 1 / 60, leeg: Omgeving = { afstand: (_, u) => { u.set(0, 1, 0); return 14; }, kijk: (_, __, m) => m };
 /** Vliegt langs punten (oost, noord, hoog) met vaste vaart en geeft de namen met het moment waarop ze verschijnen. */
 function vlieg(P: [number, number, number][], om: Omgeving = leeg, vaart = 12, s = new Straatnaam()) {
   const uit: { naam: string; tijd: number }[] = []; let tijd = 0; const pos = new Vector3(), vel = new Vector3();

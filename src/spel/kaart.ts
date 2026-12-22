@@ -2,7 +2,8 @@
 import { Vector3 } from 'three';
 import type { Stand } from '../beeld/beeld';
 import type { Opname } from './opname';
-import { LANDMARKS, type Moment } from './take';
+import type { Moment } from './take';
+import { LANDMARKS, vind } from './panden';
 
 export interface Vak { l: number; b: number; r: number; o: number } // links, boven, rechts, onder, in schermpunten
 const klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -37,11 +38,12 @@ export function plaats(ankers: { x: number; y: number }[], maten: { b: number; h
 export interface Bijschrift { tekst: string; pos: Vector3; tijd: number }
 const getal = (n: number) => n.toLocaleString('nl-NL');
 
-/** De mooiste momenten van een take, hooguit vier: het dichtste stuk, twee landmarks en de beste doorgang. */
+/** De mooiste momenten van een take, hooguit vijf: het dichtste stuk, twee landmarks, het filmshot en de beste doorgang. */
 export function hoogtepunten(lijn: Opname, momenten: Moment[], dichtst: { d: number; tijd: number }): Bijschrift[] {
   const op = (tijd: number) => lijn.op(tijd, { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 }).pos, uit: Bijschrift[] = [], beste = (s: Moment['soort'], n: number) => momenten.filter(m => m.soort === s).sort((a, b) => b.punten - a.punten).slice(0, n);
-  if (dichtst.d < 1.5) { const pos = op(dichtst.tijd), T = LANDMARKS[2].pos, toren = Math.hypot(pos.x - T.x, pos.z - T.z) < 16 && pos.y > 8; const cm = `${Math.max(1, Math.round(dichtst.d * 100))} cm`; uit.push({ tekst: toren ? `${cm} langs de toren` : `Rakelings, ${cm}`, pos, tijd: dichtst.tijd }); }
+  if (dichtst.d < 1.5) { const pos = op(dichtst.tijd), T = vind('Toren van de Sint-Jan').pos, toren = Math.hypot(pos.x - T.x, pos.z - T.z) < 16 && pos.y > 8; const cm = `${Math.max(1, Math.round(dichtst.d * 100))} cm`; uit.push({ tekst: toren ? `${cm} langs de toren` : `Rakelings, ${cm}`, pos, tijd: dichtst.tijd }); }
   for (const m of beste('kader', 2)) { const l = LANDMARKS.find(x => x.naam === m.naam); if (l) uit.push({ tekst: `${m.naam} in kader, ${getal(m.punten)}`, pos: l.pos.clone(), tijd: m.tijd }); }
+  for (const m of momenten) if (m.soort === 'opdracht' && m.naam === 'film') uit.push({ tekst: 'Filmshot gehaald', pos: op(m.tijd), tijd: m.tijd });
   for (const m of beste('doorgang', 1)) uit.push({ tekst: `${m.naam}, ${getal(m.punten)}`, pos: op(m.tijd), tijd: m.tijd });
   return uit;
 }

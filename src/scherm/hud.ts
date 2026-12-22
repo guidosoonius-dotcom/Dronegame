@@ -23,7 +23,11 @@ export const hud = {
     this.wijzerplaat(true); const p = `${Math.ceil(deel * 100)}%`; tekst($('accudeel'), p); tekst($('accudonker'), p); tekst($('licht'), klein);
     $('accuvol').style.transform = `scaleX(${deel.toFixed(4)})`; $('accudonker').style.clipPath = `inset(0 ${((1 - deel) * 100).toFixed(2)}% 0 0)`; const a = $('accu').classList; a.toggle('laag', deel <= 0.3); a.toggle('leeg', deel <= 0.12);
   },
-  wijzerplaat(accu: boolean) { $('accu').hidden = !accu; $('tijd').hidden = $('balkvak').hidden = accu; },
+  /** Drie rondjes onder de accu, een per opdracht: het rondje loopt vol. */
+  doelen(d: { deel: number; klaar: boolean }[]) { const p = $('doelen'); p.hidden = !d.length; d.forEach((x, i) => { const e = p.children[i] as HTMLElement, v = x.klaar ? '1' : x.deel.toFixed(2); if (e.dataset.v === v) return; e.dataset.v = v; e.style.setProperty('--d', v); e.classList.toggle('klaar', x.klaar); }); },
+  /** Bordjes in de lucht bij de plekken van een open opdracht. x en y in delen van het scherm. */
+  merk(i: number, m: { tekst: string; x: number; y: number; helder: number } | null) { const e = $('merken').children[i] as HTMLElement; if (!m) { if (!e.hidden) e.hidden = true; return; } e.hidden = false; tekst(e, m.tekst); e.style.left = `${(m.x * 100).toFixed(2)}%`; e.style.top = `${(m.y * 100).toFixed(2)}%`; e.style.opacity = m.helder.toFixed(2); },
+  wijzerplaat(accu: boolean) { if (!accu) $('doelen').hidden = true; $('accu').hidden = !accu; $('tijd').hidden = $('balkvak').hidden = accu; },
   flow(f: number | null) { $('flow').hidden = f === null; if (f === null) return; tekst($('flowx'), `×${Math.floor(f)}`); $('flowbalk').style.transform = `scaleX(${(f >= 5 ? 1 : f % 1).toFixed(2)})`; $('flow').classList.toggle('vol', f >= 5); },
   /** Zoekerhoekjes om een landmark. x en y in delen van het scherm. */
   kader(x = 0, y = 0, maat = 0, deel = 0) { const k = $('kader'); k.hidden = !maat; if (!maat) return; k.style.left = `${x * 100}%`; k.style.top = `${y * 100}%`; k.style.setProperty('--m', `${maat * 100}%`); (k.lastElementChild as HTMLElement).style.transform = `scaleX(${deel.toFixed(2)})`; },
@@ -46,7 +50,7 @@ export const hud = {
     const s = $('straat'), aan = s.classList.contains('aan'); if (!naam) { if (aan || straatKlok) { clearTimeout(straatKlok); straatKlok = 0; s.classList.remove('aan'); } return; }
     clearTimeout(straatKlok); s.classList.remove('aan'); straatKlok = window.setTimeout(() => { tekst(s, naam); s.classList.add('aan'); straatKlok = window.setTimeout(() => this.straat(null), 3400); }, aan ? 350 : 0);
   },
-  leeg() { this.straat(null); this.doel(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = true; },
+  leeg() { this.straat(null); this.doel(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); for (const i of [0, 1, 2, 3]) this.merk(i, null); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = true; },
   meld(t: string, sec = 2.2) { const m = $('melding'); tekst(m, t); m.hidden = !t; clearTimeout(meldKlok); if (t) meldKlok = window.setTimeout(() => { m.hidden = true; }, sec * 1000); },
   aanloop(t: string | null, helling = 0, vol = 0) {
     $('aanloop').hidden = t === null; if (t === null) return;

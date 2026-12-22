@@ -39,10 +39,10 @@ export const tuning = {
   toets: { vlot: 8 },
   camera: { rol: 30 * graden, neus: 20 * graden, hoek: 100, hoekSnel: 112, hoekRustig: 82 },
   ritme: { hz: 120, maxStappen: 14, klap: 0.85, aanloop: 1.1, stil: 0.6 },
-  // Een slinger lichtjes langs route 1. Hij zwaait heen en weer, dus zonder sturen pak je er weinig.
-  lichtjes: { afstand: 12, eerste: 20, straal: 2.5, opzij: 2.8, golfOpzij: 66, fase: 0.1, omhoog: 1, golfOmhoog: 46, vrij: 2.6, lijnVrij: 2, klim: 2.6 },
+  // Een slinger lichtjes langs elke route. Hij zwaait heen en weer, dus zonder sturen pak je er weinig.
+  lichtjes: { afstand: 12, eerste: 20, straal: 2.5, opzij: 2.8, golfOpzij: 66, fase: 0.1, omhoog: 1, golfOmhoog: 46, vrij: 2.6, lijnVrij: 2 },
   // Eén accu is 75 seconden vliegen. Hij piept als er nog zoveel in zit.
-  take: { duur: 75, terug: 3, kansen: 3, mens: 2.6, mensHoogte: 4.2, piep: [0.3, 0.12, 0.05], steeg: 6, steegLengte: 5, kruin: 50, keur: 20 },
+  take: { duur: 75, terug: 3, kansen: 3, mens: 2.6, mensHoogte: 4.2, piep: [0.3, 0.12, 0.05], steeg: 6, steegLengte: 5, kruin: 50, keur: 20, opdracht: 500 },
   race: { poort: 40, smal: 1.2, breed: 2.6, mis: 16, straf: 2, botsing: 1, tegen: [{ naam: 'Stagiair', deel: 1.12 }, { naam: 'Je eigen take', deel: 1 }, { naam: 'Piloot', deel: 0.89 }, { naam: 'Meester', deel: 0.78 }] },
   proef: { doel: 20, lichtjes: 8, pogingen: 3, testers: 5, nodig: 4 },
 } as const;

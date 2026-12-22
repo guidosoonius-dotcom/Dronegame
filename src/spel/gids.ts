@@ -1,16 +1,15 @@
 // De gids weet waar je op de route bent, waar je heen moet en of je verdwaald bent. Zuivere logica, zonder browser.
 import { CatmullRomCurve3, Vector3 } from 'three';
 import type { Houding, Opname } from './opname';
-import { HALTES, route, routeLengte, start, terugweg } from '../route';
+import { BANEN, type Baan } from '../route';
 
 export interface Halte { naam: string; s: number }
 const STAP = 1; // één punt per meter
 
-/** De lijn van lichtje naar lichtje en dan over de daken terug naar de start. */
-export function rondeLijn(lichtjes: Vector3[]): Gids {
-  const g = new Gids([start.pos, route.getPointAt(8 / routeLengte).add(new Vector3(0, 0.75, 0)), ...lichtjes, ...terugweg], true); // het tweede punt tilt het spoor over de leuning van het eerste bruggetje
-  g.haltes = HALTES.map(h => ({ naam: h.naam, s: g.dichtstOver(h.x, h.z) })).sort((a, b) => a.s - b.s);
-  const thuis = g.haltes.find(h => h.naam === 'Je piloot'); if (thuis) { thuis.s = g.lengte; g.haltes.sort((a, b) => a.s - b.s); }
+/** De lijn van lichtje naar lichtje en dan weer terug naar de start. */
+export function rondeLijn(lichtjes: Vector3[], baan: Baan = BANEN[0]): Gids {
+  const g = new Gids([baan.start.pos, baan.lijn.getPointAt(8 / baan.lengte).add(new Vector3(0, baan.til, 0)), ...lichtjes, ...baan.terug], true);
+  g.haltes = baan.haltes.map(h => ({ naam: h.naam, s: g.dichtstOver(h.x, h.z) })); const thuis = g.haltes.at(-1)!; thuis.s = g.lengte; g.haltes.sort((a, b) => a.s - b.s); // de laatste halte is altijd je piloot
   return g;
 }
 

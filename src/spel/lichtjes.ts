@@ -1,14 +1,15 @@
 import { Vector3 } from 'three';
-import { route, routeLengte } from '../route';
+import { BANEN, type Baan } from '../route';
 import type { Omgeving } from '../sim/vlucht';
 import { tuning } from '../tuning';
 
 /** Hangt de slinger op. Een lichtje dat te dicht bij een muur hangt, schuift daar stap voor stap vandaan. */
-export function hangLichtjes(om: Omgeving): Vector3[] {
+export function hangLichtjes(om: Omgeving, baan: Baan = BANEN[0]): Vector3[] {
   const L = tuning.lichtjes, uit: Vector3[] = [], weg = new Vector3(), opzij = new Vector3();
-  for (let s = L.eerste; s < routeLengte; s += L.afstand) {
-    const t = s / routeLengte, midden = route.getPointAt(t), raak = route.getTangentAt(t);
+  for (let s = L.eerste; s < baan.lengte; s += L.afstand) {
+    const t = s / baan.lengte, midden = baan.lijn.getPointAt(t), raak = baan.lijn.getTangentAt(t);
     opzij.set(-raak.z, 0, raak.x).normalize();
+    if (baan.strak) { uit.push(midden); continue; } // in de stegen hangt elk lichtje precies in het midden
     const zij = L.opzij * Math.sin((s / L.golfOpzij + L.fase) * Math.PI * 2), op = L.omhoog * Math.sin((s / L.golfOmhoog) * Math.PI * 2);
     const p = midden.clone().addScaledVector(opzij, zij); p.y += op;
     for (let k = 0; k < 16; k++) {
@@ -19,8 +20,9 @@ export function hangLichtjes(om: Omgeving): Vector3[] {
     p.y = Math.max(1.6, p.y);
     uit.push(p);
   }
+  if (baan.strak) return uit;
   // Een klim begint op tijd: van achter naar voren mag het hoogteverschil per lichtje niet te groot zijn.
-  for (let i = uit.length - 1; i > 0; i--) uit[i - 1].y = Math.max(uit[i - 1].y, uit[i].y - L.klim);
+  for (let i = uit.length - 1; i > 0; i--) uit[i - 1].y = Math.max(uit[i - 1].y, uit[i].y - baan.klim);
   // Spelers vliegen recht van lichtje naar lichtje, dus ook die lijn moet vrij van gevels lopen.
   const q = new Vector3();
   for (let ronde = 0; ronde < 12; ronde++) for (let i = 1; i < uit.length; i++) for (let s = 0.25; s < 1; s += 0.25) {

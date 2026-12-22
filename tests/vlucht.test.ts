@@ -2,19 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import { nieuweActies } from '../src/invoer/acties';
 import { nieuweToestand, stap, vooruit, zetNeer, type Omgeving } from '../src/sim/vlucht';
-import { route, routeLengte, start } from '../src/route';
+import { BANEN } from '../src/route';
 import { tuning } from '../src/tuning';
 import { gouda, stad, toeval } from './hulp';
 
-const DT = 1 / tuning.ritme.hz;
+const { lijn: route, start } = BANEN[0], DT = 1 / tuning.ritme.hz;
 const leeg: Omgeving = { afstand: (_, uit) => (uit.set(0, 1, 0), 14), kijk: (_, __, max) => max };
 
 describe('stad', () => {
   it('is compleet uitgepakt', () => { expect(stad.panden).toBe(2335); expect(stad.driehoeken).toBeGreaterThan(130000); });
-  it('laat langs route 1 overal ruimte', () => {
+  it.each(BANEN)('laat op $naam overal ruimte', b => {
     const uit = new Vector3(); let krapst = 99;
-    for (let i = 0; i <= 400; i++) krapst = Math.min(krapst, gouda.afstand(route.getPointAt(i / 400), uit));
-    expect(krapst).toBeGreaterThan(1.2); expect(routeLengte).toBeGreaterThan(500);
+    for (let i = 0; i <= 400; i++) krapst = Math.min(krapst, gouda.afstand(b.lijn.getPointAt(i / 400), uit));
+    expect(krapst).toBeGreaterThan(b.id === 'gracht' ? 1.2 : 0.5); expect(b.lengte).toBeGreaterThan(500);
   });
 });
 

@@ -23,7 +23,7 @@
 
   <div id="hud" hidden>
     <button class="rond" id="stop" aria-label="Stoppen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div id="klok"><b id="tijd">0,0</b><i id="balkvak"><i id="balk"></i></i><div id="accu" hidden><i><i id="accuvol"></i></i><b id="accudeel"></b><b id="accudonker" aria-hidden="true"></b></div><span id="licht"></span></div>
+    <div id="klok"><b id="tijd">0,0</b><i id="balkvak"><i id="balk"></i></i><div id="accu" hidden><i><i id="accuvol"></i></i><b id="accudeel"></b><b id="accudonker" aria-hidden="true"></b></div><span id="licht"></span><div id="doelen" hidden><i></i><i></i><i></i></div></div>
     <div id="flow" hidden><b id="flowx"></b><i><i id="flowbalk"></i></i></div>
     <button class="pil" id="nul">Nulstand</button>
     <p class="duim links" id="duimL"></p><p class="duim rechts" id="duimR"></p>
@@ -42,6 +42,7 @@
   <p id="doel" hidden><span id="doelnaam"></span> <b id="doelver"></b></p>
   <div id="wijzer" hidden><svg viewBox="-32 -32 64 64" aria-hidden="true"><path d="M-16 -22L22 0L-16 22L-6 0Z"/></svg><span id="wijzertekst"></span></div>
   <p id="straat" aria-hidden="true"></p>
+  <div id="merken" aria-hidden="true"><p hidden></p><p hidden></p><p hidden></p><p hidden></p></div>
   <div id="kader" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <div id="kaartje" role="status" hidden><b id="kaartkop"></b><span id="kaarttekst"></span></div>
   <p id="melding" role="status" hidden></p>
@@ -53,16 +54,26 @@
   </div>
   <div class="scherm" id="klaar" hidden><h2 id="klaarkop"></h2><p id="klaartekst"></p><div class="knoppen"><button class="knop" id="volgende"></button><button class="knop stil" id="klaarstop">Naar het menu</button></div></div>
   <div id="uitslag" hidden>
-    <div id="kaartrand" aria-hidden="true"><svg id="kaartlijn"></svg><div id="bijschriften"></div></div>
     <div class="slip">
       <p id="uitslagtake"></p><h2 id="uitslagkop"></h2>
       <p class="score"><b id="punten"></b><span id="puntlabel"></span></p>
       <div id="regels"></div>
       <ul id="keur"></ul>
-      <div class="knoppen"><button class="knop" id="nogeens">Nog een take</button><button class="knop stil" id="racen">Race je lijn</button><button class="knop stil" id="uitslagstop">Menu</button></div>
+      <p id="merktekst"></p>
+      <div class="knoppen"><button class="knop" id="nogeens">Nog een take</button><button class="knop stil" id="racen">Race</button><button class="knop stil" id="uitslagstop">Routes</button></div>
     </div>
     <button id="wissel" hidden></button>
   </div>
+  <div id="routes" hidden>
+    <div class="slip">
+      <h2 class="stem">Kies je route</h2>
+      <div id="routelijst" role="group" aria-label="Route"></div>
+      <p id="routewat"></p><p id="routebeste" hidden></p>
+      <ul id="opdrachten"></ul>
+      <div class="knoppen"><button class="knop" id="routevlieg">Vlieg</button><button class="knop" id="routerace" hidden>Race</button><button class="knop stil" id="routeterug">Menu</button></div>
+    </div>
+  </div>
+  <div id="kaartrand" aria-hidden="true" hidden><svg id="kaartlijn"></svg><div id="bijschriften"></div></div>
   <pre id="meter" hidden></pre>
 </div>
 

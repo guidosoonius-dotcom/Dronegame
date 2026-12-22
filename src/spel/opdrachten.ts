@@ -1,0 +1,78 @@
+// De drie opdrachten van een route: iconen filmen, precies vliegen en een filmshot. Zuivere logica, zonder browser.
+// De stand is een gewoon object, zodat terugspoelen na een crash ook de voortgang terugzet.
+import { Vector3 } from 'three';
+import type { Toestand } from '../sim/vlucht';
+import { vind } from './panden';
+
+type Plek = readonly [number, number]; // oost, noord
+export interface Steeg { naam: string; a: Plek; b: Plek }
+export type Doel =
+  | { wat: 'iconen'; namen: string[] }
+  | { wat: 'rakel'; meters: number; binnen: number }
+  | { wat: 'stegen'; stegen: Steeg[] }
+  | { wat: 'onder'; plek: string; hoog: number; meters: number; vakken: { a: Plek; b: Plek; diep: number }[] }
+  | { wat: 'rondje'; om: string; x: number; z: number; straal: number }
+  | { wat: 'onthulling'; steeg: Steeg; toon: string; sec: number }
+  | { wat: 'kraan'; toon: string; van: number; tot: number; sec: number };
+export type Soort = 'iconen' | 'precies' | 'film';
+export interface Opdracht { soort: Soort; tekst: string; doel: Doel }
+export const SOORTNAAM: Record<Soort, string> = { iconen: 'Iconen filmen', precies: 'Precies vliegen', film: 'Filmshot' };
+
+/** `deel` loopt van 0 tot 1; `h` zijn hulpwaarden per soort. */
+export interface OpStand { deel: number; klaar: boolean; h: number[] }
+export const nieuweStand = (): OpStand => ({ deel: 0, klaar: false, h: [] });
+
+export interface Kijk {
+  t: Toestand; tijd: number; weg: number; // `weg` is het stuk dat sinds de vorige keer is gevlogen
+  gefilmd: (naam: string) => boolean; inBeeld: (naam: string) => boolean;
+}
+
+/** Langs (0 tot 1) en opzij van de lijn a-b, in meters. */
+const langs = (x: number, y: number, a: Plek, b: Plek) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l; return { u: ((x - a[0]) * tx + (y - a[1]) * ty) / l, zij: (x - a[0]) * ty - (y - a[1]) * tx, l }; };
+const inSteeg = (k: Kijk, s: Steeg) => { const p = langs(k.t.pos.x, -k.t.pos.z, s.a, s.b); return k.t.pos.y < 9 && Math.abs(p.zij) < 3.4 && p.u > -0.04 && p.u < 1.04 ? p.u : null; };
+
+/** Eén stap. Geeft een korte melding als er een deel van de opdracht af is; bij de laatste staat `klaar` op waar. */
+export function stapOpdracht(o: Opdracht, s: OpStand, k: Kijk): string | null {
+  if (s.klaar) return null; const d = o.doel, h = s.h, af = (tekst: string) => { s.klaar = true; s.deel = 1; return tekst; };
+  switch (d.wat) {
+    case 'iconen': { const n = d.namen.filter(k.gefilmd).length, voor = h[0] ?? 0; h[0] = n; s.deel = n / d.namen.length; if (n === d.namen.length) return af(''); return n > voor ? `${n} van ${d.namen.length} iconen` : null; }
+    case 'rakel': { if (k.t.dichtst < d.binnen) h[0] = (h[0] ?? 0) + k.weg; s.deel = Math.min(1, (h[0] ?? 0) / d.meters); return s.deel >= 1 ? af('') : null; }
+    case 'stegen': { // per steeg: van welk uiteinde kwam je, en hoe ver ben je
+      let uit: string | null = null, klaar = 0;
+      d.stegen.forEach((st, i) => {
+        const j = i * 2; if (h[j] === 9) { klaar++; return; } const u = inSteeg(k, st); if (u === null) { h[j] = 0; return; }
+        if (!h[j]) { if (u < 0.3) { h[j] = 1; h[j + 1] = u; } else if (u > 0.7) { h[j] = -1; h[j + 1] = 1 - u; } return; } // alleen wie vooraan begint telt
+        h[j + 1] = h[j] > 0 ? u : 1 - u; if (h[j + 1] > 0.88) { h[j] = 9; klaar++; uit = `${st.naam}, ${klaar} van ${d.stegen.length}`; }
+      });
+      s.deel = klaar / d.stegen.length; return klaar === d.stegen.length ? af('') : uit;
+    }
+    case 'onder': { const v = d.vakken.some(v => { const p = langs(k.t.pos.x, -k.t.pos.z, v.a, v.b); return p.u > 0 && p.u < 1 && p.zij < 0 && p.zij > -v.diep; }); h[0] = v && k.t.pos.y < d.hoog ? (h[0] ?? 0) + k.weg : 0; s.deel = Math.min(1, h[0] / d.meters); return s.deel >= 1 ? af('') : null; }
+    case 'rondje': {
+      const x = k.t.pos.x - d.x, z = k.t.pos.z - d.z, hoek = Math.atan2(z, x); if (Math.hypot(x, z) > d.straal) { h[0] = 0; h[1] = NaN; s.deel = 0; return null; }
+      if (Number.isFinite(h[1])) h[0] += Math.atan2(Math.sin(hoek - h[1]), Math.cos(hoek - h[1])); else h[0] = 0; h[1] = hoek; s.deel = Math.min(1, Math.abs(h[0]) / (Math.PI * 1.95)); return s.deel >= 1 ? af('') : null;
+    }
+    case 'onthulling': { // eerst echt in de steeg geweest, dan binnen een paar tellen het pand in beeld
+      if (inSteeg(k, d.steeg) !== null) { h[0] = (h[0] ?? 0) + k.weg; h[1] = k.tijd; s.deel = Math.min(0.5, h[0] / 24); return null; }
+      if ((h[0] ?? 0) < 12) { h[0] = 0; s.deel = 0; return null; } if (k.tijd - h[1] > d.sec) { h[0] = 0; s.deel = 0; return null; } return k.inBeeld(d.toon) ? af('') : null;
+    }
+    case 'kraan': {
+      const y = k.t.pos.y; if (y < d.van) { h[0] = k.tijd; s.deel = 0; return null; } if (h[0] === undefined || k.tijd - h[0] > d.sec) { s.deel = 0; return null; }
+      s.deel = Math.min(0.96, (y - d.van) / (d.tot - d.van)); return y > d.tot && k.inBeeld(d.toon) ? af('') : null;
+    }
+  }
+}
+
+/** Een plek die bij een opdracht hoort: als bordje in de lucht zolang hij open staat, en als bijschrift op de kaart van de route. */
+export interface Merk { naam: string; tekst: string; pos: Vector3; ver: number; open: boolean }
+export function merken(o: Opdracht, s: OpStand = nieuweStand(), gefilmd: (naam: string) => boolean = () => false): Merk[] {
+  const d = o.doel, open = !s.klaar, boven = (naam: string, hoog: number) => { const l = vind(naam); return l.pos.clone().setY(l.pos.y + hoog); };
+  switch (d.wat) {
+    case 'iconen': return d.namen.map(naam => ({ naam, tekst: naam, pos: boven(naam, vind(naam).straal * 0.5), ver: 95 + vind(naam).straal, open: open && !gefilmd(naam) }));
+    case 'stegen': return d.stegen.map((x, i) => ({ naam: x.naam, tekst: x.naam, pos: new Vector3(x.a[0], 5.2, -x.a[1]), ver: 45, open: open && s.h[i * 2] !== 9 }));
+    case 'onder': { const v = d.vakken[1]; return [{ naam: d.plek, tekst: 'Onder dit dak door', pos: new Vector3(v.b[0], 4.4, -v.b[1]), ver: 60, open }]; }
+    case 'rondje': return [{ naam: d.om, tekst: 'Rondje om de toren', pos: new Vector3(d.x, 48, d.z), ver: 90, open }];
+    case 'kraan': return [{ naam: d.toon, tekst: `Stijg op bij de ${d.toon}`, pos: boven(d.toon, 14), ver: 100, open }];
+    case 'onthulling': return [{ naam: d.toon, tekst: d.toon, pos: boven(d.toon, 14), ver: 0, open }]; // wijst zichzelf
+    case 'rakel': return [];
+  }
+}

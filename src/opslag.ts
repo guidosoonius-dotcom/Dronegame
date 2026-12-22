@@ -2,8 +2,12 @@
 import type { Comfort } from './beeld/beeld';
 import type { Besturing } from './invoer/duimen';
 import type { Stijl } from './beeld/sfeer';
+import type { BaanId } from './route';
 import type { Ronde } from './spel/proef';
 import type { Gevoeligheid } from './tuning';
+
+/** Wat je op één route hebt bereikt: je beste take, je snelste race op die lijn (met zoveel punten) en welke opdrachten je haalde. */
+export interface Baanstand { shot: { punten: number; lijn: number[] } | null; race: { lijn: number; tijd: number } | null; gehaald: boolean[] }
 
 export interface Bewaard {
   comfort: Comfort;
@@ -14,21 +18,28 @@ export interface Bewaard {
   beste: { tijd: number; lichtjes: number };
   stijl: Stijl; beeld: 'auto' | 'mooi' | 'vlot'; slinger: boolean;
   besturing: Besturing | null; takes: number;
-  shot: { punten: number; lijn: number[] } | null; // je beste take
-  race: { lijn: number; tijd: number } | null; // snelste tijd, op de lijn met zoveel punten
+  baan: BaanId; banen: Partial<Record<BaanId, Baanstand>>;
   kaartjes: string[];
   scherm: { vast: boolean | null; tips: number; klapte: boolean }; // staandvergrendeling: gezien, hoe vaak gevraagd, en of het beeld laatst omklapte
   rondes: Partial<Record<Besturing, Ronde>>;
 }
 const SLEUTEL = 'rakelings.stap0';
 
+export const baanStand = (b: Bewaard, id: BaanId): Baanstand => (b.banen[id] ??= { shot: null, race: null, gehaald: [false, false, false] });
+
+/** Eerder was er maar één route. Een beste take van toen hoort bij Gracht en Markt. */
+export function haalOver(oud: Record<string, unknown>): Partial<Bewaard> {
+  const { shot, race, ...rest } = oud as { shot?: Baanstand['shot']; race?: Baanstand['race'] } & Partial<Bewaard>;
+  return shot && !rest.banen ? { ...rest, banen: { gracht: { shot, race: race ?? null, gehaald: [false, false, false] } } } : rest;
+}
+
 export function lees(): Bewaard {
   const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const begin: Bewaard = {
     comfort: { horizonVast: rustig, kleineHoek: rustig, geenSchok: rustig, rustigeRand: rustig },
     gevoeligheid: 'normaal', omgekeerd: false, geluid: true, meetpaneel: false, beste: { tijd: 0, lichtjes: 0 },
-    stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, shot: null, race: null, kaartjes: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {},
+    stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, baan: 'gracht', banen: {}, kaartjes: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {},
   };
-  try { const oud = JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Partial<Bewaard>; return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }
+  try { const oud = haalOver(JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Record<string, unknown>); return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }
 }
 export function bewaar(b: Bewaard) { try { localStorage.setItem(SLEUTEL, JSON.stringify(b)); } catch { /* privévenster: dan onthouden we niets */ } }

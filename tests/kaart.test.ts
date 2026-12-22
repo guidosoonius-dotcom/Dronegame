@@ -33,9 +33,9 @@ describe('kaart op de uitslag', () => {
   it('kiest een plek naast de lijn als dat kan', () => {
     const lijn = Array.from({ length: 60 }, (_, i) => ({ x: 380 + i * 6, y: 160 })), [p] = plaats([{ x: 560, y: 190 }], [{ b: 150, h: 28 }], { l: 340, b: 14, r: 800, o: 377 }, [], lijn); expect(p!.y).toBeGreaterThan(190);
   });
-  it('laat hooguit vier momenten zien, met de juiste plek', () => {
-    const o = vlucht([new Vector3(100, 3, -100), new Vector3(100, 3, -60), new Vector3(60, 30, 80)], 10), m: Moment[] = [...LANDMARKS.map((l, i) => ({ soort: 'kader' as const, naam: l.naam, punten: 250 * (i + 1), tijd: 5 + i })), { soort: 'doorgang', naam: 'Steeg', punten: 400, tijd: 4 }, { soort: 'doorgang', naam: 'Boomkruin', punten: 50, tijd: 2 }];
-    const h = hoogtepunten(o, m, { d: 0.35, tijd: 20 }); expect(h.map(x => x.tekst)).toEqual(['35 cm langs de toren', 'Toren van de Sint-Jan in kader, 750', 'Sint-Janskerk in kader, 500', 'Steeg, 400']);
+  it('laat de mooiste momenten zien, met de juiste plek', () => {
+    const o = vlucht([new Vector3(100, 3, -100), new Vector3(100, 3, -60), new Vector3(60, 30, 80)], 10), m: Moment[] = [...LANDMARKS.slice(0, 3).map((l, i) => ({ soort: 'kader' as const, naam: l.naam, punten: 250 * (i + 1), tijd: 5 + i })), { soort: 'doorgang', naam: 'Steeg', punten: 400, tijd: 4 }, { soort: 'doorgang', naam: 'Boomkruin', punten: 50, tijd: 2 }, { soort: 'opdracht', naam: 'precies', punten: 500, tijd: 6 }, { soort: 'opdracht', naam: 'film', punten: 500, tijd: 9 }];
+    const h = hoogtepunten(o, m, { d: 0.35, tijd: 20 }); expect(h.map(x => x.tekst)).toEqual(['35 cm langs de toren', 'Toren van de Sint-Jan in kader, 750', 'Sint-Janskerk in kader, 500', 'Filmshot gehaald', 'Steeg, 400']);
     expect(hoogtepunten(o, [], { d: 0.6, tijd: 1 })[0].tekst).toBe('Rakelings, 60 cm'); expect(hoogtepunten(o, [], { d: 4, tijd: 1 })).toEqual([]);
   });
   it('houdt de tijd bij elk punt van de lijn', () => { const P = punten(vlucht([new Vector3(0, 3, 0), new Vector3(30, 3, 0), new Vector3(30, 3, 30)], 3)); expect(P.length).toBeGreaterThan(30); for (let i = 1; i < P.length; i++) expect(P[i].tijd).toBeGreaterThan(P[i - 1].tijd); });

@@ -11,13 +11,14 @@ import { Duimen, type Besturing } from './invoer/duimen';
 import { maakNulstand, naarActies, standUitZwaartekracht, uitslag, type Nulstand } from './invoer/hoeken';
 import { Kantel } from './invoer/kantel';
 import { Toetsen } from './invoer/toetsen';
-import { bewaar, lees } from './opslag';
-import { start } from './route';
+import { baanStand, bewaar, lees } from './opslag';
+import { BANEN, baanVan, type Baan, type BaanId } from './route';
 import { Draai } from './scherm/draai';
 import { $, hud, lampjes, nl } from './scherm/hud';
 import { Kaart } from './scherm/kaart';
 import { koppelSchuif, menuAvond, Menubeeld } from './scherm/menu';
 import { koppelPanelen } from './scherm/panelen';
+import { Routes } from './scherm/routes';
 import { maakOmgeving } from './sim/botsing';
 import { nieuweToestand, stap, zetNeer, zweef, type Omgeving } from './sim/vlucht';
 import { rondeLijn, vluchtLijn, wijs, type Gids } from './spel/gids';
@@ -25,7 +26,8 @@ import { hangLichtjes, Teller } from './spel/lichtjes';
 import { Opname, type Houding } from './spel/opname';
 import { gehaald, noteer, stand as rondeStand, zonderCrash, type Ronde } from './spel/proef';
 import { geschikt, Race, type Tegenstander } from './spel/race';
-import { hoogtepunten } from './spel/kaart';
+import { hoogtepunten, punten } from './spel/kaart';
+import { merken, SOORTNAAM, type Merk } from './spel/opdrachten';
 import { Regie } from './spel/regie';
 import { LANDMARKS, Take, type Gebeurtenis, type Reden } from './spel/take';
 import { naam, toonRace, toonTake } from './scherm/uitslag';
@@ -34,7 +36,7 @@ import { laadStad } from './stad/laden';
 import { Straatnaam } from './stad/straten';
 import { tuning } from './tuning';
 
-type Fase = 'menu' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'leeg' | 'uitslag' | 'pauze' | 'klaar';
+type Fase = 'menu' | 'routes' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'leeg' | 'uitslag' | 'pauze' | 'klaar';
 type Soort = 'take' | 'race' | 'oefen' | 'proef';
 
 const bewaard = lees(), rustig = matchMedia('(prefers-reduced-motion: reduce)').matches, grof = navigator.maxTouchPoints > 0;
@@ -45,12 +47,17 @@ const oog: Oog = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0, vaart: 0, schok:
 let stil = false, bot: ((a: typeof acties) => void) | null = null; // voor schermbeelden en proefvluchten zonder handen
 let beeld: Beeld, omgeving: Omgeving, teller: Teller, mensen: Groep[] = [], bomen: Float32Array = new Float32Array();
 let soort: Soort = 'oefen', take: Take | null = null, race: Race | null = null, laatste: Opname | null = null, rivaal: Tegenstander | null = null, besteRace = Infinity;
+let routes: Routes, borden: Merk[] = [];
 let menubeeld: Menubeeld, kaart: Kaart | null = null, metKaart = true, wit = 0; // wit: een korte flits die twee beelden aan elkaar last
 let regie: { r: Regie; o: Opname; tijd: number; avond: [number, number] } | null = null, terugVan = 0, versneld = 1;
 let fase: Fase = 'menu', besturing: Besturing = 'duimen', ronde: Ronde | null = null, nul: Nulstand | null = null;
 let tijd = 0, rest = 0, faseTijd = 0, stilTijd = 0, rustPunt: readonly number[] = [0, 0, 0], klok = 0, vorigNu = 0, uitlegAf = false, hervat = false, zonderKantel = '', meterTijd = 0, sensorOud = 0;
 
-let ronde1: Gids, gids: Gids | null = null, topRonden = 0, kwijt = 0, wijst = false; // het lichtspoor en de pijl aan de rand
+let baan: Baan = BANEN[0], rondeGids: Gids, gids: Gids | null = null, topRonden = 0, kwijt = 0, wijst = false; // het lichtspoor en de pijl aan de rand
+/** Elke route heeft zijn eigen slinger lichtjes en zijn eigen lichtspoor; die berekenen we één keer. */
+const hangt = new Map<BaanId, { teller: Teller; gids: Gids }>();
+function slingerVan(b: Baan) { let h = hangt.get(b.id); if (!h) { const l = hangLichtjes(omgeving, b); h = { teller: new Teller(l), gids: rondeLijn(l, b) }; hangt.set(b.id, h); } return h; }
+function zetBaan(b: Baan) { baan = b; const h = slingerVan(b); if (teller !== h.teller) beeld?.hangSlinger(h.teller.lichtjes); teller = h.teller; rondeGids = h.gids; }
 const menuLicht = () => beeld.zetSfeer(bewaard.stijl, menuAvond(bewaard.stijl), affiche[bewaard.stijl]);
 const flits = () => { if (!rustig) wit = 1; };
 const geest: Houding = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 };
@@ -99,23 +106,25 @@ async function begin(b: Besturing, s: Soort, r: Ronde | null = null) {
     else zonderKantel = '';
   } else { kantel.stop(); zonderKantel = ''; }
   besturing = duimen.soort = b; soort = s; ronde = r; nul = null; uitlegAf = false; if (!r) { bewaard.besturing = b; bewaar(bewaard); } duimen.gebruikt = { links: false, rechts: false };
-  void blijfWakker(); $('menu').hidden = true; menubeeld.weg(); flits(); draai.zet(true);
+  void blijfWakker(); $('menu').hidden = true; routes.dicht(); menubeeld.weg(); flits(); draai.zet(true);
   startPoging();
 }
 
 function startPoging() {
-  zetNeer(t, start.pos, start.yaw); tijd = rest = 0; teller.opnieuw(); tijden.leeg(); hervat = false; versneld = 1; regie = null; kaart?.toon(false); kaart = null; beeld.schuif = 0;
-  take = soort === 'take' ? new Take(omgeving, bomen) : null;
+  zetNeer(t, baan.start.pos, baan.start.yaw); tijd = rest = 0; teller.opnieuw(); tijden.leeg(); hervat = false; versneld = 1; regie = null; kaart?.toon(false); kaart = null; beeld.schuif = 0;
+  take = soort === 'take' ? new Take(omgeving, bomen, baan.opdrachten) : null; verseBorden(); const S = baanStand(bewaard, baan.id);
   if (soort === 'race') {
-    race = new Race(laatste!, omgeving); besteRace = bewaard.race?.lijn === lijnNummer(laatste!) ? bewaard.race.tijd : Infinity; rivaal = race.rivaal(besteRace);
+    race = new Race(laatste!, omgeving); besteRace = S.race?.lijn === lijnNummer(laatste!) ? S.race.tijd : Infinity; rivaal = race.rivaal(besteRace);
     laatste!.op(0, geest); zetNeer(t, geest.pos, geest.yaw); beeld.zetPoorten(race.poorten, 0);
   } else { race = null; beeld.zetPoorten(null); }
   for (const i of [0, 1, 2]) beeld.zetDrone(i, null);
   beeld.zetSfeer(bewaard.stijl, avondNu()); beeld.zetLichtjes(teller.aan, metLichtjes());
-  gids = !metLichtjes() && !(race && bewaard.slinger) ? null : race ? vluchtLijn(laatste!) : ronde1; straten.opnieuw(); gids?.opnieuw(); topRonden = kwijt = 0; wijst = false; beeld.zetSpoor(gids);
+  gids = !metLichtjes() && !(race && bewaard.slinger) ? null : race ? vluchtLijn(laatste!) : rondeGids; straten.opnieuw(); gids?.opnieuw(); topRonden = kwijt = 0; wijst = false; beeld.zetSpoor(gids);
   duimen.laatLos(); hud.leeg(); $('klaar').hidden = $('pauze').hidden = $('uitslag').hidden = $('slot').hidden = true; hud.toon(besturing, !uitlegAf); hud.flow(take ? 1 : null); klokStand();
   bewaarVorige(); naarFase('aanloop'); stilTijd = 0;
 }
+/** De plekken van de opdrachten die nog open staan. */
+function verseBorden() { borden = take ? take.opdrachten.flatMap((o, i) => merken(o, take!.s.opdrachten[i], n => take!.s.kaders[n] >= 1)).filter(m => m.open).reverse().filter((m, i, rij) => rij.findIndex(x => x.naam === m.naam) === i) : []; }
 const metLichtjes = () => soort === 'oefen' || soort === 'proef' || (soort === 'take' && bewaard.slinger);
 const avondNu = () => (take ? 0.08 + 0.92 * take.avond : soort === 'race' ? 0.45 : 0.36);
 const lijnNummer = (o: Opname) => Math.round(o.duur * 1000 + o.lengte);
@@ -194,7 +203,8 @@ function vlieg(dt: number) {
 }
 
 function gebeurt(g: Gebeurtenis) {
-  if (g.soort === 'kader') { geluid.carillon(); hud.kaartje(g.landmark.naam, g.landmark.feit); if (!bewaard.kaartjes.includes(g.landmark.naam)) { bewaard.kaartjes.push(g.landmark.naam); bewaar(bewaard); } }
+  if (g.soort === 'opdracht') { verseBorden(); if (g.klaar) { geluid.carillon(); hud.meld(`Opdracht gehaald: ${SOORTNAAM[baan.opdrachten[g.nummer].soort].toLowerCase()}, plus ${tuning.take.opdracht}`, 2.6); } else hud.meld(g.tekst, 1.6); }
+  else if (g.soort === 'kader') { verseBorden(); geluid.carillon(); hud.kaartje(g.landmark.naam, g.landmark.feit); if (!bewaard.kaartjes.includes(g.landmark.naam)) { bewaard.kaartjes.push(g.landmark.naam); bewaar(bewaard); } }
   else if (g.soort === 'doorgang') { geluid.zoefje(); hud.meld(`${g.naam}, plus ${nl(g.punten)}`, 1.3); }
   else if (g.soort === 'flow') geluid.trede(g.stap);
   else { geluid.piep(g.deel > 0.2 ? 1 : g.deel > 0.08 ? 2 : 3); if (g.deel < 0.2 && g.deel > 0.08) hud.meld('De accu is bijna leeg. Zoek je eindshot', 2.4); }
@@ -206,11 +216,21 @@ function poortje(w: 'door' | 'mis' | 'klaar') {
 
 /** De regels boven in beeld; per soort vlucht een andere klok. */
 function klokStand() {
-  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} punten`); hud.flow(take.s.flow); }
+  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} punten`); hud.doelen(take.s.opdrachten); hud.flow(take.s.flow); }
   else if (race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), `poort ${Math.min(race.bij + 1, race.poorten.length)} van ${race.poorten.length}`, race.bij / race.poorten.length);
   else hud.klok(nl(Math.floor(tijd * 10) / 10, 1), lampjes(teller.gepakt), tijd / tuning.proef.doel);
 }
 const scherm = new Vector3();
+const bezet = [0, 1, 2, 3].map(() => ({ x: 0, y: 0 }));
+/** Bordjes bij de plekken van je opdrachten, zolang ze voor je liggen en niet te ver weg zijn. */
+function bordStand() {
+  let n = 0; if (fase === 'vliegt' && take) for (const m of borden) {
+    if (n > 3 || take.kaderNu?.landmark.naam === m.naam) continue; const d = scherm.copy(m.pos).distanceTo(oog.pos); if (d > m.ver || d < 7) continue;
+    scherm.project(beeld.cam); const x = scherm.x / 2 + 0.5, y = Math.min(0.8, Math.max(0.27, 0.5 - scherm.y / 2)); if (scherm.z > 1 || Math.abs(scherm.x) > 0.94 || bezet.slice(0, n).some(q => Math.abs(q.x - x) < 0.2 && Math.abs(q.y - y) < 0.09)) continue; // geen twee bordjes over elkaar
+    bezet[n].x = x; bezet[n].y = y; hud.merk(n++, { tekst: m.tekst, x, y, helder: Math.min(1, (m.ver - d) / 14, (d - 7) / 5) });
+  }
+  for (; n < 4; n++) hud.merk(n, null);
+}
 function kaderStand() {
   const k = fase === 'vliegt' ? take?.kaderNu : null; if (!k) return hud.kader();
   const d = scherm.copy(k.landmark.pos).distanceTo(oog.pos); scherm.project(beeld.cam); hud.kader(Math.min(0.8, Math.max(0.2, scherm.x / 2 + 0.5)), Math.min(0.7, Math.max(0.3, 0.5 - scherm.y / 2)), Math.min(0.62, Math.max(0.2, (k.landmark.straal / d) * 0.62)), k.deel);
@@ -218,20 +238,20 @@ function kaderStand() {
 
 // ---- einde van een take of race, met de herhaling erachter
 function eindTake(reden: Reden) {
-  const T = take!; laatsteUitslag = T.klaar(t, reden); laatste = T.lijn; uitlegAf = true; bewaard.takes++; duimen.laatLos(); hud.leeg(); hud.toon(null); hud.flow(null); beeld.zetLichtjes(teller.aan, false);
-  record = laatsteUitslag.punten > (bewaard.shot?.punten ?? 0) && geschikt(laatste); if (record) bewaard.shot = { punten: laatsteUitslag.punten, lijn: laatste.bewaar() };
+  const T = take!, S = baanStand(bewaard, baan.id); laatsteUitslag = T.klaar(t, reden); laatsteUitslag.opdrachten.forEach((aan, i) => { if (aan) S.gehaald[i] = true; }); laatste = T.lijn; uitlegAf = true; bewaard.takes++; duimen.laatLos(); hud.leeg(); hud.toon(null); hud.flow(null); beeld.zetLichtjes(teller.aan, false);
+  record = laatsteUitslag.punten > (S.shot?.punten ?? 0) && geschikt(laatste); if (record) S.shot = { punten: laatsteUitslag.punten, lijn: laatste.bewaar() };
   bewaar(bewaard); if (reden === 'accu') { naarFase('leeg'); geluid.leeg(); hud.meld('De accu is leeg', 1.6); } else naarUitslag();
 }
 let laatsteUitslag: ReturnType<Take['klaar']>, record = false;
 function eindRace() {
-  const R = race!, nummer = lijnNummer(R.lijn); record = R.eind < besteRace; if (record) { besteRace = R.eind; bewaard.race = { lijn: nummer, tijd: R.eind }; bewaar(bewaard); }
+  const R = race!, nummer = lijnNummer(R.lijn); record = R.eind < besteRace; if (record) { besteRace = R.eind; baanStand(bewaard, baan.id).race = { lijn: nummer, tijd: R.eind }; bewaar(bewaard); }
   if (R.eind < rivaal!.tijd) geluid.carillon(); duimen.laatLos(); hud.leeg(); hud.toon(null); beeld.zetPoorten(null); naarUitslag();
 }
 function naarUitslag() {
   naarFase('uitslag'); hud.leeg(); for (const i of [0, 1, 2]) beeld.zetDrone(i, null); void wakker?.release().catch(() => {}); wakker = null;
   const o = race ? race.herhaling : laatste!; regie = o.duur > 1.5 ? { r: new Regie(o, omgeving), o, tijd: 0, avond: race ? [0.45, 0.45] : [0.08, avondNu()] } : null;
-  const lijn = o.duur > 1.5 ? hoogtepuntenNu() : null; kaart = lijn && new Kaart(beeld, o, lijn, rustig); $('wissel').hidden = !kaart || !regie; metKaart = !!kaart; flits();
-  if (race) toonRace(race, besteRace, record); else toonTake(laatsteUitslag, bewaard.takes, record, geschikt(laatste));
+  const lijn = o.duur > 1.5 ? hoogtepuntenNu() : null; kaart = lijn && new Kaart(beeld, punten(o), lijn, rustig, $('uitslag')); $('wissel').hidden = !kaart || !regie; metKaart = !!kaart; flits();
+  if (race) toonRace(race, besteRace, record); else toonTake(laatsteUitslag, baan.naam, record, geschikt(laatste), baan.opdrachten);
   wissel(metKaart);
 }
 const hoogtepuntenNu = () => (race ? race.misPlek.slice(0, 4).map(p => ({ tekst: 'Poort gemist', pos: p.pos.clone(), tijd: p.tijd * (race!.tijd / race!.lijn.duur) })) : hoogtepunten(laatste!, take!.s.momenten, { d: take!.s.dichtst, tijd: take!.s.dichtstOp }));
@@ -254,7 +274,7 @@ function landen(dt: number) { rest += dt; while (rest >= DT) { rest -= DT; bewaa
 /** Drie seconden terug, zichtbaar achteruit gevlogen. */
 function terugspoelen() {
   const p = Math.min(1, faseTijd / 0.8), e = p * p * (3 - 2 * p); take!.lijn.op(Math.max(0, terugVan - tuning.take.terug * e), geest); t.pos.copy(geest.pos); t.yaw = geest.yaw; t.rol = geest.rol; t.klim = geest.klim; bewaarVorige(); beeld.flits(0.12 * Math.sin(p * Math.PI));
-  if (p >= 1) { beeld.flits(0); take!.terug(t); tijd = take!.tijd; bewaarVorige(); rest = 0; versneld = 0.3; naarFase('vliegt'); hud.meld(take!.kansen ? `Verder. Nog ${take!.kansen} keer terugspoelen` : 'Verder. Dit is je laatste kans', 1.6); }
+  if (p >= 1) { beeld.flits(0); take!.terug(t); verseBorden(); tijd = take!.tijd; bewaarVorige(); rest = 0; versneld = 0.3; naarFase('vliegt'); hud.meld(take!.kansen ? `Verder. Nog ${take!.kansen} keer terugspoelen` : 'Verder. Dit is je laatste kans', 1.6); }
 }
 
 const resultaat = () => `${nl(Math.floor(tijd * 10) / 10, 1)} seconden, ${lampjes(teller.gepakt)}`;
@@ -287,16 +307,21 @@ function pauzeer() {
 }
 function hervatten() { geluid.start(); void blijfWakker(); $('pauze').hidden = true; nul = null; stilTijd = 0; hervat = true; draai.legUit(); naarFase('aanloop'); }
 
+/** Kies je route. Het kleimodel van de stad ligt ernaast. */
+function naarRoutes(race = false) {
+  naarFase('routes'); $('menu').hidden = true; menubeeld.weg(); beeld.schuif = 0; beeld.zetSfeer('pijpaarde', 0.4, klei); routes.open(race); flits();
+}
 function naarMenu() {
   if (fase === 'vliegt' && take && take.tijd > 3) return eindTake('zelf');
   if (fase === 'vliegt' && soort === 'oefen') onthoud();
-  naarFase('menu'); take = race = null; regie = null; kaart?.toon(false); kaart = null; beeld.schuif = 0; for (const i of [0, 1, 2]) beeld.zetDrone(i, null); beeld.zetPoorten(null); $('uitslag').hidden = true; hud.flow(null); menuLicht(); duimen.laatLos(); toetsen.laatLos(); hud.leeg(); hud.toon(null); $('klaar').hidden = $('pauze').hidden = true;
+  naarFase('menu'); routes.dicht(); take = race = null; regie = null; kaart?.toon(false); kaart = null; beeld.schuif = 0; for (const i of [0, 1, 2]) beeld.zetDrone(i, null); beeld.zetPoorten(null); $('uitslag').hidden = true; hud.flow(null); menuLicht(); duimen.laatLos(); toetsen.laatLos(); hud.leeg(); hud.toon(null); $('klaar').hidden = $('pauze').hidden = true;
   kantel.stop(); void wakker?.release().catch(() => {}); wakker = null; ronde = null;
   beeld.zetLichtjes(teller.aan, false); beeld.zetSpoor(null); $('slot').hidden = true; draai.zet(false); $('menu').hidden = false; menuTekst(); menubeeld.begin(false); flits();
 }
 const besturingNu = (): Besturing => (Kantel.mogelijk ? (bewaard.besturing ?? 'kantelen') : 'duimen');
 function menuTekst() {
-  const b = bewaard, B = $('beste'); $('raceknop').hidden = B.hidden = !b.shot; if (b.shot) { const g = document.createElement('b'); g.textContent = nl(b.shot.punten); B.replaceChildren('Beste take', g, `${b.kaartjes.length} van ${LANDMARKS.length} kaartjes`); }
+  const b = bewaard, B = $('beste'), standen = BANEN.map(x => b.banen[x.id]), n = standen.reduce((s, x) => s + (x?.gehaald.filter(Boolean).length ?? 0), 0); $('raceknop').hidden = !standen.some(x => x?.shot);
+  B.hidden = !b.takes; if (b.takes) { const g = document.createElement('b'); g.textContent = `${n} van ${BANEN.length * 3}`; B.replaceChildren('Opdrachten', g, `${b.kaartjes.length} van ${LANDMARKS.length} kaartjes`); }
   $('sturen').hidden = !Kantel.mogelijk; for (const k of $('sturen').querySelectorAll('button')) k.setAttribute('aria-pressed', String(k.dataset.v === besturingNu()));
   $('onder').hidden = false; $('moment').setAttribute('aria-checked', String(b.stijl === 'pijpaarde'));
   const kantelt = besturingNu() === 'kantelen'; $('tip').textContent = zonderKantel || (kantelt ? (b.scherm.vast === false ? 'Zet je scherm vast met staandvergrendeling. Dan klapt het beeld niet om als je kantelt.' : b.scherm.vast && (navigator as { standalone?: boolean }).standalone === false ? 'Zet Rakelings via Deel op je beginscherm. Dan vlieg je zonder adresbalk.' : 'Houd je telefoon straks op zijn kant, als een stuur.') : grof ? 'Links sturen, rechts gas en rem.' : 'Pijltjes om te sturen, W voor gas, S om te remmen.');
@@ -309,6 +334,7 @@ function lus(nu: number) {
   klok += dt; faseTijd += dt; if (wit > 0) { wit = Math.max(0, wit - dt * 1.7); beeld.flits(wit * wit); }
   let getekend = false;
   if (fase === 'menu') { menubeeld.stap(dt, klok); getekend = true; }
+  else if (fase === 'routes') { routes.kaart?.stap(dt, klok, draai.breed, draai.hoog); getekend = true; }
   else if (fase === 'uitslag') getekend = herhaal(dt);
   else {
     leesInvoer(); if (fase === 'terug') terugspoelen();
@@ -324,7 +350,7 @@ function lus(nu: number) {
   if (kantel.u) sensorOud += (performance.now() - kantel.tijdstip - sensorOud) * 0.05;
   if (fase === 'vliegt') { const s = straten.stap(t.pos, t.vel, omgeving, dt); if (s) hud.straat(s); } else hud.straat(null);
   wijsWeg(dt); if (!getekend) beeld.teken(oog, klok, dt, bewaard.comfort); if (beeld.opgevlogen > 1 && fase === 'vliegt') geluid.wieken();
-  kaderStand();
+  kaderStand(); bordStand();
   if (klok > 1 && kwaliteit.meet(dt)) maat();
   meter(dt);
 }
@@ -342,10 +368,10 @@ async function laad() {
   try {
     if (typeof DecompressionStream === 'undefined') throw new Error('oud');
     const g = await laadStad(deel => { $<HTMLProgressElement>('laadbalk').value = deel; });
-    omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); teller = new Teller(hangLichtjes(omgeving)); ronde1 = rondeLijn(teller.lichtjes);
+    omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); zetBaan(BANEN[0]);
     beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht();
     mensen = g.stad.groepen.filter(x => x.loopt || x.rond); bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
-    maat(); $('laad').hidden = true; $('start').hidden = false; menuTekst(); menubeeld = new Menubeeld(beeld, rustig); menubeeld.begin(true); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); $('menu').classList.remove('laadt'); });
+    maat(); $('laad').hidden = true; $('start').hidden = false; menuTekst(); menubeeld = new Menubeeld(beeld, rustig); routes = new Routes(beeld, rustig, bewaard, b => slingerVan(b).gids); menubeeld.begin(true); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); $('menu').classList.remove('laadt'); });
   } catch (e) {
     console.error(e); $('laadbalk').hidden = true;
     $('laadtekst').textContent = (e as Error).message === 'oud' ? 'Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.' : 'Gouda laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.';
@@ -353,20 +379,22 @@ async function laad() {
 }
 
 // ---- knoppen
-$('vliegknop').onclick = () => void begin(besturingNu(), 'take');
+$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarRoutes(true); $('routeterug').onclick = naarMenu;
+const kiesBaan = () => { zetBaan(routes.baan); bewaard.baan = baan.id; bewaar(bewaard); };
+$('routevlieg').onclick = () => { kiesBaan(); void begin(besturingNu(), 'take'); };
+$('routerace').onclick = () => { kiesBaan(); const o = Opname.lees(baanStand(bewaard, baan.id).shot?.lijn); if (geschikt(o)) { laatste = o; void begin(besturingNu(), 'race'); } };
 for (const k of $('sturen').querySelectorAll('button')) k.onclick = () => { bewaard.besturing = k.dataset.v as Besturing; zonderKantel = ''; bewaar(bewaard); menuTekst(); };
 $('wissel').onclick = () => { flits(); wissel(!metKaart); };
-$('oefenknop').onclick = () => void begin(besturingNu(), 'oefen');
-$('raceknop').onclick = () => { const o = Opname.lees(bewaard.shot?.lijn); if (geschikt(o)) { laatste = o; void begin(besturingNu(), 'race'); } };
+$('oefenknop').onclick = () => { zetBaan(BANEN[0]); void begin(besturingNu(), 'oefen'); };
 const verder_ = (s: Soort) => { soort = s; nul = null; geluid.start(); void blijfWakker(); if (besturing === 'kantelen') draai.legUit(); startPoging(); };
 $('nogeens').onclick = () => verder_('take'); $('racen').onclick = () => verder_('race');
-$('stop').onclick = $('pauzestop').onclick = $('klaarstop').onclick = $('uitslagstop').onclick = naarMenu;
+$('stop').onclick = $('pauzestop').onclick = $('klaarstop').onclick = naarMenu; $('uitslagstop').onclick = () => { naarMenu(); naarRoutes(); };
 $('slotverder').onclick = () => slotKlaar(false); $('nul').onclick = zetNul; $('verder').onclick = hervatten;
 $('volgende').onclick = () => { nul = null; uitlegAf = false; duimen.gebruikt = { links: false, rechts: false }; geluid.start(); startPoging(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauzeer(); });
 const nieuwMoment = () => { flits(); menuLicht(); $('moment').setAttribute('aria-checked', String(bewaard.stijl === 'pijpaarde')); };
 koppelSchuif($('moment'), () => bewaard.stijl === 'pijpaarde', winter => { bewaard.stijl = winter ? 'pijpaarde' : 'goud'; bewaar(bewaard); nieuwMoment(); });
-koppelPanelen(bewaard, id => { if (id === 'beeld') { kwaliteit.kies(bewaard.beeld); maat(); } if (id === 'stijl') nieuwMoment(); }, aan => { menubeeld.open = aan; $('menu').classList.toggle('dicht', aan); }, (b, r) => void begin(b, 'proef', r));
+koppelPanelen(bewaard, id => { if (id === 'beeld') { kwaliteit.kies(bewaard.beeld); maat(); } if (id === 'stijl') nieuwMoment(); }, aan => { menubeeld.open = aan; $('menu').classList.toggle('dicht', aan); }, (b, r) => { zetBaan(BANEN[0]); void begin(b, 'proef', r); });
 void laad();
 
-if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get take() { return take; }, get race() { return race; }, get regie() { return regie; }, get kaart() { return kaart; }, get menubeeld() { return menubeeld; }, bewaard, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get gids() { return gids; }, get cijfers() { return beeld.cijfers; }, get beeld() { return beeld; }, set stil(v: boolean) { stil = v; }, set bot(f: typeof bot) { bot = f; } } });
+if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get take() { return take; }, get race() { return race; }, get regie() { return regie; }, get kaart() { return kaart; }, get menubeeld() { return menubeeld; }, get routes() { return routes; }, get baan() { return baan; }, zetBaan: (id: string) => zetBaan(baanVan(id)), bewaard, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get gids() { return gids; }, get cijfers() { return beeld.cijfers; }, get beeld() { return beeld; }, set stil(v: boolean) { stil = v; }, set bot(f: typeof bot) { bot = f; } } });

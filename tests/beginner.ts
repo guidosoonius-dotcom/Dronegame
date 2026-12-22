@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import { nieuweActies } from '../src/invoer/acties';
 import { naarActies } from '../src/invoer/hoeken';
 import { nieuweToestand, stap, vooruit, zetNeer } from '../src/sim/vlucht';
-import { start } from '../src/route';
+import { BANEN, type Baan } from '../src/route';
 import { hangLichtjes, Teller } from '../src/spel/lichtjes';
 import { tuning } from '../src/tuning';
 import { gouda, toeval } from './hulp';
@@ -17,9 +17,10 @@ export const AARD = {
   verdwaald: { traag: 0.38, fel: 1.4, tril: 5, volgtLijn: false },
 } satisfies Record<string, Aard>;
 
-const LICHTJES = hangLichtjes(gouda);
+const HANG = new Map(BANEN.map(b => [b, hangLichtjes(gouda, b)]));
 
-export function vlieg(aard: Aard | null, zaad: number, duur: number = tuning.proef.doel) {
+export function vlieg(aard: Aard | null, zaad: number, duur: number = tuning.proef.doel, baan: Baan = BANEN[0]) {
+  const LICHTJES = HANG.get(baan)!, { start } = baan;
   const DT = 1 / tuning.ritme.hz, r = toeval(zaad), t = nieuweToestand(), a = nieuweActies(tuning.kantel.vlot);
   const teller = new Teller(LICHTJES); zetNeer(t, start.pos, start.yaw, tuning.vlucht.kruis * 0.5);
   const wil: [number, number][] = [], doel = new Vector3(), neus = new Vector3(), dir = new Vector3(), OP = new Vector3(0, 1, 0), klem = (v: number, m: number) => Math.max(-m, Math.min(m, v));
