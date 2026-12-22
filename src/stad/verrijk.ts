@@ -2,7 +2,8 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 import { bouwAankleding, leesPlekken, type Groep } from './aankleding';
 import { Bouwer, MAT } from './bouwer';
-import { bouwGevels, leesGevels, winkelpanden, type Pand } from './gevels';
+import { bouwGevels, kans, leesGevels, winkelpanden, type Pand } from './gevels';
+import { bouwKerk, type Kerkvlak } from './kerk';
 import { bouwSintJan, bouwStadhuis } from './landmarks';
 
 export interface Extra { gevels: Int16Array; nokken: Int16Array; plekken: Int16Array; leuning: Int16Array; kade?: Int16Array }
@@ -28,16 +29,28 @@ function bouwOevers(e: Extra, b: Bouwer) {
     const { x0, y0, l, hoek } = stuk(e.leuning, i), n = Math.max(1, Math.round(l / 1.15)); b.zet(x0, 0, -y0, hoek);
     b.verf([150, 84, 62], MAT.baksteen); const m = 12; for (let k = 0; k < m; k++) { const a = (k / m) * l, c = ((k + 1) / m) * l, boog = (v: number) => (l > 3 ? -0.34 - 0.78 * Math.abs((v / l) * 2 - 1) ** 2.2 : -0.42); b.vlak([a, boog(a), 0.05], [c, boog(c), 0.05], [c, 0.02, 0.05], [a, 0.02, 0.05]).vlak([c, boog(c), 0.05], [a, boog(a), 0.05], [a, boog(a), -1.4], [c, boog(c), -1.4]); }
     b.verf([188, 180, 168], MAT.steen).blok(0, 0, -0.3, l, 0.14, 0.12, 'o');
+    const wit = Math.hypot((e.leuning[i] + e.leuning[i + 2]) / 80 - 114.5, (e.leuning[i + 1] + e.leuning[i + 3]) / 80 - 120) < 3, bak = l > 3 && kans(i >> 3, 40) < 0.72;
+    if (bak) for (let x = 0.75 + 0.5 * kans(i, 41); x < l - 0.7; x += 1.5) { const h = 0.5 + 0.12 * kans(i + Math.round(x), 42), y = 0.66; b.plant([[x - 0.58, y, 0.05], [x + 0.58, y, 0.05], [x + 0.58, y + h, 0.09], [x - 0.58, y + h, 0.09]], 0, x % 2 < 1).plant([[x + 0.58, y, -0.2], [x - 0.58, y, -0.2], [x - 0.58, y + h, -0.24], [x + 0.58, y + h, -0.24]], 0); }
+    if (wit) { // het witte bruggetje: houten staanders met een kruis ertussen
+      b.verf([244, 240, 230]); const v = Math.max(3, Math.round(l / 1.35)); for (let k = 0; k <= v; k++) { const x = (k / v) * l; b.blok(x - 0.05, 0.1, -0.13, x + 0.05, 1.16, -0.03, 'o'); if (k < v) { const x1 = ((k + 1) / v) * l; b.staaf([x, 0.3, -0.08], [x1, 0.98, -0.08], 0.028, 4).staaf([x, 0.98, -0.08], [x1, 0.3, -0.08], 0.028, 4); } }
+      b.blok(0, 1.04, -0.14, l, 1.12, -0.02).blok(0, 0.24, -0.11, l, 0.31, -0.05); continue;
+    }
     b.verf([36, 58, 52], MAT.glans); for (let k = 0; k <= n; k++) { const x = (k / n) * l; b.staaf([x, 0.12, -0.08], [x, 1.06, -0.08], 0.024, 5).ring(x, -0.08, 0.045, 0.012, 1.06, 1.16, 5); }
     for (const y of [0.42, 0.72, 1.02]) b.staaf([0, y, -0.08], [l, y, -0.08], y > 1 ? 0.026 : 0.014, 4);
   }
-  if (e.kade) for (let i = 0; i < e.kade.length; i += 4) { const { x0, y0, l, hoek } = stuk(e.kade, i); if (l < 0.05) continue; b.zet(x0, 0, -y0, hoek).verf([172, 164, 152], MAT.steen).vlak([0, 0.035, 0.03], [l, 0.035, 0.03], [l, 0.035, -0.52], [0, 0.035, -0.52]).vlak([0, -0.2, 0.03], [l, -0.2, 0.03], [l, 0.035, 0.03], [0, 0.035, 0.03]); }
+  if (e.kade) for (let i = 0; i < e.kade.length; i += 4) { const { x0, y0, l, hoek } = stuk(e.kade, i); if (l < 0.05) continue; b.zet(x0, 0, -y0, hoek).verf([172, 164, 152], MAT.steen).vlak([0, 0.035, 0.03], [l, 0.035, 0.03], [l, 0.035, -0.52], [0, 0.035, -0.52]).vlak([0, -0.2, 0.03], [l, -0.2, 0.03], [l, 0.035, 0.03], [0, 0.035, 0.03]);
+    const r = (k: number) => kans(i, k); for (let x = r(50) * 3, k = 60; x < l - 0.4; x += 1.6 + 5.5 * r(k + 4), k += 5) { // groen in de voegen, riet in het water en klimop over de rand
+      const w = 0.42 + 0.34 * r(k), h = 0.5 + 0.42 * r(k + 1), s = r(k + 2);
+      if (s < 0.42) { const z = 0.3, y = -1.14; b.plant([[x - w, y, z], [x + w, y, z], [x + w, y + h, z + 0.06], [x - w, y + h, z + 0.06]], 1, s < 0.2).plant([[x, y, z - w * 0.6], [x, y, z + w * 0.6], [x + 0.05, y + h * 0.9, z + w * 0.6], [x + 0.05, y + h * 0.9, z - w * 0.6]], 1); }
+      else if (s < 0.7) b.plant([[x - w * 1.5, -1.0 - 0.1 * s, 0.05], [x + w * 1.5, -1.0 - 0.1 * s, 0.05], [x + w * 1.5, -0.03, 0.055], [x - w * 1.5, -0.03, 0.055]], 2, s < 0.55, true);
+      else if (s < 0.86) { const z = -0.62, m = 0.55; b.plant([[x - w * m, 0.02, z], [x + w * m, 0.02, z], [x + w * m, 0.02 + h * m, z], [x - w * m, 0.02 + h * m, z]], 1).plant([[x, 0.02, z - w * m], [x, 0.02, z + w * m], [x, 0.02 + h * m, z + w * m], [x, 0.02 + h * m, z - w * m]], 1, true); }
+    } }
 }
 
-export function verrijk(e: Extra, panden: Pand[], winkels: Set<number>): Verrijking {
+export function verrijk(e: Extra, panden: Pand[], winkels: Set<number>, kerk: Kerkvlak[]): Verrijking {
   const vast = new Bouwer(), los = new Bouwer(), hoog = new Bouwer(), oever = new Bouwer();
   const muren = bouwGevels(leesGevels(e.gevels), e.nokken, panden, winkels, vast, los);
-  hoog.nr = panden.findIndex(p => p.soort === 2); bouwStadhuis(hoog, los); hoog.nr = panden.findIndex(p => p.soort === 1); bouwSintJan(hoog);
+  hoog.nr = panden.findIndex(p => p.soort === 2); bouwStadhuis(hoog, los); hoog.nr = panden.findIndex(p => p.soort === 1); bouwSintJan(hoog); bouwKerk(hoog, kerk);
   bouwOevers(e, oever);
   const detail = samen([vast, hoog, los, oever]), schim = (b: Bouwer) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(new Float32Array(b.punten), 3)); g.setAttribute('aPand', new BufferAttribute(new Float32Array(b.nummers), 2)); return g; };
   return { muren, detail, schaduw: [muren, schim(vast), schim(hoog)], groepen: bouwAankleding(leesPlekken(e.plekken)), bots: [muren.attributes.position.array as Float32Array, new Float32Array(vast.punten), new Float32Array(hoog.punten), new Float32Array(botsvorm(e).punten)], winkels };

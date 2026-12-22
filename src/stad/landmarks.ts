@@ -2,8 +2,8 @@
 import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 
-const ZAND: Kleur = [212, 188, 148], LICHT: Kleur = [226, 210, 180], LEI: Kleur = [74, 92, 114], ROOD: Kleur = [178, 30, 44], WIT: Kleur = [246, 242, 234], GLAS: Kleur = [44, 50, 58], GOUD: Kleur = [236, 184, 74], DONKER: Kleur = [40, 38, 44], TUF: Kleur = [188, 158, 128];
-export interface Gat { x: number; b: number; onder: number; top: number; boog?: number; luik?: boolean; kruis?: boolean }
+const ZAND: Kleur = [160, 151, 135], LICHT: Kleur = [190, 182, 166], LEI: Kleur = [74, 92, 114], ROOD: Kleur = [178, 30, 44], WIT: Kleur = [246, 242, 234], GLAS: Kleur = [44, 50, 58], GOUD: Kleur = [236, 184, 74], DONKER: Kleur = [40, 38, 44], TUF: Kleur = [176, 154, 130], LOOD: Kleur = [112, 128, 146];
+export interface Gat { x: number; b: number; onder: number; top: number; boog?: number; luik?: boolean; kruis?: boolean; galm?: boolean }
 type P = [number, number, number];
 
 /** Muur in het vlak z = 0 met echte gaten: glas ligt terug, dagkanten vangen licht. Gaten in één kolom hebben dezelfde breedte. */
@@ -19,9 +19,17 @@ export function wand(k: Bouwer, x0: number, x1: number, y0: number, y1: number, 
       const boven = g.top + (bg ? 0.02 : 0);
       for (let i = 0; i < n; i++) { const [a, b] = [rand[i], rand[i + 1]]; if (bg) muur().vlak([a[0], a[1], 0], [b[0], b[1], 0], [b[0], boven, 0], [a[0], boven, 0]); muur().vlak([a[0], a[1], -diep], [b[0], b[1], -diep], [b[0], b[1], 0], [a[0], a[1], 0]); }
       muur().vlak([l, g.onder, -diep], [l, g.onder, 0], [l, rand[0][1], 0], [l, rand[0][1], -diep]).vlak([r, g.onder, 0], [r, g.onder, -diep], [r, rand[n][1], -diep], [r, rand[n][1], 0]).vlak([l, g.onder, 0], [r, g.onder, 0], [r, g.onder, -diep], [l, g.onder, -diep]);
-      k.verf(GLAS, MAT.ruit); for (let i = 0; i < n; i++) k.vlak([rand[i][0], g.onder, -diep], [rand[i + 1][0], g.onder, -diep], [rand[i + 1][0], rand[i + 1][1], -diep], [rand[i][0], rand[i][1], -diep]);
+      k.verf(g.galm ? DONKER : GLAS, g.galm ? MAT.mat : MAT.ruit); for (let i = 0; i < n; i++) k.vlak([rand[i][0], g.onder, -diep], [rand[i + 1][0], g.onder, -diep], [rand[i + 1][0], rand[i + 1][1], -diep], [rand[i][0], rand[i][1], -diep]);
       k.verf(LICHT, MAT.steen); const d = -diep + 0.07;
-      if (g.kruis !== false) { k.blok(cx - 0.05, g.onder, -diep, cx + 0.05, g.top - 0.05, d, 'ao'); const dy = g.onder + (g.top - bg - g.onder) * 0.62; k.blok(l, dy - 0.05, -diep, r, dy + 0.05, d, 'alr'); }
+      if (g.galm) { // schuine borden in een galmgat
+        k.verf([92, 88, 86], MAT.lei); for (let v = g.onder + 0.3; v < g.top - bg * 0.35; v += 0.52) { const m = h * (v < g.top - bg ? 1 : Math.pow((g.top - v) / bg, 0.55)); k.vlak([cx - m, v, -0.1], [cx + m, v, -0.1], [cx + m, v + 0.4, -diep + 0.04], [cx - m, v + 0.4, -diep + 0.04]).vlak([cx - m, v - 0.05, -0.1], [cx + m, v - 0.05, -0.1], [cx + m, v, -0.1], [cx - m, v, -0.1]); }
+        k.verf(LICHT, MAT.steen).blok(cx - 0.09, g.onder, -0.2, cx + 0.09, g.top - 0.1, -0.02, 'ao');
+      } else if (g.kruis !== false && bg) { // twee spitse lichten met een rondje erboven
+        const q = h / 2, voet = g.top - bg - 0.05, punt = g.top - bg * 0.42, z = -diep + 0.09, dik = 0.04; k.blok(cx - 0.05, g.onder, -diep, cx + 0.05, voet + 0.1, d, 'ao');
+        for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const P = (t: number): P => [cx + s * q + (t * 2 - 1) * q, punt - (punt - voet) * Math.pow(Math.abs(t * 2 - 1), 1.8), z]; k.staaf(P(i / 6), P((i + 1) / 6), dik, 3); }
+        for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2, b = ((i + 1) / 8) * Math.PI * 2, r = bg * 0.27, y = g.top - bg * 0.34; k.staaf([cx + Math.cos(a) * r, y + Math.sin(a) * r, z], [cx + Math.cos(b) * r, y + Math.sin(b) * r, z], dik * 0.8, 3); }
+        const dy = g.onder + (voet - g.onder) * 0.5; k.blok(l, dy - 0.045, -diep, r, dy + 0.045, d, 'alr');
+      } else if (g.kruis !== false) { k.blok(cx - 0.05, g.onder, -diep, cx + 0.05, g.top - 0.05, d, 'ao'); const dy = g.onder + (g.top - bg - g.onder) * 0.62; k.blok(l, dy - 0.05, -diep, r, dy + 0.05, d, 'alr'); }
       k.blok(l - 0.1, g.onder - 0.14, 0, r + 0.1, g.onder, 0.12, 'a');
       if (g.luik) for (const s of [-1, 1]) { // rood met witte zandloper, het patroon van Gouda
         const a = s < 0 ? l - h - 0.06 : r + 0.06, e = s < 0 ? l - 0.06 : r + h + 0.06, b = g.onder, t = g.top - bg, m = (a + e) / 2, c = (b + t) / 2, z = 0.09;
@@ -36,6 +44,20 @@ export function wand(k: Bouwer, x0: number, x1: number, y0: number, y1: number, 
 
 const pinakel = (k: Bouwer, x: number, y: number, z: number, r: number, h: number) => { k.verf(LICHT, MAT.steen).ring(x, z, r, r * 0.9, y, y + h * 0.4, 4).ring(x, z, r * 1.35, r * 1.35, y + h * 0.4, y + h * 0.46, 4).ring(x, z, r * 0.95, 0.02, y + h * 0.46, y + h, 4); k.ring(x, z, r * 0.4, 0.01, y + h * 0.95, y + h * 1.12, 4); };
 
+/** Een beeld in een nis: console, mantel, hoofd en een baldakijn met spitsje. Kijkt naar +z. */
+const nisbeeld = (k: Bouwer, x: number, y: number, z: number, m = 1) => {
+  k.verf(LICHT, MAT.steen).romp([[y - 0.42 * m, 0.03, 0.03, z, x], [y - 0.1 * m, 0.2 * m, 0.18 * m, z, x], [y, 0.24 * m, 0.22 * m, z, x]], 6).schijf(x, y, z, 0.23 * m, 6);
+  k.verf([190, 180, 158], MAT.steen).romp([[y, 0.17 * m, 0.15 * m, z, x], [y + 0.55 * m, 0.13 * m, 0.12 * m, z, x], [y + 0.95 * m, 0.17 * m, 0.13 * m, z, x], [y + 1.12 * m, 0.07 * m, 0.07 * m, z, x], [y + 1.2 * m, 0.085 * m, 0.09 * m, z, x], [y + 1.32 * m, 0.08 * m, 0.08 * m, z, x], [y + 1.4 * m, 0.01, 0.01, z, x]], 6).staaf([x + 0.19 * m, y, z + 0.1 * m], [x + 0.19 * m, y + 1.3 * m, z + 0.1 * m], 0.022 * m, 4);
+  k.verf(LICHT, MAT.steen).ring(x, z, 0.24 * m, 0.27 * m, y + 1.55 * m, y + 1.72 * m, 6).ring(x, z, 0.24 * m, 0.02, y + 1.72 * m, y + 2.5 * m, 6).ring(x, z, 0.07 * m, 0.01, y + 2.42 * m, y + 2.62 * m, 4);
+};
+
+/** Wijzerplaat met gouden cijfers, die naar +z kijkt. */
+const klok = (k: Bouwer, y: number, z: number, r: number, plaat: Kleur) => {
+  k.verf(GOUD, MAT.glans).rondel(0, y, z, r * 1.07, 24).verf(plaat).rondel(0, y, z + 0.03, r, 24).verf(GOUD, MAT.glans);
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, w = r * (i % 3 ? 0.035 : 0.055), h = r * 0.1, c = [Math.sin(a) * r * 0.82, y + Math.cos(a) * r * 0.82]; k.blok(c[0] - w, c[1] - h, z + 0.03, c[0] + w, c[1] + h, z + 0.06, 'a'); }
+  k.staaf([0, y, z + 0.07], [r * 0.32, y - r * 0.42, z + 0.07], r * 0.04).staaf([0, y, z + 0.07], [-r * 0.74, y, z + 0.07], r * 0.028); // kwart voor vijf: dan staat de zon eind oktober zo laag in het zuidwesten
+};
+
 export function bouwStadhuis(k: Bouwer, doek: Bouwer) {
   // plaatselijk: x naar rechts als je voor het bordes staat, z naar je toe, de voorgevel op z = 0
   const o = [38.6, -0.6], l = Math.hypot(13, 40), ax = [13 / l, 40 / l], sx = [ax[1], -ax[0]], M = new Matrix4().set(sx[0], 0, -ax[0], o[0], 0, 1, 0, 0, -sx[1], 0, ax[1], -o[1], 0, 0, 0, 1);
@@ -47,6 +69,8 @@ export function bouwStadhuis(k: Bouwer, doek: Bouwer) {
     wand(k, -W, W, 0, E, ramen, S);
     for (let i = 0; i < n; i++) { const b = i ? Y(i - 1) : E, t = Y(i), x = X(i); for (const q of [0]) { void q; k.verf(...S).vlak([-x, b, 0], [x, b, 0], [x, t, 0], [-x, t, 0]).vlak([x, b, -0.7], [-x, b, -0.7], [-x, t, -0.7], [x, t, -0.7]).vlak([x, b, 0], [x, b, -0.7], [x, t, -0.7], [x, t, 0]).vlak([-x, b, -0.7], [-x, b, 0], [-x, t, 0], [-x, t, -0.7]); } k.verf(LICHT, MAT.steen).blok(-x - 0.08, t, -0.78, x + 0.08, t + 0.12, 0.08); for (const s of [-1, 1]) pinakel(k, s * (x - 0.28), t + 0.12, -0.35, 0.17, 1.35); }
     k.verf(LICHT, MAT.steen); for (const y of [3.95, 7.35, E - 0.1]) k.blok(-W, y, 0, W, y + 0.2, 0.16, 'a');
+    for (const s of [-1, 1]) { for (const y of [4.95, 8.15]) nisbeeld(k, s * 2.28, y, 0.24, 0.86); if (voor) nisbeeld(k, s * 4.62, 8.15, 0.24, 0.7); } if (!voor) for (const x of [-1.7, 1.7]) nisbeeld(k, x, 11.7, 0.24, 0.9);
+    for (const y of [10.3, 3.45]) for (let i = 0; i < 26; i++) { const x = -W + 0.2 + ((2 * W - 0.4) * i) / 26, h = (2 * W - 0.4) / 52; k.verf(LICHT, MAT.steen); for (const [p, q] of [[0, 1], [1, 2], [2, 3], [3, 4]]) { const B = (t: number): [number, number, number] => [x + h - Math.cos((t / 4) * Math.PI) * h, y + Math.sin((t / 4) * Math.PI) * h * 1.5, 0.05]; k.vlak([B(p)[0], y + h * 2, 0.05], B(p), B(q), [B(q)[0], y + h * 2, 0.05]); } }
     for (const s of [-1, 1]) for (const [x, y] of [[2.35, 12.1], [2.35, 14.4]]) { k.verf(DONKER, MAT.ruit).vlak([s * x - 0.4, y, 0.02], [s * x + 0.4, y, 0.02], [s * x + 0.4, y + 1.1, 0.02], [s * x, y + 1.55, 0.02], [s * x - 0.4, y + 1.1, 0.02]); k.verf(LICHT, MAT.steen).blok(s * x - 0.5, y - 0.15, 0, s * x + 0.5, y, 0.12, 'a'); }
   };
   kop(0, 0, true); kop(-L, Math.PI, false);
@@ -76,13 +100,14 @@ export function bouwStadhuis(k: Bouwer, doek: Bouwer) {
   }
   // middentoren met klok, galmgaten en spits
   const T = 1.72, voor = 1.15; hier(k, 0, 0, voor, 0);
+  for (const s of [-1, 1]) for (const y of [6.6, 11.6]) nisbeeld(k, s * 1.32, y, 0.26, 0.82);
   wand(k, -T, T, 0, 21.4, [{ x: 0, b: 1.7, onder: 2.35, top: 5.0, boog: 0.7, kruis: false }, { x: 0, b: 1.7, onder: 6.3, top: 9.6, boog: 0.8 }, { x: 0, b: 1.7, onder: 11.4, top: 14.2, boog: 0.8 }], S, 0.5);
   for (const s of [-1, 1]) { hier(k, s * T, 0, voor, (s * Math.PI) / 2); const a = s > 0 ? 0 : -3.4; wand(k, a, a + 3.4, 0, 21.4, [{ x: a + 1.7, b: 1.1, onder: 18.2, top: 20.4, boog: 0.5 }], S, 0.4); }
   hier(k, 0, 0, voor - 3.4, Math.PI); wand(k, -T, T, 14, 21.4, [{ x: 0, b: 1.1, onder: 18.2, top: 20.4, boog: 0.5 }], S, 0.4);
   hier(k, 0, 0, voor - T, 0); k.verf(LICHT, MAT.steen);
   for (const y of [5.7, 10.4, 15.2, 17.4, 21.3]) k.blok(-T - 0.16, y, -T - 0.16, T + 0.16, y + 0.24, T + 0.16);
-  for (const s of [-1, 1]) for (const t of [-1, 1]) { k.verf(LICHT, MAT.steen).blok(s * T - 0.2, 0, t * T - 0.2, s * T + 0.2, 21.4, t * T + 0.2, 'o'); pinakel(k, s * T, 21.55, t * T, 0.27, 3.2); }
-  k.verf(DONKER).staaf([0, 16.45, T], [0, 16.45, T + 0.1], 0.92, 20).verf(GOUD, MAT.glans); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; k.blok(Math.sin(a) * 0.76 - 0.045, 16.45 + Math.cos(a) * 0.76 - 0.07, T + 0.1, Math.sin(a) * 0.76 + 0.045, 16.45 + Math.cos(a) * 0.76 + 0.07, T + 0.13, 'a'); } k.staaf([0, 16.45, T + 0.13], [0.42, 16.8, T + 0.13], 0.035).staaf([0, 16.45, T + 0.13], [-0.1, 17.1, T + 0.13], 0.03); // tien voor acht, het gouden uur in september
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { k.verf(LICHT, MAT.steen).blok(s * T - 0.2, 0, t * T - 0.2, s * T + 0.2, 21.4, t * T + 0.2, 'o'); for (const y of [9.4, 14.6]) pinakel(k, s * (T + 0.12), y, t * (T + 0.12), 0.16, 1.9); pinakel(k, s * T, 21.55, t * T, 0.27, 3.2); }
+  klok(k, 16.45, T + 0.06, 0.92, [34, 44, 66]);
   for (let i = 0; i < 4; i++) for (let j = -2; j <= 2; j++) { const a = (i * Math.PI) / 2, c = Math.cos(a), t = Math.sin(a), u = j * 0.62, q = T + 0.05; k.verf(LICHT, MAT.steen).ring(c * q - t * u, t * q + c * u, 0.08, 0.08, 21.55, 22.25, 4); if (j === 0) k.blok(c * q - Math.abs(t) * T - 0.07, 22.25, t * q - Math.abs(c) * T - 0.07, c * q + Math.abs(t) * T + 0.07, 22.4, t * q + Math.abs(c) * T + 0.07); }
   k.verf(ZAND, MAT.steen).ring(0, 0, 1.22, 1.22, 21.4, 25.4, 8); k.verf(DONKER, MAT.ruit); for (let i = 0; i < 8; i++) { const a = ((i + 1) / 8) * Math.PI * 2, c = Math.cos(a), t = Math.sin(a), q = 1.14; const p = (u: number, y: number): P => [c * q - t * u, y, t * q + c * u]; k.vlak(p(0.27, 22.4), p(-0.27, 22.4), p(-0.27, 24.3), p(0, 24.85), p(0.27, 24.3)); }
   k.verf(LICHT, MAT.steen).ring(0, 0, 1.42, 1.42, 25.3, 25.55, 8).schijf(0, 25.55, 0, 1.42); for (let i = 0; i < 8; i++) { const a = ((i + 0.5) / 8) * Math.PI * 2; pinakel(k, Math.cos(a) * 1.32, 25.55, Math.sin(a) * 1.32, 0.1, 1.5); }
@@ -101,13 +126,15 @@ export function bouwStadhuis(k: Bouwer, doek: Bouwer) {
 export function bouwSintJan(k: Bouwer) {
   const x = 49.3, z = 84.9, dr = 0.03, S: [Kleur, number] = [TUF, MAT.steen], hier = (dx: number, dz: number, hoek: number) => k.matrix(new Matrix4().makeRotationY(dr).setPosition(x, 0, z).multiply(new Matrix4().makeRotationY(hoek).setPosition(dx, 0, dz)));
   const B = 4.15; // romp van de toren, met diepe spitse galmgaten
-  for (let i = 0; i < 4; i++) { const h = (i * Math.PI) / 2; hier(Math.sin(h) * B, Math.cos(h) * B, h); wand(k, -B, B, 0, 36.4, [{ x: -1.55, b: 1.35, onder: 23.5, top: 30.2, boog: 1.2 }, { x: 1.55, b: 1.35, onder: 23.5, top: 30.2, boog: 1.2 }], S, 0.6); k.verf([44, 52, 70]).staaf([0, 33.6, 0], [0, 33.6, 0.12], 1.75, 24).verf(GOUD, MAT.glans); for (let j = 0; j < 12; j++) { const a = (j / 12) * Math.PI * 2; k.blok(Math.sin(a) * 1.42 - 0.08, 33.6 + Math.cos(a) * 1.42 - 0.13, 0.12, Math.sin(a) * 1.42 + 0.08, 33.6 + Math.cos(a) * 1.42 + 0.13, 0.17, 'a'); } k.staaf([0, 33.6, 0.17], [0.8, 34.25, 0.17], 0.06).staaf([0, 33.6, 0.17], [-0.2, 34.9, 0.17], 0.045); }
-  hier(0, 0, 0); k.verf(LICHT, MAT.steen); for (const y of [22.2, 31.2, 36.2]) k.blok(-B - 0.25, y, -B - 0.25, B + 0.25, y + 0.35, B + 0.25);
-  for (const s of [-1, 1]) for (const t of [-1, 1]) { k.verf(...S).blok(s * B - 0.55, 0, t * B - 0.55, s * B + 0.55, 31.2, t * B + 0.55, 'o').blok(s * B - 0.35, 31.2, t * B - 0.35, s * B + 0.35, 36.4, t * B + 0.35, 'o'); pinakel(k, s * (B + 0.02), 36.55, t * (B + 0.02), 0.42, 3.2); }
-  k.verf(LICHT, MAT.steen); for (let i = 0; i < 4; i++) { const h = (i * Math.PI) / 2; hier(Math.sin(h) * (B + 0.05), Math.cos(h) * (B + 0.05), h); for (let j = -6; j <= 6; j++) k.ring(j * 0.58, 0, 0.1, 0.1, 36.55, 37.5, 4); k.blok(-B, 37.5, -0.14, B, 37.68, 0.14); }
-  hier(0, 0, 0); // achtkantige lantaarn
-  k.verf([98, 112, 128], MAT.lei).ring(0, 0, 3.3, 3.15, 36.5, 38.6, 8).verf([210, 200, 180], MAT.steen).ring(0, 0, 3.35, 3.35, 38.6, 38.9, 8).schijf(0, 38.9, 0, 3.35); k.verf([120, 132, 146], MAT.steen).ring(0, 0, 2.95, 2.95, 38.9, 44.2, 8);
-  for (let i = 0; i < 8; i++) { const a = ((i + 1) / 8) * Math.PI * 2, c = Math.cos(a), t = Math.sin(a), q = 2.76, p = (u: number, y: number, r = 0): P => [c * (q + r) - t * u, y, t * (q + r) + c * u]; k.verf([24, 26, 32]).vlak(p(0.72, 39.5), p(-0.72, 39.5), p(-0.72, 42.4), p(0, 43.4), p(0.72, 42.4)); k.verf([190, 150, 80], MAT.glans); k.ring(c * 2.72, t * 2.72, 0.42, 0.2, 40.6, 41.5, 8); const b = ((i + 0.5) / 8) * Math.PI * 2; k.verf(LICHT, MAT.steen).ring(Math.cos(b) * 2.98, Math.sin(b) * 2.98, 0.2, 0.2, 38.9, 44.2, 5); pinakel(k, Math.cos(b) * 3.05, 44.5, Math.sin(b) * 3.05, 0.17, 1.7); }
+  for (let i = 0; i < 4; i++) { const h = (i * Math.PI) / 2; hier(Math.sin(h) * B, Math.cos(h) * B, h); wand(k, -B, B, 0, 32.4, [-1, 1].flatMap(s => [{ x: s * 1.6, b: 1.45, onder: 12.2, top: 19.4, boog: 1.3, galm: true }, { x: s * 1.6, b: 1.45, onder: 22.6, top: 30.2, boog: 1.3, galm: true }]), S, 0.6); }
+  hier(0, 0, 0); k.verf(LICHT, MAT.steen); for (const y of [10.8, 21, 31.3]) k.blok(-B - 0.25, y, -B - 0.25, B + 0.25, y + 0.35, B + 0.25); k.blok(-B - 0.4, 32.3, -B - 0.4, B + 0.4, 32.6, B + 0.4);
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { k.verf(...S).blok(s * B - 0.6, 0, t * B - 0.6, s * B + 0.6, 21, t * B + 0.6, 'o').blok(s * B - 0.42, 21, t * B - 0.42, s * B + 0.42, 32.4, t * B + 0.42, 'o'); k.verf(LICHT, MAT.steen); for (let y = 0.6; y < 32; y += 1.5) { const r = y < 21 ? 0.64 : 0.46; k.blok(s * B - r, y, t * B - r, s * B + r, y + 0.72, t * B + r); } pinakel(k, s * (B + 0.05), 32.6, t * (B + 0.05), 0.42, 3.6); }
+  k.verf(LICHT, MAT.steen); for (let i = 0; i < 4; i++) { const h = (i * Math.PI) / 2; hier(Math.sin(h) * (B + 0.1), Math.cos(h) * (B + 0.1), h); k.verf(LICHT, MAT.steen); for (let j = -6; j <= 6; j++) k.ring(j * 0.58, 0, 0.1, 0.1, 32.6, 33.5, 4); k.blok(-B, 33.5, -0.14, B, 33.68, 0.14); }
+  hier(0, 0, 0); // trommel met lood bekleed, met op vier kanten de klok
+  k.verf(LOOD, MAT.lei).ring(0, 0, 3.75, 3.6, 32.6, 38.3, 8).verf(LICHT, MAT.steen).ring(0, 0, 3.95, 3.95, 38.3, 38.65, 8).schijf(0, 38.65, 0, 3.95); for (let i = 0; i < 8; i++) { const b = ((i + 0.5) / 8) * Math.PI * 2; k.verf(LICHT, MAT.steen).ring(Math.cos(b) * 3.68, Math.sin(b) * 3.68, 0.2, 0.18, 32.6, 38.3, 5); pinakel(k, Math.cos(b) * 3.7, 38.65, Math.sin(b) * 3.7, 0.18, 1.9); }
+  for (let i = 0; i < 4; i++) { hier(0, 0, (i * Math.PI) / 2); klok(k, 35.7, 3.52, 1.32, [38, 52, 84]); k.verf(LOOD, MAT.lei).drie([-1.55, 37.25, 3.62], [1.55, 37.25, 3.62], [0, 38.2, 3.62]); }
+  hier(0, 0, 0); k.verf(LOOD, MAT.lei).ring(0, 0, 2.95, 2.95, 38.65, 44.2, 8); // open lantaarn met het carillon
+  for (let i = 0; i < 8; i++) { const a = ((i + 1) / 8) * Math.PI * 2, c = Math.cos(a), t = Math.sin(a), q = 2.76, p = (u: number, y: number, r = 0): P => [c * (q + r) - t * u, y, t * (q + r) + c * u]; k.verf([24, 26, 32]).vlak(p(0.76, 39.4), p(-0.76, 39.4), p(-0.76, 42.4), p(0, 43.6), p(0.76, 42.4)); k.verf([190, 150, 80], MAT.glans); for (const [u, y, r] of [[0, 40.4, 0.4], [-0.4, 41.6, 0.24], [0.4, 41.6, 0.24]]) { const m = p(u, y, 0.04); k.ring(m[0], m[2], r, r * 0.45, y, y + r * 2, 7); } const b = ((i + 0.5) / 8) * Math.PI * 2; k.verf(LICHT, MAT.steen).ring(Math.cos(b) * 2.98, Math.sin(b) * 2.98, 0.2, 0.2, 38.65, 44.2, 5); pinakel(k, Math.cos(b) * 3.05, 44.5, Math.sin(b) * 3.05, 0.17, 1.7); }
   k.verf(LICHT, MAT.steen).ring(0, 0, 3.35, 3.35, 44.2, 44.5, 8).schijf(0, 44.5, 0, 3.35);
-  k.verf([98, 112, 128], MAT.lei).ring(0, 0, 2.9, 2.5, 44.5, 45.6, 8).ring(0, 0, 2.5, 1.35, 45.6, 47.2, 8).ring(0, 0, 1.35, 1.1, 47.2, 47.6, 8); k.verf([210, 200, 180], MAT.steen).ring(0, 0, 1.0, 1.0, 47.6, 49.8, 8).ring(0, 0, 1.25, 1.25, 49.8, 50, 8).schijf(0, 50, 0, 1.25); k.verf([98, 112, 128], MAT.lei).ring(0, 0, 1.2, 0.7, 50, 51, 8).ring(0, 0, 0.7, 0.05, 51, 55.5, 8); k.verf(GOUD, MAT.glans).ring(0, 0, 0.06, 0.32, 55.3, 55.65, 8).ring(0, 0, 0.32, 0.06, 55.65, 56, 8).staaf([0, 55.8, 0], [0, 58, 0], 0.05).staaf([-0.5, 57.1, 0], [0.5, 57.1, 0], 0.04);
+  k.verf(LOOD, MAT.lei).ring(0, 0, 2.9, 2.5, 44.5, 45.6, 8).ring(0, 0, 2.5, 1.35, 45.6, 47.2, 8).ring(0, 0, 1.35, 1.1, 47.2, 47.6, 8); k.verf([210, 200, 180], MAT.steen).ring(0, 0, 1.0, 1.0, 47.6, 49.8, 8).ring(0, 0, 1.25, 1.25, 49.8, 50, 8).schijf(0, 50, 0, 1.25); k.verf(LOOD, MAT.lei).ring(0, 0, 1.2, 0.7, 50, 51, 8).ring(0, 0, 0.7, 0.05, 51, 55.5, 8); k.verf(GOUD, MAT.glans).ring(0, 0, 0.06, 0.32, 55.3, 55.65, 8).ring(0, 0, 0.32, 0.06, 55.65, 56, 8).staaf([0, 55.8, 0], [0, 58, 0], 0.05).staaf([-0.5, 57.1, 0], [0.5, 57.1, 0], 0.04);
 }

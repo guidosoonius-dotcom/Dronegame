@@ -5,9 +5,19 @@ import { REGIO } from '../kaartlaag';
 export const KAART = { x: -396, y: -388, maat: 816 };
 const f = (v: number) => v.toFixed(3);
 
+/** Van echt licht naar schermkleur. De kromme werkt op de helderheid, zodat donkere steen zijn eigen kleur houdt en niet dieprood wordt. */
+export const toon = /* glsl */ `
+vec3 schouder(vec3 x){ float h=max(x.r,max(x.g,x.b)); return h>.55?x*(.55+.47*log(h/.55))/h:x; }
+vec3 film(vec3 x){ return clamp((x*(2.51*x+.09))/(x*(2.43*x+.59)+.14),0.,1.); }
+vec3 toon(vec3 k){ k=schouder(k*.72)*uBel; float m=max(k.r,max(k.g,k.b))+1e-5; vec3 a=k/m*film(vec3(m)); k=mix(a,film(k),mix(.42,.72,smoothstep(.45,1.2,m)));
+  float l=dot(k,vec3(.25,.6,.15)); k*=1.+.5*smoothstep(.17,.0,l); float licht=smoothstep(.05,.6,l); k=mix(vec3(l),k,mix(mix(.80,1.06,licht),1.,uSneeuw)); // schaduw iets grijzer
+  return mix(k*mix(vec3(.95,1.,1.08),vec3(1.04,1.,.94),licht)+vec3(.0022,.0034,.0068)*(1.-licht),k,uSneeuw); }`;
+
 export const gedeeld = /* glsl */ `
 precision highp float;
 precision highp int;
+precision highp sampler2DArray;
+uniform sampler2DArray uPlaat;
 uniform sampler2D uVolume, uSchaduw, uKaart, uGrond, uWolken;
 uniform vec3 uZon, uCam, uZonK, uBoven, uMidden, uOnder, uGloed, uWolk, uWolkS, uHemel, uLaag, uKaats, uKaars, uMist;
 uniform float uTijd, uSneeuw, uLampen, uBel, uDirect, uZwaai;
@@ -20,9 +30,13 @@ float ruis(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
 float wolk(vec2 p){ return ruis(p)*.55+ruis(p*2.3)*.3+ruis(p*5.1)*.15; }
 
 vec3 steenkleur(float z, float jaar){ float a=h1(z*1.7+.3), b=h1(z*3.1+7.);
-  vec3 k = a<.30?C(158.,82.,58.): a<.46?C(122.,70.,54.): a<.58?C(176.,104.,70.): a<.66?C(188.,150.,104.): a<.84?C(236.,226.,204.): a<.92?C(224.,200.,156.): C(176.,174.,166.);
+  vec3 k = a<.20?C(176.,116.,94.): a<.36?C(154.,112.,98.): a<.48?C(190.,134.,106.): a<.57?C(164.,140.,124.): a<.66?C(190.,158.,118.): a<.84?C(232.,224.,208.): a<.92?C(220.,202.,166.): C(168.,172.,168.);
   return k*(.88+.24*b); }
 float isSteen(float z){ return step(h1(z*1.7+.3),.66); }
+
+// Geschilderde texturen (src/beeld/platen.ts). Muren en daken zijn zo gemaakt dat hun gemiddelde 1 is: de kleur komt van het pand.
+vec3 plaat(vec2 uv, float l){ return pow(texture(uPlaat,vec3(uv,l)).rgb,vec3(2.2)); }
+vec3 plaatFijn(vec2 uv, float l, float px){ return pow(textureLod(uPlaat,vec3(uv,l),max(0.,log2(px*512.))).rgb,vec3(2.2)); }
 
 vec3 hemelBasis(vec3 d){ float h=max(d.y,0.), z=max(dot(d,uZon),0.);
   vec3 c=mix(uOnder,uMidden,smoothstep(0.,.16,h)); c=mix(c,uBoven,smoothstep(.10,.75,h));
@@ -57,8 +71,6 @@ vec3 mist(vec3 k, vec3 p){ vec3 v=p-uCam; float d=length(v); v/=d; float laag=ex
   float f=1.-exp(-pow(d*uMist.x,uMist.y)*laag), z=max(dot(v,uZon),0.);
   vec3 h=mix(uOnder,uMidden,.45)*.86+uGloed*(pow(z,5.)*.26+pow(z,24.)*.28); return mix(k,h,clamp(f,0.,.97)); }
 
-/** Heel fel licht wordt samengedrukt met behoud van kleur, zodat zonbeschenen kalksteen tekening houdt. */
-vec3 schouder(vec3 x){ float h=max(x.r,max(x.g,x.b)); return h>.8?x*(.8+.62*log(h/.8+1e-6))/h:x; }
-vec3 film(vec3 x){ x*=uBel; vec3 a=x*(2.51*x+.03), b=x*(2.43*x+.59)+.14; return clamp(a/b,0.,1.); }
-vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(pow(film(schouder(mix(vec3(dot(k,vec3(.32,.5,.18))),k,.88)*.72)),vec3(1./2.2)),1.); return vec4(min(k,vec3(40.)),distance(p,uCam)); }
+${toon}
+vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(pow(toon(k),vec3(1./2.2)),1.); return vec4(min(k,vec3(40.)),distance(p,uCam)); }
 `;

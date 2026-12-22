@@ -1,6 +1,7 @@
 // Van gerekend licht naar filmbeeld: nagloed, zonnestralen door de straten, snelheidsvervaging, kleur en vignet.
 import * as THREE from 'three';
 import { REGIO } from './kaartlaag';
+import { toon } from './shaders/gedeeld';
 import type { Vlakvuller } from './vlakvuller';
 
 const LAGEN = 5;
@@ -32,15 +33,12 @@ export class Nabewerking {
         float hoek=max(dot(r,uZon),0.); gl_FragColor=vec4(som/16.*(1.-exp(-ver*.017))*(.10+.9*pow(hoek,4.)+1.2*pow(hoek,24.)),0.,0.,1.); }`,
       { uHoofd: t(), uSchaduw: t(), uCam: gedeeld.uCam, uZon: gedeeld.uZon, uTijd: gedeeld.uTijd, uX: { value: new THREE.Vector3() }, uY: { value: new THREE.Vector3() }, uZ: { value: new THREE.Vector3() } });
     this.af = vul.materiaal(`uniform sampler2D uHoofd, uGloedT, uStraalT; uniform vec2 uTexel, uDoel; uniform vec3 uZonK, uGloed; uniform float uStralen, uBel, uTijd, uSnel, uSneeuw, uVervaag, uFlits; varying vec2 vUv;
-      vec3 schouder(vec3 x){ float h=max(x.r,max(x.g,x.b)); return h>.8?x*(.8+.62*log(h/.8+1e-6))/h:x; }
-      vec3 film(vec3 x){ x*=uBel; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+      ${toon}
       void main(){ vec2 c=vUv-uDoel; float r=dot(c,c); vec3 k=texture(uHoofd,vUv).rgb;
         if(uVervaag>.5&&uSnel>.01){ float kracht=uSnel*smoothstep(.05,.38,r)*.055; for(int i=1;i<6;i++) k+=min(texture(uHoofd,vUv-c*kracht*float(i)/5.).rgb,vec3(12.)); k/=6.; }
         vec2 t=uTexel; float s=(texture(uStraalT,vUv+vec2(t.x,t.y)).r+texture(uStraalT,vUv+vec2(-t.x,t.y)).r+texture(uStraalT,vUv+vec2(t.x,-t.y)).r+texture(uStraalT,vUv-t).r)*.25;
-        k+=uZonK*s*uStralen*.55; k+=texture(uGloedT,vUv).rgb*mix(.10,.16,uSneeuw); k=mix(vec3(dot(k,vec3(.32,.5,.18))),k,mix(.89,.96,uSneeuw)); k=film(schouder(k*.72));
-        // kleur: schaduwen iets naar blauwgroen, lichten naar goud
-        float l=dot(k,vec3(.3,.6,.1)); vec3 g=mix(k*mix(vec3(.93,1.0,1.06),vec3(1.05,1.0,.94),smoothstep(.08,.7,l)),k,uSneeuw); g=mix(vec3(l),g,mix(1.14,1.04,uSneeuw)); 
-        g*=1.-.34*smoothstep(.12,.62,dot(vUv-.5,vUv-.5)*1.25); g=pow(max(g,0.),vec3(1./2.2)); g+=(fract(sin(dot(gl_FragCoord.xy+uTijd,vec2(12.9898,78.233)))*43758.5453)-.5)*.014; g=mix(g,vec3(1.),uFlits);
+        k+=uZonK*s*uStralen*.55; k+=texture(uGloedT,vUv).rgb*mix(.10,.16,uSneeuw); vec3 g=toon(k);
+        g*=1.-.26*smoothstep(.14,.66,dot(vUv-.5,vUv-.5)*1.25); g=pow(max(g,0.),vec3(1./2.2)); g+=(fract(sin(dot(gl_FragCoord.xy+uTijd,vec2(12.9898,78.233)))*43758.5453)-.5)*.014; g=mix(g,vec3(1.),uFlits);
         gl_FragColor=vec4(g,1.); }`,
       { uHoofd: t(), uGloedT: t(), uStraalT: t(), uTexel: v2(), uDoel: { value: new THREE.Vector2(0.5, 0.5) }, uSnel: { value: 0 }, uVervaag: { value: 1 }, uFlits: { value: 0 }, uZonK: gedeeld.uZonK, uGloed: gedeeld.uGloed, uStralen: gedeeld.uStralen, uBel: gedeeld.uBel, uTijd: gedeeld.uTijd, uSneeuw: gedeeld.uSneeuw });
     this.u = this.af.uniforms;

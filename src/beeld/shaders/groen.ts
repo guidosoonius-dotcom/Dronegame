@@ -35,7 +35,7 @@ void main(){ vec3 p=vP, n=normalize(vN), naar=p-uCam; float a=length(naar); vec3
     if(raak<.5) discard; }
   else { float g=ruis(p.xy*3.1+p.z*2.3)*.6+ruis(p.zy*7.3+p.x*5.1)*.4, rk=abs(dot(n,V)); if(g>.42+rk*1.5+(1.-smoothstep(70.,20.,a))*.6-(1.-smoothstep(1.,4.5,a))*.55) discard;
     n=normalize(n+(vec3(ruis(p.yz*5.1),ruis(p.xz*5.1),ruis(p.xy*5.1))-.5)*1.1*fijn+(vec3(ruis(p.yz*13.),ruis(p.xz*13.),ruis(p.xy*13.))-.5)*.9*fijn); }
-  float k=vSoort.z; vec3 k1=k<.34?C(238.,166.,44.):k<.62?C(224.,112.,36.):k<.8?C(190.,74.,36.):C(168.,156.,54.); vec3 k2=k<.34?C(214.,120.,30.):k<.62?C(188.,72.,30.):k<.8?C(140.,46.,32.):C(116.,122.,44.);
+  float k=vSoort.z; vec3 k1=k<.34?C(238.,166.,44.):k<.62?C(224.,112.,36.):k<.8?C(212.,96.,46.):C(168.,156.,54.); vec3 k2=k<.34?C(214.,120.,30.):k<.62?C(196.,84.,36.):k<.8?C(176.,70.,44.):C(116.,122.,44.);
   float t=vSoort.x>1.5?tint:.55*ruis(p.xz*2.1+p.y*2.7); b=mix(k2,k1,t); b=mix(b,mix(C(168.,166.,176.),C(250.,252.,255.),smoothstep(-.2,.6,n.y+t*.4)),uSneeuw*.95);
   float binnen=smoothstep(-1.,.75,vN.y)*.5+.5; vec3 v=volume(p+normalize(vN)*1.5+vec3(0.,.5,0.)); vec2 zz=texture(uSchaduw,regio(p+uZon*2.4)).rg; float zon=smoothstep(-.3,.5,p.y+2.4*uZon.y-zz.r)*mix(.55,1.,smoothstep(-2.5,1.,p.y+2.4*uZon.y+1.-zz.g));
   vec3 L=b*diep*(schijn(n,p,v,zon)*binnen+uZonK*zon*(.16+.55*pow(max(dot(V,uZon),0.),3.))*(1.-uSneeuw)*smoothstep(-.4,.6,dot(normalize(vN),uZon)+.5)*vec3(1.1,.85,.4));

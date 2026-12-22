@@ -1,9 +1,9 @@
 // Kijkt één keer recht van boven op de stad en rekent daaruit uit hoe hoog de zonneschaduw op elke plek reikt.
-// Een nieuwe zonnestand kost twaalf kleine stappen, verdeeld over twaalf beelden. Zo kan de zon tijdens een take zakken.
+// Een nieuwe zonnestand kost dertien kleine stappen, verdeeld over dertien beelden. Zo kan de zon tijdens een take zakken.
 import * as THREE from 'three';
 import { Vlakvuller } from './vlakvuller';
 
-const STAPPEN = 12;
+const STAPPEN = 13;
 export const REGIO = { x: 92, y: 6, half: 240 }; // meters oost en noord; ruim om route 1 heen
 
 const boven = (uit: string, extra = '') => ({
@@ -17,7 +17,7 @@ export class Kaartlaag {
   private doelen: THREE.WebGLRenderTarget[];
   private bezig = STAPPEN + 1;
   private readonly zon = new THREE.Vector3();
-  private readonly veeg: THREE.ShaderMaterial;
+  private readonly veeg: THREE.ShaderMaterial; private readonly glad: THREE.ShaderMaterial;
 
   constructor(gl: THREE.WebGLRenderer, vul: Vlakvuller, maat: number) {
     this.gl = gl; this.vul = vul; this.maat = maat;
@@ -26,6 +26,10 @@ export class Kaartlaag {
     this.doelen = [0, 1, 2].map(() => new THREE.WebGLRenderTarget(maat, maat, { ...o, format: THREE.RGFormat }));
     this.veeg = vul.materiaal(`uniform sampler2D uBron; uniform vec3 uStap; varying vec2 vUv;
       void main(){ vec2 a=texture(uBron,vUv).rg, q=vUv+uStap.xy; vec2 b=(q.x<0.||q.y<0.||q.x>1.||q.y>1.)?vec2(0.):texture(uBron,q).rg-uStap.z; gl_FragColor=vec4(max(a,b),0.,1.); }`,
+      { uBron: { value: null }, uStap: { value: new THREE.Vector3() } });
+    // De kaart heeft blokjes, dus een dakrand werpt een getande schaduw. Dwars op de zon middelen maakt die glad; een buur die veel hoger is, telt niet mee.
+    this.glad = vul.materiaal(`uniform sampler2D uBron; uniform vec3 uStap; varying vec2 vUv;
+      void main(){ vec2 a=texture(uBron,vUv).rg, som=a, w=vec2(1.); for(int i=1;i<5;i++) for(int k=0;k<2;k++){ vec2 b=texture(uBron,vUv+uStap.xy*float(k==0?i:-i)).rg, g=smoothstep(vec2(1.5),vec2(.4),abs(b-a))*(1.-float(i)*.17); som+=b*g; w+=g; } gl_FragColor=vec4(som/w,0.,1.); }`,
       { uBron: { value: null }, uStap: { value: new THREE.Vector3() } });
   }
 
@@ -59,7 +63,8 @@ export class Kaartlaag {
   stap() {
     if (this.bezig > STAPPEN) return;
     const n = this.bezig++, plat = Math.hypot(this.zon.x, this.zon.z), u = this.veeg.uniforms, texel = (REGIO.half * 2) / this.maat;
-    if (n === STAPPEN) { const [a, b, c] = this.doelen; this.doelen = [c, b, a]; return; } // stap 11 schreef in de derde
+    if (n === STAPPEN) { const [a, b, c] = this.doelen; this.doelen = [b, a, c]; return; } // stap 12 schreef in de tweede
+    if (n === STAPPEN - 1) { const g = this.glad.uniforms, t = 1 / this.maat; g.uBron.value = this.doelen[2].texture; (g.uStap.value as THREE.Vector3).set((this.zon.z / plat) * t, (this.zon.x / plat) * t, 0); this.vul.teken(this.glad, this.doelen[1]); return; }
     const ver = n === 0 ? 0 : texel * 2 ** (n - 1);
     u.uBron.value = n === 0 ? this.kaart.texture : (n % 2 ? this.doelen[1] : this.doelen[2]).texture;
     (u.uStap.value as THREE.Vector3).set((this.zon.x / plat) * ver / (REGIO.half * 2), (-this.zon.z / plat) * ver / (REGIO.half * 2), (this.zon.y / plat) * ver);

@@ -1,9 +1,11 @@
 // Een kleine bouwkit voor modellen van blokken, buizen en vlakken. Zonder browser, dus ook te testen.
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from 'three';
 
-export const MAT = { mat: 0, lamp: 1, glans: 2, lei: 3, steen: 4, ruit: 5, baksteen: 6, doek: 7, beenL: 30, beenR: 31 } as const;
+export const MAT = { mat: 0, lamp: 1, glans: 2, lei: 3, steen: 4, ruit: 5, baksteen: 6, doek: 7, plant: 8, beenL: 30, beenR: 31, armL: 32, armR: 33, lijf: 34 } as const;
 export type Kleur = readonly [number, number, number];
 type P = [number, number, number];
+/** Doorsnede van een rond lichaam: hoogte, halve breedte, halve diepte, en hoe ver naar voren en opzij. */
+export type Schijf = [y: number, rx: number, rz: number, dz?: number, dx?: number];
 
 const a = new Vector3(), b = new Vector3(), n = new Vector3();
 
@@ -56,6 +58,27 @@ export class Bouwer {
   schijf(x: number, y: number, z: number, r: number, zijden = 8, draai = 0.5) {
     for (let i = 0; i < zijden; i++) { const p = ((i + draai) / zijden) * Math.PI * 2, q = ((i + 1 + draai) / zijden) * Math.PI * 2; this.drie([x, y, z], [x + Math.cos(q) * r, y, z + Math.sin(q) * r], [x + Math.cos(p) * r, y, z + Math.sin(p) * r]); }
     return this;
+  }
+  /** Glad lichaam langs een rij ovale doorsneden, van onder naar boven. */
+  romp(s: Schijf[], zijden = 8) {
+    const punt = ([y, rx, rz, dz = 0, dx = 0]: Schijf, c: number, t: number): P => [dx + c * rx, y, dz + t * rz];
+    const helling = s.map((_, i) => { const a = s[Math.max(0, i - 1)], b = s[Math.min(s.length - 1, i + 1)]; return (a[1] + a[2] - b[1] - b[2]) / 2 / Math.max(b[0] - a[0], 1e-3); });
+    for (let i = 0; i < s.length - 1; i++) for (let j = 0; j < zijden; j++) {
+      const p = ((j + 0.5) / zijden) * Math.PI * 2, q = ((j + 1.5) / zijden) * Math.PI * 2, [c, t, d, u] = [Math.cos(p), Math.sin(p), Math.cos(q), Math.sin(q)], N = (k: number, x: number, z: number): P => { const [, rx, rz] = s[k], m = Math.hypot(x / (rx + 0.01), z / (rz + 0.01)); return [x / (rx + 0.01) / m, helling[k], z / (rz + 0.01) / m]; };
+      const [A, B, D, E] = [punt(s[i], c, t), punt(s[i], d, u), punt(s[i + 1], d, u), punt(s[i + 1], c, t)], [nA, nB, nD, nE] = [N(i, c, t), N(i, d, u), N(i + 1, d, u), N(i + 1, c, t)];
+      this.drie(B, A, E, [nB, nA, nE]).drie(B, E, D, [nB, nE, nD]);
+    }
+    return this;
+  }
+  /** Ronde plaat rechtop, die naar +z kijkt. */
+  rondel(x: number, y: number, z: number, r: number, zijden = 20) {
+    for (let i = 0; i < zijden; i++) { const p = (i / zijden) * Math.PI * 2, q = ((i + 1) / zijden) * Math.PI * 2; this.drie([x, y, z], [x + Math.cos(p) * r, y + Math.sin(p) * r, z], [x + Math.cos(q) * r, y + Math.sin(q) * r, z]); }
+    return this;
+  }
+  /** Uitgeknipt plaatje van een plant: hoeken linksonder, rechtsonder, rechtsboven, linksboven. Rood en groen dragen de plek in de textuur, blauw welke plant. */
+  plant(p: [P, P, P, P], welke: 0 | 1 | 2, spiegel = false, omgekeerd = false) {
+    const oud = this.kleur, uv = [[0, 1], [1, 1], [1, 0], [0, 0]].map(([u, v]): Kleur => [(spiegel ? 1 - u : u) * 255, (omgekeerd ? 1 - v : v) * 255, welke * 100]), van = this.kl.length; this.mat = MAT.plant; this.vlak(...p);
+    [0, 1, 2, 0, 2, 3].forEach((h, i) => { for (let j = 0; j < 3; j++) this.kl[van + i * 4 + j] = uv[h][j]; }); this.kleur = oud; return this;
   }
   /** Staaf tussen twee punten. */
   staaf(p: P, q: P, dik: number, zijden = 4) {

@@ -17,7 +17,7 @@ void main(){ vec3 p=vP; vec2 k=kaart(p); vec3 m=texture(uGrond,k).rgb; vec2 bk=a
   float weg=smoothstep(.42,.58,m.b), groen=smoothstep(.45,.6,m.g), rand=smoothstep(.10,.03,abs(m.b-.5))*(1.-groen);
   vec2 s=keper(e*9.5), t=keper(mat2(.7071,.7071,-.7071,.7071)*e*8.); vec2 q=mix(t,s,weg);
   vec3 straat=mix(C(168.,140.,120.),C(152.,102.,84.),weg)*(.86+.28*w)*(.93+.14*wf);
-  float plein=smoothstep(66.,58.,distance(e,vec2(36.,10.)))*(1.-weg*.6); straat=mix(straat,C(196.,164.,134.)*(.9+.2*w),plein*.8);
+  float plein=smoothstep(66.,58.,distance(e,vec2(36.,10.)))*(1.-weg*.6); straat=mix(straat,C(206.,184.,146.)*(.9+.2*w),plein*.85);
   vec2 r=e*mat2(.951,.309,-.309,.951); float band=plein*smoothstep(.45+px,.45-px,abs(fract(r.x/9.)*9.-4.5)*1.); straat=mix(straat,C(140.,118.,104.),band*.35);
   // de ster op de Markt
   vec2 z=e-vec2(${STER.x.toFixed(1)},${STER.y.toFixed(1)}); float rr=length(z), a=mod(atan(z.y,z.x)+.31,.7853982)-.3926991, punt=rr*cos(a)+rr*abs(sin(a))*2.1; float st=smoothstep(9.4+px*2.,9.4-px*2.,punt), rk=smoothstep(12.4+px,12.4-px,rr);
@@ -41,23 +41,28 @@ export const water = {
   fragmentShader: gedeeld + /* glsl */ `
 varying vec3 vP;
 void main(){ vec3 p=vP, naar=p-uCam; float ver=length(naar); vec3 v=naar/ver; float t=uTijd*.45, fijn=smoothstep(60.,6.,ver); vec2 e=p.xz;
-  vec2 g=vec2(ruis(e*.9+vec2(t,t*.6))-.5,ruis(e*.9+vec2(-t*.7,t)+40.)-.5)+fijn*.55*vec2(ruis(e*3.3+t*1.3)-.5,ruis(e*3.3-t+9.)-.5)+fijn*.25*vec2(ruis(e*9.1-t*2.)-.5,ruis(e*9.1+t*1.7)-.5);
-  vec2 vl=normalize(v.xz), dw=vec2(-vl.y,vl.x); vec2 gg=vl*dot(g,vl)*.105+dw*dot(g,dw)*.026; vec3 n=normalize(vec3(gg.x,1.,gg.y)), r=reflect(v,n); r.y=abs(r.y)+.015; r=normalize(r);
+  vec2 g=vec2(ruis(e*.9+vec2(t,t*.6))-.5,ruis(e*.9+vec2(-t*.7,t)+40.)-.5)+fijn*.42*vec2(ruis(e*3.3+t*1.3)-.5,ruis(e*3.3-t+9.)-.5)+smoothstep(14.,3.,ver)*.12*vec2(ruis(e*9.1-t*2.)-.5,ruis(e*9.1+t*1.7)-.5);
+  vec2 vl=normalize(v.xz), dw=vec2(-vl.y,vl.x); vec2 gg=vl*dot(g,vl)*.070+dw*dot(g,dw)*.016; vec3 n=normalize(vec3(gg.x,1.,gg.y)), r=reflect(v,n); r.y=abs(r.y)+.015; r=normalize(r);
   // spiegeling: loop over de kaart van bovenaf tot de straal een huis of boom raakt, met de kleur van dat pand
-  float st=.7, d=.4+st*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.9, soort=0., vd=0.; vec3 q=p; vec4 m=vec4(0.);
-  for(int i=0;i<22;i++){ q=p+r*d; vec2 uv=regio(q); if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) break; m=texture(uKaart,uv); if(m.r>q.y&&m.r>1.){ soort=1.; break; } if(m.g>q.y&&q.y>2.8){ soort=2.; break; } vd=d; d+=st; st*=1.15; }
-  if(soort>.5) for(int i=0;i<4;i++){ float h=(vd+d)*.5; q=p+r*h; vec4 w=texture(uKaart,regio(q)); if(soort<1.5?w.r>q.y:w.g>q.y){ d=h; m=w; } else vd=h; } q=p+r*d; if(soort>.5&&soort<1.5) m=texture(uKaart,regio(q+r*.8)); // halveer tot vlak bij de gevel, anders korrelt de rand
+  float st=.55, d=.5, soort=0., vd=0.; vec3 q=p; vec4 m=vec4(0.);
+  for(int i=0;i<24;i++){ q=p+r*d; vec2 uv=regio(q); if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) break; m=texture(uKaart,uv); if(m.r>q.y&&m.r>1.){ soort=1.; break; } if(m.g>q.y&&q.y>2.8){ soort=2.; break; } vd=d; d+=st; st*=1.15; }
+  if(soort>.5) for(int i=0;i<6;i++){ float h=(vd+d)*.5; q=p+r*h; vec4 w=texture(uKaart,regio(q)); if(soort<1.5?w.r>q.y:w.g>q.y){ d=h; m=w; } else vd=h; } q=p+r*d; vec3 in_=vec3(vl.x,0.,vl.y); if(soort>.5&&soort<1.5){ vec2 kg=vec2(textureSize(uKaart,0)); ivec2 kp=ivec2(regio(q+in_*.9)*kg); m=texelFetch(uKaart,kp,0); } // halveer tot aan de gevel; het nummer van het pand mag niet worden gemengd, dat gaf korrel
   vec3 beeld=hemel(r);
-  if(soort>.5){ vec3 vo=volume(q-r*1.6); vec3 nn=normalize(vec3(-r.x,0.,-r.z)); float zo=zonlicht(q-r*1.2,vec3(0.),0.); float id=floor(m.b+.5);
-    vec3 b=soort<1.5?steenkleur(id,1800.):mix(C(222.,140.,40.),C(196.,96.,34.),h2(floor(q.xz*.2))); if(soort>1.5) b*=.8+.5*ruis(q.xz*3.+q.y*3.);
-    float raam=0.; if(soort<1.5){ vec2 c=vec2((q.x*nn.z-q.z*nn.x)/1.9,q.y/3.); vec2 cf=abs(fract(c)-.5); raam=step(cf.x,.27)*step(cf.y,.31)*step(q.y,m.r-1.); }
-    b=mix(b,C(236.,236.,240.),uSneeuw*.8); beeld=b*schijn(nn,q,vo,zo*.75); vec3 ruit=mix(hemelBasis(vec3(-r.x,.3,-r.z))*.45,vec3(1.6,.64,.18),step(.5,h2(floor(vec2((q.x*nn.z-q.z*nn.x)/1.9,q.y/3.))+id))*uLampen); beeld=mix(beeld,ruit,raam*.9);
-    beeld=mist(beeld,q); }
+  if(soort>.5){ vec3 vo=volume(q-in_*1.8); vec3 nn=-in_; float langs=abs(in_.x)>abs(in_.z)?q.z:q.x; float zo=zonlicht(q-in_*2.4,vec3(0.),.3); float id=floor(m.b+.5);
+    vec3 b=soort<1.5?steenkleur(id,1800.):mix(C(222.,140.,40.),C(196.,96.,34.),h2(floor(q.xz*.2))); if(soort>1.5) b*=.85+.3*ruis(q.xz*1.4+q.y*1.4);
+    float raam=0.; if(soort<1.5){ vec2 c=vec2(langs/1.9,q.y/3.); vec2 cf=abs(fract(c)-.5); raam=step(cf.x,.27)*step(cf.y,.31)*step(q.y,m.r-1.); }
+    b=mix(b,C(236.,236.,240.),uSneeuw*.8); beeld=b*schijn(nn,q,vo,zo*.75); vec3 ruit=mix(hemelBasis(vec3(-r.x,.3,-r.z))*.45,vec3(1.6,.64,.18),step(.5,h2(floor(vec2(langs/1.9,q.y/3.))+id))*uLampen); beeld=mix(beeld,ruit,raam*.9);
+    beeld=mist(beeld,q);
+    if(soort<1.5){ vec3 a=q+in_*.95, zij=vec3(dw.x,0.,dw.y)*.34; float dek=.5*(smoothstep(-.7,.7,texture(uKaart,regio(a+zij)).r-q.y)+smoothstep(-.7,.7,texture(uKaart,regio(a-zij)).r-q.y)); beeld=mix(hemel(r),beeld,smoothstep(.12,.88,dek)); } } // zachte rand, de kaart heeft blokjes van 23 cm
   float f=.06+.94*pow(1.-max(dot(-v,n),0.),3.6); vec3 vo=volume(p+vec3(0.,1.,0.)); float zon=zonlicht(p,vec3(0.),0.);
   vec3 diep=mix(C(44.,58.,40.),C(28.,40.,66.),uSneeuw)*(uHemel*vo.x+uZonK*zon*.16+uKaats*vo.y*.5); vec3 k=mix(diep,beeld,clamp(f*1.05+.10,0.,1.));
   k+=uZonK*zon*pow(max(dot(r,uZon),0.),420.)*5.;
   float kr=texture(uKaart,regio(p)).g; vec2 c=floor(e*3.4+vec2(t*.15,0.)), o=fract(e*3.4+vec2(t*.15,0.))-.5; float hb=h2(c); float blad=step(hb,.02+.2*smoothstep(.5,3.,kr))*smoothstep(.2,.14,length((o-(vec2(h2(c+3.),h2(c+5.))-.5)*.5)*vec2(1.,1.8)))*fijn;
   k=mix(k,mix(C(226.,140.,40.),C(186.,84.,34.),h2(c+9.))*(uHemel*vo.x+uZonK*zon*.35),blad*(1.-uSneeuw)); k=mix(k,C(190.,206.,232.)*.8,smoothstep(.62,.72,wolk(e*.22+3.))*.55*uSneeuw);
+  // kroos en blad verzamelen zich langs de kademuur
+  vec2 uk=kaart(p); float s=1.6/816., land=0.; for(int i=0;i<4;i++){ float a=float(i)*1.5708+.6; land+=1.-smoothstep(.3,.7,texture(uGrond,uk+vec2(cos(a),sin(a))*s).r); }
+  float veld=smoothstep(.50,.72,wolk(e*.11+7.))*.55+min(land*.5,1.)*smoothstep(.30,.62,wolk(e*.23+2.)); vec2 drijf=vec2(t*.05,t*.03); vec3 kl=plaat((e+drijf)/3.4,4.); float kd=max(kl.r,max(kl.g,kl.b)), ligt=smoothstep(.05,.16,kd*1.15-(1.-clamp(veld,0.,1.))*.42)*smoothstep(150.,60.,ver)*(1.-uSneeuw);
+  k=mix(k,kl*1.25*schijn(vec3(0.,1.,0.),p,vo,zon),ligt*.94);
   gl_FragColor=af(mist(k,p),p); }`,
 };
 

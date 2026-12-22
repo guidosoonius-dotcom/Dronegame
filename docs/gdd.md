@@ -401,6 +401,14 @@ Techniek: WebCodecs op iOS 26 en nieuwer, met MediaRecorder als terugval op oude
 Het Stadhuis en de toren van de Sint-Jan zijn los gebouwde modellen. De andere huizen krijgen hun gevel uit bouwjaar,
 breedte en vorm. Zo staat er bij een smal pand uit 1650 een trapgevel, zonder handwerk per huis.
 
+**Geschilderde texturen.** Baksteen, pleister, natuursteen, lei, kroos, zes etalages, vier woonkamers, twee kerkramen en
+de planten komen uit één vel van 0,69 MB. De bronbeelden zijn met AI gemaakt (Higgsfield), zonder echte winkels of
+herkenbare mensen. De kleur van een huis komt nog steeds uit de shader, dus een nieuwe stijl vraagt geen nieuwe
+texturen. `tools/stad/platen.py` maakt het vel opnieuw.
+
+**Mensen.** Vijf figuren (jas, jack, rok, pet, kind) met eigen kleuren per persoon. Ze lopen, staan of zitten op het terras. De
+stap volgt de afgelegde weg, zodat voeten niet over de straat glijden.
+
 De labels *muur* en *dak* plus het bouwjaar per pand zijn alles wat de shader nodig heeft om een stijl toe te
 passen. Zo kost een nieuwe stijl een materiaal, geen nieuwe stad.
 
@@ -411,18 +419,22 @@ drone ziet meer en sneller, dus we blijven eronder.
 
 | | Budget uit het ontwerp | Nu gemeten |
 |---|---|---|
-| Beeldsnelheid | 60 per seconde, resolutie past zich aan | **Nog niet gemeten op een iPhone.** Bij Beeld: Automatisch gaan eerst de scherpte en dan de effecten omlaag |
-| Tekenopdrachten | ≤ 150 | 100 tot 185 |
-| Driehoeken | ≤ 250.000 | 485.000 tot 640.000 |
+| Beeldsnelheid | 60 per seconde, resolutie past zich aan | 60 op een iPhone 15, gemeten vóór de nieuwe texturen. Bij Beeld: Automatisch gaan eerst de scherpte en dan de effecten omlaag |
+| Tekenopdrachten | ≤ 150 | 112 tot 180 |
+| Driehoeken | ≤ 250.000 | 338.000 tot 621.000 |
 | Schaduw | Eén kaart rond de speler; de rest is ingebakken | Eén hoogtekaart van de stad die met de zon meeloopt |
 | Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
-| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 1,8 MB voor alles samen |
+| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 2,6 MB voor alles samen |
 
 De nieuwe stad gaat dus over het oude budget heen: ruim twee keer zoveel driehoeken. **Eerste meting op een echte
-iPhone** (22 december, model nog niet genoteerd): 60 beelden per seconde op volle scherpte, de traagste 1% op 55, met
+iPhone** (22 december, iPhone 15): 60 beelden per seconde op volle scherpte, de traagste 1% op 55, met
 569.000 driehoeken en 125 tekenopdrachten. De sensor komt 60 keer per seconde door en is 11 milliseconden oud bij het
-tekenen. Is dat geen iPhone 13, dan moet die nog gemeten worden. Haalt hij het niet, dan gaan eerst de losse bladeren en
-de gevels in de verte eruit.
+tekenen. De iPhone 13, de ondergrens, moet nog gemeten worden. Haalt hij het niet, dan gaan eerst de losse bladeren en de
+gevels in de verte eruit.
+
+**Na de grafische ronde** (texturen, nieuwe Sint-Jan, nieuwe mensen) is die meting op de iPhone nog niet herhaald. Mensen,
+fietsen en lantaarns buiten beeld worden niet meer getekend. Op acht vaste plekken zijn er daardoor minder driehoeken dan
+ervoor. De rekentijd per beeld ligt in een nagebootste grafische kaart ongeveer gelijk: 308 tegen 300 milliseconden.
 
 Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
 beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.

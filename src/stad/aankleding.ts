@@ -1,14 +1,16 @@
 // Wat Gouda bewoond maakt: lantaarns, fietsen, sloepen, terrassen en mensen. Elk soort is één tekenopdracht.
 import { BufferGeometry } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
+import { mens, POSE, VORMEN, type Vorm } from './mensen';
 
 export interface Plek { soort: number; x: number; y: number; hoek: number; extra: number }
-export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array }
+/** `schim` is de vorm van de slagschaduw; `null` is geen schaduw, en zonder keuze dezelfde vorm. Voorbij `ver` meter wordt niets getekend; over de laatste `zacht` meter krimpt het weg. */
+export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; zacht?: number }
 
 export const leesPlekken = (a: Int16Array): Plek[] => Array.from({ length: a.length / 5 }, (_, i) => ({ soort: a[i * 5], x: a[i * 5 + 1] / 40, y: a[i * 5 + 2] / 40, hoek: a[i * 5 + 3] / 400, extra: a[i * 5 + 4] / 40 }));
 
-const IJZER: Kleur = [34, 44, 42], HOUT: Kleur = [150, 104, 66], HUID: Kleur = [226, 176, 144], VERF: Kleur = [255, 255, 255];
-const JASSEN: Kleur[] = [[54, 70, 104], [168, 62, 50], [214, 170, 92], [72, 92, 74], [120, 74, 92], [62, 58, 62], [196, 188, 172], [206, 116, 54], [84, 120, 136]];
+const IJZER: Kleur = [34, 44, 42], HOUT: Kleur = [150, 104, 66], VERF: Kleur = [255, 255, 255];
+const JASSEN: Kleur[] = [[52, 84, 98], [74, 66, 56], [214, 200, 172], [84, 98, 70], [132, 84, 66], [66, 66, 76], [178, 92, 58], [196, 156, 96], [104, 74, 88], [70, 88, 122]], REGENJAS: Kleur[] = [[232, 188, 66], [206, 84, 62], [84, 140, 158], [118, 150, 92]];
 const FIETS: Kleur[] = [[36, 38, 42], [120, 34, 38], [40, 76, 110], [60, 96, 76], [196, 190, 176]];
 
 export function lantaarn() {
@@ -38,28 +40,22 @@ function sloep() {
 function terras() {
   const b = new Bouwer(), n = 8; b.verf(HOUT).ring(0, 0, 0.03, 0.03, 0, 2.7, 6).verf([90, 90, 94], MAT.steen).ring(0, 0, 0.26, 0.26, 0, 0.08, 8).schijf(0, 0.08, 0, 0.26);
   for (let i = 0; i < n; i++) { const p = (i / n) * 6.2832, q = ((i + 1) / n) * 6.2832; b.verf(i % 2 ? [244, 238, 224] : VERF, MAT.doek).drie([0, 2.72, 0], [Math.cos(q) * 1.45, 2.28, Math.sin(q) * 1.45], [Math.cos(p) * 1.45, 2.28, Math.sin(p) * 1.45]).vlak([Math.cos(p) * 1.45, 2.12, Math.sin(p) * 1.45], [Math.cos(p) * 1.45, 2.28, Math.sin(p) * 1.45], [Math.cos(q) * 1.45, 2.28, Math.sin(q) * 1.45], [Math.cos(q) * 1.45, 2.12, Math.sin(q) * 1.45]); }
-  for (const s of [-1, 1]) { b.verf([66, 70, 74], MAT.glans).ring(s * 0.95, 0.25, 0.03, 0.03, 0, 0.72, 5).verf([226, 214, 190]).ring(s * 0.95, 0.25, 0.34, 0.34, 0.72, 0.75, 10).schijf(s * 0.95, 0.75, 0.25, 0.34, 10); b.verf([255, 190, 96], MAT.lamp).ring(s * 0.95, 0.25, 0.035, 0.03, 0.75, 0.85, 5); for (const t of [-1, 1]) b.verf(HOUT).blok(s * 0.95 - 0.2, 0.42, 0.25 + t * 0.66 - 0.2, s * 0.95 + 0.2, 0.46, 0.25 + t * 0.66 + 0.2).blok(s * 0.95 - 0.2, 0.46, 0.25 + t * 0.85 - 0.015, s * 0.95 + 0.2, 0.88, 0.25 + t * 0.85 + 0.015).ring(s * 0.95, 0.25 + t * 0.66, 0.15, 0.03, 0, 0.42, 4); }
+  for (const s of [-1, 1]) { b.verf([66, 70, 74], MAT.glans).ring(s * 0.95, 0.25, 0.03, 0.03, 0, 0.72, 5).verf([226, 214, 190]).ring(s * 0.95, 0.25, 0.34, 0.34, 0.72, 0.75, 10).schijf(s * 0.95, 0.75, 0.25, 0.34, 10); b.verf([255, 190, 96], MAT.lamp).ring(s * 0.95, 0.25, 0.035, 0.03, 0.75, 0.85, 5); for (const t of [-1, 1]) b.verf(HOUT).blok(s * 0.95 - 0.2, 0.42, 0.25 + t * 0.66 - 0.2, s * 0.95 + 0.2, 0.46, 0.25 + t * 0.66 + 0.2).blok(s * 0.95 - 0.2, 0.46, 0.25 + t * 0.85 - 0.015, s * 0.95 + 0.2, 0.88, 0.25 + t * 0.85 + 0.015); for (const t of [-1, 1]) for (const p of [-1, 1]) for (const q of [-1, 1]) b.verf(HOUT).staaf([s * 0.95 + p * 0.17, 0, 0.25 + t * 0.66 + q * 0.17], [s * 0.95 + p * 0.16, 0.43, 0.25 + t * 0.66 + q * 0.16], 0.016, 3); }
   return b.bouw();
-}
-
-/** Kijkt naar +z. De benen (MAT.beenL en beenR) zwaaien in de shader. */
-export function mens(extra?: (b: Bouwer) => void) {
-  const b = new Bouwer();
-  b.verf([44, 48, 60], MAT.beenL).ring(-0.09, 0, 0.065, 0.09, 0.02, 0.86, 5).verf([44, 48, 60], MAT.beenR).ring(0.09, 0, 0.065, 0.09, 0.02, 0.86, 5);
-  b.verf(VERF).ring(0, 0, 0.2, 0.235, 0.78, 1.32, 8, 0.5, true).ring(0, 0, 0.235, 0.08, 1.32, 1.5, 8, 0.5, true).ring(-0.27, 0.02, 0.05, 0.075, 0.82, 1.4, 5).ring(0.27, 0.02, 0.05, 0.075, 0.82, 1.4, 5);
-  b.verf(HUID).ring(0, 0.01, 0.06, 0.06, 1.46, 1.56, 6).ring(0, 0.02, 0.07, 0.115, 1.54, 1.64, 8, 0, true).ring(0, 0.02, 0.115, 0.1, 1.64, 1.76, 8, 0, true).verf([78, 52, 36]).ring(0, -0.01, 0.125, 0.115, 1.67, 1.78, 8, 0, true).ring(0, -0.01, 0.115, 0.02, 1.78, 1.85, 8, 0, true);
-  extra?.(b); return b.bouw();
 }
 
 export function bouwAankleding(plekken: Plek[]): Groep[] {
   let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, van = (s: number) => plekken.filter(p => p.soort === s);
   // hoek is wiskundig (oost = 0); een vorm die langs x ligt, draait daar gewoon in mee
   const groep = (vorm: BufferGeometry, lijst: { x: number; y: number; z?: number; hoek: number; tint?: Kleur; maat?: number }[]): Groep => ({ vorm, plek: Float32Array.from(lijst.flatMap(p => [p.x, p.z ?? 0, -p.y, p.hoek])), tint: Float32Array.from(lijst.flatMap(p => [...(p.tint ?? VERF).map(v => v / 255), p.maat ?? 1])) });
-  const mensen = van(0).map(p => ({ ...p, hoek: p.hoek + Math.PI / 2, tint: JASSEN[Math.floor(rnd() * JASSEN.length)], maat: 0.9 + 0.18 * rnd() })), m = groep(mens(), mensen);
-  m.loopt = Float32Array.from(mensen.flatMap(p => [p.x, -p.y, Math.cos(p.hoek - Math.PI / 2), -Math.sin(p.hoek - Math.PI / 2), p.extra, 0.8 + 0.6 * rnd(), rnd() * 60]));
-  return [m, groep(lantaarn(), van(1)),
-    groep(fiets(), van(2).flatMap(p => Array.from({ length: p.extra }, (_, i) => ({ x: p.x + Math.cos(p.hoek) * i * 0.62, y: p.y + Math.sin(p.hoek) * i * 0.62, hoek: p.hoek + 1.05 + rnd() * 0.16, tint: FIETS[Math.floor(rnd() * FIETS.length)] })))),
-    groep(sloep(), van(3).map(p => ({ ...p, z: -1.08, tint: ([[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]] as Kleur[])[Math.floor(rnd() * 4)] }))),
+  const lijn = van(0).map(p => { const v: Vorm = rnd() < 0.12 ? 'kind' : VORMEN[Math.floor(rnd() * 4)], jassen = v === 'kind' ? REGENJAS : JASSEN; return { ...p, v, hoek: p.hoek + Math.PI / 2, tint: jassen[Math.floor(rnd() * jassen.length)], maat: (v === 'kind' ? 0.62 + 0.14 * rnd() : v === 'rok' || v === 'jas' ? 0.92 + 0.1 * rnd() : 0.97 + 0.12 * rnd()) + (p.extra < 3 ? POSE.staat : POSE.loopt) }; });
+  for (const p of van(4)) for (const s of [-1, 1]) for (const t of [-1, 1]) { if (rnd() > 0.52) continue; // gasten op het terras
+    const lx = s * 0.95, lz = 0.25 + t * 0.62, c = Math.cos(p.hoek), d = Math.sin(p.hoek); lijn.push({ soort: 0, x: p.x + c * lx + d * lz, y: p.y + d * lx - c * lz, extra: 0, v: rnd() < 0.6 ? 'jack' : 'pet', hoek: p.hoek + (t > 0 ? Math.PI : 0), tint: JASSEN[Math.floor(rnd() * JASSEN.length)], maat: 0.95 + 0.1 * rnd() + POSE.zit }); }
+  const mensen = VORMEN.map(v => { const wie = lijn.filter(p => p.v === v), g = groep(mens(v), wie); g.schim = mens(v, { grof: true }); g.ver = 170;
+    g.loopt = Float32Array.from(wie.flatMap(p => [p.x, -p.y, Math.cos(p.hoek - Math.PI / 2), -Math.sin(p.hoek - Math.PI / 2), p.extra, (0.8 + 0.6 * rnd()) * (v === 'kind' ? 0.8 : 1), rnd() * 60])); return g; });
+  return [...mensen, groep(lantaarn(), van(1)),
+    { ver: 105, zacht: 20, ...groep(fiets(), van(2).flatMap(p => Array.from({ length: p.extra }, (_, i) => ({ x: p.x + Math.cos(p.hoek) * i * 0.62, y: p.y + Math.sin(p.hoek) * i * 0.62, hoek: p.hoek + 1.05 + rnd() * 0.16, tint: FIETS[Math.floor(rnd() * FIETS.length)] })))) },
+    { schim: null, ...groep(sloep(), van(3).map(p => ({ ...p, z: -1.08, tint: ([[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]] as Kleur[])[Math.floor(rnd() * 4)] }))) },
     groep(terras(), van(4).map(p => ({ ...p, tint: ([[196, 62, 50], [46, 92, 78], [222, 164, 66]] as Kleur[])[Math.floor(rnd() * 3)] })))];
 }
 
@@ -67,10 +63,11 @@ export const PILOOT = { x: 97.4, y: 126.4, kijkt: -0.25 }; // op de kade, vlak a
 
 /** De piloot met zijn bril en zender, en de twee agenten die hem komen halen. */
 export function bouwFiguranten(): { piloot: Groep; agenten: Groep } {
-  const piloot = mens(b => { b.verf([24, 24, 28], MAT.glans).blok(-0.12, 1.62, 0.08, 0.12, 1.73, 0.2).verf([255, 170, 60], MAT.lamp).blok(-0.085, 1.65, 0.2, 0.085, 1.7, 0.205).verf([40, 42, 48]).blok(-0.13, 1.06, 0.2, 0.13, 1.12, 0.34).staaf([-0.09, 1.12, 0.3], [-0.12, 1.26, 0.34], 0.007).staaf([0.09, 1.12, 0.3], [0.12, 1.26, 0.34], 0.007).verf(HUID).staaf([-0.27, 0.98, 0.04], [-0.12, 1.08, 0.24], 0.042).staaf([0.27, 0.98, 0.04], [0.12, 1.08, 0.24], 0.042); });
-  const agent = mens(b => { b.verf([22, 30, 58]).ring(0, 0, 0.15, 0.17, 1.76, 1.8, 10).ring(0, 0, 0.17, 0.13, 1.8, 1.9, 10).schijf(0, 1.9, 0, 0.13, 10).verf([16, 18, 26], MAT.glans).blok(-0.11, 1.755, 0.1, 0.11, 1.775, 0.24); b.verf([214, 232, 40]); for (const y of [1.06, 1.28]) b.ring(0, 0, 0.226, 0.23, y, y + 0.06, 8); b.verf([28, 30, 36]).blok(-0.24, 0.8, -0.1, 0.24, 0.87, 0.12); });
-  const g = (vorm: BufferGeometry, n: number, tint: number[]): Groep => ({ vorm, plek: Float32Array.from({ length: n * 4 }, (_, i) => (i % 4 === 1 ? -50 : 0)), tint: Float32Array.from(Array.from({ length: n }, () => tint).flat()) });
-  const p = g(piloot, 1, [0.94, 0.5, 0.16, 1.02]); p.plek.set([PILOOT.x, 0, -PILOOT.y, PILOOT.kijkt + Math.PI / 2]);
+  const HUIDTOON: Kleur = [255, 255, 0], arm = (b: Bouwer) => { for (const s of [-1, 1]) { b.verf(VERF, MAT.lijf).staaf([s * 0.19, 1.38, 0], [s * 0.25, 1.12, 0.06], 0.056, 6).staaf([s * 0.25, 1.13, 0.05], [s * 0.12, 1.1, 0.27], 0.046, 6).verf(HUIDTOON, MAT.lijf).staaf([s * 0.13, 1.1, 0.25], [s * 0.1, 1.1, 0.32], 0.036, 6); } };
+  const piloot = mens('jack', { armen: false, extra: b => { arm(b); b.verf([24, 24, 28], MAT.glans).blok(-0.12, 1.59, 0.08, 0.12, 1.7, 0.21).verf([255, 170, 60], MAT.lamp).blok(-0.085, 1.625, 0.21, 0.085, 1.67, 0.215).verf([40, 42, 48]).blok(-0.13, 1.07, 0.27, 0.13, 1.13, 0.4).staaf([-0.09, 1.13, 0.36], [-0.12, 1.27, 0.4], 0.007).staaf([0.09, 1.13, 0.36], [0.12, 1.27, 0.4], 0.007); } });
+  const agent = mens('jack', { extra: b => { b.verf([22, 30, 58], MAT.lijf).romp([[1.735, 0.122, 0.13], [1.77, 0.15, 0.158], [1.83, 0.15, 0.158], [1.85, 0.02, 0.02]], 10).verf([16, 18, 26], MAT.lijf).blok(-0.09, 1.728, 0.1, 0.09, 1.745, 0.23).verf([214, 232, 40], MAT.lijf); for (const y of [1.0, 1.2]) b.romp([[y, 0.196, 0.144], [y + 0.07, 0.2, 0.147]], 10); b.verf([28, 30, 36], MAT.lijf).romp([[0.85, 0.182, 0.14], [0.92, 0.184, 0.142]], 10); } });
+  const g = (vorm: BufferGeometry, n: number, tint: number[]): Groep => ({ vorm, plek: Float32Array.from({ length: n * 4 }, (_, i) => (i % 4 === 1 ? -50 : 0)), tint: Float32Array.from(Array.from({ length: n }, () => tint).flat()), schim: mens('jack', { grof: true }) });
+  const p = g(piloot, 1, [0.94, 0.5, 0.16, 1.02 + POSE.staat]); p.plek.set([PILOOT.x, 0, -PILOOT.y, PILOOT.kijkt + Math.PI / 2]);
   return { piloot: p, agenten: g(agent, 2, [0.1, 0.15, 0.34, 1.04]) };
 }
 

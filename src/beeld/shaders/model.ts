@@ -1,3 +1,4 @@
+import { mensGlsl } from '../../stad/mensen';
 import { gedeeld } from './gedeeld';
 
 // Handgebouwde onderdelen: kleur per hoekpunt, en in de alfa welk materiaal het is (zie MAT in src/stad/bouwer.ts).
@@ -6,11 +7,12 @@ export const model = {
 attribute vec4 aKleur; varying vec3 vP,vN; varying vec4 vK;
 #ifdef INSTANTIE
 attribute vec4 aPlek, aTint;
+${mensGlsl}
 #endif
 uniform float uTijd;
 void main(){ vec3 p=position, n=normal; vK=aKleur;
 #ifdef INSTANTIE
-  float c=cos(aPlek.w), s=sin(aPlek.w); mat2 R=mat2(c,-s,s,c); p*=aTint.a; float loop=step(.5,aKleur.a*255.-29.5)*step(aKleur.a*255.,31.5); float fase=uTijd*5.5+aPlek.x*3.; p.z+=loop*sin(fase+(aKleur.a*255.>30.5?3.1416:0.))*.16*(1.-min(p.y,1.)); p.y+=loop*.0; p.xz=R*p.xz; n.xz=R*n.xz; p+=aPlek.xyz; if(aKleur.r+aKleur.g>1.96&&aKleur.b>.98) vK.rgb=aTint.rgb;
+  float c=cos(aPlek.w), s=sin(aPlek.w); mat2 R=mat2(c,-s,s,c); float maat=aTint.a, m=aKleur.a*255.; beweeg(p,n,m,aPlek,maat,uTijd); p*=maat; p.xz=R*p.xz; n.xz=R*n.xz; p+=aPlek.xyz; vK.rgb=kleedAan(aKleur.rgb,m,maat,aTint.rgb);
 #endif
 #ifdef LOS
   p=(modelMatrix*vec4(p,1.)).xyz; n=mat3(modelMatrix)*n;
@@ -20,16 +22,20 @@ void main(){ vec3 p=position, n=normal; vK=aKleur;
 varying vec3 vP,vN; varying vec4 vK;
 void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing) n=-n; float ver=distance(p,uCam); int m=int(vK.a*255.+.5); vec3 b=pow(vK.rgb,vec3(2.2)), extra=vec3(0.); float glans=0., bias=.2;
   vec3 t=abs(n.y)>.97?vec3(1,0,0):normalize(vec3(-n.z,0.,n.x)), op=cross(n,t); if(op.y<0.) op=-op; vec2 q=vec2(dot(p,t),dot(p,op)), fw=max(fwidth(q),vec2(.003)); float dicht=smoothstep(.12,.02,max(fw.x,fw.y));
-  if(m==3){ vec2 g=vec2(q.x/.24+.5*mod(floor(q.y/.2),2.),q.y/.2), f=fract(g); float h=h2(floor(g)); b*=.84+.3*wolk(q*.35); b*=mix(1.,.80+.4*h,dicht)*(1.-.32*dicht*max(smoothstep(.9,1.,f.x),smoothstep(.86,1.,1.-f.y))); n=normalize(n+op*(h-.5)*.1*dicht); glans=.35; }
-  else if(m==4){ vec2 g=vec2(q.x/.62+.5*mod(floor(q.y/.31),2.),q.y/.31), f=abs(fract(g)-.5); float v=max(smoothstep(.47,.5,f.x),smoothstep(.45,.5,f.y)); b*=(.74+.42*wolk(q*.45+3.))*(.8+.3*wolk(vec2(q.x*1.9,q.y*.14)+9.))*mix(1.,(.9+.2*h2(floor(g)))*(1.-.13*v),dicht); }
-  else if(m==6){ vec2 g=vec2(q.x/.22+.5*mod(floor(q.y/.066),2.),q.y/.066), f=abs(fract(g)-.5); float z=smoothstep(9.,2.,ver); b*=(.86+.24*wolk(q*.5))*mix(1.,mix(.8+.42*h2(floor(g)),1.25,max(smoothstep(.44,.5,f.x),smoothstep(.34,.48,f.y))*.75),z); }
+  if(m==8){ // plant: uitgeknipt plaatje, zacht belicht en een beetje doorschijnend
+    float w=floor(vK.b*2.55+.5); vec4 g=texture(uPlaat,vec3((vec2(mod(w,2.),floor(w*.5))*256.+4.+vK.rg*248.)/512.,14.)); if(g.a<mix(.5,.22,smoothstep(6.,50.,ver))) discard; vec3 k=pow(g.rgb,vec3(2.2)); k=mix(k,vec3(dot(k,vec3(.3,.5,.2))*.4+.45),uSneeuw*.75);
+    n=normalize(n*.5+vec3(0.,.8,0.)); vec3 v=volume(p+vec3(0.,.6,0.)+n*.6); float z=zonlicht(p,n,.35); k=k*(schijn(n,p,v,z)+uZonK*z*.22); gl_FragColor=af(mist(k,p),p); return; }
+  float lg=m==3?3.:m==6?0.:2.; vec3 tx=plaat(vec2(q.x,-q.y)/(m==3?4.1:m==6?2.4:2.7)+floor(p.xz*.02).x*.37,lg)*2.; float txl=dot(tx,vec3(.3,.5,.2));
+  if(m==3){ b*=tx*(.84+.3*wolk(q*.35)); n=normalize(n+(op+t*.5)*(txl-1.)*.18*dicht); glans=.35; }
+  else if(m==4){ b*=mix(vec3(1.),tx,.85)*(.78+.40*wolk(q*.45+3.))*(.8+.3*wolk(vec2(q.x*1.9,q.y*.14)+9.)); n=normalize(n+(op+t)*(txl-1.)*.14*dicht); }
+  else if(m==6) b*=tx*(.82+.34*wolk(q*.5));
   else if(m==2) glans=.5;
   else if(m==7) extra=b*uZonK*max(-dot(n,uZon),0.)*zonlicht(p,-n,.05)*.45; // doek laat licht door
   float sn=uSneeuw*smoothstep(.3,.7,n.y); if(m!=1&&m!=5) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*.8),C(250.,252.,255.),sn);
   vec3 v=volume(p+n*1.1); float z=zonlicht(p,n,bias); vec3 k=b*schijn(n,p,v,z)+extra; vec3 r=reflect(V,n);
   k+=glans*(uZonK*z*pow(max(dot(r,uZon),0.),28.)*.6+hemelBasis(r)*.3*pow(1.-max(-dot(V,n),0.),3.));
   if(m==1) k=b*(.35+5.*uLampen);
-  if(m==5){ float f=.06+.94*pow(1.-max(-dot(V,n),0.),4.); vec3 bin=b*.12+vec3(1.5,.62,.17)*uLampen*(.5+.6*ruis(q*2.3)); k=mix(bin,hemelBasis(vec3(r.x,abs(r.y)+.02,r.z))*clamp(v.x*1.6,0.2,1.),clamp(f+.12*(1.-uLampen),0.,1.)); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*6.*z; }
+  if(m==5){ float f=.06+.94*pow(1.-max(-dot(V,n),0.),4.); vec2 kq=q*vec2(.23,-.23)+h2(floor(p.xz*.4))*3.; vec3 bin=plaatFijn(kq,11.,fw.x*.23)*(.16+1.9*uLampen); vec2 rt=abs(fract(vec2(q.x*1.35+q.y,q.x*1.35-q.y)*3.1)-.5); float lood=smoothstep(.055,.02,min(rt.x,rt.y))*smoothstep(.03,.008,fw.x); bin*=1.-.75*lood; k=mix(bin,hemelBasis(vec3(r.x,abs(r.y)+.02,r.z))*clamp(v.x*1.6,0.2,1.),clamp(f+.12*(1.-uLampen),0.,1.)); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*6.*z; }
   gl_FragColor=af(mist(k,p),p); }`,
 };
 
@@ -37,7 +43,8 @@ void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing
 export const plak = {
   vertexShader: /* glsl */ `
 attribute vec4 aKleur, aPlek, aTint; uniform float uTijd; uniform vec3 uZon; varying vec3 vP; varying float vH;
-void main(){ vec3 p=position; float c=cos(aPlek.w), s=sin(aPlek.w), m=aKleur.a*255.; p*=aTint.a; float loop=step(29.5,m)*step(m,31.5); p.z+=loop*sin(uTijd*5.5+aPlek.x*3.+(m>30.5?3.1416:0.))*.16*(1.-min(p.y,1.)); p.xz=mat2(c,-s,s,c)*p.xz; p+=aPlek.xyz;
+${mensGlsl}
+void main(){ vec3 p=position, n=vec3(0.,1.,0.); float c=cos(aPlek.w), s=sin(aPlek.w), maat=aTint.a; beweeg(p,n,aKleur.a*255.,aPlek,maat,uTijd); p*=maat; p.xz=mat2(c,-s,s,c)*p.xz; p+=aPlek.xyz;
   vH=max(p.y,0.); p.xz-=uZon.xz/max(uZon.y,.12)*vH; p.y=.02; vP=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
   fragmentShader: gedeeld + /* glsl */ `varying vec3 vP; varying float vH;
 void main(){ float a=zonlicht(vP,vec3(0.),.06)*(1.-uSneeuw*.6)*smoothstep(7.,1.5,vH)*exp(-pow(distance(vP,uCam)*uMist.x,uMist.y)); if(a<.03) discard; gl_FragColor=vec4(mix(vec3(1.),vec3(.34,.36,.46),a),1.); }`,

@@ -113,6 +113,10 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
       if (r(11) < 0.16) { const x = w / 2, h = y + 1.2; los.verf([220, 220, 220], MAT.glans).staaf([x, h, 0.05], [x, h + 1.1, 1.25], 0.025); const p = (s: number, d: number): [number, number, number] => [x + 0.02 + 0.06 * Math.sin(s * 5), h + 0.15 + 0.95 * s - d, 0.22 + 1.02 * s]; ([[200, 30, 44], [244, 240, 232], [40, 70, 140]] as Kleur[]).forEach((k, i) => { los.verf(k, MAT.doek); for (let j = 0; j < 4; j++) los.vlak(p(0.15 + j * 0.2, 0.36 * (i + 1)), p(0.35 + j * 0.2, 0.36 * (i + 1)), p(0.35 + j * 0.2, 0.36 * i), p(0.15 + j * 0.2, 0.36 * i)); }); }
     }
   }
+  for (const g of gevels) { // klimop tegen een deel van de woonhuizen, aan één kant van de gevel
+    const r = (k: number) => kans(g.nr, k), w = g.w; if (!g.straat || winkels.has(g.nr) || w < 3 || r(30) > 0.15) continue;
+    const h = Math.min(panden[g.nr].goot * 0.9, 2.6 + 3.4 * r(31)), b2 = Math.min(w * 0.42, 1.3 + 1.2 * r(32)), x = r(33) < 0.5 ? -0.04 : w - b2 + 0.04; plaats(g, los); los.plant([[x, 0, 0.05], [x + b2, 0, 0.05], [x + b2, h, 0.09], [x, h, 0.09]], 2, r(34) < 0.5);
+  }
   // schoorstenen op de uiteinden van de nok
   b.zet();
   for (let i = 0; i < nokken.length; i += 6) {
