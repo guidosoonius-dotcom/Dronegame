@@ -28,7 +28,8 @@ export function koppelPanelen(b: Bewaard, vlieg: (soort: Besturing, r: Ronde) =>
     if (!r?.testers.length) { blok.append(maak('p', 'Nog niet getest.'), rij); rij.append(knop('Start de testronde', 'knop', () => start(nieuweRonde(soort)))); return blok; }
     const s = stand(r), tabel = maak('table');
     blok.append(maak('p', s.alles ? `De toets is ${s.oordeel}: ${s.geslaagd} van de ${tuning.proef.testers} haalden het.` : `${s.geslaagd} gehaald. Tester ${s.tester} is aan de beurt.`));
-    r.testers.forEach((t, i) => { const tr = maak('tr'), th = maak('th', `Tester ${i + 1}`); th.scope = 'row'; tr.append(th); for (let p = 0; p < tuning.proef.pogingen; p++) tr.append(maak('td', t[p] ? `${nl(Math.min(t[p].tijd, tuning.proef.doel), 1)} s, ${t[p].lichtjes}` : '', t[p] && gehaald(t[p]) ? 'ja' : '')); tabel.append(tr); });
+    const kop = maak('tr'); for (const k of ['', 'Poging 1', 'Poging 2', 'Poging 3'].slice(0, tuning.proef.pogingen + 1)) { const c = maak(k ? 'th' : 'td', k); if (k) (c as HTMLTableCellElement).scope = 'col'; kop.append(c); } tabel.append(kop);
+    r.testers.forEach((t, i) => { const tr = maak('tr'), th = maak('th', `Tester ${i + 1}`); th.scope = 'row'; tr.append(th); for (let p = 0; p < tuning.proef.pogingen; p++) tr.append(maak('td', t[p] ? `${nl(Math.min(t[p].tijd, tuning.proef.doel), 1)} s\n${t[p].lichtjes} ${t[p].lichtjes === 1 ? 'lichtje' : 'lichtjes'}` : '', t[p] && gehaald(t[p]) ? 'ja' : '')); tabel.append(tr); });
     blok.append(tabel, rij);
     if (!s.alles) rij.append(knop(`Verder met tester ${s.tester}`, 'knop', () => start(r)));
     rij.append(knop('Kopieer resultaat', 'tekst', () => void kopieer(alsTekst(r, toestel()))));
