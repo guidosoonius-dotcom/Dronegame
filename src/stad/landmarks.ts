@@ -2,7 +2,7 @@
 import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 
-const ZAND: Kleur = [228, 206, 166], LICHT: Kleur = [240, 226, 196], LEI: Kleur = [74, 92, 114], ROOD: Kleur = [178, 30, 44], WIT: Kleur = [246, 242, 234], GLAS: Kleur = [44, 50, 58], GOUD: Kleur = [236, 184, 74], DONKER: Kleur = [40, 38, 44], TUF: Kleur = [188, 158, 128];
+const ZAND: Kleur = [212, 188, 148], LICHT: Kleur = [226, 210, 180], LEI: Kleur = [74, 92, 114], ROOD: Kleur = [178, 30, 44], WIT: Kleur = [246, 242, 234], GLAS: Kleur = [44, 50, 58], GOUD: Kleur = [236, 184, 74], DONKER: Kleur = [40, 38, 44], TUF: Kleur = [188, 158, 128];
 export interface Gat { x: number; b: number; onder: number; top: number; boog?: number; luik?: boolean; kruis?: boolean }
 type P = [number, number, number];
 

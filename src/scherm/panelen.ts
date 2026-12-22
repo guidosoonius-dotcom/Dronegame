@@ -1,5 +1,6 @@
 // Instellingen en het overzicht van de testronde.
 import type { Comfort } from '../beeld/beeld';
+import type { Stijl } from '../beeld/sfeer';
 import type { Besturing } from '../invoer/duimen';
 import { Kantel } from '../invoer/kantel';
 import { bewaar, type Bewaard } from '../opslag';
@@ -11,15 +12,17 @@ const maak = <K extends keyof HTMLElementTagNameMap>(soort: K, tekst = '', klass
 const knop = (tekst: string, klasse: string, doe: () => void) => { const k = maak('button', tekst, klasse); k.onclick = doe; return k; };
 const toestel = () => `scherm ${screen.width} bij ${screen.height}, scherpte ${nl(devicePixelRatio, 1)}`;
 
-export function koppelPanelen(b: Bewaard, vlieg: (soort: Besturing, r: Ronde) => void) {
+export function koppelPanelen(b: Bewaard, anders: () => void, vlieg: (soort: Besturing, r: Ronde) => void) {
   const instel = $<HTMLDialogElement>('instel'), proef = $<HTMLDialogElement>('proef');
 
   const vink = (id: string, lees: () => boolean, zet: (v: boolean) => void) => { const i = $<HTMLInputElement>(id); i.checked = lees(); i.onchange = () => { zet(i.checked); bewaar(b); }; };
   for (const k of ['horizonVast', 'kleineHoek', 'geenSchok', 'rustigeRand'] as (keyof Comfort)[]) vink(`i-${k}`, () => b.comfort[k], v => { b.comfort[k] = v; });
-  for (const k of ['omgekeerd', 'geluid', 'meetpaneel'] as const) vink(`i-${k}`, () => b[k], v => { b[k] = v; });
-  const gevoel = [...$('gevoel').querySelectorAll('button')], toonGevoel = () => gevoel.forEach(k => k.setAttribute('aria-pressed', String(k.dataset.v === b.gevoeligheid)));
-  for (const k of gevoel) k.onclick = () => { b.gevoeligheid = k.dataset.v as Gevoeligheid; toonGevoel(); bewaar(b); };
-  toonGevoel();
+  for (const k of ['omgekeerd', 'geluid', 'meetpaneel', 'politie', 'slinger'] as const) vink(`i-${k}`, () => b[k], v => { b[k] = v; });
+  const keuze = (id: string, lees: () => string, zet: (v: string) => void) => {
+    const knoppen = [...$(id).querySelectorAll('button')], toon = () => knoppen.forEach(k => k.setAttribute('aria-pressed', String(k.dataset.v === lees())));
+    for (const k of knoppen) k.onclick = () => { zet(k.dataset.v!); toon(); bewaar(b); anders(); }; toon();
+  };
+  keuze('gevoel', () => b.gevoeligheid, v => { b.gevoeligheid = v as Gevoeligheid; }); keuze('stijl', () => b.stijl, v => { b.stijl = v as Stijl; }); keuze('beeldkeuze', () => b.beeld, v => { b.beeld = v as Bewaard['beeld']; });
   $('instelknop').onclick = () => instel.showModal();
 
   function bord(soort: Besturing): HTMLElement {

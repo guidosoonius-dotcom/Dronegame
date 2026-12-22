@@ -12,6 +12,9 @@ void main(){ vec3 p=position, n=normal; vK=aKleur;
 #ifdef INSTANTIE
   float c=cos(aPlek.w), s=sin(aPlek.w); mat2 R=mat2(c,-s,s,c); p*=aTint.a; float loop=step(.5,aKleur.a*255.-29.5)*step(aKleur.a*255.,31.5); float fase=uTijd*5.5+aPlek.x*3.; p.z+=loop*sin(fase+(aKleur.a*255.>30.5?3.1416:0.))*.16*(1.-min(p.y,1.)); p.y+=loop*.0; p.xz=R*p.xz; n.xz=R*n.xz; p+=aPlek.xyz; if(aKleur.r+aKleur.g>1.96&&aKleur.b>.98) vK.rgb=aTint.rgb;
 #endif
+#ifdef LOS
+  p=(modelMatrix*vec4(p,1.)).xyz; n=mat3(modelMatrix)*n;
+#endif
   vP=p; vN=n; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
   fragmentShader: gedeeld + /* glsl */ `
 varying vec3 vP,vN; varying vec4 vK;

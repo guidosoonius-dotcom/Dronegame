@@ -10,7 +10,7 @@ precision highp float;
 precision highp int;
 uniform sampler2D uVolume, uSchaduw, uKaart, uGrond, uWolken;
 uniform vec3 uZon, uCam, uZonK, uBoven, uMidden, uOnder, uGloed, uWolk, uWolkS, uHemel, uLaag, uKaats, uKaars, uMist;
-uniform float uTijd, uSneeuw, uLampen, uBel, uDirect;
+uniform float uTijd, uSneeuw, uLampen, uBel, uDirect, uZwaai;
 #define C(r,g,b) pow(vec3(r,g,b)/255., vec3(2.2))
 
 float h1(float n){ return fract(sin(n*12.9898)*43758.5453); }
@@ -48,13 +48,17 @@ float zonlicht(vec3 p, vec3 n, float bias){ vec3 q=p+n*.6; vec2 uv=regio(q), r=a
 vec3 schijn(vec3 n, vec3 p, vec3 v, float zon){ float z=max(dot(n,uZon),0.);
   vec3 amb=mix(uLaag,uHemel,n.y*.5+.5)*v.x*(.72+.28*n.y+.0);
   float tegen=.62+.38*dot(n,normalize(vec3(-uZon.x,.15,-uZon.z))); // weerkaatst licht komt vooral van de zonkant terug
-  return uZonK*z*zon + amb + uKaats*v.y*tegen + uKaars*v.z*.55; }
+  vec3 k=uZonK*z*zon + amb + uKaats*v.y*tegen + uKaars*v.z*.55;
+  if(uZwaai>.001){ vec2 r=p.xz-uCam.xz; float d=length(r), a=atan(r.y,r.x); float w=pow(max(cos(a-uTijd*7.),0.),10.)+pow(max(cos(a-uTijd*7.+2.6),0.),10.); k+=vec3(.05,.22,1.6)*uZwaai*w*exp(-d*.028)*(.35+.65*max(-dot(n.xz,r/max(d,.1)),0.)); }
+  return k; }
 vec3 belicht(vec3 basis, vec3 n, vec3 p){ return basis*schijn(n,p,volume(p+n*1.3),zonlicht(p,n,.05)); }
 
 vec3 mist(vec3 k, vec3 p){ vec3 v=p-uCam; float d=length(v); v/=d; float laag=exp(-max(p.y*.5+uCam.y*.5,0.)*uMist.z);
   float f=1.-exp(-pow(d*uMist.x,uMist.y)*laag), z=max(dot(v,uZon),0.);
   vec3 h=mix(uOnder,uMidden,.45)*.86+uGloed*(pow(z,5.)*.26+pow(z,24.)*.28); return mix(k,h,clamp(f,0.,.97)); }
 
+/** Heel fel licht wordt samengedrukt met behoud van kleur, zodat zonbeschenen kalksteen tekening houdt. */
+vec3 schouder(vec3 x){ float h=max(x.r,max(x.g,x.b)); return h>.8?x*(.8+.62*log(h/.8+1e-6))/h:x; }
 vec3 film(vec3 x){ x*=uBel; vec3 a=x*(2.51*x+.03), b=x*(2.43*x+.59)+.14; return clamp(a/b,0.,1.); }
-vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(pow(film(k*.72),vec3(1./2.2)),1.); return vec4(min(k,vec3(40.)),distance(p,uCam)); }
+vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(pow(film(schouder(k*.72)),vec3(1./2.2)),1.); return vec4(min(k,vec3(40.)),distance(p,uCam)); }
 `;

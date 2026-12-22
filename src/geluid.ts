@@ -4,6 +4,7 @@ export class Geluid {
   private c: AudioContext | null = null;
   private vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode;
   private readonly motor: [OscillatorNode, number][] = [];
+  private ruisB!: AudioBuffer; private galm!: ConvolverNode;
 
   start() {
     if (this.c) { void this.c.resume(); return; }
@@ -16,6 +17,9 @@ export class Geluid {
       o.connect(g).connect(this.filter); o.start(); this.motor.push([o, f]);
     }
     const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), q = b.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1;
+    this.ruisB = b; // een korte galm van stenen gevels, voor de klokken
+    const g = c.createBuffer(2, c.sampleRate * 1.6, c.sampleRate); for (const k of [0, 1]) { const d = g.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; }
+    this.galm = c.createConvolver(); this.galm.buffer = g; const nat = c.createGain(); nat.gain.value = 0.32; this.galm.connect(nat).connect(c.destination);
     const ruis = (hz: number) => {
       const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 0.7; g.gain.value = 0;
       s.connect(f).connect(g).connect(this.vol); s.start(); return g;
@@ -38,7 +42,28 @@ export class Geluid {
     o.frequency.setValueAtTime(van, t); o.frequency.exponentialRampToValueAtTime(naar, t + duur * 0.6);
     g.gain.setValueAtTime(sterk, t); g.gain.exponentialRampToValueAtTime(0.001, t + duur); o.connect(g).connect(c.destination); o.start(); o.stop(t + duur + 0.01);
   }
+  /** Een torenklok: grondtoon met de scheve boventonen van brons. */
+  private klok(f: number, sterk: number, over = 0) {
+    if (!this.c || !this.aan) return; const c = this.c, t = c.currentTime + over;
+    for (const [k, v, d] of [[0.5, 0.35, 2.4], [1, 1, 1.9], [1.19, 0.45, 1.3], [1.5, 0.22, 1], [2, 0.5, 0.9], [2.74, 0.22, 0.5], [4.07, 0.1, 0.25]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(sterk * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); g.connect(this.galm); o.start(t); o.stop(t + d + 0.02);
+    }
+  }
+  private blaas(van: number, naar: number, sterk: number, duur: number, q = 1.2) {
+    if (!this.c || !this.aan) return; const c = this.c, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.ruisB; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(van, t); f.frequency.exponentialRampToValueAtTime(naar, t + duur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(sterk, t + duur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + duur); s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random()); s.stop(t + duur + 0.02);
+  }
+  /** Vijf klokken van de toren, als een landmark erop staat. */
+  carillon() { [0, 4, 7, 12, 9].forEach((n, i) => this.klok(523.25 * 2 ** (n / 12), 0.075, i * 0.13)); }
+  /** Door een steeg of boomkruin. */
+  zoefje() { this.blaas(500, 2600, 0.3, 0.5); }
+  /** De flow gaat een trede omhoog. */
+  trede(n: number) { const f = 392 * 2 ** ([0, 0, 2, 4, 7, 9][n] / 12); this.toon(f, f * 1.5, 0.05, 0.22, 'triangle'); }
+  /** Portofoon: klik, ruis en twee tonen. */
+  radio() { this.blaas(1700, 1500, 0.22, 0.34, 3); this.toon(1250, 1250, 0.03, 0.12, 'square'); setTimeout(() => this.toon(940, 940, 0.03, 0.16, 'square'), 170); }
+  mis() { this.toon(240, 150, 0.12, 0.32, 'triangle'); }
+  spoel() { this.blaas(3200, 420, 0.28, 0.8, 2.4); this.toon(900, 240, 0.04, 0.75, 'sawtooth'); }
   klap() { this.toon(900, 90, 0.18, 0.14, 'square'); }
   /** Elk volgend lichtje klinkt een trede hoger, als een klein carillon. */
-  bel(n: number) { const f = 523.25 * 2 ** ([0, 2, 4, 7, 9][n % 5] / 12 + Math.floor((n % 15) / 5)); this.toon(f, f, 0.13, 0.7, 'sine'); this.toon(f * 2.76, f * 2.76, 0.035, 0.3, 'sine'); }
+  bel(n: number) { this.klok(523.25 * 2 ** ([0, 2, 4, 7, 9][n % 5] / 12 + Math.floor((n % 15) / 5)), 0.07); }
 }

@@ -63,6 +63,22 @@ export function bouwAankleding(plekken: Plek[]): Groep[] {
     groep(terras(), van(4).map(p => ({ ...p, tint: ([[196, 62, 50], [46, 92, 78], [222, 164, 66]] as Kleur[])[Math.floor(rnd() * 3)] })))];
 }
 
+export const PILOOT = { x: 97.4, y: 126.4, kijkt: -0.25 }; // op de kade, vlak achter de startplek
+
+/** De piloot met zijn bril en zender, en de twee agenten die hem komen halen. */
+export function bouwFiguranten(): { piloot: Groep; agenten: Groep } {
+  const piloot = mens(b => { b.verf([24, 24, 28], MAT.glans).blok(-0.12, 1.62, 0.08, 0.12, 1.73, 0.2).verf([255, 170, 60], MAT.lamp).blok(-0.085, 1.65, 0.2, 0.085, 1.7, 0.205).verf([40, 42, 48]).blok(-0.13, 1.06, 0.2, 0.13, 1.12, 0.34).staaf([-0.09, 1.12, 0.3], [-0.12, 1.26, 0.34], 0.007).staaf([0.09, 1.12, 0.3], [0.12, 1.26, 0.34], 0.007).verf(HUID).staaf([-0.27, 0.98, 0.04], [-0.12, 1.08, 0.24], 0.042).staaf([0.27, 0.98, 0.04], [0.12, 1.08, 0.24], 0.042); });
+  const agent = mens(b => { b.verf([22, 30, 58]).ring(0, 0, 0.15, 0.17, 1.76, 1.8, 10).ring(0, 0, 0.17, 0.13, 1.8, 1.9, 10).schijf(0, 1.9, 0, 0.13, 10).verf([16, 18, 26], MAT.glans).blok(-0.11, 1.755, 0.1, 0.11, 1.775, 0.24); b.verf([214, 232, 40]); for (const y of [1.06, 1.28]) b.ring(0, 0, 0.226, 0.23, y, y + 0.06, 8); b.verf([28, 30, 36]).blok(-0.24, 0.8, -0.1, 0.24, 0.87, 0.12); });
+  const g = (vorm: BufferGeometry, n: number, tint: number[]): Groep => ({ vorm, plek: Float32Array.from({ length: n * 4 }, (_, i) => (i % 4 === 1 ? -50 : 0)), tint: Float32Array.from(Array.from({ length: n }, () => tint).flat()) });
+  const p = g(piloot, 1, [0.94, 0.5, 0.16, 1.02]); p.plek.set([PILOOT.x, 0, -PILOOT.y, PILOOT.kijkt + Math.PI / 2]);
+  return { piloot: p, agenten: g(agent, 2, [0.1, 0.15, 0.34, 1.04]) };
+}
+
+/** De agenten lopen vanuit de Zeugstraat naar de piloot; `deel` 1 is naast hem. */
+export function zetAgenten(plek: Float32Array, deel: number | null) {
+  for (const i of [0, 1]) { if (deel === null) { plek[i * 4 + 1] = -50; continue; } const s = 1 - Math.min(1, deel) ** 0.8, x = PILOOT.x - 1.35 - i * 0.5 - s * 9, y = PILOOT.y + (i ? 0.85 : -0.75) + s * (i ? 2.4 : 1.2); plek.set([x, 0, -y, Math.PI / 2 + (i ? 0.25 : -0.12)], i * 4); }
+}
+
 /** Laat de mensen heen en weer lopen over hun eigen stukje straat. */
 export function loop(g: Groep, tijd: number) {
   const l = g.loopt!, p = g.plek;

@@ -9,4 +9,5 @@ python3 -I "$h/bak.py" "$w" "$o" 238 17
 python3 -I "$h/grond.py" "$w" "$o"
 python3 -I "$h/gevels.py" "$w" "$o"
 python3 -I "$h/aankleding.py" "$w" "$o"
+python3 -I "$h/bruggen.py" "$w" "$o"
 python3 -I "$h/licht.py" "$w" "$o" 288 # ongeveer anderhalve minuut rekenen

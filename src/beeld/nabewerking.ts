@@ -32,11 +32,12 @@ export class Nabewerking {
         float hoek=max(dot(r,uZon),0.); gl_FragColor=vec4(som/16.*(1.-exp(-ver*.017))*(.10+.9*pow(hoek,4.)+1.2*pow(hoek,24.)),0.,0.,1.); }`,
       { uHoofd: t(), uSchaduw: t(), uCam: gedeeld.uCam, uZon: gedeeld.uZon, uTijd: gedeeld.uTijd, uX: { value: new THREE.Vector3() }, uY: { value: new THREE.Vector3() }, uZ: { value: new THREE.Vector3() } });
     this.af = vul.materiaal(`uniform sampler2D uHoofd, uGloedT, uStraalT; uniform vec2 uTexel, uDoel; uniform vec3 uZonK, uGloed; uniform float uStralen, uBel, uTijd, uSnel, uSneeuw, uVervaag, uFlits; varying vec2 vUv;
+      vec3 schouder(vec3 x){ float h=max(x.r,max(x.g,x.b)); return h>.8?x*(.8+.62*log(h/.8+1e-6))/h:x; }
       vec3 film(vec3 x){ x*=uBel; return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
       void main(){ vec2 c=vUv-uDoel; float r=dot(c,c); vec3 k=texture(uHoofd,vUv).rgb;
         if(uVervaag>.5&&uSnel>.01){ float kracht=uSnel*smoothstep(.05,.38,r)*.055; for(int i=1;i<6;i++) k+=min(texture(uHoofd,vUv-c*kracht*float(i)/5.).rgb,vec3(12.)); k/=6.; }
         vec2 t=uTexel; float s=(texture(uStraalT,vUv+vec2(t.x,t.y)).r+texture(uStraalT,vUv+vec2(-t.x,t.y)).r+texture(uStraalT,vUv+vec2(t.x,-t.y)).r+texture(uStraalT,vUv-t).r)*.25;
-        k+=uZonK*s*uStralen*.55; k+=texture(uGloedT,vUv).rgb*mix(.10,.16,uSneeuw); k=film(k*.72);
+        k+=uZonK*s*uStralen*.55; k+=texture(uGloedT,vUv).rgb*mix(.10,.16,uSneeuw); k=film(schouder(k*.72));
         // kleur: schaduwen iets naar blauwgroen, lichten naar goud
         float l=dot(k,vec3(.3,.6,.1)); vec3 g=mix(k*mix(vec3(.93,1.0,1.06),vec3(1.05,1.0,.94),smoothstep(.08,.7,l)),k,uSneeuw); g=mix(vec3(l),g,mix(1.14,1.04,uSneeuw)); 
         g*=1.-.34*smoothstep(.12,.62,dot(vUv-.5,vUv-.5)*1.25); g=pow(max(g,0.),vec3(1./2.2)); g+=(fract(sin(dot(gl_FragCoord.xy+uTijd,vec2(12.9898,78.233)))*43758.5453)-.5)*.014; g=mix(g,vec3(1.),uFlits);
@@ -62,7 +63,7 @@ export class Nabewerking {
     for (let i = 0; i < LAGEN; i++) { const doel = L[i * 2]; o.uBron.value = bron.texture; o.uTexel.value.set(1 / bron.width, 1 / bron.height); o.uEerst.value = i ? 0 : 1; vul.teken(this.omlaag, doel); bron = doel; }
     for (let i = LAGEN - 2; i >= 0; i--) { p.uBron.value = L[i * 2].texture; p.uGrof.value = bron.texture; p.uTexel.value.set(1 / bron.width, 1 / bron.height); vul.teken(this.omhoog, L[i * 2 + 1]); bron = L[i * 2 + 1]; }
     const s = this.stralen.uniforms, m = cam.matrixWorld.elements, ty = Math.tan((cam.fov * Math.PI) / 360), tx = ty * cam.aspect;
-    s.uHoofd.value = h.texture; s.uSchaduw.value = schaduw; s.uX.value.set(m[0], m[1], m[2]).multiplyScalar(tx); s.uY.value.set(m[4], m[5], m[6]).multiplyScalar(ty); s.uZ.value.set(-m[8], -m[9], -m[10]);
+    s.uHoofd.value = h.texture; s.uSchaduw.value = schaduw; s.uX.value.set(m[0], m[1], m[2]).multiplyScalar(tx); s.uY.value.set(m[4], m[5], m[6]).multiplyScalar(ty); s.uZ.value.set(-m[8], -m[9], -m[10]); if (cam.view?.enabled) s.uZ.value.addScaledVector(s.uX.value, (2 * cam.view.offsetX) / cam.view.width);
     vul.teken(this.stralen, S);
     const a = this.af.uniforms; a.uHoofd.value = h.texture; a.uGloedT.value = bron.texture; a.uStraalT.value = S.texture; a.uTexel.value.set(1 / S.width, 1 / S.height);
     vul.teken(this.af, uit);

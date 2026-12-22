@@ -32,3 +32,12 @@ void main(){ float t=uTijd*.11+aVogel.w*.35, z=aVogel.x*6.2831; vec3 hart=vec3(4
   vec3 o=(aVogel.xyz-.5)*vec3(22.,8.,15.); o+=vec3(sin(uTijd*.7+z),sin(uTijd*.9+z*2.)*.6,cos(uTijd*.6+z*3.))*2.; float klap=sin(uTijd*(9.+aVogel.y*3.)+z)*.5; vec3 q=position*.62; vec3 p=hart+o+langs*q.z+zij*q.x+op*(abs(q.x)*klap); vP=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
   fragmentShader: gedeeld + /* glsl */ `varying vec3 vP; void main(){ gl_FragColor=af(mist(uHemel*.05,vP),vP); }`,
 };
+
+/** Poorten in de race: de eerstvolgende gloeit, de rest wacht. */
+export const poort = {
+  vertexShader: /* glsl */ `
+attribute vec4 aPlek; attribute vec2 aStaat; uniform float uTijd; varying float vA; varying vec3 vN,vP;
+void main(){ float c=cos(aPlek.w), s=sin(aPlek.w); vec3 q=position; q.xy*=aStaat.x*(1.+.03*sin(uTijd*5.)*step(.9,aStaat.y)); q+=normal*(.0+.03*step(.9,aStaat.y)); mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c); vP=R*q+aPlek.xyz; vN=R*normal; vA=aStaat.y; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); if(aStaat.y<=0.) gl_Position=vec4(2.,2.,2.,1.); }`,
+  fragmentShader: /* glsl */ `precision highp float; uniform vec3 uCam; uniform float uDirect; varying float vA; varying vec3 vN,vP;
+void main(){ float r=pow(1.-abs(dot(normalize(vN),normalize(uCam-vP))),1.4), dicht=smoothstep(.6,3.,distance(uCam,vP)); vec3 k=mix(vec3(1.,.72,.16),vec3(1.,.95,.75),1.-r); gl_FragColor=vec4(uDirect>.5?k:k*k*mix(.8,4.2,step(.9,vA)),vA*dicht*(.6+.4*r)); }`,
+};

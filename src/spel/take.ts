@@ -1,0 +1,124 @@
+// De take: 75 seconden voor één mooi shot. De zon is de klok; staat hij onder, dan staat de politie naast de piloot.
+// Zuivere logica, zonder browser. Punten tellen per gevlogen meter, dus stilhangen levert niets op.
+import { Vector3 } from 'three';
+import type { Acties } from '../invoer/acties';
+import { vooruit, type Omgeving, type Toestand } from '../sim/vlucht';
+import { tuning } from '../tuning';
+import { Opname } from './opname';
+
+export interface Landmark { naam: string; pos: Vector3; straal: number; feit: string }
+export const LANDMARKS: Landmark[] = [
+  { naam: 'Stadhuis', pos: new Vector3(44, 12, -19), straal: 24, feit: 'Gebouwd tussen 1448 en 1450, los op de Markt vanwege brandgevaar.' },
+  { naam: 'Sint-Janskerk', pos: new Vector3(100, 20, 76), straal: 55, feit: 'Met 123 meter de langste kerk van Nederland, met 72 Goudse Glazen.' },
+  { naam: 'Toren van de Sint-Jan', pos: new Vector3(49.3, 38, 84.9), straal: 14, feit: 'In de lantaarn boven op de toren hangt het carillon.' },
+];
+
+export type Reden = 'politie' | 'accu' | 'zelf' | 'crash';
+export type Gebeurtenis =
+  | { soort: 'kader'; landmark: Landmark; punten: number }
+  | { soort: 'doorgang'; naam: string; punten: number }
+  | { soort: 'flow'; stap: number }
+  | { soort: 'radio'; deel: number };
+
+interface Stand {
+  punten: number; rakel: number; kader: number; doorgang: number; // punten per bron
+  meters: number; dichtbij: number; // gevlogen meters, en meters binnen 3 m van een oppervlak
+  flow: number; topFlow: number; dichtst: number; lagen: number; laag: number; klok: number;
+  kaders: Record<string, number>; steeg: number; steegLengte: number; boom: number; stil: number; radio: number;
+}
+export interface Uitslag {
+  reden: Reden; punten: number; rakel: number; kader: number; doorgang: number; slot: number;
+  meters: number; dichtst: number; topFlow: number; duur: number; keurmerken: string[]; kaartjes: string[];
+}
+
+const T = tuning.take, klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const kijk = new Vector3(), naar = new Vector3(), zij = new Vector3();
+
+/** Waar de camera naar kijkt; gelijk aan de camera in beeld.ts, zonder helling. */
+export function kijkRichting(yaw: number, klim: number, uit: Vector3) { const h = klim * tuning.camera.neus - 0.06; return vooruit(yaw, uit).multiplyScalar(Math.cos(h)).setY(Math.sin(h)); }
+
+export class Take {
+  s: Stand = { punten: 0, rakel: 0, kader: 0, doorgang: 0, meters: 0, dichtbij: 0, flow: 1, topFlow: 1, dichtst: 99, lagen: 0, laag: 0, klok: 0, kaders: {}, steeg: 99, steegLengte: 0, boom: 0, stil: 0, radio: 0 };
+  readonly lijn = new Opname();
+  tijd = 0;
+  kansen: number = T.kansen;
+  kaderNu: { landmark: Landmark; deel: number } | null = null;
+  private readonly om: Omgeving; private readonly bomen: Float32Array;
+  private film: { tijd: number; t: Toestand; s: Stand }[] = [];
+  private tel = 0;
+  private readonly begin = new Vector3(); private beginYaw = 0;
+
+  /** `bomen`: oost, -noord en straal per boom. */
+  constructor(om: Omgeving, bomen: Float32Array) { this.om = om; this.bomen = bomen; }
+
+  /** 0 bij de start, 1 als de tijd op is. */
+  get avond() { return klem(this.s.klok / T.duur, 0, 1); }
+  get over() { return Math.max(0, T.duur - this.s.klok); }
+
+  /** Eén simulatiestap na de vlucht. `mens`: afstand over de grond tot de dichtstbijzijnde voorbijganger. */
+  stap(t: Toestand, a: Acties, dt: number, mens: number, politie = true): Gebeurtenis[] {
+    const s = this.s, uit: Gebeurtenis[] = [], vaart = t.vel.length(), weg = vaart * dt, d = t.dichtst;
+    if (this.tijd === 0) { this.begin.copy(t.pos); this.beginYaw = t.yaw; }
+    this.tijd += dt;
+    // de klok loopt harder als je mensen lastigvalt of blijft hangen
+    const laag = mens < T.mens && t.pos.y < T.mensHoogte; s.laag += laag ? dt : 0; s.stil = vaart < 3 ? s.stil + dt : 0;
+    s.klok += dt * (politie ? 1 + (laag ? T.haast : 0) + (s.stil > 2 ? T.haast * 0.6 : 0) : 1);
+    // rakel en flow
+    const per = d < 0.6 ? 8 : d < 1.5 ? 3 : d < 3 ? 1 : 0, r = per * weg * s.flow;
+    s.meters += weg; s.rakel += r; s.punten += r; if (d < 3) s.dichtbij += weg; s.dichtst = Math.min(s.dichtst, d);
+    s.lagen |= t.pos.y < 4 ? 1 : t.pos.y < 12 ? 2 : 4;
+    const ruk = Math.max(0, Math.abs(a.bocht - t.bocht) - 0.5), voor = Math.floor(s.flow);
+    s.flow = klem(s.flow + ((per ? 0.28 : 0.05) * Math.min(1, vaart / 8) - ruk * 4) * dt, 1, 5); s.topFlow = Math.max(s.topFlow, s.flow);
+    if (Math.floor(s.flow) > voor) uit.push({ soort: 'flow', stap: Math.floor(s.flow) });
+    if ((this.tel++ & 7) === 0) { this.opening(t, weg * 8, uit); this.kader(t, dt * 8, uit); }
+    const radio = [0.4, 0.7, 0.88]; if (politie && s.radio < radio.length && this.avond > radio[s.radio]) uit.push({ soort: 'radio', deel: radio[s.radio++] });
+    this.lijn.voeg(t, this.tijd, s.punten);
+    if (this.tel % 24 === 0) { this.film.push({ tijd: this.tijd, t: { ...t, pos: t.pos.clone(), vel: t.vel.clone() }, s: structuredClone(s) }); if (this.film.length > (T.terug + 1) * 5) this.film.shift(); }
+    return uit;
+  }
+
+  private opening(t: Toestand, weg: number, uit: Gebeurtenis[]) {
+    const s = this.s; zij.set(Math.cos(t.yaw), 0, -Math.sin(t.yaw)); const breed = this.om.kijk(t.pos, zij, 6) + this.om.kijk(t.pos, naar.copy(zij).negate(), 6);
+    if (breed < T.steeg && t.pos.y > 0.8) { s.steeg = Math.min(s.steeg, breed); s.steegLengte += weg; }
+    else if (s.steegLengte) { if (s.steegLengte > T.steegLengte) this.beloon('Steeg', klem(Math.round((500 - (s.steeg - 2) * 100) / 50) * 50, 100, 500), uit); s.steeg = 99; s.steegLengte = 0; }
+    let in_ = 0; for (let i = 0; i < this.bomen.length; i += 3) { const r = this.bomen[i + 2]; if (t.pos.y > 3.4 && t.pos.y < 3.4 + r * 2.1 && Math.hypot(t.pos.x - this.bomen[i], t.pos.z - this.bomen[i + 1]) < r * 0.85) { in_ = i + 1; break; } }
+    if (s.boom && !in_) this.beloon('Boomkruin', 100, uit); s.boom = in_;
+  }
+  private beloon(naam: string, basis: number, uit: Gebeurtenis[]) { const p = Math.round(basis * this.s.flow); this.s.doorgang += p; this.s.punten += p; uit.push({ soort: 'doorgang', naam, punten: p }); }
+
+  private zicht(t: Toestand, l: Landmark) {
+    naar.copy(l.pos).sub(t.pos); const d = naar.length(); naar.divideScalar(d); kijkRichting(t.yaw, t.klim, kijk);
+    return d > l.straal * 0.7 && d < l.straal * 1.6 + 45 && naar.dot(kijk) > 0.88 && this.om.kijk(t.pos, naar, d) > Math.min(d - l.straal * 1.15, d * 0.96) ? d : 0;
+  }
+  private kader(t: Toestand, dt: number, uit: Gebeurtenis[]) {
+    this.kaderNu = null;
+    for (const l of LANDMARKS) {
+      if (this.s.kaders[l.naam] >= 1) continue;
+      const v = this.zicht(t, l) ? (this.s.kaders[l.naam] ?? 0) + dt : 0; this.s.kaders[l.naam] = v;
+      if (v >= 1) { const p = Math.round(250 * this.s.flow); this.s.kader += p; this.s.punten += p; uit.push({ soort: 'kader', landmark: l, punten: p }); }
+      else if (v > 0 && !this.kaderNu) this.kaderNu = { landmark: l, deel: v };
+    }
+  }
+
+  /** Spoelt drie seconden terug. Geeft `false` als dat niet meer kan. */
+  terug(t: Toestand): boolean {
+    if (this.kansen <= 0 || !this.film.length) return false;
+    const doel = this.tijd - T.terug; let f = this.film[0]; for (const x of this.film) if (x.tijd <= doel) f = x;
+    this.kansen--; Object.assign(t, f.t, { pos: t.pos.copy(f.t.pos), vel: t.vel.copy(f.t.vel) }); this.s = { ...structuredClone(f.s), flow: 1 }; this.tijd = f.tijd; this.lijn.kort(f.tijd); this.film = [f]; this.kaderNu = null;
+    return true;
+  }
+
+  /** Sluit de take af. Een landmark netjes in beeld op het laatste moment is het eindshot. */
+  klaar(t: Toestand, reden: Reden): Uitslag {
+    const s = this.s, slot = reden !== 'crash' && this.tijd > 10 && LANDMARKS.some(l => this.zicht(t, l)) ? Math.round(500 * s.flow) : 0;
+    const lang = this.tijd > T.keur, draai = Math.atan2(Math.sin(t.yaw - this.beginYaw), Math.cos(t.yaw - this.beginYaw)), k: string[] = [];
+    if (lang && reden !== 'crash' && this.kansen === T.kansen) k.push('Eén take');
+    if (lang && t.pos.distanceTo(this.begin) < 2 && Math.abs(draai) < 0.262) k.push('Loop');
+    if (lang && s.lagen === 7) k.push('Drie hoogtes');
+    if (lang && s.laag < 0.05) k.push('Nette piloot');
+    return { reden, punten: Math.round(s.punten + slot), rakel: Math.round(s.rakel), kader: s.kader, doorgang: s.doorgang, slot, meters: Math.round(s.meters), dichtst: s.dichtst, topFlow: s.topFlow, duur: this.tijd, keurmerken: k, kaartjes: LANDMARKS.filter(l => s.kaders[l.naam] >= 1).map(l => l.naam) };
+  }
+}
+
+/** Hoe goed is dit shot? Van één tot vijf klappers op de uitslag. */
+export const klappers = (punten: number) => T.klappers.filter(g => punten >= g).length;

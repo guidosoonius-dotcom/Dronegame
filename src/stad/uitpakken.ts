@@ -72,7 +72,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
     const [ax, ay, bx, by] = [0, 1, 2, 3].map(j => kade[i * 4 + j] / Q), l = Math.hypot(bx - ax, by - ay) || 1;
     const hoeken = [[ax, 0.02, ay], [bx, 0.02, by], [bx, -1.4, by], [ax, -1.4, ay]];
     hoeken.forEach(([x, y, z], j) => {
-      pos.set([x, y, -z], (v + j) * 3); nor.set([((by - ay) / l) * 127, 0, ((bx - ax) / l) * 127, 0], (v + j) * 4); pand.set([i % 7, 3], (v + j) * 2);
+      pos.set([x, y, -z], (v + j) * 3); nor.set([((by - ay) / l) * 127, 0, ((bx - ax) / l) * 127, 0], (v + j) * 4); pand.set([i % 7, 3], (v + j) * 2); muur.set([j === 1 || j === 2 ? l : 0, l, 0, 0], (v + j) * 4);
     });
     idx.set([v, v + 1, v + 2, v, v + 2, v + 3], k); k += 6; v += 4;
   }
@@ -84,7 +84,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
   beeld.setAttribute('aPand', new BufferAttribute(pand, 2));
   beeld.setIndex(new BufferAttribute(idx.slice(0, k), 1));
   beeld.boundingSphere = new Sphere(new Vector3(), 620);
-  const rijk = verrijk(extra, panden, winkels), nExtra = rijk.bots.reduce((s, a) => s + a.length / 3, 0);
+  const rijk = verrijk({ ...extra, kade }, panden, winkels), nExtra = rijk.bots.reduce((s, a) => s + a.length / 3, 0);
   const bp = new Float32Array((v + nExtra) * 3), bi = new Uint32Array(eindGebouw + nExtra);
   bp.set(pos.subarray(0, v * 3)); bi.set(idx.subarray(0, eindGebouw));
   let o = v; for (const a of rijk.bots) { bp.set(a, o * 3); for (let i = 0; i < a.length / 3; i++) bi[eindGebouw + o - v + i] = o + i; o += a.length / 3; }

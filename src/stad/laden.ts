@@ -3,6 +3,7 @@ import bomenUrl from './data/bomen.txt?url';
 import grondUrl from './data/grond.webp?url';
 import kadeUrl from './data/kade.txt?url';
 import gevelsUrl from './data/gevels.txt?url';
+import leuningUrl from './data/leuning.txt?url';
 import nokkenUrl from './data/nokken.txt?url';
 import plekkenUrl from './data/plekken.txt?url';
 import stadUrl from './data/stad.txt?url';
@@ -30,6 +31,6 @@ async function textuur(url: string): Promise<Texture> {
 
 export async function laadStad(voortgang: (deel: number) => void): Promise<Geladen> {
   let n = 0; const tel = (b: number) => voortgang(Math.min(1, (n += b) / TEKENS));
-  const [stad, kade, bomen, gevels, nokken, plekken, volume, grond] = await Promise.all([haal(stadUrl, tel), haal(kadeUrl, tel), haal(bomenUrl, tel), haal(gevelsUrl, tel), haal(nokkenUrl, tel), haal(plekkenUrl, tel), textuur(volumeUrl), textuur(grondUrl)]);
-  return { stad: bouwStad(stad, kade, { gevels: new Int16Array(gevels), nokken: new Int16Array(nokken), plekken: new Int16Array(plekken) }), bomen: new Int16Array(bomen), volume, grond };
+  const [stad, kade, bomen, gevels, nokken, plekken, leuning, volume, grond] = await Promise.all([haal(stadUrl, tel), haal(kadeUrl, tel), haal(bomenUrl, tel), haal(gevelsUrl, tel), haal(nokkenUrl, tel), haal(plekkenUrl, tel), haal(leuningUrl, tel), textuur(volumeUrl), textuur(grondUrl)]);
+  return { stad: bouwStad(stad, kade, { gevels: new Int16Array(gevels), nokken: new Int16Array(nokken), plekken: new Int16Array(plekken), leuning: new Int16Array(leuning) }), bomen: new Int16Array(bomen), volume, grond };
 }

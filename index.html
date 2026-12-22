@@ -24,6 +24,7 @@
   <div id="hud" hidden>
     <button class="rond" id="stop" aria-label="Stoppen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div id="klok"><b id="tijd">0,0</b><i><i id="balk"></i></i><span id="licht"></span></div>
+    <div id="flow" hidden><b id="flowx"></b><i><i id="flowbalk"></i></i></div>
     <button class="pil" id="nul">Nulstand</button>
     <p class="duim links" id="duimL"></p><p class="duim rechts" id="duimR"></p>
     <div class="stip" id="stipL" hidden><i></i></div><div class="stip" id="stipR" hidden><i></i></div>
@@ -38,10 +39,23 @@
     <p id="aanlooptekst" role="status"></p>
   </div>
 
+  <div id="kader" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="kaartje" role="status" hidden><b id="kaartkop"></b><span id="kaarttekst"></span></div>
   <p id="melding" role="status" hidden></p>
+  <div id="gesprek" role="status" hidden><p>Goedenavond. Bent u de piloot?</p></div>
   <div id="cut" hidden><b>CUT!</b><span id="cuttekst"></span></div>
   <div class="scherm" id="pauze" hidden><h2>Pauze</h2><p id="pauzetekst"></p><div class="knoppen"><button class="knop" id="verder">Verder vliegen</button><button class="knop stil" id="pauzestop">Stoppen</button></div></div>
   <div class="scherm" id="klaar" hidden><h2 id="klaarkop"></h2><p id="klaartekst"></p><div class="knoppen"><button class="knop" id="volgende"></button><button class="knop stil" id="klaarstop">Naar het menu</button></div></div>
+  <div id="uitslag" hidden>
+    <div class="slip">
+      <p id="uitslagtake"></p><h2 id="uitslagkop"></h2>
+      <p class="score"><b id="punten"></b> <span id="puntlabel"></span></p>
+      <div id="klappers" role="img"></div>
+      <div id="regels"></div>
+      <ul id="keur"></ul>
+      <div class="knoppen"><button class="knop" id="nogeens">Nog een take</button><button class="knop stil" id="racen">Race je eigen lijn</button><button class="tekst" id="uitslagstop">Menu</button></div>
+    </div>
+  </div>
   <pre id="meter" hidden></pre>
 </div>
 
@@ -53,7 +67,7 @@
     <div id="start" hidden>
       <div class="knoppen"><button class="knop" id="kantelen">Vliegen met kantelen</button><button class="knop stil" id="duimen">Vliegen met duimen</button></div>
       <p id="tip"></p>
-      <div class="rij"><button class="tekst" id="proefknop">Testronde</button><button class="tekst" id="instelknop">Instellingen</button><span id="beste"></span></div>
+      <div class="rij"><button class="tekst" id="raceknop" hidden>Race je beste lijn</button><button class="tekst" id="oefenknop">Oefenvlucht</button><button class="tekst" id="proefknop">Testronde</button><button class="tekst" id="instelknop">Instellingen</button><span id="beste"></span></div>
     </div>
     <p class="bron">Gebouwen: <a href="https://docs.3dbag.nl/en/copyright" target="_blank" rel="noreferrer">© 3DBAG by tudelft3d and 3DGI</a>, bewerkt. Water, bruggen en bomen: BGT via PDOK. Inspiratie: @into.thewildt.</p>
   </div>
@@ -61,6 +75,12 @@
 
 <dialog id="instel" aria-labelledby="instelkop">
   <h2 id="instelkop">Instellingen</h2>
+  <fieldset><legend>Moment</legend>
+    <div class="keuze twee" id="stijl" role="group" aria-label="Moment"><button data-v="goud">Gouden uur</button><button data-v="pijpaarde">Sneeuw en pijpaarde</button></div>
+    <label><input type="checkbox" id="i-politie"><span>De politie is de klok. Uit: je accu</span></label>
+    <label><input type="checkbox" id="i-slinger"><span>Lichtjes langs de route</span></label></fieldset>
+  <fieldset><legend>Beeld</legend>
+    <div class="keuze" id="beeldkeuze" role="group" aria-label="Beeldkwaliteit"><button data-v="auto">Automatisch</button><button data-v="mooi">Mooi</button><button data-v="vlot">Vlot</button></div></fieldset>
   <fieldset><legend>Kantelen</legend>
     <div class="keuze" id="gevoel" role="group" aria-label="Gevoeligheid"><button data-v="rustig">Rustig</button><button data-v="normaal">Normaal</button><button data-v="scherp">Scherp</button></div>
     <label><input type="checkbox" id="i-omgekeerd"><span>Omhoog en omlaag omkeren</span></label></fieldset>
