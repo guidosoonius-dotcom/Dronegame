@@ -13,6 +13,14 @@ export const route = new CatmullRomCurve3(PUNTEN.map(([x, y, z]) => new Vector3(
 route.arcLengthDivisions = 600;
 export const routeLengte = route.getLength();
 
+// Na het Stadhuis klimt de route over de daken terug naar de piloot. Zo is het een ronde en houdt het spoor nooit op.
+const TERUG: [number, number, number][] = [[33, -14, 15], [22, 2, 19], [23, 28, 22], [38, 56, 23.5], [54, 82, 22.5], [66, 106, 18.5], [76, 127, 13.5], [85, 137, 8.5], [94, 134, 4.8]];
+export const terugweg = TERUG.map(([x, y, z]) => new Vector3(x, z, -y));
+
+/** Waar je onderweg langskomt; het spel noemt telkens het volgende punt. */
+export const HALTES = ([['Bostelbrug', 193, 6], ['Lange Tiendeweg', 174, -20.5], ['Achter de Kerk', 134, -49], ['Toren van de Sint-Jan', 50, -53.5], ['Markt', 17, -10], ['Stadhuis', 54, 55], ['Je piloot', 104, 125]] as const)
+  .map(([naam, x, y]) => ({ naam, x, z: -y }));
+
 export const start = (() => {
   const pos = route.getPointAt(0), t = route.getTangentAt(0);
   return { pos, yaw: Math.atan2(-t.x, -t.z) };

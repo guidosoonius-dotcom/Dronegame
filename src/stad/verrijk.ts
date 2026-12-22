@@ -31,7 +31,7 @@ function bouwOevers(e: Extra, b: Bouwer) {
     b.verf([36, 58, 52], MAT.glans); for (let k = 0; k <= n; k++) { const x = (k / n) * l; b.staaf([x, 0.12, -0.08], [x, 1.06, -0.08], 0.024, 5).ring(x, -0.08, 0.045, 0.012, 1.06, 1.16, 5); }
     for (const y of [0.42, 0.72, 1.02]) b.staaf([0, y, -0.08], [l, y, -0.08], y > 1 ? 0.026 : 0.014, 4);
   }
-  if (e.kade) for (let i = 0; i < e.kade.length; i += 4) { const { x0, y0, l, hoek } = stuk(e.kade, i); if (l < 0.05) continue; b.zet(x0, 0, -y0, hoek).verf([172, 164, 152], MAT.steen).vlak([0, 0.035, 0.03], [l, 0.035, 0.03], [l, 0.035, -0.32], [0, 0.035, -0.32]).vlak([0, -0.2, 0.03], [l, -0.2, 0.03], [l, 0.035, 0.03], [0, 0.035, 0.03]); }
+  if (e.kade) for (let i = 0; i < e.kade.length; i += 4) { const { x0, y0, l, hoek } = stuk(e.kade, i); if (l < 0.05) continue; b.zet(x0, 0, -y0, hoek).verf([172, 164, 152], MAT.steen).vlak([0, 0.035, 0.03], [l, 0.035, 0.03], [l, 0.035, -0.52], [0, 0.035, -0.52]).vlak([0, -0.2, 0.03], [l, -0.2, 0.03], [l, 0.035, 0.03], [0, 0.035, 0.03]); }
 }
 
 export function verrijk(e: Extra, panden: Pand[], winkels: Set<number>): Verrijking {

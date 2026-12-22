@@ -18,6 +18,7 @@ import { $, hud, lampjes, nl } from './scherm/hud';
 import { koppelPanelen } from './scherm/panelen';
 import { maakOmgeving } from './sim/botsing';
 import { nieuweToestand, stap, zetNeer, zweef, type Omgeving } from './sim/vlucht';
+import { rondeLijn, vluchtLijn, wijs, type Gids } from './spel/gids';
 import { hangLichtjes, Teller } from './spel/lichtjes';
 import { Opname, type Houding } from './spel/opname';
 import { gehaald, noteer, stand as rondeStand, zonderCrash, type Ronde } from './spel/proef';
@@ -28,7 +29,7 @@ import { naam, toonRace, toonTake } from './scherm/uitslag';
 import { laadStad } from './stad/laden';
 import { tuning } from './tuning';
 
-type Fase = 'menu' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'agenten' | 'uitslag' | 'pauze' | 'klaar';
+type Fase = 'menu' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'agenten' | 'uitslag' | 'pauze' | 'klaar';
 type Soort = 'take' | 'race' | 'oefen' | 'proef';
 
 const bewaard = lees(), rustig = matchMedia('(prefers-reduced-motion: reduce)').matches, grof = navigator.maxTouchPoints > 0;
@@ -43,10 +44,15 @@ let regie: { r: Regie; o: Opname; tijd: number; avond: [number, number] } | null
 let fase: Fase = 'menu', besturing: Besturing = 'duimen', ronde: Ronde | null = null, nul: Nulstand | null = null;
 let tijd = 0, rest = 0, faseTijd = 0, stilTijd = 0, rustPunt: readonly number[] = [0, 0, 0], klok = 0, vorigNu = 0, demoWeg = 0, uitlegAf = false, hervat = false, zonderKantel = '', meterTijd = 0, sensorOud = 0;
 
+let ronde1: Gids, gids: Gids | null = null, topRonden = 0, kwijt = 0, wijst = false; // het lichtspoor en de pijl aan de rand
 const geest: Houding = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 };
 
 const actief = () => fase === 'vliegt' || fase === 'aanloop' || fase === 'cut' || fase === 'terug';
-const draai = new Draai($('spel'), () => kantel.u, omgeklapt => { maat(); if (omgeklapt && fase === 'vliegt') pauzeer(); });
+const draai = new Draai($('spel'), () => kantel.u, (omgeklapt, gedraaid) => {
+  maat(); if (fase !== 'vliegt') return;
+  if (gedraaid) { versneld = -0.35; bewaard.scherm.klapte = true; bewaar(bewaard); } // het toestel draaide het beeld om: het spel draait terug, wacht even en komt rustig weer op gang
+  if (omgeklapt) pauzeer();
+});
 const duimen = new Duimen({ vlak: $('spel'), stippen: [$('stipL'), $('stipR')], lokaal: e => draai.lokaal(e), actief, tweeTik: () => zetNul() });
 const toetsen = new Toetsen(actief, () => naarMenu());
 
@@ -98,7 +104,8 @@ function startPoging() {
   } else { race = null; beeld.zetPoorten(null); }
   for (const i of [0, 1, 2]) beeld.zetDrone(i, null); beeld.zetAgenten(null); beeld.zwaai(0);
   beeld.zetSfeer(bewaard.stijl, avondNu()); beeld.zetLichtjes(teller.aan, metLichtjes());
-  duimen.laatLos(); hud.leeg(); $('klaar').hidden = $('pauze').hidden = $('uitslag').hidden = true; hud.toon(besturing, !uitlegAf); hud.flow(take ? 1 : null); klokStand();
+  gids = !metLichtjes() && !(race && bewaard.slinger) ? null : race ? vluchtLijn(laatste!) : ronde1; gids?.opnieuw(); topRonden = kwijt = 0; wijst = false; beeld.zetSpoor(gids);
+  duimen.laatLos(); hud.leeg(); $('klaar').hidden = $('pauze').hidden = $('uitslag').hidden = $('slot').hidden = true; hud.toon(besturing, !uitlegAf); hud.flow(take ? 1 : null); klokStand();
   bewaarVorige(); naarFase('aanloop'); stilTijd = 0;
 }
 const metLichtjes = () => soort === 'oefen' || soort === 'proef' || (soort === 'take' && bewaard.slinger);
@@ -118,11 +125,36 @@ function aanloop(dt: number) {
     if (!goed || Math.hypot(...u.map((x, i) => x - rustPunt[i])) > 0.07) { rustPunt = u; stilTijd = 0; } else stilTijd += dt;
     klaar = stilTijd > tuning.ritme.stil && faseTijd > tuning.ritme.aanloop;
     hud.aanloop(ligt === 0 || ligt === 180 ? 'Draai je telefoon op zijn kant' : 'Houd hem vast als een stuur', goed ? h.helling : 90, goed ? Math.min(1, stilTijd / tuning.ritme.stil) : 0);
+    if (stilTijd > 0.35 && draai.vast !== null) { const S = bewaard.scherm; if (S.vast !== draai.vast) { S.vast = draai.vast; bewaar(bewaard); } if (!S.vast && !hervat && S.tips < 3 && (S.tips === 0 || S.klapte)) return vraagSlot(); }
     if (klaar) nul = maakNulstand(u, draai.stand);
   }
   if (!klaar) return;
   hud.aanloop(null); naarFase('vliegt');
-  if (race) hud.meld(`Versla ${naam(rivaal!.naam)}`, 2.5); else if (take && bewaard.takes > 1) hud.meld(`Take ${bewaard.takes + 1}`, 1.4); else if (!uitlegAf) hud.meld(take ? 'Volg de lichtjes, scheer langs de gevels' : 'Volg de lichtjes', 3);
+  if (race) hud.meld(`Versla ${naam(rivaal!.naam)}`, 2.5); else if (take && bewaard.takes > 1) hud.meld(`Take ${bewaard.takes + 1}`, 1.4); else if (!uitlegAf) hud.meld(gids ? (take ? 'Volg het lichtspoor en scheer langs de gevels' : 'Volg het lichtspoor') : 'Scheer langs de gevels', 3);
+}
+
+/** Het scherm draait nog mee. Eén keer vragen we om de vergrendeling, en later alleen nog als het beeld echt omklapte. */
+function vraagSlot() {
+  const S = bewaard.scherm, appel = /iPhone|iPad|Macintosh/.test(navigator.userAgent), tablet = Math.min(screen.width, screen.height) >= 700; naarFase('slot'); hud.leeg(); hud.toon(null); hud.flow(null); stilTijd = 0;
+  $('slotwaarom').textContent = S.klapte ? 'In je vorige vlucht klapte het beeld om. Met het scherm op slot gebeurt dat niet meer.' : `Je ${tablet ? 'tablet' : 'telefoon'} draait het beeld mee als je kantelt. In een scherpe bocht kan het dan omklappen.`;
+  $('slotstappen').replaceChildren(...(appel ? ['Veeg vanuit de hoek rechtsboven omlaag.', `Tik op het slotje met de pijl.${tablet ? '' : ' Het spel gaat dan vanzelf verder.'}`] : ['Open de snelle instellingen.', 'Zet automatisch draaien uit.']).map(x => { const li = document.createElement('li'); li.textContent = x; return li; }));
+  $('slotverder').textContent = appel && !tablet ? 'Zonder slot vliegen' : 'Verder'; // een tablet kan ook liggend op slot, dat is niet te zien
+  S.tips++; S.klapte = false; bewaar(bewaard); $('slot').hidden = false;
+}
+function slotKlaar(vast: boolean) { if (vast) { bewaard.scherm.vast = true; bewaar(bewaard); } $('slot').hidden = true; hud.toon(besturing, !uitlegAf); hud.flow(take ? 1 : null); nul = null; stilTijd = 0; geluid.start(); draai.legUit(true); naarFase('aanloop'); }
+
+// ---- de route: lichtspoor, volgende plek en de pijl voor wie verdwaalt
+const verderop = new Vector3();
+function wijsWeg(dt: number) {
+  const bezig = fase === 'vliegt' || fase === 'terug' || fase === 'aanloop'; beeld.zetSpoor(bezig ? gids : null); if (!gids || fase !== 'vliegt') { hud.wijzer(null); if (!bezig) hud.doel(null); return; }
+  gids.volg(t.pos); hud.doel(race ? null : gids.volgende);
+  gids.op(gids.s + 14 + Math.min(20, gids.naast * 0.5), verderop).applyMatrix4(beeld.cam.matrixWorldInverse); const w = wijs(verderop, gids.naast, wijst); kwijt = w ? kwijt + dt : 0; wijst = !!w && kwijt > 0.6; hud.wijzer(wijst ? w : null);
+  if (gids.ronden > topRonden) { topRonden = gids.ronden; rondeRond(); }
+}
+/** Terug bij de piloot: de lichtjes gaan weer aan en je kunt meteen door. */
+function rondeRond() {
+  if (soort === 'oefen') { onthoud(); hud.meld(`Ronde klaar, ${lampjes(teller.gepakt)}`, 3); teller.opnieuw(); } else { hud.meld('Ronde klaar. Nog een, of zoek je eindshot', 2.4); teller.aan.fill(true); }
+  beeld.zetLichtjes(teller.aan, metLichtjes());
 }
 
 function bewaarVorige() { vorige.pos.copy(t.pos); vorige.yaw = t.yaw; vorige.rol = t.rol; vorige.klim = t.klim; }
@@ -131,7 +163,7 @@ function bewaarVorige() { vorige.pos.copy(t.pos); vorige.yaw = t.yaw; vorige.rol
 function mensBij() { let d = 1e9; for (let i = 0; i < mensen.length; i += 4) d = Math.min(d, (mensen[i] - t.pos.x) ** 2 + (mensen[i + 2] - t.pos.z) ** 2); return Math.sqrt(d); }
 
 function vlieg(dt: number) {
-  versneld = Math.min(1, versneld + dt * 0.9); rest += dt * versneld; let n = 0; const mens = mensBij();
+  versneld = Math.min(1, versneld + dt * 0.9); rest += dt * Math.max(0, versneld); let n = 0; const mens = mensBij();
   while (rest >= DT && n++ < tuning.ritme.maxStappen) {
     rest -= DT; tijd += DT; bewaarVorige();
     const klap = stap(t, acties, omgeving, DT);
@@ -149,7 +181,6 @@ function vlieg(dt: number) {
   if (take) { const a = take.avond; beeld.zetSfeer(bewaard.stijl, avondNu()); beeld.zwaai(bewaard.politie ? Math.max(0, (a - 0.74) / 0.26) ** 1.5 * 1.4 : 0); }
   if (soort === 'oefen') {
     if (tijd >= tuning.proef.doel && tijd - dt < tuning.proef.doel) hud.meld('20 seconden gehaald');
-    if (!teller.aan.at(-1)) { onthoud(); hud.meld(`Route 1 rond, ${lampjes(teller.gepakt)}`, 4); teller.opnieuw(); beeld.zetLichtjes(teller.aan, true); }
   }
   if (!uitlegAf) { hud.duimGebruikt(duimen.gebruikt.links, duimen.gebruikt.rechts); if (faseTijd > 7) { uitlegAf = true; hud.duimGebruikt(true, true); } }
 }
@@ -243,11 +274,11 @@ function naarMenu() {
   if (fase === 'vliegt' && soort === 'oefen') onthoud();
   naarFase('menu'); take = race = null; regie = null; beeld.schuif = 0; for (const i of [0, 1, 2]) beeld.zetDrone(i, null); beeld.zetPoorten(null); beeld.zetAgenten(null); beeld.zwaai(0); $('uitslag').hidden = true; hud.flow(null); beeld.zetSfeer(bewaard.stijl, 0.42); duimen.laatLos(); toetsen.laatLos(); hud.leeg(); hud.toon(null); $('klaar').hidden = $('pauze').hidden = true;
   kantel.stop(); void wakker?.release().catch(() => {}); wakker = null; ronde = null;
-  beeld.zetLichtjes(teller.aan, false); draai.zet(false); $('menu').hidden = false; menuTekst();
+  beeld.zetLichtjes(teller.aan, false); beeld.zetSpoor(null); $('slot').hidden = true; draai.zet(false); $('menu').hidden = false; menuTekst();
 }
 function menuTekst() {
   const b = bewaard; $('beste').textContent = b.shot ? `Beste shot: ${nl(b.shot.punten)} punten. Kaartjes: ${b.kaartjes.length} van ${LANDMARKS.length}` : ''; $('raceknop').hidden = !b.shot;
-  $('tip').textContent = zonderKantel || (Kantel.mogelijk ? 'Zet je telefoon op staandvergrendeling. Dan klapt het beeld niet om als je kantelt.' : 'Pijltjes om te sturen, W voor gas, S om te remmen. Kantelen werkt op een telefoon of tablet.');
+  $('tip').textContent = zonderKantel || (Kantel.mogelijk ? (b.scherm.vast === false ? 'Zet je scherm vast met staandvergrendeling. Dan klapt het beeld niet om als je kantelt.' : b.scherm.vast && (navigator as { standalone?: boolean }).standalone === false ? 'Zet Rakelings via Deel op je beginscherm. Dan vlieg je zonder adresbalk.' : 'Houd je telefoon straks op zijn kant, als een stuur.') : 'Pijltjes om te sturen, W voor gas, S om te remmen. Kantelen werkt op een telefoon of tablet.');
 }
 
 // ---- de camera achter het menu volgt de route
@@ -271,7 +302,8 @@ function lus(nu: number) {
   else if (fase === 'agenten') { agenten(); getekend = true; }
   else {
     leesInvoer(); if (fase === 'terug') terugspoelen();
-    if (fase === 'aanloop') { aanloop(dt); bewaarVorige(); } else if (fase === 'vliegt') { tijden.voeg(dt); vlieg(dt); } else if (fase === 'cut' && faseTijd > tuning.ritme.klap) { hud.cut(null); naCut(); }
+    if (fase === 'slot') { draai.legUit(true); stilTijd = draai.vast ? stilTijd + dt : 0; if (stilTijd > 0.4) slotKlaar(true); }
+    else if (fase === 'aanloop') { aanloop(dt); bewaarVorige(); } else if (fase === 'vliegt') { tijden.voeg(dt); vlieg(dt); } else if (fase === 'cut' && faseTijd > tuning.ritme.klap) { hud.cut(null); naCut(); }
     const a = fase === 'vliegt' ? rest / DT : 1; // teken tussen de laatste twee stappen in, dan blijft het beeld vloeiend
     oog.pos.lerpVectors(vorige.pos, t.pos, a); oog.yaw = vorige.yaw + (t.yaw - vorige.yaw) * a; oog.rol = vorige.rol + (t.rol - vorige.rol) * a; oog.klim = vorige.klim + (t.klim - vorige.klim) * a;
     oog.vaart = t.vel.length(); oog.schok = fase === 'cut' ? Math.max(0, 1 - faseTijd * 3) : 0;
@@ -280,14 +312,14 @@ function lus(nu: number) {
   }
   geluid.volg(fase === 'vliegt' || fase === 'aanloop', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2));
   if (kantel.u) sensorOud += (performance.now() - kantel.tijdstip - sensorOud) * 0.05;
-  if (!getekend) beeld.teken(oog, klok, dt, bewaard.comfort);
+  wijsWeg(dt); if (!getekend) beeld.teken(oog, klok, dt, bewaard.comfort);
   kaderStand();
   if (klok > 1 && kwaliteit.meet(dt)) maat();
   meter(dt);
 }
 
 function meter(dt: number) {
-  const m = $('meter'); if ((m.hidden = !bewaard.meetpaneel || fase === 'menu')) return;
+  const m = $('meter'); if ((m.hidden = !bewaard.meetpaneel || !(actief() || fase === 'pauze'))) return;
   if ((meterTijd += dt) < 0.4) return; meterTijd = 0;
   const f = tijden.uitslag, c = beeld.cijfers;
   m.textContent = [`beeld   ${nl(f.fps)} per s, traagste 1%: ${nl(f.traagste)}`, `scherpte ${nl(c.px, 2)}, ${nl(c.driehoeken)} driehoeken, ${c.oproepen} opdrachten`,
@@ -299,7 +331,7 @@ async function laad() {
   try {
     if (typeof DecompressionStream === 'undefined') throw new Error('oud');
     const g = await laadStad(deel => { $<HTMLProgressElement>('laadbalk').value = deel; });
-    omgeving = maakOmgeving(g.stad.bots); teller = new Teller(hangLichtjes(omgeving));
+    omgeving = maakOmgeving(g.stad.bots); teller = new Teller(hangLichtjes(omgeving)); ronde1 = rondeLijn(teller.lichtjes);
     beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); beeld.zetSfeer(bewaard.stijl, 0.42);
     mensen = g.stad.groepen[0].plek; bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
     maat(); demoWeg = routeLengte * 0.55; demo(0); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); });
@@ -320,10 +352,10 @@ $('raceknop').onclick = () => { const o = Opname.lees(bewaard.shot?.lijn); if (g
 const verder_ = (s: Soort) => { soort = s; nul = null; geluid.start(); void blijfWakker(); if (besturing === 'kantelen') draai.legUit(); startPoging(); };
 $('nogeens').onclick = () => verder_('take'); $('racen').onclick = () => verder_('race');
 $('stop').onclick = $('pauzestop').onclick = $('klaarstop').onclick = $('uitslagstop').onclick = naarMenu;
-$('nul').onclick = zetNul; $('verder').onclick = hervatten;
+$('slotverder').onclick = () => slotKlaar(false); $('nul').onclick = zetNul; $('verder').onclick = hervatten;
 $('volgende').onclick = () => { nul = null; uitlegAf = false; duimen.gebruikt = { links: false, rechts: false }; geluid.start(); startPoging(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauzeer(); });
 koppelPanelen(bewaard, () => { kwaliteit.kies(bewaard.beeld); maat(); beeld.zetSfeer(bewaard.stijl, 0.42); }, (b, r) => void begin(b, 'proef', r));
 void laad();
 
-if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get take() { return take; }, get race() { return race; }, get regie() { return regie; }, bewaard, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get cijfers() { return beeld.cijfers; }, get beeld() { return beeld; }, set stil(v: boolean) { stil = v; }, set bot(f: typeof bot) { bot = f; } } });
+if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get take() { return take; }, get race() { return race; }, get regie() { return regie; }, bewaard, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get gids() { return gids; }, get cijfers() { return beeld.cijfers; }, get beeld() { return beeld; }, set stil(v: boolean) { stil = v; }, set bot(f: typeof bot) { bot = f; } } });

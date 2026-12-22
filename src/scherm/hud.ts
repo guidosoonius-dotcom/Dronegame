@@ -28,7 +28,14 @@ export const hud = {
     $('nabijL').style.background = $('nabijR').style.background = dichtst < 0.8 ? '#ffd34d' : '#fff';
     $('rand').style.opacity = rustigeRand ? (0.35 + 0.65 * Math.abs(bocht)).toFixed(2) : '0';
   },
-  leeg() { for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = $('gesprek').hidden = true; },
+  /** De volgende plek op de route, met de afstand op tien meter nauwkeurig. */
+  doel(d: { naam: string; ver: number } | null) { $('doel').hidden = !d; if (d) { tekst($('doelnaam'), d.naam); tekst($('doelver'), `${nl(Math.max(1, Math.round(d.ver / 10)) * 10)} m`); } },
+  /** De pijl aan de rand voor wie de route kwijt is. De hoek loopt linksom vanaf rechts. */
+  wijzer(w: { hoek: number; ver: number } | null) {
+    const e = $('wijzer'); e.hidden = !w; if (!w) return;
+    e.style.left = `${50 + 31 * Math.cos(w.hoek)}%`; e.style.top = `${50 - 30 * Math.sin(w.hoek)}%`; (e.firstElementChild as HTMLElement).style.transform = `rotate(${((-w.hoek * 180) / Math.PI).toFixed(1)}deg)`; tekst($('wijzertekst'), w.ver > 15 ? `Route, ${nl(Math.round(w.ver / 5) * 5)} m` : 'Route');
+  },
+  leeg() { this.doel(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = $('gesprek').hidden = true; },
   meld(t: string, sec = 2.2) { const m = $('melding'); tekst(m, t); m.hidden = !t; clearTimeout(meldKlok); if (t) meldKlok = window.setTimeout(() => { m.hidden = true; }, sec * 1000); },
   aanloop(t: string | null, helling = 0, vol = 0) {
     $('aanloop').hidden = t === null; if (t === null) return;

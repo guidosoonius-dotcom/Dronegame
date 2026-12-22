@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.3 · 22 december 2026*
+*Game design document, versie 1.4 · 22 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -172,7 +172,7 @@ haken op dezelfde laag in.
 | Beperking | Oplossing |
 |---|---|
 | Bewegingssensoren mogen pas na toestemming, gevraagd vanuit een tik | De vraag zit onder de knop "Vliegen met kantelen". Bij weigeren ga je zonder omweg verder met duimen |
-| iPhone kan het scherm niet vergrendelen in landschap, ook niet als geïnstalleerde web-app | Staat het toestel op staandvergrendeling, dan **tekent de game zichzelf 90 graden gedraaid**. Kantelen draait het scherm dan nooit per ongeluk om. Dat raden we spelers actief aan |
+| iPhone kan het scherm niet vergrendelen in landschap, ook niet als geïnstalleerde web-app | Staat het toestel op staandvergrendeling, dan **tekent de game zichzelf 90 graden gedraaid**. Kantelen draait het scherm dan nooit per ongeluk om. Het spel ziet zelf of het slot erop zit en vraagt er alleen om als dat niet zo is: één keer, en daarna pas weer als het beeld echt omklapte. Klapt het tijdens de vlucht om, dan draait het spel terug, staat het een derde seconde stil en komt het rustig weer op gang |
 | iPhone kent geen volledig scherm voor webpagina's | Uitnodiging om de game op het beginscherm te zetten, pas na de eerste geslaagde take |
 | Geen trilfunctie in Safari op iPhone | Lage bonk in het geluid en een korte schok in beeld |
 | De sensoren werken alleen op de eigen site over https, niet zomaar in een ingesloten venster | De game krijgt een eigen domein en wordt niet in andere sites ingesloten |
@@ -258,7 +258,17 @@ stad en voor de pers.
 | Toren | 26 m | Onthulling: alles helt naar rechts en de Markt ligt voor je |
 | Markt | 5 tot 12 m | Duik, rondje om het Stadhuis, eindshot op de voorgevel |
 
-Op kruissnelheid duurt dat 47 seconden, vol gas 28. De volgorde van ruimtes past precies op de herfstreel en op de
+**Terug naar je piloot.** Na het Stadhuis klimt de route over de daken terug naar de start. Zo is het een ronde van 781
+meter, die in één take past. Bij de piloot gaan de lichtjes weer aan.
+
+**Zo weet je waar je heen moet:**
+
+- **Lichtspoor:** een dunne draad met lichtende pijlen, zestig meter vooruit, net onder de lijn waar je vliegt. De pijlen hellen mee in de bocht en gaan door elk lichtje.
+- **Volgende plek:** rechtsboven staat waar je heen vliegt en hoe ver het nog is, bijvoorbeeld "Bostelbrug 120 m".
+- **Pijl aan de rand:** alleen als je de route kwijt bent of de verkeerde kant op kijkt.
+- Bij een race loopt het spoor langs je eigen lijn. Uitzetten kan bij Instellingen, voor wie zijn eigen shot zoekt.
+
+De route zonder terugweg duurt op kruissnelheid 47 seconden, vol gas 28. De volgorde van ruimtes past precies op de herfstreel en op de
 kaart. Of de maker ook echt deze straten vloog, moet de maker bevestigen. De straten van de steegjesreel kan ik uit
 het beeld niet met zekerheid benoemen.
 
@@ -408,9 +418,14 @@ drone ziet meer en sneller, dus we blijven eronder.
 | Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
 | Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 1,8 MB voor alles samen |
 
-De nieuwe stad gaat dus over het oude budget heen: ruim twee keer zoveel driehoeken. Dat is een bewuste gok, want een
-iPhone 13 tekent er in theorie veel meer. **De meting op een echte iPhone 13 beslist.** Haalt hij het niet, dan gaan
-eerst de losse bladeren en de gevels in de verte eruit.
+De nieuwe stad gaat dus over het oude budget heen: ruim twee keer zoveel driehoeken. **Eerste meting op een echte
+iPhone** (22 december, model nog niet genoteerd): 60 beelden per seconde op volle scherpte, de traagste 1% op 55, met
+569.000 driehoeken en 125 tekenopdrachten. De sensor komt 60 keer per seconde door en is 11 milliseconden oud bij het
+tekenen. Is dat geen iPhone 13, dan moet die nog gemeten worden. Haalt hij het niet, dan gaan eerst de losse bladeren en
+de gevels in de verte eruit.
+
+Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
+beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.
 
 ### Uit `gouda-game` te hergebruiken
 
@@ -491,7 +506,7 @@ beeldsnelheid op een iPhone 13; het meetpaneel onder Instellingen laat die zien.
 | Risico | Gevolg | Aanpak |
 |---|---|---|
 | Kantelen voelt traag of onnauwkeurig | De kern valt weg | Stap 0 gaat alleen hierover. Duimen is een volwaardig alternatief, geen noodoplossing |
-| Scherm draait om tijdens een bocht | Crash buiten je schuld | Gedraaid tekenen bij staandvergrendeling, bereik tot 30° |
+| Scherm draait om tijdens een bocht | Crash buiten je schuld | Gedraaid tekenen bij staandvergrendeling, zelf herkennen of het slot erop zit, even stilstaan bij een omklap, bereik tot 30° |
 | 3DBAG is van dichtbij te grof | Vlakke dozen op ooghoogte | Ring A met de hand; routes smal houden |
 | Te veel handwerk aan gevels | Project strandt halverwege | Eerst één route van begin tot eind af, dan pas de tweede |
 | Misselijkheid | Mensen haken af | Horizonkoppeling, comfortopties vanaf stap 0 testen |

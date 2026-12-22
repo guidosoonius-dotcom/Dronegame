@@ -44,10 +44,11 @@ void main(){ vec3 p=vP, naar=p-uCam; float ver=length(naar); vec3 v=naar/ver; fl
   vec2 g=vec2(ruis(e*.9+vec2(t,t*.6))-.5,ruis(e*.9+vec2(-t*.7,t)+40.)-.5)+fijn*.55*vec2(ruis(e*3.3+t*1.3)-.5,ruis(e*3.3-t+9.)-.5)+fijn*.25*vec2(ruis(e*9.1-t*2.)-.5,ruis(e*9.1+t*1.7)-.5);
   vec2 vl=normalize(v.xz), dw=vec2(-vl.y,vl.x); vec2 gg=vl*dot(g,vl)*.105+dw*dot(g,dw)*.026; vec3 n=normalize(vec3(gg.x,1.,gg.y)), r=reflect(v,n); r.y=abs(r.y)+.015; r=normalize(r);
   // spiegeling: loop over de kaart van bovenaf tot de straal een huis of boom raakt, met de kleur van dat pand
-  float st=.7, d=.4+st*h2(gl_FragCoord.xy)*.9, soort=0.; vec3 q=p; vec4 m=vec4(0.);
-  for(int i=0;i<22;i++){ q=p+r*d; vec2 uv=regio(q); if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) break; m=texture(uKaart,uv); if(m.r>q.y&&m.r>1.){ soort=1.; break; } if(m.g>q.y&&q.y>2.8){ soort=2.; break; } d+=st; st*=1.15; }
+  float st=.7, d=.4+st*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*.9, soort=0., vd=0.; vec3 q=p; vec4 m=vec4(0.);
+  for(int i=0;i<22;i++){ q=p+r*d; vec2 uv=regio(q); if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.) break; m=texture(uKaart,uv); if(m.r>q.y&&m.r>1.){ soort=1.; break; } if(m.g>q.y&&q.y>2.8){ soort=2.; break; } vd=d; d+=st; st*=1.15; }
+  if(soort>.5) for(int i=0;i<4;i++){ float h=(vd+d)*.5; q=p+r*h; vec4 w=texture(uKaart,regio(q)); if(soort<1.5?w.r>q.y:w.g>q.y){ d=h; m=w; } else vd=h; } q=p+r*d; if(soort>.5&&soort<1.5) m=texture(uKaart,regio(q+r*.8)); // halveer tot vlak bij de gevel, anders korrelt de rand
   vec3 beeld=hemel(r);
-  if(soort>.5){ vec3 vo=volume(q-r*1.6); vec3 nn=normalize(vec3(-r.x,0.,-r.z)); float zo=zonlicht(q-r*1.2,vec3(0.),0.); float id=floor(texture(uKaart,regio(q+r*.3)).b+.5);
+  if(soort>.5){ vec3 vo=volume(q-r*1.6); vec3 nn=normalize(vec3(-r.x,0.,-r.z)); float zo=zonlicht(q-r*1.2,vec3(0.),0.); float id=floor(m.b+.5);
     vec3 b=soort<1.5?steenkleur(id,1800.):mix(C(222.,140.,40.),C(196.,96.,34.),h2(floor(q.xz*.2))); if(soort>1.5) b*=.8+.5*ruis(q.xz*3.+q.y*3.);
     float raam=0.; if(soort<1.5){ vec2 c=vec2((q.x*nn.z-q.z*nn.x)/1.9,q.y/3.); vec2 cf=abs(fract(c)-.5); raam=step(cf.x,.27)*step(cf.y,.31)*step(q.y,m.r-1.); }
     b=mix(b,C(236.,236.,240.),uSneeuw*.8); beeld=b*schijn(nn,q,vo,zo*.75); vec3 ruit=mix(hemelBasis(vec3(-r.x,.3,-r.z))*.45,vec3(1.6,.64,.18),step(.5,h2(floor(vec2((q.x*nn.z-q.z*nn.x)/1.9,q.y/3.))+id))*uLampen); beeld=mix(beeld,ruit,raam*.9);

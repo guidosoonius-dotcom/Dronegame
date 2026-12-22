@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { bouwFiguranten, loop, zetAgenten, type Groep } from '../stad/aankleding';
 import { bouwDrone } from '../stad/drone';
+import type { Gids } from '../spel/gids';
 import type { Houding } from '../spel/opname';
 import type { Poort } from '../spel/race';
 import type { Geladen } from '../stad/laden';
@@ -10,7 +11,7 @@ import { Bomen } from './bomen';
 import { Kaartlaag } from './kaartlaag';
 import { Nabewerking } from './nabewerking';
 import { sfeerOp, sfeerUniforms, zetSfeer, type Stijl } from './sfeer';
-import { lichtje, poort, vlok, vogel } from './shaders/deeltjes';
+import { lichtje, poort, spoor, vlok, vogel } from './shaders/deeltjes';
 import { KAART } from './shaders/gedeeld';
 import { gebouw } from './shaders/gebouw';
 import { boom, boomVormVertex } from './shaders/groen';
@@ -25,6 +26,9 @@ interface Shader { vertexShader: string; fragmentShader: string }
 
 const G = Math.PI / 180, klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
+/** De draad begint bij jou en loopt zestig meter vooruit, net onder de lijn waar je vliegt. Om de zeven meter staat een pijl. */
+const SPOOR = { draad: 44, stap: 1.45, pijlen: 9, om: 7.1, breed: 0.82, laag: 0.7 }, na = new THREE.Vector3(), voor = new THREE.Vector3(), punt = new THREE.Vector3(), zij = new THREE.Vector3(), op = new THREE.Vector3();
+
 export class Beeld {
   readonly gl: THREE.WebGLRenderer;
   readonly cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.12, 1500);
@@ -36,6 +40,7 @@ export class Beeld {
   private readonly agenten: { plek: Float32Array; attr: THREE.InstancedBufferAttribute };
   private readonly poortVorm = new THREE.InstancedBufferGeometry();
   private readonly poortBeeld: THREE.Mesh;
+  private readonly spoorVorm = new THREE.BufferGeometry(); private readonly spoorBeeld: THREE.Mesh;
   private lopers: { g: Groep; plek: THREE.InstancedBufferAttribute } | null = null;
   private readonly laag: Kaartlaag;
   private readonly na: Nabewerking;
@@ -96,6 +101,11 @@ export class Beeld {
     this.slinger.setAttribute('aStaat', new THREE.Float32BufferAttribute(lichtjes.flatMap(() => [1, 0]), 2));
     this.slingerBeeld = this.zet(new THREE.Points(this.slinger, this.mat(lichtje, this.door)), 6);
 
+    const nS = SPOOR.draad + SPOOR.pijlen, plat: number[] = []; for (let i = 0; i < SPOOR.draad - 1; i++) { const a = i * 2; plat.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    for (let i = 0; i < SPOOR.pijlen; i++) { const a = SPOOR.draad * 2 + i * 4; plat.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    for (const [n, m] of [['position', 3], ['aLijn', 4]] as const) this.spoorVorm.setAttribute(n, new THREE.BufferAttribute(new Float32Array(nS * 4 * m), m).setUsage(THREE.DynamicDrawUsage)); this.spoorVorm.setIndex(plat);
+    this.spoorBeeld = this.zet(new THREE.Mesh(this.spoorVorm, this.mat(spoor, { ...this.door, side: THREE.DoubleSide })), 6); this.spoorBeeld.visible = false;
+
     this.zetSfeer('goud', 0);
     const wolk = new THREE.WebGLRenderTarget(2048, 512, { depthBuffer: false, wrapS: THREE.RepeatWrapping, generateMipmaps: false, minFilter: THREE.LinearFilter });
     const wm = vul.materiaal(wolken, { uZon: this.u.uZon }); vul.teken(wm, wolk); wm.dispose(); this.u.uWolken.value = wolk.texture as never;
@@ -135,6 +145,22 @@ export class Beeld {
     const s = this.slinger.attributes.aStaat as THREE.BufferAttribute, laatst = aan.lastIndexOf(false);
     aan.forEach((a, i) => s.setXY(i, a ? 1 : 0, a && i === laatst + 1 ? 1 : 0));
     s.needsUpdate = true;
+  }
+
+  /** Het lichtspoor voor je uit, of `null` om het weg te halen. */
+  zetSpoor(g: Gids | null) {
+    this.spoorBeeld.visible = !!g; if (!g) return;
+    const P = this.spoorVorm.attributes.position as THREE.BufferAttribute, L = this.spoorVorm.attributes.aLijn as THREE.BufferAttribute; let n = 0;
+    const kader = (s: number) => { g.op(s - 0.8, na); g.op(s + 0.8, voor).sub(na).normalize(); g.op(s, punt).y -= SPOOR.laag; zij.set(-voor.z, 0, voor.x).normalize(); };
+    const hoek = (x: number, y: number, s: number, pijl: number) => { L.setXYZW(n, x, y, s, pijl); P.setXYZ(n++, punt.x + zij.x * x * maatX + op.x * y * maatY, punt.y + zij.y * x * maatX + op.y * y * maatY, punt.z + zij.z * x * maatX + op.z * y * maatY); };
+    let maatX = 0.13, maatY = 0; for (let i = 0; i < SPOOR.draad; i++) { const s = g.s + i * SPOOR.stap; kader(s); hoek(-1, 0, s, 0); hoek(1, 0, s, 0); }
+    maatX = SPOOR.breed; maatY = SPOOR.breed * 0.86; const om = g.lengte / Math.round(g.lengte / SPOOR.om), eerste = Math.ceil((g.s + 1) / om); // een heel aantal pijlen per ronde, dan sluit hij aan
+    for (let i = 0; i < SPOOR.pijlen; i++) { // elke pijl staat vast op zijn plek langs de route, schuin overeind, en helt mee in de bocht
+      const s = (eerste + i) * om; g.op(s + 7, na).sub(g.op(s, punt)); g.op(s + 0.8, voor).sub(punt); const bocht = Math.atan2(voor.x * na.z - voor.z * na.x, voor.x * na.x + voor.z * na.z);
+      kader(s); op.crossVectors(zij, voor); const c = Math.cos(klem(bocht * 1.3, -0.75, 0.75)), z = Math.sin(klem(bocht * 1.3, -0.75, 0.75)); na.copy(zij).multiplyScalar(c).addScaledVector(op, -z); op.multiplyScalar(c).addScaledVector(zij, z); zij.copy(na);
+      op.multiplyScalar(0.8).addScaledVector(voor, 0.6); for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) hoek(x, y, s, 1);
+    }
+    P.needsUpdate = L.needsUpdate = true;
   }
 
   /** Zet een toestel in beeld: 0 jijzelf in de herhaling, 1 je vorige vlucht, 2 de rivaal. */

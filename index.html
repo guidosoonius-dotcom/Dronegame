@@ -39,12 +39,18 @@
     <p id="aanlooptekst" role="status"></p>
   </div>
 
+  <p id="doel" hidden><span id="doelnaam"></span> <b id="doelver"></b></p>
+  <div id="wijzer" hidden><svg viewBox="-32 -32 64 64" aria-hidden="true"><path d="M-16 -22L22 0L-16 22L-6 0Z"/></svg><span id="wijzertekst"></span></div>
   <div id="kader" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <div id="kaartje" role="status" hidden><b id="kaartkop"></b><span id="kaarttekst"></span></div>
   <p id="melding" role="status" hidden></p>
   <div id="gesprek" role="status" hidden><p>Goedenavond. Bent u de piloot?</p></div>
   <div id="cut" hidden><b>CUT!</b><span id="cuttekst"></span></div>
   <div class="scherm" id="pauze" hidden><h2>Pauze</h2><p id="pauzetekst"></p><div class="knoppen"><button class="knop" id="verder">Verder vliegen</button><button class="knop stil" id="pauzestop">Stoppen</button></div></div>
+  <div class="scherm" id="slot" hidden>
+    <svg viewBox="-60 -60 120 120" aria-hidden="true"><path class="boog" d="M-13 -45A47 47 0 1 1 -41 -23"/><path class="punt" d="M-48 -38L-43 -17L-26 -30Z"/><rect x="-19" y="-7" width="38" height="29" rx="5"/><path class="beugel" d="M-11 -7V-14A11 11 0 0 1 11 -14V-7"/></svg>
+    <div><h2>Zet je scherm vast</h2><p id="slotwaarom"></p><ol id="slotstappen"></ol><div class="knoppen"><button class="knop stil" id="slotverder">Zonder slot vliegen</button></div></div>
+  </div>
   <div class="scherm" id="klaar" hidden><h2 id="klaarkop"></h2><p id="klaartekst"></p><div class="knoppen"><button class="knop" id="volgende"></button><button class="knop stil" id="klaarstop">Naar het menu</button></div></div>
   <div id="uitslag" hidden>
     <div class="slip">
@@ -78,7 +84,7 @@
   <fieldset><legend>Moment</legend>
     <div class="keuze twee" id="stijl" role="group" aria-label="Moment"><button data-v="goud">Gouden uur</button><button data-v="pijpaarde">Sneeuw en pijpaarde</button></div>
     <label><input type="checkbox" id="i-politie"><span>De politie is de klok. Uit: je accu</span></label>
-    <label><input type="checkbox" id="i-slinger"><span>Lichtjes langs de route</span></label></fieldset>
+    <label><input type="checkbox" id="i-slinger"><span>Lichtspoor langs de route</span></label></fieldset>
   <fieldset><legend>Beeld</legend>
     <div class="keuze" id="beeldkeuze" role="group" aria-label="Beeldkwaliteit"><button data-v="auto">Automatisch</button><button data-v="mooi">Mooi</button><button data-v="vlot">Vlot</button></div></fieldset>
   <fieldset><legend>Kantelen</legend>

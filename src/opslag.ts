@@ -17,6 +17,7 @@ export interface Bewaard {
   shot: { punten: number; lijn: number[] } | null; // je beste take
   race: { lijn: number; tijd: number } | null; // snelste tijd, op de lijn met zoveel punten
   kaartjes: string[];
+  scherm: { vast: boolean | null; tips: number; klapte: boolean }; // staandvergrendeling: gezien, hoe vaak gevraagd, en of het beeld laatst omklapte
   rondes: Partial<Record<Besturing, Ronde>>;
 }
 const SLEUTEL = 'rakelings.stap0';
@@ -26,7 +27,7 @@ export function lees(): Bewaard {
   const begin: Bewaard = {
     comfort: { horizonVast: rustig, kleineHoek: rustig, geenSchok: rustig, rustigeRand: rustig },
     gevoeligheid: 'normaal', omgekeerd: false, geluid: true, meetpaneel: false, beste: { tijd: 0, lichtjes: 0 },
-    stijl: 'goud', beeld: 'auto', politie: true, slinger: true, besturing: null, takes: 0, shot: null, race: null, kaartjes: [], rondes: {},
+    stijl: 'goud', beeld: 'auto', politie: true, slinger: true, besturing: null, takes: 0, shot: null, race: null, kaartjes: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {},
   };
   try { const oud = JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Partial<Bewaard>; return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }
 }

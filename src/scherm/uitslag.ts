@@ -22,7 +22,7 @@ export function toonTake(u: Uitslag, nummer: number, record: boolean, kanRacen: 
   const n = klappers(u.punten); $('klappers').replaceChildren(...tuning.take.klappers.map((_, i) => el('i', i < n ? 'aan' : ''))); $('klappers').setAttribute('aria-label', `${n} van de 5 klappers`); $('klappers').hidden = false;
   $('regels').replaceChildren(
     regel('Rakel', nl(u.rakel)), regel('Kader', nl(u.kader), u.kader > 0), regel('Doorgang', nl(u.doorgang), u.doorgang > 0), regel('Eindshot', nl(u.slot), u.slot > 0),
-    regel('Dichtst bij een gevel', u.dichtst < 20 ? `${nl(Math.round(u.dichtst * 100))} cm` : 'ver weg'), regel('Gevlogen', `${nl(u.meters)} m in ${nl(u.duur, 0)} s`));
+    regel('Dichtst bij', u.dichtst < 20 ? `${nl(Math.round(u.dichtst * 100))} cm` : 'ver weg'), regel('Gevlogen', `${nl(u.meters)} m in ${nl(u.duur, 0)} s`));
   $('keur').replaceChildren(...ALLES.map(k => el('li', u.keurmerken.includes(k) ? 'aan' : '', k))); $('keur').hidden = false;
   $('racen').hidden = !kanRacen; $('racen').textContent = 'Race je eigen lijn'; $('nogeens').textContent = 'Nog een take'; $('uitslag').hidden = false;
 }

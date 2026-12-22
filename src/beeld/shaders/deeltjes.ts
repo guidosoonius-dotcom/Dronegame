@@ -17,7 +17,7 @@ export const lichtje = {
   vertexShader: /* glsl */ `
 attribute vec2 aStaat; uniform vec3 uCam; uniform float uTijd,uPx; varying float vA, vEerst;
 void main(){ vec3 p=position; p.y+=sin(uTijd*1.7+p.x)*.08; vec4 v=viewMatrix*vec4(p,1.); float d=max(-v.z,.1); vEerst=aStaat.y;
-  vA=aStaat.x*smoothstep(170.,60.,d); float maat=mix(1.9,2.7+.35*sin(uTijd*5.),aStaat.y);
+  vA=aStaat.x*smoothstep(170.,60.,d); float maat=mix(1.5,1.9+.2*sin(uTijd*5.),aStaat.y);
   gl_Position=projectionMatrix*v; gl_PointSize=aStaat.x<.01?0.:clamp(uPx*maat*.62/d,uPx*.022,uPx*.5); }`,
   fragmentShader: /* glsl */ `precision highp float; uniform float uDirect; varying float vA, vEerst;
 void main(){ float r=length(gl_PointCoord-.5)*2.; float kern=smoothstep(.26,.18,r), halo=pow(max(1.-r,0.),2.2);
@@ -40,4 +40,17 @@ attribute vec4 aPlek; attribute vec2 aStaat; uniform float uTijd; varying float 
 void main(){ float c=cos(aPlek.w), s=sin(aPlek.w); vec3 q=position; q.xy*=aStaat.x*(1.+.03*sin(uTijd*5.)*step(.9,aStaat.y)); q+=normal*(.0+.03*step(.9,aStaat.y)); mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c); vP=R*q+aPlek.xyz; vN=R*normal; vA=aStaat.y; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); if(aStaat.y<=0.) gl_Position=vec4(2.,2.,2.,1.); }`,
   fragmentShader: /* glsl */ `precision highp float; uniform vec3 uCam; uniform float uDirect; varying float vA; varying vec3 vN,vP;
 void main(){ float r=pow(1.-abs(dot(normalize(vN),normalize(uCam-vP))),1.4), dicht=smoothstep(.6,3.,distance(uCam,vP)); vec3 k=mix(vec3(1.,.72,.16),vec3(1.,.95,.75),1.-r); gl_FragColor=vec4(uDirect>.5?k:k*k*mix(.8,4.2,step(.9,vA)),vA*dicht*(.6+.4*r)); }`,
+};
+
+/** Het lichtspoor: een dunne lichtdraad met pijlen erop. aLijn: x en y binnen het vlakje (-1 tot 1), meters langs de route, en 1 voor een pijl. */
+export const spoor = {
+  vertexShader: /* glsl */ `
+attribute vec4 aLijn; varying vec3 vP; varying vec4 vL; void main(){ vP=position; vL=aLijn; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
+  fragmentShader: /* glsl */ `precision highp float; uniform vec3 uCam; uniform float uDirect,uTijd,uSneeuw; varying vec3 vP; varying vec4 vL;
+float streep(vec2 p,vec2 a,vec2 b){ vec2 q=p-a, r=b-a; return length(q-r*clamp(dot(q,r)/dot(r,r),0.,1.)); }
+void main(){ float d=distance(uCam,vP), golf=pow(.5+.5*sin(vL.z*.42-uTijd*6.),4.), kern, gloed, schim=0.;
+  if(vL.w>.5){ vec2 p=vec2(abs(vL.x),vL.y); float r=streep(p,vec2(0.,.52),vec2(.74,-.42)), w=max(fwidth(r),.004); kern=1.-smoothstep(.125-w,.125+w,r); schim=(1.-smoothstep(.15,.27,r))*(1.-kern); gloed=pow(max(1.-r/.42,0.),2.)*.5; }
+  else { float r=abs(vL.x), w=max(fwidth(r),.01); kern=(1.-smoothstep(.22-w,.22+w,r))*.62; gloed=pow(1.-r,2.)*.3; }
+  float zicht=smoothstep(vL.w>.5?4.:6.,vL.w>.5?9.:14.,d)*(1.-smoothstep(40.,60.,d)), a=max(max(kern,gloed),schim*.55)*zicht; if(a<.008) discard;
+  vec3 k=mix(mix(vec3(1.,.62,.14),vec3(1.,.50,.08),uSneeuw),vec3(1.,.95,.74),kern); k=uDirect>.5?k:k*k*(1.5+1.6*golf+kern); k*=1.-.82*schim; gl_FragColor=vec4(k,a*(.84+.16*golf)); } // het donkere randje houdt de pijl leesbaar voor een zonnige gevel`,
 };
