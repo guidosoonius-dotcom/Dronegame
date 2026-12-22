@@ -32,7 +32,10 @@ describe('testronde', () => {
 
 describe('lichtjes', () => {
   const slinger = hangLichtjes(gouda);
-  it('hangen vrij van muren', () => { const w = new Vector3(); expect(slinger.length).toBeGreaterThan(40); for (const p of slinger) expect(gouda.afstand(p, w)).toBeGreaterThan(1.3); });
+  it('hangen vrij van muren, ook op de rechte lijn naar het volgende', () => {
+    const w = new Vector3(), p = new Vector3(); expect(slinger.length).toBeGreaterThan(40);
+    slinger.forEach((l, i) => { expect(gouda.afstand(l, w)).toBeGreaterThan(1.7); if (i) for (let s = 0; s <= 1; s += 0.05) expect(gouda.afstand(p.lerpVectors(slinger[i - 1], l, s), w)).toBeGreaterThan(1.5); });
+  });
   it('zijn niet te pakken door niets te doen', () => {
     for (const scheef of [0, 0.02, -0.02, 0.05, -0.05, 0.1, -0.1]) {
       const t = nieuweToestand(), a = nieuweActies(tuning.kantel.vlot), teller = new Teller(slinger); a.bocht = scheef; zetNeer(t, start.pos, start.yaw);

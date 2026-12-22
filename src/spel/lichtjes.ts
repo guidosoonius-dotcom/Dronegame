@@ -3,20 +3,27 @@ import { route, routeLengte } from '../route';
 import type { Omgeving } from '../sim/vlucht';
 import { tuning } from '../tuning';
 
-/** Hangt de slinger op. Waar een muur te dichtbij komt, trekt het lichtje naar het midden van de straat. */
+/** Hangt de slinger op. Een lichtje dat te dicht bij een muur hangt, schuift daar stap voor stap vandaan. */
 export function hangLichtjes(om: Omgeving): Vector3[] {
   const L = tuning.lichtjes, uit: Vector3[] = [], weg = new Vector3(), opzij = new Vector3();
   for (let s = L.eerste; s < routeLengte; s += L.afstand) {
     const t = s / routeLengte, midden = route.getPointAt(t), raak = route.getTangentAt(t);
     opzij.set(-raak.z, 0, raak.x).normalize();
     const zij = L.opzij * Math.sin((s / L.golfOpzij + L.fase) * Math.PI * 2), op = L.omhoog * Math.sin((s / L.golfOmhoog) * Math.PI * 2);
-    let p = midden;
-    for (let k = 1; k > 0; k -= 0.2) {
-      p = midden.clone().addScaledVector(opzij, zij * k); p.y = Math.max(1.6, p.y + op * k);
-      if (om.afstand(p, weg) >= L.vrij) break;
-      p = midden;
+    const p = midden.clone().addScaledVector(opzij, zij); p.y += op;
+    for (let k = 0; k < 16; k++) {
+      const krap = L.vrij - om.afstand(p, weg);
+      if (krap <= 0) break;
+      p.addScaledVector(weg, krap * 0.6);
     }
+    p.y = Math.max(1.6, p.y);
     uit.push(p);
+  }
+  // Spelers vliegen recht van lichtje naar lichtje, dus ook die lijn moet vrij van gevels lopen.
+  const q = new Vector3();
+  for (let ronde = 0; ronde < 12; ronde++) for (let i = 1; i < uit.length; i++) for (let s = 0.25; s < 1; s += 0.25) {
+    const krap = L.lijnVrij - om.afstand(q.lerpVectors(uit[i - 1], uit[i], s), weg);
+    if (krap > 0) { uit[i - 1].addScaledVector(weg, krap * 0.5 * (1 - s)); uit[i].addScaledVector(weg, krap * 0.5 * s); }
   }
   return uit;
 }

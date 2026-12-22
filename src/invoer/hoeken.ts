@@ -23,6 +23,28 @@ export function standUitZwaartekracht(u: Richting): Stand | null {
   return ((Math.round(Math.atan2(u[0], u[1]) / (90 * G)) * 90 + 360) % 360) as Stand;
 }
 
+export interface Ligging { rot: 0 | 90 | 270; stand: Stand }
+const kwart = (h: number) => (((h % 360) + 360) % 360) as Stand;
+
+/**
+ * Kiest hoe het beeld op het toestel ligt. `rot` is wat de pagina zelf draait, `stand` hoe het beeld op het toestel staat.
+ * Staand (dus met staandvergrendeling) tekent het spel zich een kwartslag gedraaid. Liggend draait het toestel zelf.
+ * `vrij` geldt voor de start: dan mag de zwaartekracht kiezen. Tijdens het vliegen telt alleen echt omklappen.
+ */
+export function kiesLigging(o: { staand: boolean; hoek: Stand; u: Richting | null; voor: Ligging; vrij: boolean }): Ligging {
+  const g = o.u && standUitZwaartekracht(o.u);
+  if (o.staand) {
+    // eerst de zwaartekracht, dan de stand van daarnet: in een scherpe bocht wijst de zwaartekracht even schuin
+    const liggend = [g, o.voor.stand].filter(s => s !== null).map(s => kwart(s - o.hoek)).find(w => w === 90 || w === 270);
+    const rot = (liggend ?? 90) as 90 | 270;
+    return { rot, stand: kwart(o.hoek + rot) };
+  }
+  if (g === null) return { rot: 0, stand: o.hoek };
+  // Liggend weet de zwaartekracht beter dan de browser wat boven is, behalve als de speler de telefoon nog rechtop houdt.
+  if (o.vrij) return { rot: 0, stand: o.hoek % 180 === 0 || g % 180 !== 0 ? g : o.hoek };
+  return { rot: 0, stand: (g - o.voor.stand) % 180 === 0 ? g : o.voor.stand };
+}
+
 interface Meting { rechts: number; neiging: number; vlak: number }
 
 /** `stand` is de hoek van het beeld: 90 betekent dat de rechterkant van het toestel boven zit. */

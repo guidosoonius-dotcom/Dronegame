@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
-import { maakNulstand, naarActies, omhoog, standUitZwaartekracht, uitslag, type Stand } from '../src/invoer/hoeken';
+import { kiesLigging, maakNulstand, naarActies, omhoog, standUitZwaartekracht, uitslag, type Stand } from '../src/invoer/hoeken';
 
 const G = Math.PI / 180;
 
@@ -37,6 +37,30 @@ describe('richting omhoog', () => {
   it('ziet welke kant boven zit', () => {
     for (const s of [0, 90, 180, 270] as Stand[]) expect(standUitZwaartekracht(sensor(s, 12, 25))).toBe(s);
     expect(standUitZwaartekracht(omhoog(3, 4))).toBeNull();
+  });
+});
+
+describe('ligging van het beeld', () => {
+  const s90 = { rot: 90, stand: 90 } as const, s270 = { rot: 270, stand: 270 } as const, plat90 = { rot: 0, stand: 90 } as const;
+  it('draait zichzelf bij staandvergrendeling, naar de kant waar jij hem houdt', () => {
+    expect(kiesLigging({ staand: true, hoek: 0, u: sensor(90, 5, 20), voor: plat90, vrij: true })).toEqual(s90);
+    expect(kiesLigging({ staand: true, hoek: 0, u: sensor(270, 5, 20), voor: s90, vrij: true })).toEqual(s270);
+    expect(kiesLigging({ staand: true, hoek: 0, u: null, voor: { rot: 0, stand: 0 }, vrij: true })).toEqual(s90);
+  });
+  it('blijft liggen bij een scherpe bocht', () => {
+    for (const stuur of [-60, 60]) {
+      expect(kiesLigging({ staand: true, hoek: 0, u: sensor(90, stuur, 10), voor: s90, vrij: false })).toEqual(s90);
+      expect(kiesLigging({ staand: false, hoek: 90, u: sensor(90, stuur, 10), voor: plat90, vrij: false })).toEqual(plat90);
+    }
+  });
+  it('houdt dezelfde stand als het toestel het beeld tijdens een bocht toch omdraait', () => {
+    expect(kiesLigging({ staand: true, hoek: 0, u: sensor(270, 50, 10), voor: { rot: 0, stand: 270 }, vrij: false })).toEqual(s270);
+    expect(kiesLigging({ staand: false, hoek: 90, u: sensor(90, 10, 10), voor: s90, vrij: false })).toEqual(plat90);
+  });
+  it('vertrouwt liggend de zwaartekracht als de browser een verkeerde hoek meldt', () => {
+    expect(kiesLigging({ staand: false, hoek: 0, u: sensor(270, 0, 10), voor: plat90, vrij: true }).stand).toBe(270);
+    expect(kiesLigging({ staand: false, hoek: 270, u: sensor(90, 0, 10), voor: plat90, vrij: true }).stand).toBe(90);
+    expect(kiesLigging({ staand: false, hoek: 90, u: sensor(0, 0, 10), voor: plat90, vrij: true }).stand).toBe(90); // nog rechtop: wachten
   });
 });
 

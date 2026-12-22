@@ -224,4 +224,4 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) pauze
 koppelPanelen(bewaard, (b, r) => void begin(b, r));
 void laad();
 
-if (import.meta.env.DEV) Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get cijfers() { return beeld.cijfers; } } });
+if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get cijfers() { return beeld.cijfers; } } });

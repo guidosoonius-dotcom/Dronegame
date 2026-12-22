@@ -126,7 +126,7 @@ footer{font-size:15px;line-height:1.6}footer p{max-width:90ch}
     </div>
   </div>
   <div class="band" style="padding-top:28px"><div class="in">
-    <ul class="toets"><li><b>Telefoon of tablet</b><br>Linkerduim stuurt en regelt de hoogte, rechterduim geeft gas of remt.</li><li><b>Toetsenbord</b><br>Pijltjes sturen en stijgen of dalen. W is gas, S is rem, Q wisselt van stijl.</li><li><b>Kantelen</b><br>Zit er nog niet in. Deze pagina mag de bewegingssensor niet lezen; dat kan pas op een eigen adres. Het is de eerste stap van het bouwplan.</li></ul>
+    <ul class="toets"><li><b>Telefoon of tablet</b><br>Linkerduim stuurt en regelt de hoogte, rechterduim geeft gas of remt.</li><li><b>Toetsenbord</b><br>Pijltjes sturen en stijgen of dalen. W is gas, S is rem, Q wisselt van stijl.</li><li><b>Kantelen</b><br>Kan niet op deze pagina, want die mag de bewegingssensor niet lezen. Wel in stap 0, op <a href="https://rakelings.vercel.app" target="_blank" rel="noreferrer">rakelings.vercel.app</a>.</li></ul>
     <p style="margin:24px 0 0">Dit zijn de ruwe gebouwen. Alleen het Stadhuis is een eerste, eenvoudig handmodel. Ramen, dakpannen en glas tekent de computer zelf. Trapgevels, stoepen en uithangborden komen pas in de echte game. Bomen, water en bestrating komen uit de gemeentelijke kaart.</p>
   </div></div>
 </section>
@@ -193,7 +193,7 @@ footer{font-size:15px;line-height:1.6}footer p{max-width:90ch}
 
 <footer class="band nacht"><div class="in">
   <p>Gebouwen: <a href="https://docs.3dbag.nl/en/copyright">© 3DBAG by tudelft3d and 3DGI</a>, CC BY 4.0, bewerkt: tussenmuren verwijderd en maaiveld vlakgetrokken. Water, bruggen, bomen en bestrating: <a href="https://api.pdok.nl/lv/bgt/ogc/v1">BGT via PDOK</a>, CC0. Inspiratie: de Gouda-reels van @into.thewildt op Instagram.</p>
-  <p>De drie sfeerimpressies zijn met AI gemaakt. Het zijn ontwerpbeelden, geen screenshots. Het volledige ontwerp met alle speelwaarden en bronnen staat in de repository, in <code>docs/gdd.md</code>. Versie 1.1, 22 december 2026.</p>
+  <p>De drie sfeerimpressies zijn met AI gemaakt. Het zijn ontwerpbeelden, geen screenshots. Het volledige ontwerp met alle speelwaarden en bronnen staat in de repository, in <code>docs/gdd.md</code>. Versie 1.2, 22 december 2026.</p>
 </div></footer>
 
 <script>
@@ -221,7 +221,7 @@ footer{font-size:15px;line-height:1.6}footer p{max-width:90ch}
   const S=[['Driehoeken in beeld',240702,250000,x=>x.toLocaleString('nl-NL')],['Tekenopdrachten',6,150,x=>x],['Download van de stad',1.8,6,x=>x.toLocaleString('nl-NL')+' MB']];
   $('#staven').innerHTML=S.map(([n,v,m,f])=>`<div class="staaf"><div><b>${n}</b><span>${f(v)} van ${f(m)}</span></div><i><b style="width:${v/m*100}%"></b></i></div>`).join('');
 
-  const P=[['Vliegt het?','Kantelen en duimen op een echte iPhone, in een witte blokkenstad.','Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash.'],['Is dit Gouda?','Route 1 op de echte stad, in pijpaarde.','Een Gouwenaar noemt drie plekken goed, en een iPhone 13 haalt 60 beelden per seconde.'],['Nog één keer','Rakel, flow, kader, CUT!, politieklok en uitslag.','Testers beginnen uit zichzelf aan een vijfde take.'],['Race','Je eigen lijn als parcours, met ghosts.','De tweede poging is gemiddeld sneller dan de eerste.'],['Gouden uur','Hoofdstijl, geluid en handgemaakte gevels langs route 1.','Een screenshot naast de impressie voelt als dezelfde game.'],['Reel','Opnieuw renderen, 9:16 en het deelmenu.','Van uitslag naar deelmenu in minder dan 30 seconden.'],['Drie routes','Steegjes, Kaarslicht, door het glas en alle kaartjes.','Klaar om te publiceren.']];
+  const P=[['Vliegt het?','Kantelen en duimen op een echte iPhone. Gebouwd, klaar om te testen.','Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash en pakken 8 lichtjes.'],['Is dit Gouda?','Route 1 op de echte stad, in pijpaarde.','Een Gouwenaar noemt drie plekken goed, en een iPhone 13 haalt 60 beelden per seconde.'],['Nog één keer','Rakel, flow, kader, CUT!, politieklok en uitslag.','Testers beginnen uit zichzelf aan een vijfde take.'],['Race','Je eigen lijn als parcours, met ghosts.','De tweede poging is gemiddeld sneller dan de eerste.'],['Gouden uur','Hoofdstijl, geluid en handgemaakte gevels langs route 1.','Een screenshot naast de impressie voelt als dezelfde game.'],['Reel','Opnieuw renderen, 9:16 en het deelmenu.','Van uitslag naar deelmenu in minder dan 30 seconden.'],['Drie routes','Steegjes, Kaarslicht, door het glas en alle kaartjes.','Klaar om te publiceren.']];
   $('#stappen').innerHTML=P.map(([a,b,c],i)=>`<li><b>Stap ${i}. ${a}</b><span>${b}</span><span><strong>Toets:</strong> ${c}</span></li>`).join('');
 }
 </script>

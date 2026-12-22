@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.1 · 22 december 2026*
+*Game design document, versie 1.2 · 22 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -137,7 +137,7 @@ heen. Dat voelt logisch en geeft minder kans op misselijkheid.
 
 | Beweging | Drone | Bereik |
 |---|---|---|
-| Draaien als een stuur | Helling en bocht | ± 30°, dode zone 2° |
+| Draaien als een stuur | Helling en bocht | ± 30°, dode zone 2°, rond het midden iets rustiger |
 | Voorover of achterover | Dalen of klimmen | ± 20° vanaf je eigen houding |
 | Rechterduim ingedrukt | Gas | 12 naar 20 m/s |
 | Linkerduim ingedrukt | Remmen, krappe bocht | 12 naar 6 m/s |
@@ -188,7 +188,7 @@ Startwaarden voor de stand Toerist. Alles komt in één bestand (`tuning.ts`), n
 | Beeldhoek | 100°, naar 112° bij gas | Groothoek geeft FPV zijn snelheid |
 | Camera omhoog gekanteld | 20° | Zo zie je de horizon terwijl je naar voren helt |
 | Botsstraal drone | 0,25 m | Kleiner dan hij oogt: net niet geraakt voelt als talent |
-| Zachte duw (Toerist) | vanaf 0,8 m | Alleen bij schampen, nooit recht vooruit |
+| Zachte duw (Toerist) | vanaf 1,5 m | Alleen bij schampen, nooit recht vooruit. Begon op 0,8 m; ruimer bleek nodig voor beginners |
 
 **Snelheid voelen zonder zwaar te rekenen.** Bladeren, regen of sneeuw schieten langs de lens. De randen
 krijgen strepen. De motor zingt hoger, de wind trekt aan. Bij een passage onder 0,6 meter hoor je een
@@ -418,7 +418,7 @@ Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet
 
 | Stap | Wat er staat | Toets |
 |---|---|---|
-| **0. Vliegt het?** | Witte blokkenstad, kantelen en duimen, op een echte iPhone | Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash |
+| **0. Vliegt het?** | De echte stad in eenvoudig pijpaarde, kantelen en duimen, op een echte iPhone | Vijf mensen zonder uitleg: vier vliegen binnen drie pogingen 20 seconden zonder crash **en pakken 8 lichtjes** |
 | **1. Is dit Gouda?** | Route 1 op echte 3DBAG-data in pijpaarde | Een Gouwenaar noemt drie plekken goed. 60 beelden per seconde op een iPhone 13 |
 | **2. Nog één keer** | Rakel, flow, kader, CUT!, politieklok, uitslag | Testers beginnen uit zichzelf een vijfde take |
 | **3. Race** | Eigen lijn als parcours, ghosts | Een tweede poging is gemiddeld sneller dan de eerste |
@@ -429,7 +429,29 @@ Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet
 **Wat de proefvlucht al laat zien:** de echte stad, de drie stijlen, duimen en toetsenbord, take, rakelscore, flow,
 kader, terugspoelen, politieklok, uitslag, poorten op je eigen lijn en een ghost. **Wat nog ontbreekt:** kantelen, de
 standen Filmer en Piloot, de score voor doorgangen, de reel en alle handgemaakte gevels. Het Stadhuis is een eerste, eenvoudig handmodel. De
-proefvlucht is een bewijs, geen fundament: stap 0 begint met een schone opzet in TypeScript.
+proefvlucht is een bewijs, geen fundament.
+
+### Stap 0: gebouwd, nog niet gehaald
+
+Stap 0 staat op <https://rakelings.vercel.app>. De code is een schone opzet in TypeScript (`src/`), los van de proefvlucht.
+
+**Waarom er lichtjes bij de toets kwamen.** De hulp van Toerist houdt een drone zonder enige besturing 20 seconden in de
+lucht. De oude toets had dus niets bewezen. Langs route 1 hangt nu een slinger die heen en weer zwaait. Wie niets doet,
+pakt er in 20 seconden hooguit 7; een handige nagebootste speler minstens 11. Het resultaat vermeldt ook hoeveel testers
+alleen de oude eis haalden.
+
+**Vooraf afgesteld met nagebootste spelers.** Zij zien met vertraging, sturen te veel bij en hebben trillende handen.
+Dat is geen bewijs, wel een vaste maat: verslechtert een aanpassing het vluchtgevoel, dan valt een test om.
+
+| | Uit het ontwerp | Nu |
+|---|---|---|
+| Zachte duw begint op | 0,8 m | 1,5 m |
+| Afremmen voor een gevel tot | 45% | 35% |
+| Crash bij een klap recht op de muur vanaf | 42% van de vaart | 55% |
+| Sturen rond het midden | rechtlijnig | rustiger, bij 30° gelijk |
+
+**Wat de toets nog moet uitwijzen:** of echte mensen het zonder uitleg kunnen, met kantelen en met duimen apart. En de
+beeldsnelheid op een iPhone 13; het meetpaneel onder Instellingen laat die zien. Bomen zijn in stap 0 nog geen obstakel.
 
 ### Grootste risico's
 
