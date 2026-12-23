@@ -13,7 +13,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; frame-ancestors 'none'"
+          "value": "default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob: https://bwtvafopmylelrqenjge.supabase.co wss://bwtvafopmylelrqenjge.supabase.co; frame-ancestors 'none'"
         },
         {
           "key": "X-Content-Type-Options",

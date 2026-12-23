@@ -45,6 +45,7 @@ export class Kamer {
       z.bus = await (k.maakBus ?? supabaseBus)(code, z.ik.id, { leden: l => { const L = l.map(leesLid).filter(x => x !== null); if (open) z.zetLeden(L); else eerst = L; }, bericht: (s, d) => { if (open && d && typeof d === 'object') z.hoor(s, d as Bericht); }, verbonden: aan => { z.verbonden = aan; if (open) oren.anders(); } });
       const weiger = (w: Weigering) => { z.bus.sluit(); return new Error(w); };
       if (!k.code && eerst.length && i < 3) { z.bus.sluit(); continue; } // die code was al in gebruik
+      for (let n = 0; k.code && !eerst.length && n < 30; n++) await new Promise(r => setTimeout(r, 100)); // de lijst met wie er is, komt soms net na je binnenkomst
       if (k.code && !eerst.length) throw weiger('leeg'); if (eerst.length >= MAX) throw weiger('vol'); if (eerst.some(l => l.v !== VERSIE)) throw weiger('versie');
       z.code = code; z.ik.nr = Math.max(0, ...eerst.map(l => l.nr)) + 1; z.ik.kleur = z.vrijeKleur(eerst); z.binnen = z.nu(); open = true; z.zetLeden(eerst); z.toon(); z.klok = setInterval(() => z.stap(), 100) as unknown as number; return z;
     }

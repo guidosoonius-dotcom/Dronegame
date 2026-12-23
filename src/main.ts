@@ -180,7 +180,7 @@ function tekenAnderen(dt: number) {
   P.wie.forEach((w, i) => {
     const a = samen!.anderen.get(w.id); if (!a) return; let h = nu > 0 ? a.op(nu, dt, geest) : null; if (!h && nu < 3 && kamer()!.aanwezig(w.id)) { geest.pos.copy(startplek(i, P.wie.length, baan.start, omgeving)); geest.yaw = baan.start.yaw; geest.rol = geest.klim = 0; h = geest; }
     if (h && nu > 3 && nu - a.spoor.duur > (a.eind !== null || a.uit ? 1.5 : 6)) h = null; const ver = h ? h.pos.distanceTo(oog.pos) : 0; beeld.zetAnder(w.kleur, h && ver > 1.1 ? h : null, 2.2); if (!h || ver < 1.6 || ver > 110) return;
-    scherm.copy(h.pos).setY(h.pos.y + 0.55 + ver * 0.012).project(beeld.cam); if (scherm.z > 1 || Math.abs(scherm.x) > 0.95 || Math.abs(scherm.y) > 0.86) return; bordjes.push({ tekst: w.naam, kleur: css(w.kleur), x: scherm.x / 2 + 0.5, y: 0.5 - scherm.y / 2, helder: Math.max(0.55, 1.15 - ver / 160), ver });
+    scherm.copy(h.pos).setY(h.pos.y + 0.55 + ver * 0.012).project(beeld.cam); if (scherm.z > 1 || Math.abs(scherm.x) > 0.86 || Math.abs(scherm.y) > 0.86 || (scherm.y > 0.52 && Math.abs(scherm.x) < 0.34)) return; bordjes.push({ tekst: w.naam, kleur: css(w.kleur), x: scherm.x / 2 + 0.5, y: 0.5 - scherm.y / 2, helder: Math.max(0.55, 1.15 - ver / 160), ver });
   });
   let n = 0; bordjes.sort((a, b) => a.ver - b.ver); bordjes.forEach((b, i) => { if (n < 4 && !bordjes.slice(0, i).some(a => a.ver >= 0 && Math.abs(a.x - b.x) < 0.17 && Math.abs(a.y - b.y) < 0.085)) hud.naam(n++, b); else b.ver = -1; }); // de dichtstbijzijnde eerst, en nooit over elkaar heen
   for (; n < 7; n++) hud.naam(n, null);
@@ -301,7 +301,7 @@ function toonPlek(p: Promise<Gemeld>) {
   const naarBord = () => { const race_ = !!race; if (samen) { kamerscherm.verlaat(); } naarBordscherm(race_ ? 'race' : 'take'); };
   void p.then(g => {
     if (beurt !== plekBeurt || fase !== 'uitslag') return;
-    if (g.stand === 'geplaatst') { const w = g.week?.plek, a = g.altijd?.plek; if (w || a) zet(`${a && a <= (w ?? 99) ? a : (w ?? a)}e`, a && a <= (w ?? 99) ? 'van altijd' : 'deze week', naarBord); }
+    if (g.stand === 'geplaatst') { const w = g.week?.plek, a = g.altijd?.plek; const ooit = !!a && (a <= 10 || !w); if (w || a) zet(`${ooit ? a : w}e`, ooit ? 'van altijd' : 'deze week', naarBord); }
     else if (g.stand === 'naam') zet('', 'Zet op het scorebord', () => { void vraagNaam(scores).then(goed => { if (goed && fase === 'uitslag') toonPlek(scores.rij(bewaard.wacht.at(-1))); }); });
     else if (g.stand === 'wacht') zet('', 'Scorebord volgt later', null);
   });
@@ -451,7 +451,7 @@ async function laad() {
       get begin() { return bewaard.baan; }, klaarzetten: async () => { samenMet = await klaarzetten(besturingNu()); },
       oren: { anders: () => kamerscherm.toon(), start: startSamen, plek: (van, d) => samen?.anderen.get(van)?.plekken(d, raceNu()), stand: (van, s, e, uit) => samen?.hoor(van, s, e, uit), dicht: () => { kamerscherm.kamer = null; if (samen) naarMenu(); else kamerscherm.toon(); } },
     });
-    menubeeld.begin(true); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); } requestAnimationFrame(nu => { vorigNu = nu; lus(nu); $('menu').classList.remove('laadt'); });
+    menubeeld.begin(true); void scores.rij(); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); } requestAnimationFrame(nu => { vorigNu = nu; lus(nu); $('menu').classList.remove('laadt'); });
   } catch (e) {
     console.error(e); $('laadbalk').hidden = true;
     $('laadtekst').textContent = (e as Error).message === 'oud' ? 'Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.' : 'Gouda laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.';

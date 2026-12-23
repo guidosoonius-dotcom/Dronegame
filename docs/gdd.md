@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.8 · 22 december 2026*
+*Game design document, versie 1.9 · 23 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -10,7 +10,7 @@ beter je shot. Daarna race je tegen de lijn die je zelf hebt gevlogen.
 |---|---|
 | Platform | iPhone, Safari, liggend. Ondergrens is de iPhone 13. iPad werkt mee zonder harde eis. Op een computer speelbaar met toetsenbord of gamepad |
 | Speelduur | Een take duurt hooguit 75 seconden, een sessie 5 tot 10 minuten |
-| Speler | Eén speler. Online scoreborden en ghosts komen later |
+| Speler | Alleen, of samen: tot acht drones tegelijk in een race. Online scorebord per route |
 | Doel | Eigen project, met Gouda als trotse hoofdrolspeler |
 | Taal | Nederlands. Teksten staan los van de code, zodat Engels later kan |
 
@@ -27,7 +27,7 @@ proefvlucht boven het echte Gouda. Open hem via een webserver, bijvoorbeeld `pyt
 4. **Deel.** De game rendert je vlucht opnieuw als reel, mooier dan het spel live kon tonen.
 
 De perfecte take en de race zijn dus geen twee losse spellen. **Wat je filmt, is wat je racet.** Elke
-goede vlucht maakt nieuwe inhoud, en later kan een vriend jouw lijn proberen te verslaan.
+goede vlucht maakt nieuwe inhoud. Met vrienden race je live over de route zelf; je lijn opsturen komt later.
 
 ### Pijlers
 
@@ -466,8 +466,43 @@ Techniek: WebCodecs op iOS 26 en nieuwer, met MediaRecorder als terugval op oude
 | Botsing en afstand | `three-mesh-bvh` | Eén structuur voor botsen, rakelen en doorgangen |
 | Simulatie | Vaste stap van 120 Hz, los van het beeld | Zelfde vlucht op elk toestel; nodig voor ghosts en replays |
 | Menu's en HUD | HTML boven het canvas | Scherpe tekst, toegankelijk, veilig rond Dynamic Island |
-| Opslag | Lokaal op het toestel | Geen account, geen privacyvraag in versie 1 |
+| Opslag | Op het toestel; alleen naam en scores ook online | Geen account, geen e-mailadres, geen wachtwoord |
+| Online | Supabase voor scorebord en kamers, WebRTC tussen de toestellen | Je plek gaat rechtstreeks naar je vrienden, dat is sneller en kost niets |
 | Later online | Supabase | Een ghost is een klein bestand met bewegingen, geen video |
+
+### Scorebord
+
+Per route een bord voor takes en een voor races, van deze week en van altijd. Je kiest zelf een naam van hooguit zestien
+tekens; pas dan gaat er iets naar het bord. Lukt dat niet, dan wacht de score op het toestel en gaat hij later mee.
+
+- **Geen account.** Het toestel maakt een geheime sleutel. De database bewaart daar alleen een afdruk van.
+- **Alleen vijf functies zijn bereikbaar.** De tabellen zelf zijn van buiten dicht. De database rekent elke score na:
+  hij moet kunnen op die route, en je kunt nooit meer vliegtijd melden dan er echt voorbij is gegaan.
+- **Eerlijk is eerlijk:** dat houdt knoeien tegen, maar niet iemand met veel tijd en kennis. Het spel draait in de browser.
+- **Namen** gaan langs een lijst met woorden die niet mogen. De lijst staat alleen in de database.
+- **Wissen** kan onder Instellingen, op het blad Meer. Wie een jaar niet vliegt, wordt vanzelf vergeten.
+
+De opbouw staat in `supabase/migrations`.
+
+### Samen racen
+
+Een speler opent een race en deelt de code van vijf letters. Iedereen tikt op Klaar, de opener kiest de route en start.
+De toestellen zetten hun klok gelijk en tellen op hetzelfde moment af. Je ziet de drones van de anderen in hun eigen
+kleur met hun naam erboven. Botsen kan niet: je vliegt dwars door elkaar heen.
+
+| | |
+|---|---|
+| Per race | Hooguit 8 drones |
+| Tegelijk online | 200 spelers met een race open, de grens van het gratis Supabase-plan. Alleen vliegen telt niet mee |
+| Baan | De route zelf, met elke 40 meter een poort. Een poort missen kost 2 seconden, een botsing 1 |
+| Valt de server weg | De race gaat door tussen toestellen die rechtstreeks verbonden zijn |
+| Lukt rechtstreeks niet | Dan loopt je plek via de server, met ongeveer een seconde vertraging bij acht spelers |
+
+Een botsing zet je voortaan terug op de racelijn. Eerst kwam je terug op je eigen spoor, en dan kon je tegen dezelfde
+muur blijven hangen.
+
+**Getest** met twee en drie browsers en met zeven nagespeelde tegenstanders, ook via de echte server. **Nog niet getest**
+tussen echte telefoons op een mobiel netwerk.
 
 ### Van kaart naar spel
 
@@ -578,6 +613,7 @@ We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voo
 | 3. Race | Poorten op je eigen lijn, je ghost, Stagiair, Piloot en Meester, herhaling met wisselende camera's | Echte ingevlogen ghosts |
 | 4. Gouden uur | Zakkende zon, hoofdstijl en pijpaarde, geluid | Muziek, vergelijking met de impressie door anderen |
 | 6. Drie routes | Gracht en Markt, Haven en Stegen, elk met drie opdrachten | Kaarslicht, door het glas |
+| Extra: samen | Scorebord per route, live racen met een code | Een proef met echte telefoons |
 
 De ghosts Stagiair, Piloot en Meester vliegen jouw lijn, maar trager of sneller. Echte ingevlogen ghosts komen later.
 
@@ -615,7 +651,7 @@ beeldsnelheid op een iPhone 13; het meetpaneel onder Instellingen laat die zien.
 
 ### Bewust niet in versie 1
 
-Online functies, vrije vlucht door heel Gouda, dronetuning, levende menigtes, geld verdienen.
+Racen tegen onbekenden, vrije vlucht door heel Gouda, dronetuning, levende menigtes, geld verdienen.
 
 ---
 
@@ -629,6 +665,7 @@ Genomen op 22 december 2026.
 | **Titel** | *Rakelings* |
 | **Klok** | Een accu die zichtbaar leegloopt. De politieagenten uit eerdere versies zijn eruit |
 | **Routes** | Drie routes met elk drie opdrachten, allemaal direct open |
+| **Samen** | Live racen met een code, zodat je alleen tegen bekenden vliegt |
 | **De maker** | @into.thewildt krijgt een naamsvermelding. Verdere samenwerking is nog niet besproken |
 | **Ondergrens** | iPhone 13. De iPad is bijzaak: hij werkt mee, zonder harde eis |
 
