@@ -6,7 +6,7 @@ import { wand, type Gat } from './landmarks';
 import { BENTHEIM, DONKER, GOUD, GRIJS, IJZER, LEI, type P, type Punt, ROOD, ROOM, STAD, WIT, ZINK, balk, binnen, dubbel, hek, hoeken, kruis, lijst, luiken, om, opGevel, plak, punt, schild, spits, vaas, vlag } from './gevelhulp';
 import { tekst } from './letters';
 import { MARKTPANDEN } from './marktpanden';
-import { ARTI, arti, GASTDAK, GASTHUIS, gasthuis, JERUZALEM, jeruzalem, KAPEL, kapel, LAZARUS, lazarus, MORIAAN, moriaan, visbanken, WEES, weeshuis } from './panden';
+import { ARTI, arti, GASTDAK, GASTHUIS, gasthuis, JERUZALEM, jeruzalem, KAPEL, kapel, LAZARUS, LAZARUSACHTER, lazarus, MORIAAN, moriaan, visbanken, WEES, weeshuis } from './panden';
 
 /** Kleurcodes voor wat van het stadspand blijft staan: muur en dak. De shader kent ze als soort 10 tot en met 14. */
 export const VERF = { witLei: 10, geelPan: 11, roodLei: 12, grijsPan: 13, roodPan: 14, bruinGrijs: 15 } as const;
@@ -171,7 +171,7 @@ export const ICONEN: Icoon[] = [
   { naam: 'De Moriaan', nr: 170, jaar: 1625, bij: [112, -270], verf: VERF.roodPan, weg: [[...MORIAAN]], voor: MORIAAN, bouw: moriaan },
   { naam: 'Museum Gouda', nr: 653, jaar: 1619, bij: [92, -170], verf: VERF.roodPan, weg: [[...GASTHUIS]], voor: GASTHUIS, strook: { a: GASTHUIS[0], b: GASTHUIS[1], z: -9.2, rand: 2 }, bouw: gasthuis },
   { naam: 'Gasthuiskapel', nr: 654, jaar: 1443, bij: [88, -156], verf: VERF.roodLei, weg: [[...KAPEL]], voor: KAPEL, bouw: kapel },
-  { naam: 'Lazaruspoortje', nr: 617, jaar: 1963, bij: [120, -119], verf: VERF.roodPan, weg: [[...LAZARUS]], voor: LAZARUS, bouw: lazarus },
+  { naam: 'Lazaruspoortje', nr: 617, jaar: 1963, bij: [120, -119], verf: VERF.roodPan, weg: [[...LAZARUS], [...LAZARUSACHTER]], voor: LAZARUS, bouw: lazarus },
   { naam: 'Weeshuis', nr: 814, jaar: 1642, bij: [240, -104], verf: VERF.roodPan, weg: [[...WEES]], voor: WEES, bouw: weeshuis },
   { naam: 'Jeruzalemkapel', nr: 776, jaar: 1497, bij: [220, -94], verf: VERF.roodPan, rond: { p: JERUZALEM, r: 6, y: -1 }, bouw: jeruzalem },
   { naam: 'Arti Legi', nr: 1086, jaar: 1853, bij: [108, 60], verf: VERF.witLei, weg: [[...ARTI]], voor: ARTI, bouw: arti },
@@ -190,6 +190,7 @@ export function vervalt(nr: number, isMuur: boolean, p: P[]): boolean {
 }
 /** Het oude dak van het gasthuis loopt achter de gevel door. Wat boven het nieuwe schilddak uitsteekt, zakt eronder. */
 export function druk(nr: number, pos: Float32Array, van: number, tot: number) {
+  if (nr === 617) { for (let i = van; i < tot; i++) { const y = pos[i * 3 + 1]; if (y > 7.3) pos[i * 3 + 1] = 7.3 + (y - 7.3) * 0.36; } return; } // het dak van het Lazaruspoortje ligt laag achter de geveltop
   if (nr !== 653) return; const [a, b] = GASTHUIS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, { goot, nok, in: i0, diep } = GASTDAK;
   for (let i = van; i < tot; i++) { const x = pos[i * 3] - a[0], y = -pos[i * 3 + 2] - a[1], u = x * tx + y * ty, z = x * ty - y * tx; if (u < -1 || u > l + 1 || z > 0.5 || z < -diep - 1.4) continue; const f = Math.min(1, (0.4 - z) / (diep / 2 + 0.4), (z + diep + 1.6) / (diep / 2 + 1.6), (u + 0.4) / (i0 + 0.4), (l + 0.4 - u) / (i0 + 0.4)); pos[i * 3 + 1] = Math.min(pos[i * 3 + 1], goot - 0.4 + (nok - goot) * Math.max(0, f)); }
 }

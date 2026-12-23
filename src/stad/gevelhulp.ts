@@ -63,7 +63,7 @@ export function hek(k: Bouwer, x0: number, x1: number, y: number, z: number, h =
 export const vaas = (k: Bouwer, x: number, y: number, z: number, m = 1, kleur: Kleur = GRIJS) => k.verf(kleur, MAT.steen).blok(x - 0.22 * m, y, z - 0.22 * m, x + 0.22 * m, y + 0.42 * m, z + 0.22 * m, 'o').romp([[y + 0.42 * m, 0.08 * m, 0.08 * m, z, x], [y + 0.62 * m, 0.25 * m, 0.25 * m, z, x], [y + 0.86 * m, 0.28 * m, 0.28 * m, z, x], [y + 1.1 * m, 0.14 * m, 0.14 * m, z, x], [y + 1.3 * m, 0.02, 0.02, z, x]], 6);
 
 /** Hoekblokken, om en om lang en kort. */
-export function hoeken(k: Bouwer, w: number, y0: number, y1: number, kleur: Kleur, uit = 0.06, hoog = 0.5) { k.verf(kleur, MAT.steen); for (let y = y0, i = 0; y < y1 - 0.1; y += hoog, i++) for (const s of [0, 1]) { const b = i % 2 ? 0.42 : 0.68; k.blok(s ? w - b : -uit, y + 0.025, -0.05, s ? w + uit : b, Math.min(y1, y + hoog - 0.025), uit, 'a'); } }
+export function hoeken(k: Bouwer, w: number, y0: number, y1: number, kleur: Kleur, uit = 0.06, hoog = 0.5, breed = [0.42, 0.68]) { k.verf(kleur, MAT.steen); for (let y = y0, i = 0; y < y1 - 0.1; y += hoog, i++) for (const s of [0, 1]) { const b = breed[i % 2 ? 0 : 1]; k.blok(s ? w - b : -uit, y + 0.025, -0.05, s ? w + uit : b, Math.min(y1, y + hoog - 0.025), uit, uit < 0.04 ? 'aob' : 'a'); } }
 
 /** Vlag aan een mast; de shader laat hem wapperen (MAT.vlag hangt aan een vaste lijn, dus dit doek golft uit zichzelf). */
 export function vlag(k: Bouwer, x: number, y: number, z: number, banen: Kleur[], l = 2.1, h = 1.3) {
@@ -155,7 +155,7 @@ export function flank(k: Bouwer, m: number, a: number, L: Lijn2, steen: Muur, ra
 }
 /** Ronde krul met een ingesneden spiraal, plat tegen de gevel. */
 export function rol(k: Bouwer, x: number, y: number, r: number, kleur: Kleur, z0 = -0.2, z1 = 0.13) {
-  const D: Kleur = [kleur[0] * 0.66, kleur[1] * 0.64, kleur[2] * 0.6]; k.verf(kleur, MAT.steen); schijfje(k, x, y, r, z0, z1, 12); k.verf(D, MAT.steen).rondel(x, y, z1 + 0.006, r * 0.74, 12).verf(kleur, MAT.steen).rondel(x, y, z1 + 0.012, r * 0.52, 10).verf(D, MAT.steen).rondel(x, y, z1 + 0.018, r * 0.28, 8);
+  const D: Kleur = [kleur[0] * 0.66, kleur[1] * 0.64, kleur[2] * 0.6]; k.verf(kleur, MAT.steen); schijfje(k, x, y, r, z0, z1, 11); k.verf(D, MAT.steen).rondel(x, y, z1 + 0.006, r * 0.74, 10).verf(kleur, MAT.steen).rondel(x, y, z1 + 0.012, r * 0.52, 8).verf(D, MAT.steen).rondel(x, y, z1 + 0.018, r * 0.28, 6);
 }
 export const bol = (k: Bouwer, x: number, y: number, z: number, r: number, kleur: Kleur, mat: number = MAT.steen) => k.verf(kleur, mat).romp([[y - r * 0.98, r * 0.2, r * 0.2, z, x], [y - r * 0.55, r * 0.84, r * 0.84, z, x], [y, r, r, z, x], [y + r * 0.6, r * 0.8, r * 0.8, z, x], [y + r, 0.01, 0.01, z, x]], 8);
 /** Kop in reliëf: manen of krullen rond een gezicht, voor leeuwen en maskers. */

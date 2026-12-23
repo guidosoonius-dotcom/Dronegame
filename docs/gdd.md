@@ -244,9 +244,9 @@ vliegt, ziet alles. Wie eroverheen vliegt, ziet daken.
 | **De Roode Leeuw** | Korenmolen uit 1727 aan de rand van de binnenstad | Verre horizon, later een doorgang tussen draaiende wieken |
 
 **Zo zijn ze gemaakt.** De plek, de breedte en de hoogte van elk pand komen uit 3DBAG, de indeling van de gevel uit foto's:
-ramen, luiken, lijsten, ankers, opschriften en beeldhouwwerk. Twee stukken stonden niet goed op een foto en zijn daarom
-geschat: de bovenste helft van Arti Legi en de doorgang onder in het Lazaruspoortje. Enkele bomen die pal voor een bekende
-gevel stonden, zijn een paar meter opgeschoven.
+ramen, luiken, lijsten, ankers, opschriften en beeldhouwwerk. De doorgang van het Lazaruspoortje is echt open: over de brug,
+onder het reliëf door en de tuin in, met ruim 60 centimeter aan elke kant. De tuinkant van het poortje is bedacht, want daar is
+geen foto van. Enkele bomen die pal voor een bekende gevel stonden, zijn een paar meter opgeschoven.
 
 ![Stadhuis van opzij, De Moriaan, Museum Gouda, Weeshuis, Arti Legi, Visbanken, Lazaruspoortje en Jeruzalemkapel](concept/plekken.webp)
 
