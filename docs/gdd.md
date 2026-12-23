@@ -588,7 +588,7 @@ metingen tegen de vorige versie was een beeld 0, 6 en 9% trager; de metingen zel
 zoals klossen, bloembakken en stoeppaaltjes staat alleen binnen 65 meter van een route. Op een iPhone is dit nog niet gemeten.
 
 **Met de acht plekken naar foto's** komen er 1 tot 3% driehoeken bij en geen tekenopdrachten. De rekentijd per beeld ging in
-twee metingen van 321 naar 328 en van 326 naar 334 milliseconden, ruim 2%.
+drie metingen met een nagebootste kaart 2 tot 3% omhoog, de laatste keer van 353 naar 364 milliseconden.
 
 Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
 beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.
