@@ -37,8 +37,8 @@ void main(){
   bool icoon=ik>-.5; if(icoon) soort=0.; // een bekend pand houdt zijn eigen kleuren
   bool huis=soort<.5;
   int code=vPand.y<-.5?int(-vPand.y)-1:4481, iMuur=code&31, iDak=(code>>5)&3, iVak=(code>>7)&7, iBoog=(code>>10)&3, iRuit=(code>>12)&7, iKoz=(code>>15)&3, iRand=(code>>17)&7, iLuik=(code>>20)&3, iBand=(code>>22)&3; // zie src/stad/stijlen.ts
-  float steen=icoon?(ik<.5||(ik>2.5&&ik<3.5)||ik>5.5?0.:1.):iMuur<11?1.:0.;
-  bool lei=!muur&&!plat&&((soort>.5&&soort<2.5)||(icoon?ik<.5||(ik>1.5&&ik<2.5):iDak==3));
+  float steen=icoon?(ik<.5||(ik>2.5&&ik<3.5)||(ik>5.5&&ik<6.5)?0.:1.):iMuur<11?1.:0.;
+  bool lei=!muur&&!plat&&((soort>.5&&soort<2.5)||(icoon?ik<.5||(ik>1.5&&ik<2.5)||ik>6.5:iDak==3));
   // eerst kiezen welke textuur, dan één keer lezen
   vec3 t=plat?vec3(1,0,0):normalize(vec3(-n.z,0.,n.x)), b=cross(n,t); if(b.y<0.) b=-b; vec2 dq=vec2(dot(p,t),dot(p,b)); float laag=0.; vec2 mt; int bs;
   if(muur){ laag=steen>.5||soort>2.5||(!icoon&&iMuur<16)?0.:1.; mt=vec2(u+floor(h1(zaad)*40.)*.217,-p.y); bs=laag<.5?(soort>2.5||(jaar<1790.&&h1(zaad*2.3)<.75)?1:0):laag<1.5?2:3; } // oude panden hebben handgevormde steen
@@ -47,7 +47,7 @@ void main(){
   if(muur){
     vec3 T=normalize(vec3(-vN.z,0.,vN.x)); vec2 kijk=vec2(dot(V,T),V.y)/max(-dot(V,n),.12); // u loopt langs T
     vec2 fw=max(fwidth(vec2(u,p.y)),vec2(.004)); float dicht=smoothstep(30.,6.,ver), px=max(fw.x,fw.y);
-    basis=icoon?(ik<.5?C(234.,229.,218.):ik<1.5?C(176.,152.,118.):ik<2.5?C(150.,98.,76.):ik<3.5?C(166.,154.,130.):ik<4.5?C(152.,90.,68.):ik<5.5?C(140.,98.,80.):C(230.,226.,216.)):vVerf*(.90+.22*h1(zaad*3.1+7.)); if(steen>.5) basis=mix(vec3(dot(basis,vec3(.35,.45,.2))),basis,.74)*mix(vec3(1.02,.98,.92),vec3(.94,1.,1.05),h1(zaad*8.7))*(.88+.24*h1(zaad*4.9))*vec3(1.02,1.05,.90);
+    basis=icoon?(ik<.5?C(234.,229.,218.):ik<1.5?C(176.,152.,118.):ik<2.5?C(150.,98.,76.):ik<3.5?C(166.,154.,130.):ik<4.5?C(152.,90.,68.):ik<5.5?C(140.,98.,80.):ik<6.5?C(230.,226.,216.):C(176.,152.,118.)):vVerf*(.90+.22*h1(zaad*3.1+7.)); if(steen>.5) basis=mix(vec3(dot(basis,vec3(.35,.45,.2))),basis,.74)*mix(vec3(1.02,.98,.92),vec3(.94,1.,1.05),h1(zaad*8.7))*(.88+.24*h1(zaad*4.9))*vec3(1.02,1.05,.90);
     float vlek=wolk(vec2(u*.42+zaad*3.,p.y*.34)), regen=ruis(vec2(u*1.3+zaad+p.y*.05,p.y*.35))*.62+ruis(vec2(u*3.3+zaad*3.,p.y*.8))*.38, nat=smoothstep(1.5,.0,p.y+vlek*.9-.3);
     basis*=mix(vec3(1.),tx,laag<.5?mix(.95,.40,verf):.9)*mix(1.,mix(.62,1.,smoothstep(.10,.60,sh)),laag<.5?1.-.6*verf:.25); // diep in de voeg komt minder licht; verf vult hem half
     basis*=.80+.38*vlek;
@@ -149,7 +149,7 @@ void main(){
       basis=mix(mix(C(84.,84.,86.),C(110.,108.,106.),h1(zaad*7.)),mix(C(146.,136.,122.),C(172.,160.,142.),h1(zaad*7.)),grind)*(.86+.28*wolk(dq*1.7+zaad*3.)); basis*=mix(1.,.62+.76*korrel,(.35+.65*grind)*smoothstep(.10,.025,max(fw.x,fw.y)));
       basis*=1.-.30*kring; basis=mix(basis,C(104.,112.,66.),smoothstep(.60,.74,wolk(dq*.5+zaad*8.))*.45); nl=normalize(n+vec3(ruis(dq*17.)-.5,0.,ruis(dq*17.+7.)-.5)*.5*dicht+vec3(sg.x,0.,-sg.y)*.4); }
     else {
-      basis=lei?mix(C(98.,102.,108.),C(122.,123.,122.),h1(zaad)):iDak==1?mix(C(82.,82.,84.),C(104.,102.,100.),h1(zaad)):iDak==2?mix(C(116.,74.,58.),C(134.,92.,74.),h1(zaad)):mix(C(156.,74.,50.),C(178.,92.,62.),h1(zaad)); if(icoon) basis=ik<.5?C(96.,102.,112.):ik<1.5?C(190.,92.,58.):ik<2.5?C(104.,112.,120.):ik<3.5?C(122.,82.,68.):ik<4.5||ik>5.5?C(170.,84.,56.):C(84.,88.,94.);
+      basis=lei?mix(C(98.,102.,108.),C(122.,123.,122.),h1(zaad)):iDak==1?mix(C(82.,82.,84.),C(104.,102.,100.),h1(zaad)):iDak==2?mix(C(116.,74.,58.),C(134.,92.,74.),h1(zaad)):mix(C(156.,74.,50.),C(178.,92.,62.),h1(zaad)); if(icoon) basis=ik<.5?C(96.,102.,112.):ik<1.5?C(190.,92.,58.):ik<2.5?C(104.,112.,120.):ik<3.5?C(122.,82.,68.):ik<4.5||(ik>5.5&&ik<6.5)?C(170.,84.,56.):ik<5.5?C(84.,88.,94.):C(96.,102.,112.);
       nl=normalize(n+(t*sg.x+b*sg.y)*(lei?.55:.34));
       if(lei){ basis*=tx*mix(.7,1.,smoothstep(.1,.5,sh)); glans=.38; basis*=.84+.3*wolk(dq*.35+zaad*2.); }
       else { basis*=tx*mix(.55,1.,smoothstep(.05,.55,sh)); basis*=.80+.36*wolk(dq*.35+zaad*2.); glans=iDak==1?.40:.16; }

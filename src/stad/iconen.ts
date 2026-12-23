@@ -1,5 +1,6 @@
 // De bekende panden van Gouda, met de hand gebouwd op hun echte plek en maat (3DBAG), naar foto's van de echte gevels.
 // Per pand vervallen de stadsmuren die een eigen gevel krijgen; daken en achterkanten blijven, met de goede kleur (zie `soort` in uitpakken.ts).
+import { BEKEND } from './bekend';
 import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { wand, type Gat } from './landmarks';
@@ -9,7 +10,7 @@ import { MARKTPANDEN } from './marktpanden';
 import { ARTI, arti, GASTDAK, GASTHUIS, gasthuis, JERUZALEM, jeruzalem, KAPEL, kapel, LAZARUS, LAZARUSACHTER, lazarus, MORIAAN, moriaan, visbanken, WEES, weeshuis } from './panden';
 
 /** Kleurcodes voor wat van het stadspand blijft staan: muur en dak. De shader kent ze als soort 10 tot en met 14. */
-export const VERF = { witLei: 10, geelPan: 11, roodLei: 12, grijsPan: 13, roodPan: 14, bruinGrijs: 15, witPan: 16 } as const;
+export const VERF = { witLei: 10, geelPan: 11, roodLei: 12, grijsPan: 13, roodPan: 14, bruinGrijs: 15, witPan: 16, geelLei: 17 } as const;
 export interface Icoon {
   naam: string; nr: number; jaar: number; bij: Punt; // pand in de stadsdata, met het bouwjaar en een punt als controle
   verf: number;
@@ -177,6 +178,7 @@ export const ICONEN: Icoon[] = [
   { naam: 'Arti Legi', nr: 1086, jaar: 1853, bij: [108, 60], verf: VERF.witLei, weg: [[...ARTI]], voor: ARTI, bouw: arti },
   { naam: 'De Visbanken', nr: 651, jaar: 1830, bij: [-55, -187], verf: VERF.roodLei, alles: true, bouw: visbanken },
   ...MARKTPANDEN,
+  ...BEKEND,
 ];
 const OP_NR = new Map(ICONEN.map(i => [i.nr, i]));
 export const isIcoon = (nr: number) => OP_NR.has(nr);
@@ -191,6 +193,7 @@ export function vervalt(nr: number, isMuur: boolean, p: P[]): boolean {
 /** Het oude dak van het gasthuis loopt achter de gevel door. Wat boven het nieuwe schilddak uitsteekt, zakt eronder. */
 export function druk(nr: number, pos: Float32Array, van: number, tot: number) {
   if (nr === 617) { for (let i = van; i < tot; i++) { const y = pos[i * 3 + 1]; if (y > 7.3) pos[i * 3 + 1] = 7.3 + (y - 7.3) * 0.36; } return; } // het dak van het Lazaruspoortje ligt laag achter de geveltop
+  if (nr === 1903) { for (let i = van; i < tot; i++) { const x = pos[i * 3], y = -pos[i * 3 + 2], d = (y + 116.3) - (x - 28.7) * 0.151; if (d > -1.7) pos[i * 3 + 1] = Math.min(pos[i * 3 + 1], 11.2); } return; } // De Zon: het dak begint achter de opbouw
   if (nr !== 653) return; const [a, b] = GASTHUIS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, { goot, nok, in: i0, diep } = GASTDAK;
   for (let i = van; i < tot; i++) { const x = pos[i * 3] - a[0], y = -pos[i * 3 + 2] - a[1], u = x * tx + y * ty, z = x * ty - y * tx; if (u < -1 || u > l + 1 || z > 0.5 || z < -diep - 1.4) continue; const f = Math.min(1, (0.4 - z) / (diep / 2 + 0.4), (z + diep + 1.6) / (diep / 2 + 1.6), (u + 0.4) / (i0 + 0.4), (l + 0.4 - u) / (i0 + 0.4)); pos[i * 3 + 1] = Math.min(pos[i * 3 + 1], goot - 0.4 + (nok - goot) * Math.max(0, f)); }
 }

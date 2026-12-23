@@ -7,18 +7,18 @@ import { boogLijn, wand, type Gat } from './landmarks';
 import { tekst } from './letters';
 
 const BAK = MAT.baksteen, ZWART: Kleur = [40, 42, 46], GLAS: Kleur = [44, 50, 58], STEEN: Kleur = [150, 148, 140], NAT: Kleur = [188, 180, 162], ROODWIT: Kleur = [192, 34, 40];
-const KAAS = 5, BROOD = 6, BOEKEN = 7, CAFE = 8, BLOEMEN = 9, KLEDING = 10; // welke etalage, zie PLAAT in src/beeld/platen.ts
+export const KAAS = 5, BROOD = 6, BOEKEN = 7, CAFE = 8, BLOEMEN = 9, KLEDING = 10; // welke etalage, zie PLAAT in src/beeld/platen.ts
 
 /** Glas met een kamer erachter: kleur is hier het begin van het plaatje, hoeveel licht er brandt, en niets. Een deel van de ramen heeft gordijnen. */
-function kamer(k: Bouwer, g: Gat, z: number) {
+export function kamer(k: Bouwer, g: Gat, z: number) {
   const t = Math.abs(Math.sin(g.x * 91.7 + g.onder * 47.3 + k.nr * 13.1)), l = g.x - g.b / 2, r = g.x + g.b / 2, n = g.boog ? 6 : 1, A = boogLijn(g, n);
   k.verf([(t * 7919) % 255, t < 0.45 ? 255 : 22, 0], MAT.raam); for (let i = 0; i < n; i++) k.vlak([A[i][0], g.onder, z], [A[i + 1][0], g.onder, z], [A[i + 1][0], A[i + 1][1], z], [A[i][0], A[i][1], z]);
   if (t > 0.3 && t < 0.72) { const b = g.b * (0.16 + 0.1 * t), y = g.top - (g.boog ?? 0); k.verf([196, 190, 178], MAT.doek).vlak([l, g.onder, z + 0.004], [l + b * 0.7, g.onder, z + 0.004], [l + b, y, z + 0.004], [l, y, z + 0.004]).vlak([r - b * 0.7, g.onder, z + 0.004], [r, g.onder, z + 0.004], [r, y, z + 0.004], [r - b, y, z + 0.004]); }
 }
-interface Rij { x: number[]; b: number; y: number; h: number; boog?: number; rond?: boolean; kol?: number; rij?: number[]; hout?: Kleur; rand?: Kleur; dik?: number; sluit?: boolean; schelp?: Kleur; strek?: Kleur }
-const gaten = (r: Rij): Gat[] => r.x.map(x => ({ x, b: r.b, onder: r.y, top: r.y + r.h, boog: r.boog, rond: r.rond, kruis: false }));
+export interface Rij { x: number[]; b: number; y: number; h: number; boog?: number; rond?: boolean; kol?: number; rij?: number[]; hout?: Kleur; rand?: Kleur; dik?: number; sluit?: boolean; schelp?: Kleur; strek?: Kleur }
+export const gaten = (r: Rij): Gat[] => r.x.map(x => ({ x, b: r.b, onder: r.y, top: r.y + r.h, boog: r.boog, rond: r.rond, kruis: false }));
 /** Muur met rijen ramen: gaten, kozijnen, omlijsting, sluitsteen of schelp, en een strek van stenen erboven. */
-function verdiepingen(k: Bouwer, w: number, y0: number, y1: number, muur: Muur, rijen: Rij[], diep = 0.2) {
+export function verdiepingen(k: Bouwer, w: number, y0: number, y1: number, muur: Muur, rijen: Rij[], diep = 0.2) {
   wand(k, 0, w, y0, y1, rijen.flatMap(gaten).map(g => ({ ...g, leeg: true })), muur, diep);
   for (const r of rijen) for (const g of gaten(r)) {
     kamer(k, g, -diep + 0.005);
@@ -28,13 +28,13 @@ function verdiepingen(k: Bouwer, w: number, y0: number, y1: number, muur: Muur, 
   }
 }
 /** Kroonlijst met een fries en gesneden consoles. y is de bovenkant, h de hoogte van het geheel. */
-function kroon(k: Bouwer, w: number, y: number, h: number, kleur: Kleur, consoles: number[] = [], gesneden: Kleur = kleur, uit = 0.42) {
+export function kroon(k: Bouwer, w: number, y: number, h: number, kleur: Kleur, consoles: number[] = [], gesneden: Kleur = kleur, uit = 0.42) {
   k.verf(kleur).blok(-0.02, y - h, -0.2, w + 0.02, y - 0.28, 0.07, 'a').blok(-0.05, y - h, 0, w + 0.05, y - h + 0.09, 0.13, 'a').blok(-0.1, y - 0.28, -0.3, w + 0.1, y - 0.14, uit * 0.7, 'a').blok(-0.16, y - 0.14, -0.4, w + 0.16, y, uit, 'a').verf(gesneden, gesneden === GOUD ? MAT.glans : MAT.mat);
   for (const x of consoles) k.blok(x - 0.12, y - 0.5, 0.05, x + 0.12, y - 0.28, uit * 0.8, 'ab').blok(x - 0.1, y - h + 0.14, 0.05, x + 0.1, y - 0.5, 0.19, 'ab').ring(x - 0.0, uit * 0.62, 0.1, 0.05, y - 0.62, y - 0.5, 6).ring(x, 0.17, 0.09, 0.03, y - h + 0.1, y - h + 0.26, 6);
 }
-interface Pui { h: number; vak: number[]; deur?: number; kleur: Kleur; stijl?: Kleur; naam?: string; letters?: Kleur; licht?: number; ruitjes?: number; fries?: number; plint?: Kleur }
+export interface Pui { h: number; vak: number[]; deur?: number; kleur: Kleur; stijl?: Kleur; naam?: string; letters?: Kleur; licht?: number; ruitjes?: number; fries?: number; plint?: Kleur }
 /** Winkelpui: fries met naam, stijlen, bovenlichten, borstwering en een deur. `vak` zijn de breedtes van de vakken als verhouding. */
-function pui(k: Bouwer, w: number, o: Pui, waar: number) {
+export function pui(k: Bouwer, w: number, o: Pui, waar: number) {
   const f = o.fries ?? 0.55, H = o.h - f, z = -0.26, som = o.vak.reduce((a, b) => a + b, 0), l = o.licht ?? 0.55, st = o.stijl ?? o.kleur; let x = 0;
   k.verf([0, 0, waar], MAT.etalage).vlak([0, 0, z], [w, 0, z], [w, H, z], [0, H, z]).verf(o.kleur).blok(0, H, z, w, o.h, 0.1, 'ab').blok(-0.03, o.h - 0.1, -0.05, w + 0.03, o.h, 0.22, 'a').blok(-0.02, H, 0.1, w + 0.02, H + 0.07, 0.15, 'a');
   o.vak.forEach((v, i) => {
@@ -46,9 +46,9 @@ function pui(k: Bouwer, w: number, o: Pui, waar: number) {
   if (o.naam) { k.verf(o.letters ?? GOUD, o.letters ? MAT.mat : MAT.glans); tekst(k, o.naam, w / 2, H + f * 0.3, 0.115, Math.min(0.3, f * 0.48, (w * 0.8) / (o.naam.length * 0.86)), 0.34); }
 }
 /** Scherm van één kleur boven een pui, met dichte zijkanten. */
-function scherm(k: Bouwer, x0: number, x1: number, y: number, diep: number, val: number, kleur: Kleur) { const v = 0.24, D = [kleur[0] * 0.86, kleur[1] * 0.86, kleur[2] * 0.86] as Kleur; k.verf(kleur, MAT.doek).vlak([x0, y - val, diep], [x1, y - val, diep], [x1, y, 0.12], [x0, y, 0.12]).verf(D, MAT.doek).vlak([x0, y - val - v, diep], [x1, y - val - v, diep], [x1, y - val, diep], [x0, y - val, diep]).drie([x0, y - val, 0.12], [x0, y - val, diep], [x0, y, 0.12]).drie([x1, y - val, diep], [x1, y - val, 0.12], [x1, y, 0.12]); }
+export function scherm(k: Bouwer, x0: number, x1: number, y: number, diep: number, val: number, kleur: Kleur) { const v = 0.24, D = [kleur[0] * 0.86, kleur[1] * 0.86, kleur[2] * 0.86] as Kleur; k.verf(kleur, MAT.doek).vlak([x0, y - val, diep], [x1, y - val, diep], [x1, y, 0.12], [x0, y, 0.12]).verf(D, MAT.doek).vlak([x0, y - val - v, diep], [x1, y - val - v, diep], [x1, y - val, diep], [x0, y - val, diep]).drie([x0, y - val, 0.12], [x0, y - val, diep], [x0, y, 0.12]).drie([x1, y - val, diep], [x1, y - val, 0.12], [x1, y, 0.12]); }
 const obelisk = (k: Bouwer, x: number, y: number, m: number) => k.verf([112, 114, 110], MAT.steen).blok(x - 0.17 * m, y, -0.3 * m, x + 0.17 * m, y + 0.22 * m, 0.06 * m, 'o').romp([[y + 0.22 * m, 0.08 * m, 0.08 * m, -0.12 * m, x], [y + 0.36 * m, 0.16 * m, 0.16 * m, -0.12 * m, x], [y + 0.5 * m, 0.15 * m, 0.15 * m, -0.12 * m, x], [y + 1.05 * m, 0.02, 0.02, -0.12 * m, x]], 6);
-const banden = (k: Bouwer, w: number, ys: number[], h: number, kleur: Kleur, gat: Gat[], rand = 0.1) => { k.verf(kleur, MAT.steen); for (const y of ys) { let x = 0; for (const g of [...gat.filter(g => y + h > g.onder && y < g.top + rand)].sort((a, b) => a.x - b.x)) { k.vlak([x, y, 0.014], [g.x - g.b / 2 - rand, y, 0.014], [g.x - g.b / 2 - rand, y + h, 0.014], [x, y + h, 0.014]); x = g.x + g.b / 2 + rand; } k.vlak([x, y, 0.014], [w, y, 0.014], [w, y + h, 0.014], [x, y + h, 0.014]); } };
+export const banden = (k: Bouwer, w: number, ys: number[], h: number, kleur: Kleur, gat: Gat[], rand = 0.1) => { k.verf(kleur, MAT.steen); for (const y of ys) { let x = 0; for (const g of [...gat.filter(g => y + h > g.onder && y < g.top + rand)].sort((a, b) => a.x - b.x)) { k.vlak([x, y, 0.014], [g.x - g.b / 2 - rand, y, 0.014], [g.x - g.b / 2 - rand, y + h, 0.014], [x, y + h, 0.014]); x = g.x + g.b / 2 + rand; } k.vlak([x, y, 0.014], [w, y, 0.014], [w, y + h, 0.014], [x, y + h, 0.014]); } };
 const anker = (k: Bouwer, x: number, y: number, h = 0.34) => k.verf(IJZER).blok(x - 0.022, y - h, 0, x + 0.022, y + h, 0.05, 'a').blok(x - 0.09, y - 0.03, 0, x + 0.09, y + 0.03, 0.045, 'a');
 
 // ---------------------------------------------------------------- Westkant, van links naar rechts
