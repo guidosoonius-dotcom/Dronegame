@@ -10,7 +10,7 @@ const { lijn: route, start } = BANEN[0], DT = 1 / tuning.ritme.hz;
 const leeg: Omgeving = { afstand: (_, uit) => (uit.set(0, 1, 0), 14), kijk: (_, __, max) => max };
 
 describe('stad', () => {
-  it('is compleet uitgepakt', () => { expect(stad.panden).toBe(2335); expect(stad.driehoeken).toBeGreaterThan(130000); });
+  it('is compleet uitgepakt', () => { expect(stad.panden).toBe(2335); expect(stad.driehoeken).toBeGreaterThan(125000); }); // zonder de kerk, het Stadhuis en de gevels die met de hand gebouwd zijn
   it.each(BANEN)('laat op $naam overal ruimte', b => {
     const uit = new Vector3(); let krapst = 99;
     for (let i = 0; i <= 400; i++) krapst = Math.min(krapst, gouda.afstand(b.lijn.getPointAt(i / 400), uit));

@@ -9,7 +9,7 @@ import { MARKTPANDEN } from './marktpanden';
 import { ARTI, arti, GASTDAK, GASTHUIS, gasthuis, JERUZALEM, jeruzalem, KAPEL, kapel, LAZARUS, LAZARUSACHTER, lazarus, MORIAAN, moriaan, visbanken, WEES, weeshuis } from './panden';
 
 /** Kleurcodes voor wat van het stadspand blijft staan: muur en dak. De shader kent ze als soort 10 tot en met 14. */
-export const VERF = { witLei: 10, geelPan: 11, roodLei: 12, grijsPan: 13, roodPan: 14, bruinGrijs: 15 } as const;
+export const VERF = { witLei: 10, geelPan: 11, roodLei: 12, grijsPan: 13, roodPan: 14, bruinGrijs: 15, witPan: 16 } as const;
 export interface Icoon {
   naam: string; nr: number; jaar: number; bij: Punt; // pand in de stadsdata, met het bouwjaar en een punt als controle
   verf: number;
