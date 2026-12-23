@@ -28,6 +28,18 @@ export function lantaarn() {
   return b.bouw();
 }
 
+/** Op de Markt hangt onder elke lantaarn een grote mand met bloemen. */
+export const opDeMarkt = (p: { x: number; y: number }) => Math.hypot(p.x - 38, p.y - 10) < 76;
+function bloemenmand() {
+  const b = new Bouwer(), R = 0.56, bloei: Kleur[] = [[206, 44, 44], [240, 236, 224], [236, 178, 62], [226, 96, 58], [240, 236, 224], [214, 58, 92]]; let z = 7; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  b.verf([44, 52, 44]).ring(0, 0, 0.12, 0.38, 1.94, 2.18, 8).verf([74, 104, 52]).romp([[2.08, 0.34, 0.34], [2.22, R, R], [2.48, R * 0.95, R * 0.95], [2.7, R * 0.6, R * 0.6], [2.8, 0.06, 0.06]], 9);
+  for (let i = 0; i < 120; i++) { // bloemen rondom, elk een stompe punt die naar buiten wijst
+    const a = i * 2.39996, h = -0.62 + 1.55 * ((i + 0.5) / 120), s = Math.sqrt(Math.max(0.05, 1 - Math.min(1, h * h))), n = [Math.cos(a) * s, h * 0.8, Math.sin(a) * s], q = R * (0.98 + 0.14 * rnd()), c: [number, number, number] = [n[0] * q, 2.38 + n[1] * q * 0.85, n[2] * q], g = 0.035 + 0.028 * rnd(), t = [-Math.sin(a), 0, Math.cos(a)], o = [-n[1] * Math.cos(a), s, -n[1] * Math.sin(a)];
+    const punt = (u: number, v: number, w: number): [number, number, number] => [c[0] + t[0] * u + o[0] * v + n[0] * w, c[1] + o[1] * v + n[1] * w, c[2] + t[2] * u + o[2] * v + n[2] * w], k = i % 3 === 2 ? ([92, 128, 58] as Kleur) : bloei[Math.floor(rnd() * bloei.length)], top = punt(0, 0, g * 0.6), P = [punt(-g, -g, 0), punt(g, -g, 0), punt(g, g, 0), punt(-g, g, 0)]; b.verf(k); for (let j = 0; j < 4; j++) b.drie(P[(j + 1) % 4], P[j], top);
+  }
+  return b.bouw();
+}
+
 function fiets() {
   const b = new Bouwer(), n = 14;
   for (const x of [-0.53, 0.53]) for (let i = 0; i < n; i++) { const p = (i / n) * 6.2832, q = ((i + 1) / n) * 6.2832; b.verf([30, 30, 32]).staaf([x + Math.cos(p) * 0.33, 0.35 + Math.sin(p) * 0.33, 0], [x + Math.cos(q) * 0.33, 0.35 + Math.sin(q) * 0.33, 0], 0.018, 3); if (i % 2 === 0) b.verf([170, 172, 176], MAT.glans).staaf([x, 0.35, 0], [x + Math.cos(p) * 0.32, 0.35 + Math.sin(p) * 0.32, 0], 0.004, 3); }
@@ -67,7 +79,7 @@ export function bouwAankleding(plekken: Plek[]): Groep[] {
   const mensen = VORMEN.map(v => { const wie = lijn.filter(p => p.v === v), g = groep(mens(v), wie); g.schim = mens(v, { fijn: 'grof' }); g.ver = MENS.dichtbij;
     g.loopt = Float32Array.from(wie.flatMap(p => [p.x, -p.y, Math.cos(p.hoek - Math.PI / 2), -Math.sin(p.hoek - Math.PI / 2), p.extra, ...(p.x || p.y ? [(0.8 + 0.6 * rnd()) * (v === 'kind' ? 0.8 : 1), rnd() * 60] : [1, 0])]));
     const staat = ([a, b, kijkt]: readonly number[]) => { const [x, y] = opMarkt(a, b); return [x, 0, -y, kijkt + Math.PI / 2]; }; g.wissel = wie.flatMap((p, i) => { const nr = p.klant; return nr === undefined ? [] : [{ i, plek: { goud: staat(KLANTEN[nr].goud), pijpaarde: staat(KLANTEN[nr].pijpaarde) } }]; }); zetStijl(g, 'goud'); return g; }), verderop = mensen.map((g, i): Groep => ({ vorm: mens(VORMEN[i], { fijn: 'ver' }), schim: g.schim, plek: g.plek, tint: g.tint, vanaf: MENS.dichtbij, ver: MENS.ver })); // dezelfde mensen, op afstand in minder vlakken
-  return [...mensen, ...verderop, groep(lantaarn(), van(1)),
+  return [...mensen, ...verderop, groep(lantaarn(), van(1)), { stijl: 'goud', ver: 130, zacht: 15, ...groep(bloemenmand(), van(1).filter(opDeMarkt)) }, // in de winter hangen daar kransen
     { ver: 105, zacht: 20, ...groep(fiets(), van(2).flatMap(p => Array.from({ length: p.extra }, (_, i) => ({ x: p.x + Math.cos(p.hoek) * i * 0.62, y: p.y + Math.sin(p.hoek) * i * 0.62, hoek: p.hoek + 1.05 + rnd() * 0.16, tint: FIETS[Math.floor(rnd() * FIETS.length)] })))) },
     { schim: null, ...groep(sloep(), van(3).map(p => ({ ...p, z: -1.08, tint: ([[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]] as Kleur[])[Math.floor(rnd() * 4)] }))) },
     groep(terras(), van(4).map(p => ({ ...p, tint: ([[196, 62, 50], [46, 92, 78], [222, 164, 66]] as Kleur[])[Math.floor(rnd() * 3)] })))];

@@ -1,3 +1,4 @@
+import { muurGlsl } from '../../stad/stijlen';
 import { gedeeld, KAART } from './gedeeld';
 
 const vlakVertex = /* glsl */ `varying vec3 vP; void main(){ vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`;
@@ -38,7 +39,7 @@ void main(){ vec3 p=vP; vec2 k=kaart(p); vec3 m=texture(uGrond,k).rgb; vec2 bk=a
 
 export const water = {
   vertexShader: vlakVertex,
-  fragmentShader: gedeeld + /* glsl */ `
+  fragmentShader: gedeeld + muurGlsl + /* glsl */ `
 varying vec3 vP;
 void main(){ vec3 p=vP, naar=p-uCam; float ver=length(naar); vec3 v=naar/ver; float t=uTijd*.45, fijn=smoothstep(60.,6.,ver); vec2 e=p.xz;
   vec2 g=vec2(ruis(e*.9+vec2(t,t*.6))-.5,ruis(e*.9+vec2(-t*.7,t)+40.)-.5)+fijn*.42*vec2(ruis(e*3.3+t*1.3)-.5,ruis(e*3.3-t+9.)-.5)+smoothstep(14.,3.,ver)*.12*vec2(ruis(e*9.1-t*2.)-.5,ruis(e*9.1+t*1.7)-.5);
@@ -49,7 +50,7 @@ void main(){ vec3 p=vP, naar=p-uCam; float ver=length(naar); vec3 v=naar/ver; fl
   if(soort>.5) for(int i=0;i<6;i++){ float h=(vd+d)*.5; q=p+r*h; vec4 w=texture(uKaart,regio(q)); if(soort<1.5?w.r>q.y:w.g>q.y){ d=h; m=w; } else vd=h; } q=p+r*d; vec3 in_=vec3(vl.x,0.,vl.y); if(soort>.5&&soort<1.5){ vec2 kg=vec2(textureSize(uKaart,0)); ivec2 kp=ivec2(regio(q+in_*.9)*kg); m=texelFetch(uKaart,kp,0); } // halveer tot aan de gevel; het nummer van het pand mag niet worden gemengd, dat gaf korrel
   vec3 beeld=hemel(r);
   if(soort>.5){ vec3 vo=volume(q-in_*1.8); vec3 nn=-in_; float langs=abs(in_.x)>abs(in_.z)?q.z:q.x; float zo=zonlicht(q-in_*2.4,vec3(0.),.3); float id=floor(m.b+.5);
-    vec3 b=soort<1.5?steenkleur(id,1800.):mix(C(222.,140.,40.),C(196.,96.,34.),h2(floor(q.xz*.2))); if(soort>1.5) b*=.85+.3*ruis(q.xz*1.4+q.y*1.4);
+    vec3 b=soort<1.5?(id<-.5?MUUR[int(-id-.5)&31]:steenkleur(id,1800.)):mix(C(222.,140.,40.),C(196.,96.,34.),h2(floor(q.xz*.2))); if(soort>1.5) b*=.85+.3*ruis(q.xz*1.4+q.y*1.4);
     float raam=0.; if(soort<1.5){ vec2 c=vec2(langs/1.9,q.y/3.); vec2 cf=abs(fract(c)-.5); raam=step(cf.x,.27)*step(cf.y,.31)*step(q.y,m.r-1.); }
     b=mix(b,C(236.,236.,240.),uSneeuw*.8); beeld=b*schijn(nn,q,vo,zo*.75); vec3 ruit=mix(hemelBasis(vec3(-r.x,.3,-r.z))*.45,vec3(1.6,.64,.18),step(.5,h2(floor(vec2(langs/1.9,q.y/3.))+id))*uLampen); beeld=mix(beeld,ruit,raam*.9);
     beeld=mist(beeld,q);

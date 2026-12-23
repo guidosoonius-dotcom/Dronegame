@@ -39,7 +39,7 @@ void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing
 #ifdef LOS
   sn=0.; // een toestel in de lucht blijft vrij van sneeuw, anders valt het weg tegen de witte stad
 #else
-  if(m==40) b*=.86+.3*wolk(p.xz*vec2(1.7,.6)); else if(m!=1&&m!=5&&m!=9&&m!=10) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*(m==41?.12:m>=30&&m<=34?.2:.5)),C(250.,252.,255.),m==41?sn*.45:m>=30&&m<=34?sn*.55:sn); // de kerstboom blijft groen onder de sneeuw
+  if(m==40) b*=.86+.3*wolk(p.xz*vec2(1.7,.6)); else if(m!=1&&m!=5&&m!=9&&m!=10&&m!=12&&m!=13) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*(m==41?.12:m>=30&&m<=34?.2:.5)),C(250.,252.,255.),m==41?sn*.45:m>=30&&m<=34?sn*.55:sn); // de kerstboom blijft groen onder de sneeuw
 #endif
   vec3 v=volume(p+n*1.1);
 #if defined(INSTANTIE) || defined(LOS)
@@ -53,7 +53,8 @@ void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing
   if(m==40) k=mix(k,hemelBasis(r),.10+.55*pow(1.-max(-dot(V,n),0.),3.)); // ijs spiegelt de lucht
   if(m==1) k=b*(.35+5.*uLampen);
   if(m==10){ vec2 kq=vec2(q.x,-q.y)*.17+h2(floor(p.xz*.2)); vec3 g=plaatFijn(kq,12.+step(.5,h2(floor(p.xz*.1))),fw.x*.17); float f=.05+.6*pow(1.-max(-dot(V,n),0.),4.); k=mix(g*(.16+2.1*uLampen),hemelBasis(vec3(r.x,abs(r.y)+.02,r.z)),f); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*4.*z; } // glas in lood
-  if(m==5||m==9){ float f=.06+.94*pow(1.-max(-dot(V,n),0.),4.); vec2 kq=q*vec2(.23,-.23)+h2(floor(p.xz*.4))*3.; vec3 bin=plaatFijn(kq,11.,fw.x*.23)*(.16+1.9*uLampen); vec2 rt=abs(fract(vec2(q.x*1.35+q.y,q.x*1.35-q.y)*3.1)-.5); float lood=smoothstep(.055,.02,min(rt.x,rt.y))*smoothstep(.03,.008,fw.x); if(m==5) bin*=1.-.75*lood; k=mix(bin,hemelBasis(vec3(r.x,abs(r.y)+.02,r.z))*clamp(v.x*1.6,0.2,1.),clamp(f+.12*(1.-uLampen),0.,1.)); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*6.*z; }
+  if(m==12){ float f=.05+.9*pow(1.-max(-dot(V,n),0.),4.5); vec2 kq=(q+dot(q,vec2(.13,.07)))*vec2(.36,-.36); kq.y=clamp(-(p.y-.35)/2.9,-.98,-.02); vec3 g=plaatFijn(kq,floor(vK.b*255.+.5),fw.x*.36)*(.40+2.4*uLampen)*vec3(1.1,.95,.76); k=mix(g,hemelBasis(vec3(r.x,abs(r.y)+.02,r.z))*clamp(v.x*1.6,.2,1.),clamp(f,0.,1.)*.9); } // etalage: verlicht, met de waren erin
+  if(m==5||m==9||m==13){ float f=.06+.94*pow(1.-max(-dot(V,n),0.),4.); vec2 kq=q*vec2(.23,-.23)+(m==13?vK.r*3.:h2(floor(p.xz*.4))*3.); vec3 bin=plaatFijn(kq,11.,fw.x*.23)*(m==13?.07+1.9*uLampen*vK.g:.16+1.9*uLampen); vec2 rt=abs(fract(vec2(q.x*1.35+q.y,q.x*1.35-q.y)*3.1)-.5); float lood=smoothstep(.055,.02,min(rt.x,rt.y))*smoothstep(.03,.008,fw.x); if(m==5) bin*=1.-.75*lood; k=mix(bin,hemelBasis(vec3(r.x,abs(r.y)+.02,r.z))*clamp(v.x*1.6,0.2,1.),clamp(f+.12*(1.-uLampen),0.,1.)); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*6.*z; }
   gl_FragColor=af(mist(k,p),p); }`,
 };
 

@@ -46,6 +46,12 @@ export class Muren {
     return uit;
   }
 
+  /** Het muurstuk achter een gevel, gerekend vanaf het begin van die gevel: de shader verdeelt daar de ramen over, dus wat eronder of erboven hangt moet dat ook doen. */
+  raster(g: Gevel): { van: number; breed: number } {
+    for (const m of this.per.get(g.nr) ?? []) { const u = g.x * m.tx - g.y * m.tz; if (g.ty * m.nx + g.tx * m.nz > 0.94 && Math.abs((g.x - m.x) * m.nx + (-g.y - m.z) * m.nz) < 0.9 && u - m.max < 0.4 && u - g.w - m.min > -0.4) return { van: u - m.max, breed: m.max - m.min }; }
+    return { van: 0, breed: g.w };
+  }
+
   /** Een paar vrije zijmuren blijven blind: daar komt een geschilderde reclame op. */
   blind(mag: (nr: number) => boolean): Gevel[] {
     const uit: Gevel[] = [];

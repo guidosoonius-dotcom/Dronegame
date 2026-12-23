@@ -1,6 +1,6 @@
 # Rakelings
 
-*Game design document, versie 1.9 · 23 december 2026*
+*Game design document, versie 2.0 · 23 december 2026*
 
 **Rakelings** is een FPV-dronegame voor iPhone en iPad, in de browser. Je vliegt in één ononderbroken
 take door het echte centrum van Gouda. Hoe dichter je langs gevels, takken en torens scheert, hoe
@@ -248,8 +248,23 @@ Gouwekerk zijn nagebouwd met foto's ernaast. De andere zeven zijn gemaakt naar b
 geen foto's van te downloaden waren. Goede eigen foto's van die gevels zouden ze een stuk preciezer maken. Enkele bomen
 die pal voor een bekende gevel stonden, zijn een paar meter opgeschoven.
 
-**Gewone gevels** kregen meer te zien: ramen, deuren en stoepen op kale muren aan straten en stegen, muurankers en geschilderde
-muurreclames met verzonnen namen.
+**Het Stadhuis** is apart nagemeten: de hoofdmaten uit 3DBAG, de gevels uit rechtgetrokken dronebeelden. Van de westkant
+zijn geen beelden, dus die is gespiegeld naar de oostkant.
+
+![Het Stadhuis met links de westkant van de Markt](concept/stadhuis.webp)
+
+**Vijftien gevels aan de Markt** zijn met de hand nagebouwd naar foto's, elk op zijn echte plek: zeven aan de westkant en acht
+aan de zuidoostkant, onder de Sint-Jan. Vorm, kleur en ramen volgen de foto; de winkelnamen zijn verzonnen.
+
+![De westkant van de Markt](concept/gevels.webp)
+
+![De zuidoostkant van de Markt](concept/gevels-zuidoost.webp)
+
+**Alle andere gevels** krijgen een van vijftien bouwstijlen die bij het bouwjaar past, van renaissance met trapgevel tot
+wederopbouw. Een stijl bepaalt steen, dak, raamvorm, roeden, omlijsting, luiken, banden, kroonlijst en topgevel. Buren
+verschillen van elkaar, en minder dan een op de tien huizen is wit. Kale muren aan straten en stegen hebben ramen, deuren, muurankers en
+geschilderde muurreclames met verzonnen namen. Aan de lantaarns op de Markt hangen bloemenmanden; in pijpaarde hangen er kransen en
+loopt er een lichtsnoer onder elke lijst.
 
 **Het Stadhuis brandt in de game wel.** Het echte gebouw staat in de steigers tot ongeveer midden 2027. De
 kaarsen van Gouda bij Kaarslicht, normaal zo'n 1.500 achter de ramen van het Stadhuis, branden er dit jaar
@@ -388,7 +403,7 @@ Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de 
 | | |
 |---|---|
 | ![De weekmarkt naast het Stadhuis](concept/spel-markt.webp) | ![De gracht langs route 1](concept/spel-gracht.webp) |
-| ![Het Stadhuis bij zonsondergang](concept/spel-avond.webp) | ![De Markt met kerst, in pijpaarde](concept/spel-pijpaarde.webp) |
+| ![Het Stadhuis en de Markt van boven](concept/spel-avond.webp) | ![De Markt met kerst, in pijpaarde](concept/spel-pijpaarde.webp) |
 | ![Laag door de straten op de route Stegen](concept/spel-stegen.webp) | ![De Waag, De Zalm, de Agnietenkapel en de Gouwekerk](concept/panden.webp) |
 
 Je kiest het gouden uur of winter (pijpaarde) met het schuifje op het startscherm, of onder Instellingen. Goudse Glazen als beloning is nog niet gebouwd; de ramen
@@ -513,7 +528,9 @@ tussen echte telefoons op een mobiel netwerk.
 ```
 
 Het Stadhuis en de toren van de Sint-Jan zijn los gebouwde modellen. De andere huizen krijgen hun gevel uit bouwjaar,
-breedte en vorm. Zo staat er bij een smal pand uit 1650 een trapgevel, zonder handwerk per huis.
+breedte en vorm. Zo staat er bij een smal pand uit 1650 een trapgevel, zonder handwerk per huis. De bouwstijl van een huis
+past in één getal per hoekpunt; `src/stad/stijlen.ts` kiest hem en de gevelshader tekent hem. De handgemaakte
+panden aan de Markt staan in `src/stad/marktpanden.ts`.
 
 **Geschilderde texturen.** Baksteen, pleister, natuursteen, lei, kroos, zes etalages, vier woonkamers, twee kerkramen en
 de planten komen uit één vel van 0,69 MB. De bronbeelden zijn met AI gemaakt (Higgsfield), zonder echte winkels of
@@ -562,6 +579,10 @@ rekentijd steeg in die nagebootste kaart van 305 naar 311 milliseconden, vlak na
 
 **Met de bekende panden, rijkere gevels en nieuwe mensen** komen er in de vlucht 12% driehoeken bij (464.000 naar 521.000) en
 8 tekenopdrachten (128 naar 136). De rekentijd per beeld bleef gelijk: 400 tegen 396 milliseconden. Het menu werd 13% zwaarder.
+
+**Met de bouwstijlen en de panden naar foto's** komen er ongeveer 5% driehoeken bij en hooguit 2 tekenopdrachten. In drie
+metingen tegen de vorige versie was een beeld 0, 6 en 9% trager; de metingen zelf schommelen ook een paar procent. Klein werk
+zoals klossen, bloembakken en stoeppaaltjes staat alleen binnen 65 meter van een route. Op een iPhone is dit nog niet gemeten.
 
 Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
 beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.

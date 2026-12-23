@@ -3,8 +3,9 @@ import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
 import type { Groep, Stijl } from './aankleding';
 import type { Dieren } from './dieren';
 import { verfVan, druk, vervalt } from './iconen';
-import { kans, leesGevels, winkelpanden, type Pand } from './gevels';
+import { kans, leesGevels, waar, winkelpanden, type Pand } from './gevels';
 import type { Kerkvlak } from './kerk';
+import { kiesStijlen } from './stijlen';
 import { verrijk, type Extra } from './verrijk';
 import { Muren, type Muurstuk } from './vrij';
 
@@ -37,7 +38,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
 
   const pos = new Float32Array(totaal * 3), nor = new Int8Array(totaal * 4);
   const muur = new Float32Array(totaal * 4); // plek langs de gevel, gevelbreedte, goothoogte, bouwjaar
-  const pand = new Float32Array(totaal * 2); // pandnummer, soort (0 huis, 1 kerk, 2 Stadhuis, 3 kade, vanaf 10 een bekend pand met vaste kleuren)
+  const pand = new Float32Array(totaal * 2); // pandnummer, soort (onder nul de stijl van een huis, 1 kerk, 2 Stadhuis, 3 kade, vanaf 10 een bekend pand met vaste kleuren)
   const idx = new Uint32Array(nDrie * 3 + nKade * 6);
   const panden: Pand[] = Array.from({ length: nPand }, (_, i) => ({ jaar: d.getUint16(pandAf + i * 6, true), goot: d.getUint16(pandAf + i * 6 + 2, true) / Q, soort: d.getUint16(pandAf + i * 6 + 4, true) }));
   const muren = new Muren(), gevels: Gevel[] = [], bekend = leesGevels(extra.gevels), kerk: Kerkvlak[] = [], voor = new Map<number, [number, number, number][]>(); // per pand: richting en plek van de gevels aan de straat
@@ -72,7 +73,9 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
   }
   muren.beoordeel((nr, nx, nz, plek) => (voor.get(nr) ?? []).some(([a, b, c]) => a * nx + b * nz > 0.94 && Math.abs(c - plek) < 0.9));
   const alle = [...bekend, ...muren.extra(bekend)], winkels = winkelpanden(alle), straatPand = new Set(alle.filter(g => g.straat && g.w > 2.6).map(g => g.nr)), blind = muren.blind(nr => straatPand.has(nr) && !winkels.has(nr) && verfVan(nr) === undefined && panden[nr].jaar < 1945 && kans(nr, 70) < 0.36);
-  for (let i = 0; i < v; i++) if (pand[i * 2 + 1] === 0 && winkels.has(pand[i * 2])) muur[i * 4 + 3] += 0.5; // de halve verklapt aan de shader dat er een winkel zit
+  for (const g of alle) if (g.straat) g.raster = muren.raster(g);
+  kiesStijlen(alle, panden).forEach((s, i) => { panden[i].stijl = s; });
+  for (let i = 0; i < v; i++) if (pand[i * 2 + 1] === 0) { const nr = pand[i * 2]; pand[i * 2 + 1] = panden[nr].stijl!.code; if (winkels.has(nr)) muur[i * 4 + 3] += 0.3 + 0.08 * waar(nr); } // het deel achter de komma verklapt aan de shader dat er een winkel zit, en welke
   for (const { van, tot, k0, k1, kerk, groep: g } of gevels) {
     const raam = kerk && k1 > k0 ? kerkraam(pos, idx, k0, k1, g) : null;
     for (let i = van; i < tot; i++) {

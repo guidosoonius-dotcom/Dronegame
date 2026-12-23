@@ -7,6 +7,7 @@ import { kans, type Gevel } from './gevels';
 import { stadhuisRanden, STADHUIS } from './stadhuis';
 import { KERSTBOOM, peer } from './markt';
 import type { Kist } from './modellen';
+import { LICHTSNOER, MARKTPANDEN, snoerUit } from './marktpanden';
 import { DING, type Ding } from './straat';
 
 const DEN: Kleur = [66, 104, 66], KERST = { stijl: 'pijpaarde', schim: null } as const;
@@ -58,7 +59,10 @@ export function bouwKerst(k: Kist, dingen: Ding[], plekken: Plek[], gevels: Geve
   });
 
   const huis = new Bouwer(); for (const [x, y, z, r] of stadhuisRanden()) peer(huis, x, y, z, r);
+  const rij = new Bouwer(); for (const { nr, voor } of MARKTPANDEN) { // onder elke lijst aan de Markt een snoer lampjes, licht doorgezakt
+    const [a, e] = voor!, l = Math.hypot(e[0] - a[0], e[1] - a[1]), tx = (e[0] - a[0]) / l, ty = (e[1] - a[1]) / l, n = Math.round(l / 0.36), uit = snoerUit(nr); for (let i = 0; i <= n; i++) { const s = 0.08 + ((l - 0.16) * i) / n; peer(rij, a[0] + tx * s + ty * uit - STADHUIS.x, LICHTSNOER[nr] - 0.07 * Math.abs(Math.sin((i / 5) * Math.PI)), STADHUIS.y - (a[1] + ty * s - tx * uit), 0.035); } }
   return [
+    { vorm: rij.bouw(), ...op([{ x: STADHUIS.x, y: STADHUIS.y, hoek: 0 }]), ...KERST, straal: 70, ver: 150 },
     { vorm: krans.bouw(), ...op(plekken.filter(p => p.soort === 1).map(p => ({ ...p, maat: 1 }))), ...KERST, ver: 62, zacht: 12 }, { vorm: boom.bouw(), ...op(bomen), ...KERST, ver: 72, zacht: 14 },
     { vorm: slinger.bouw(), ...op(stukken), ...KERST, ver: 78, zacht: 14, straal: 2 }, ...snoeren, { vorm: huis.bouw(), ...op([{ x: STADHUIS.x, y: STADHUIS.y, hoek: 0 }]), ...KERST, straal: 45, ver: 260 },
   ];

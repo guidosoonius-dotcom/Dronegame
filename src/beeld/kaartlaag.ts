@@ -39,7 +39,7 @@ export class Kaartlaag {
   teken(stad: THREE.BufferGeometry[], bomen: THREE.BufferGeometry | null, boomVertex = '') {
     const cam = new THREE.OrthographicCamera(-REGIO.half, REGIO.half, REGIO.half, -REGIO.half, 0, 200), s = new THREE.Scene();
     cam.position.set(REGIO.x, 150, -REGIO.y); cam.up.set(0, 0, -1); cam.lookAt(REGIO.x, 0, -REGIO.y); cam.updateMatrixWorld();
-    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'attribute vec2 aPand; varying vec2 vQ; void main(){ vQ=vec2(position.y,aPand.x); gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: 'precision highp float; varying vec2 vQ; void main(){ gl_FragColor=vec4(max(vQ.x,0.),0.,floor(vQ.y+.5),1.); }' });
+    const m = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'attribute vec2 aPand; varying vec2 vQ; void main(){ vQ=vec2(position.y,aPand.y<-.5?-1.-mod(-aPand.y-1.,32.):aPand.x); gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }', fragmentShader: 'precision highp float; varying vec2 vQ; void main(){ gl_FragColor=vec4(max(vQ.x,0.),0.,floor(vQ.y+.5),1.); }' });
     for (const g of stad) { const x = new THREE.Mesh(g, m); x.frustumCulled = false; s.add(x); }
     const oud = this.gl.getRenderTarget(), kleur = this.gl.getClearColor(new THREE.Color()), alfa = this.gl.getClearAlpha();
     this.gl.setClearColor(0, 0); this.gl.setRenderTarget(this.kaart); this.gl.clear(); this.gl.render(s, cam);
