@@ -1,7 +1,7 @@
 // Het scorebord: per route de beste takes en de snelste races, van deze week of van altijd.
 import type { Beeld } from '../beeld/beeld';
 import type { Bord, BordSoort, Rij } from '../online/bord';
-import { BANEN, type Baan, type BaanId } from '../route';
+import { BANEN, KORT, type Baan } from '../route';
 import type { Gids } from '../spel/gids';
 import { $, nl } from './hud';
 import type { Kaart } from './kaart';
@@ -9,7 +9,6 @@ import { routeKaart } from './routes';
 
 const el = (soort: string, klasse = '', tekst = '') => { const e = document.createElement(soort); if (klasse) e.className = klasse; e.textContent = tekst; return e; };
 export const racetijd = (s: number) => { const c = Math.round(s * 100), m = Math.floor(c / 6000); return m ? `${m}.${String(Math.floor((c % 6000) / 100)).padStart(2, '0')},${String(c % 100).padStart(2, '0')}` : `${nl(c / 100, 2)} s`; };
-export const KORT: Record<BaanId, string> = { gracht: 'Gracht', haven: 'Haven', stegen: 'Stegen' };
 
 export class Bordscherm {
   kaart: Kaart | null = null; baan: Baan = BANEN[0]; private soort: BordSoort = 'take'; private week = true; private beurt = 0; private getekend: Baan | null = null;

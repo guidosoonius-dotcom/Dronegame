@@ -21,5 +21,7 @@ export const LANDMARKS: Landmark[] = [
   pand('Weeshuis', 216.4, -107.5, 7, 9),
   pand('Jeruzalemkapel', 219.3, -94.4, 7.5, 7),
   pand('Visbanken', -43.5, -181.5, 3, 11),
+  pand('Sint-Joostkapel', -196.5, -151, 7.5, 9),
+  pand('Oud-Katholieke kerk', -235.2, -149.6, 6.5, 9),
 ];
 export const vind = (naam: string): Landmark => { const l = LANDMARKS.find(x => x.naam === naam); if (!l) throw new Error(`onbekend pand: ${naam}`); return l; };

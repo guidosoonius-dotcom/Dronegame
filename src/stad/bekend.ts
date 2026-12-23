@@ -3,7 +3,7 @@
 import { MAT, type Bouwer, type Kleur } from './bouwer';
 import { balk, bol, dubbel, GOUD, hek, IJZER, kop, kozijn, lijst, type Lijn2, type Muur, om, opGevel, type P, plak, type Punt, rol, schijfje, WIT } from './gevelhulp';
 import type { Icoon } from './iconen';
-import { wand, type Gat } from './landmarks';
+import { boogLijn, wand, type Gat } from './landmarks';
 import { tekst } from './letters';
 import { banden, CAFE, gaten, kamer, KLEDING, kroon, pui, type Rij, verdiepingen } from './marktpanden';
 
@@ -254,6 +254,59 @@ function zon(k: Bouwer) {
   k.verf([92, 80, 44], MAT.doek).vlak([0, 0, -0.1], [w, 0, -0.1], [w, 3.5, -0.1], [0, 3.5, -0.1]).verf(WIT, STUC).blok(0, 3.45, -0.2, w, 4, 0.08, 'a').blok(-0.05, 3.95, 0, w + 0.05, 4.08, 0.2, 'a'); for (const x of [0.12, 2.6, 5.05, w - 5.05, w - 2.6, w - 0.12]) k.blok(x - 0.13, 0, -0.1, x + 0.13, 3.45, 0.06, 'ao'); deur(k, vakje(c, 2.2, 0.1, 3.3), -0.09, [196, 196, 190], 1);
 }
 
+// ---------------------------------------------------------------- Sint-Joostkapel aan de Lage Gouwe, van het gilde van de zakkendragers
+const JOOST: [Punt, Punt] = [[-198.42, -146.77], [-192.5, -153.3]], JOOSTZIJ: [Punt, Punt] = [[-184.8, -135.2], [-198.42, -146.77]];
+function joost(k: Bouwer) {
+  const B: Muur = [[142, 116, 98], BAK], D: Muur = [[122, 96, 82], BAK], LAAG = 3.75, spitse = (x: number, b: number, onder: number, top: number): Gat => ({ ...vakje(x, b, onder, top, b), rond: false, punt: true });
+  const raam = (g: Gat) => { // groen glas in lood, met een stijl die zich in de kop in tweeën splitst
+    const A = boogLijn(g, 8), z = -0.26, v = g.top - g.boog!, h = g.b / 2; k.verf([84, 104, 92], MAT.ruit); for (let i = 0; i < 8; i++) k.vlak([A[i][0], g.onder, z], [A[i + 1][0], g.onder, z], [A[i + 1][0], A[i + 1][1], z], [A[i][0], A[i][1], z]);
+    k.verf([44, 50, 48]); for (const f of [-0.75, -0.5, -0.25, 0.25, 0.5, 0.75]) { const x = g.x + f * h; k.vlak([x - 0.008, g.onder, z + 0.01], [x + 0.008, g.onder, z + 0.01], [x + 0.008, kop(g, x), z + 0.01], [x - 0.008, kop(g, x), z + 0.01]); } for (let y = g.onder + 0.3; y < v + 0.8; y += 0.3) { const b = y < v ? h : h * (1 - ((y - v) / g.boog!) ** 2 * 0.75); k.vlak([g.x - b, y, z + 0.01], [g.x + b, y, z + 0.01], [g.x + b, y + 0.016, z + 0.01], [g.x - b, y + 0.016, z + 0.01]); }
+    k.verf([116, 82, 66], MAT.steen).blok(g.x - 0.055, g.onder, z, g.x + 0.055, v, z + 0.12, 'aob'); const R = (g.boog! ** 2 + h * h) / (2 * h); // elke tak heeft de straal van de boog en komt halverwege tegen de andere kant uit
+    for (const s of [-1, 1]) { const p = (i: number): [number, number] => { const x = (i / 5) * h * 0.52; return [g.x + s * x, v + Math.sqrt(Math.max(0, R * R - (R - x) ** 2))]; }; for (let i = 0; i < 5; i++) { const [x0, y0] = p(i), [x1, y1] = p(i + 1), l = Math.hypot(x1 - x0, y1 - y0), nx = (-(y1 - y0) / l) * 0.05, ny = ((x1 - x0) / l) * 0.05; k.vlak([x0 - nx, y0 - ny, z + 0.12], [x1 - nx, y1 - ny, z + 0.12], [x1 + nx, y1 + ny, z + 0.12], [x0 + nx, y0 + ny, z + 0.12]); } }
+    k.verf(...D); om(k, g, 0.13, 0.03); k.blok(g.x - h - 0.12, g.onder - 0.12, 0, g.x + h + 0.12, g.onder, 0.09, 'a');
+  };
+  const voet = (w: number) => k.verf([150, 116, 96], BAK).vlak([0, LAAG, 0.1], [w, LAAG, 0.1], [w, LAAG + 0.16, 0], [0, LAAG + 0.16, 0]); // de schuine rand waar de muur dunner wordt
+  { // de zijmuur langs de Groenendaal: vijf hoge ramen en een witte goot op klossen
+    const w = opGevel(k, ...JOOSTZIJ), G = [0, 1, 2, 3, 4].map(i => spitse(2.05 + i * 3.4, 1.4, 4.1, 8.15)); k.verf(...B).vlak([0, 0, 0.1], [w, 0, 0.1], [w, LAAG, 0.1], [0, LAAG, 0.1]); voet(w); wand(k, 0, w, LAAG, 9.2, G, B, 0.27); for (const g of G) raam(g);
+    k.verf(WIT).blok(0, 9, 0, w, 9.24, 0.42, 'a'); for (let i = 0; i < 17; i++) k.blok(0.5 + i * 1.05, 8.72, 0, 0.62 + i * 1.05, 9, 0.32, 'ab');
+  }
+  const w = opGevel(k, ...JOOST), c = w / 2, m = 1.25, TOP = 15.05, S = 10.45, s = (x: number) => S + ((TOP - S) * (c - Math.abs(x - c) - 0.42)) / (c - 0.42), N = spitse(c, 1.7, 3.95, 10.9), G = [1.98, w - 1.98].map(x => spitse(x, 1.5, 4.15, 8.6)), poort: Gat = { ...vakje(c + 0.1, 1.75, 0.12, 2.95, 0.875) };
+  wand(k, 0, w, 0, LAAG, [poort], B, 0.3); voet(w);
+  wand(k, 0, c - m, LAAG, 9.4, [G[0]], B, 0.27); wand(k, c - m, c + m, LAAG, 11.2, [N], B, 0.2); wand(k, c + m, w, LAAG, 9.4, [G[1]], B, 0.27); for (const g of G) raam(g);
+  k.verf(...B).vlak([0, 9.4, 0], [c - m, 9.4, 0], [c - m, s(c - m), 0], [0.42, S, 0], [0, S, 0]).vlak([c + m, 9.4, 0], [w, 9.4, 0], [w, S, 0], [w - 0.42, S, 0], [c + m, s(c + m), 0]).vlak([c - m, 11.2, 0], [c + m, 11.2, 0], [c + m, s(c + m), 0], [c, TOP, 0], [c - m, s(c - m), 0]);
+  k.vlak([w, 9, -0.4], [0, 9, -0.4], [0, S, -0.4], [0.42, S, -0.4], [c, TOP, -0.4]).vlak([w, 9, -0.4], [c, TOP, -0.4], [w - 0.42, S, -0.4], [w, S, -0.4]).vlak([0, 8.6, -0.4], [0, 8.6, 0], [0, S, 0], [0, S, -0.4]).vlak([w, 8.6, 0], [w, 8.6, -0.4], [w, S, -0.4], [w, S, 0]);
+  k.verf([138, 116, 100], MAT.steen); balk(k, 0.42, S, c, TOP, 0.09, -0.45, 0.05); balk(k, c, TOP, w - 0.42, S, 0.09, -0.45, 0.05); for (const x of [0, w - 0.46]) k.blok(x - 0.02, S, -0.45, x + 0.48, S + 0.09, 0.05);
+  { const A = boogLijn(N, 8); k.verf([150, 122, 102], BAK); for (let i = 0; i < 8; i++) k.vlak([A[i][0], N.onder, -0.19], [A[i + 1][0], N.onder, -0.19], [A[i + 1][0], A[i + 1][1], -0.19], [A[i][0], A[i][1], -0.19]); k.verf(...D); om(k, N, 0.13, 0.025); } // de blinde nis, ter herinnering aan de oude toren
+  { // de zwarte poort: planken en gehengen
+    const A = boogLijn(poort, 8), z = -0.24; k.verf([34, 40, 42]); for (let i = 0; i < 8; i++) k.vlak([A[i][0], 0.12, z], [A[i + 1][0], 0.12, z], [A[i + 1][0], A[i + 1][1], z], [A[i][0], A[i][1], z]); k.verf([18, 21, 23]); for (let i = -3; i <= 3; i++) { const x = poort.x + i * 0.22; k.vlak([x - (i ? 0.008 : 0.02), 0.12, z + 0.01], [x + (i ? 0.008 : 0.02), 0.12, z + 0.01], [x + (i ? 0.008 : 0.02), 2.85 - Math.abs(i) * 0.12, z + 0.01], [x - (i ? 0.008 : 0.02), 2.85 - Math.abs(i) * 0.12, z + 0.01]); }
+    k.verf(...D); om(k, poort, 0.24, 0.12); k.verf(HARD, MAT.steen).blok(poort.x - 1.25, 0, 0.1, poort.x + 1.25, 0.12, 0.65, 'a');
+  }
+  { // het torentje: een gemetselde achtkant op kraagstenen, een witte open lantaarn en een leien spits
+    const z = -0.22, r = 0.8; k.verf(...D); for (const [a, b, y, t] of [[0.12, 0.34, 12.1, 12.45], [0.42, 0.52, 12.45, 12.68], [0.6, 0.7, 12.68, 12.9], [0.78, r, 12.9, 13.05]]) k.ring(c, z, a, b, y, t, 8); k.verf(...B).ring(c, z, r, r, 13.05, 15.75, 8).verf(WIT).ring(c, z, r, 0.93, 15.75, 15.85, 8).ring(c, z, 0.93, 0.93, 15.85, 16, 8).ring(c, z, 0.93, 0.2, 16, 16.03, 8);
+    for (let i = 0; i < 8; i++) { const h = ((i + 0.5) / 8) * Math.PI * 2, n = ((i + 1.5) / 8) * Math.PI * 2, q = (a: number, y: number): P => [c + Math.cos(a) * 0.76, y, z + Math.sin(a) * 0.76], t = (f: number, y: number): P => { const [p, e] = [q(h, y), q(n, y)]; return [p[0] + (e[0] - p[0]) * f, y, p[2] + (e[2] - p[2]) * f]; }; k.verf(WIT).staaf([c + Math.cos(h) * 0.72, 16, z + Math.sin(h) * 0.72], [c + Math.cos(h) * 0.72, 17.9, z + Math.sin(h) * 0.72], 0.085); k.vlak(t(1, 17.35), t(0.5, 17.72), t(0.5, 17.95), t(1, 17.95)).vlak(t(0.5, 17.72), t(0, 17.35), t(0, 17.95), t(0.5, 17.95)); }
+    k.verf([150, 112, 62], MAT.glans).romp([[16.5, 0.3, 0.3, z, c], [16.75, 0.2, 0.2, z, c], [17.05, 0.12, 0.12, z, c], [17.2, 0.02, 0.02, z, c]], 8).verf([74, 80, 92], MAT.lei).ring(c, z, 1, 0.62, 17.9, 18.45, 8).ring(c, z, 0.62, 0.05, 18.45, 21.5, 8).verf([46, 48, 54]).ring(c, z, 0.96, 1, 17.84, 17.9, 8).staaf([c, 21.4, z], [c, 22.7, z], 0.025); bol(k, c, 21.75, z, 0.13, GOUD);
+  }
+}
+
+// ---------------------------------------------------------------- Oud-Katholieke kerk aan de Hoge Gouwe: de ingang van de schuilkerk en het brede huis ernaast, gevel van 1863
+const OUDKATH: [Punt, Punt] = [[-231.4, -155], [-240.22, -145.48]];
+function oudKatholiek(k: Bouwer) {
+  const w = opGevel(k, ...OUDKATH), e = 4.1, S: Muur = [[206, 199, 182], STUC], L: Kleur = [226, 220, 205], SCH: Kleur = [178, 170, 152], m = (e + w) / 2, streep = (x0: number, x1: number, y: number, h: number, uit: number) => k.blok(x0, y, 0, x1, y + h, uit, 'a'), O = { hout: WIT, rand: L, dik: 0.12 };
+  { // het brede huis: drie bogen, twee rijen van twee brede ramen, en een ronde bekroning
+    const B: Rij[] = [{ ...O, x: [m - 2.85, m + 2.85], b: 1.4, y: 0.95, h: 2.4, boog: 0.3, kol: 2, rij: [-0.66] }], C: Rij[] = [{ ...O, x: [m - 2.15, m + 2.15], b: 2.4, y: 4.85, h: 2.65, boog: 0.4, kol: 4, rij: [-0.68] }, { ...O, x: [m - 2.15, m + 2.15], b: 2.4, y: 8.85, h: 1.35, kol: 2, rij: [] }], poort = vakje(m, 1.95, 0.12, 3.35, 0.4);
+    wand(k, e, w, 0, 4, [...B.flatMap(gaten).map(g => ({ ...g, leeg: true })), poort], S, 0.2); wand(k, e, w, 4, 11.4, C.flatMap(gaten).map(g => ({ ...g, leeg: true })), S, 0.2); for (const r of [...B, ...C]) for (const g of gaten(r)) { kamer(k, g, -0.195); kozijn(k, g, -0.19, WIT, r.kol!, r.rij!, 0.09); k.verf(L); om(k, g, 0.12, 0.07); k.blok(g.x - g.b / 2 - 0.2, g.onder - 0.15, 0, g.x + g.b / 2 + 0.2, g.onder, 0.16, 'a'); }
+    k.verf(SCH); for (const g of gaten(C[0])) plak(k, dubbel(g.x, [[1.1, g.top + 0.06], [0.7, g.top + 0.34], [0.22, g.top + 0.5], [0, g.top + 0.66]]), 0, 0.09, [g.x, g.top + 0.2]); k.verf(L); om(k, poort, 0.12, 0.07); deur(k, poort, -0.19, [58, 74, 66], 0.9);
+    k.verf(HARD, MAT.steen); streep(e, w, 0, 0.6, 0.06); k.verf(L, STUC); streep(e, w, 3.85, 0.3, 0.14); for (const x of [m - 2.15, m + 2.15]) streep(x - 1.45, x + 1.45, 8.2, 0.14, 0.12); for (const x of [e + 0.22, m, w - 0.22]) k.blok(x - 0.22, 4.15, 0, x + 0.22, 11.4, 0.1, 'ao'); lijst(k, e, w, 12.05, 0.42, L, 0.62, MAT.mat, S[0]);
+    const boog: Lijn2 = [[(w - e) / 2, 12.05], [(w - e) / 2, 12.42], [3, 12.5], [2.45, 12.72], ...Array.from({ length: 6 }, (_, i): [number, number] => { const a = 0.3 + (i / 5) * (Math.PI / 2 - 0.3); return [Math.cos(a) * 2.42, 12.4 + Math.sin(a) * 1.75]; })]; k.verf(L, STUC); plak(k, dubbel(m, boog), -0.35, 0.12, [m, 12.4]);
+    k.verf(SCH, STUC); plak(k, dubbel(m, [[1.85, 12.5], [1.5, 13.15], [0.85, 13.68], [0, 13.86]]), 0.12, 0.15, [m, 12.9]); k.verf(L).rondel(m, 13.1, 0.19, 0.36, 12).verf(SCH).rondel(m, 13.1, 0.2, 0.24, 10); for (const s of [-1, 1]) rol(k, m + s * 0.95, 12.88, 0.2, L, 0.12, 0.2);
+  }
+  { // de smalle ingang naar de kerk erachter: een deur onder een fronton, een hoog raam en een sierlijke opbouw
+    const c = e / 2, d = vakje(c, 1.6, 0.14, 3.35), r: Rij = { ...O, x: [c], b: 1.15, y: 5.2, h: 2.9, boog: 0.575, rond: true, kol: 2, rij: [-0.7], sluit: true }; wand(k, 0, e, 0, 9.6, [d, ...gaten(r).map(g => ({ ...g, leeg: true }))], S, 0.22); const g = gaten(r)[0]; kamer(k, g, -0.215); kozijn(k, g, -0.21, WIT, 2, [-0.7], 0.08); k.verf(L); om(k, g, 0.16, 0.08, true, true);
+    deur(k, d, -0.21, [66, 48, 38], 0.75); k.verf(L).blok(c - 1.15, 0.14, 0, c - 0.82, 3.5, 0.16, 'ao').blok(c + 0.82, 0.14, 0, c + 1.15, 3.5, 0.16, 'ao').blok(c - 1.3, 3.5, 0, c + 1.3, 3.8, 0.3, 'a'); plak(k, [[c - 1.3, 3.8], [c + 1.3, 3.8], [c, 4.62]], 0, 0.26, [c, 4]); k.verf(SCH).rondel(c, 4.06, 0.27, 0.17, 8); k.verf(HARD, MAT.steen).blok(c - 1.2, 0, 0, c + 1.2, 0.14, 0.5, 'a');
+    k.verf(L, STUC); for (const x of [0.2, e - 0.2]) k.blok(x - 0.2, 0, 0, x + 0.2, 9.6, 0.08, 'ao'); lijst(k, 0, e, 10.22, 0.36, L, 0.5, MAT.mat, S[0]); k.verf(L, STUC); plak(k, dubbel(c, [[1.65, 10.22], [1.6, 10.6], [1.1, 11.05], [0.95, 11.7], [0, 11.75]]), -0.5, 0.05, [c, 10.6]); k.blok(c - 1.1, 11.7, -0.55, c + 1.1, 11.88, 0.14).ring(c, -0.2, 0.62, 0.3, 11.88, 12.3, 6).ring(c, -0.2, 0.14, 0.24, 12.3, 12.6, 6).ring(c, -0.2, 0.24, 0.02, 12.6, 13.25, 6);
+  }
+}
+
 const R = 14, W = 10, WP = 16, GL = 17; // muur- en dakkleur van de rest van het pand, zie VERF in iconen.ts
 const los = (naam: string, nr: number, jaar: number, bij: Punt, verf: number, bouw: (k: Bouwer) => void, weg: Punt[][], voor?: [Punt, Punt]): Icoon => ({ naam, nr, jaar, bij, verf, weg, voor, bouw });
 export const BEKEND: Icoon[] = [
@@ -271,6 +324,8 @@ export const BEKEND: Icoon[] = [
   los('Het Dubbeld Ancker', 168, 1700, [92, -238], W, ancker, [[...ANCKER]], ANCKER),
   los('Concordia', 164, 1762, [104, -260], R, concordia, [[...CONCORDIA]], [CONCORDIA[0], WEST26[1]]),
   los('Westhaven 26', 167, 1775, [104, -250], 15, westhaven26, [[...WEST26]]),
+  los('Sint-Joostkapel', 737, 1429, [-188, -143], 15, joost, [[...JOOST], [...JOOSTZIJ]], JOOST),
+  los('Oud-Katholieke kerk', 608, 1612, [-240, -154], W, oudKatholiek, [[...OUDKATH]], OUDKATH),
   los('Het groene pakhuis', 2331, 1893, [112, -264], W, pakhuis, [[...PAKHUIS]]),
   los('Westhaven 34', 90, 1730, [122, -294], W, westhaven34, [[...WEST34]], [WEST34[0], THEODORUS[1]]),
   los('Het Theodorushuis', 91, 1907, [118, -289], R, theodorus, [[...THEODORUS]]),

@@ -1,4 +1,5 @@
 import type { Besturing } from '../invoer/duimen';
+import { tuning } from '../tuning';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 export const nl = (n: number, d = 0) => n.toLocaleString('nl-NL', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -12,11 +13,17 @@ export const hud = {
   toon(besturing: Besturing | null, uitleg = false) {
     const aan = besturing !== null, kantelt = besturing === 'kantelen', grof = navigator.maxTouchPoints > 0;
     $('hud').hidden = !aan; $('nul').hidden = !kantelt;
-    $('duimL').hidden = $('duimR').hidden = !aan || !grof;
-    $('duimL').classList.toggle('weg', !uitleg); $('duimR').classList.toggle('weg', !uitleg);
-    tekst($('duimL'), kantelt ? 'Rem' : 'Sturen'); tekst($('duimR'), kantelt ? 'Gas' : 'Gas en rem');
+    $('duimL').hidden = !aan || !grof || kantelt; $('duimL').classList.toggle('weg', !uitleg); // de hint om te sturen gaat weg, gas en rem blijven altijd staan
+    $('gas').hidden = $('rem').hidden = !grof || !kantelt; $('hendel').hidden = !aan || !grof || kantelt;
   },
-  duimGebruikt(links: boolean, rechts: boolean) { if (links) $('duimL').classList.add('weg'); if (rechts) $('duimR').classList.add('weg'); },
+  stuurt() { $('duimL').classList.add('weg'); },
+  /** Gas en rem: de knop licht op zolang je hem indrukt, de rand van het gas loopt vol met je snelheid. `tip` laat de knop kloppen die je nu nodig hebt. */
+  pedalen(gas: number, rem: number, snel: number, tip: 'gas' | 'rem' | null, vast: boolean) {
+    const G = $('gas'), R = $('rem'), H = $('hendel'), kmu = `${Math.round(snel * 3.6)} km/u`; if (G.hidden && H.hidden) return;
+    G.classList.toggle('in', gas > 0.05); R.classList.toggle('in', rem > 0.05); G.classList.toggle('tip', tip === 'gas'); R.classList.toggle('tip', tip === 'rem');
+    for (const h of [H, $('stipR')]) { h.classList.toggle('gas', gas > 0.05); h.classList.toggle('rem', rem > 0.05); h.classList.toggle('tipgas', tip === 'gas'); h.classList.toggle('tiprem', tip === 'rem'); } H.classList.toggle('weg', vast); // onder je duim staat dezelfde hendel
+    tekst(G.lastElementChild as HTMLElement, kmu); tekst(H.children[1] as HTMLElement, kmu); const v = String(Math.round(Math.max(0, Math.min(1, snel / tuning.vlucht.top)) * 100)); if (G.dataset.v !== v) { G.dataset.v = v; (G.querySelector('.vol') as SVGElement).style.strokeDasharray = `${v} 100`; }
+  },
   klok(groot: string, klein: string, deel: number) { this.wijzerplaat(false); tekst($('tijd'), groot); tekst($('licht'), klein); $('balk').style.transform = `scaleX(${Math.min(1, Math.max(0, deel)).toFixed(3)})`; },
   /** De accu: het vak loopt zichtbaar leeg. Het donkere cijfer ligt op het gevulde deel, het lichte op de rest. */
   accu(deel: number, klein: string) {

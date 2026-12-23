@@ -107,7 +107,7 @@ export function voluut(k: Bouwer, x: number, y: number, b: number, h: number, s:
 }
 
 /** Hoogte van de bovenkant van een gat op plek x. */
-export const kop = (g: Gat, x: number) => { const s = Math.min(1, Math.abs((x - g.x) * 2) / g.b), b = g.boog ?? 0; return g.rond ? g.top - b + b * Math.sqrt(1 - s * s) : g.top - b * s ** 1.8; };
+export const kop = (g: Gat, x: number) => { const s = Math.min(1, Math.abs((x - g.x) * 2) / g.b), b = g.boog ?? 0; if (g.punt) { const h = g.b / 2, R = (b * b + h * h) / (2 * h); return g.top - b + Math.sqrt(Math.max(0, R * R - (s * h + R - h) ** 2)); } return g.rond ? g.top - b + b * Math.sqrt(1 - s * s) : g.top - b * s ** 1.8; };
 /** Houten kozijn met roeden in een gat. `rij` zijn de dwarsroeden als deel van de hoogte; een minteken maakt er een dikke wisseldorpel van. */
 export function kozijn(k: Bouwer, g: Gat, z: number, hout: Kleur, kol: number, rij: number[], p = 0.07) {
   const l = g.x - g.b / 2, r = g.x + g.b / 2, v = g.top - (g.boog ?? 0), Z = z + 0.06, n = g.boog ? 8 : 1, A = boogLijn(g, n), B = boogLijn(g, n, -p); k.verf(hout).blok(l, g.onder, z, l + p, v, Z, 'aob').blok(r - p, g.onder, z, r, v, Z, 'aob').blok(l, g.onder, z, r, g.onder + p, Z, 'aolr');

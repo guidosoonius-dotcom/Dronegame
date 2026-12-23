@@ -80,9 +80,9 @@ export function topLijn(soort: Top, w: number, el: number, er: number, piek: num
 }
 
 /** Klein werk als klossen, stoeppaaltjes en bloembakken komt er alleen langs de routes; verderop zie je het toch niet. */
-const LANGS = BANEN.flatMap(b => Array.from({ length: Math.ceil(b.lengte / 8) }, (_, i) => b.lijn.getPointAt((i * 8) / b.lengte)));
+const LANGS = BANEN.flatMap(b => Array.from({ length: Math.ceil(b.lengte / 8) }, (_, i) => { const p = b.lijn.getPointAt((i * 8) / b.lengte); return { x: p.x, z: p.z, f: b.zicht }; }));
 /** Of een plek op de kaart binnen `m` meter van een van de routes ligt. */
-export const nabij = (x: number, y: number, m: number) => LANGS.some(p => Math.abs(p.x - x) < m && Math.abs(p.z + y) < m && Math.hypot(p.x - x, p.z + y) < m);
+export const nabij = (x: number, y: number, m: number) => LANGS.some(p => Math.abs(p.x - x) < m * p.f && Math.abs(p.z + y) < m * p.f && Math.hypot(p.x - x, p.z + y) < m * p.f);
 export const langsRoute = (g: Gevel, m = 65) => nabij(g.x + (g.tx * g.w) / 2, g.y + (g.ty * g.w) / 2, m);
 
 /** Kop van een klokgevel of neorenaissancegevel: een fronton, een ronde of een rechte lijst, met bollen en pieken. */
@@ -157,7 +157,7 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
       if (soort === 'trap' || soort === 'hals') { const cx = g.plek * w, top = Math.max(...l.map(p => p[1])) + 0.09; b.verf(ZAND, MAT.steen); if (!ver) b.ring(cx, (v + a) / 2, 0.13, 0.09, top, top + 0.3, 4); b.ring(cx, (v + a) / 2, 0.17, 0, top + (ver ? 0 : 0.3), top + 0.72, ver ? 4 : 6); }
       if (soort !== 'recht') { b.verf(ZAND, MAT.steen).blok(0, voet - 0.02, 0, w, voet + 0.14, v + 0.07, ver ? 'aolrb' : 'ao'); }
     } else if (g.recht && w > 2.8) {
-      const y = Math.min(g.links, g.rechts); daklijst(b, panden[g.nr].stijl!, w, y, jaar, fijn, ver, r);
+      const y = Math.min(g.links, g.rechts); daklijst(b, panden[g.nr].stijl!, w, y, jaar, langsRoute(g, 42), ver, r); // de tandjes en klossen onder de goot zijn verderop kleiner dan een beeldpunt
       const helling = (g.achter[1] - g.achter[0]) / 2;
       if (helling > 0.45 && helling < 2 && g.achter[0] - y > helling * 0.4 && g.achter[0] < y + 1.6 && r(4) < 0.42 && w > 3.4 && w < 16) { // dakkapel
         const n = w > 8 ? 2 : 1; for (let i = 0; i < n; i++) { const c = (w * (i + 0.5)) / n, y0 = g.achter[0] - 0.1, y1 = y0 + 1.55, z0 = -0.95, d = z0 - 1.6 / helling; b.verf(jaar < 1935 ? WIT : ANTRACIET).blok(c - 0.68, y0 - 0.3, d, c + 0.68, y1, z0, 'ao').blok(c - 0.8, y1, d - 0.1, c + 0.8, y1 + 0.13, z0 + 0.14, 'a'); b.verf([40, 44, 52], MAT.ruit).vlak([c - 0.52, y0 + 0.22, z0 + 0.012], [c - 0.03, y0 + 0.22, z0 + 0.012], [c - 0.03, y1 - 0.14, z0 + 0.012], [c - 0.52, y1 - 0.14, z0 + 0.012]).vlak([c + 0.03, y0 + 0.22, z0 + 0.012], [c + 0.52, y0 + 0.22, z0 + 0.012], [c + 0.52, y1 - 0.14, z0 + 0.012], [c + 0.03, y1 - 0.14, z0 + 0.012]); }

@@ -78,7 +78,7 @@ Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen li
 ### Take
 
 - Je start bij je piloot, een klein figuur met een bril op, op een vaste plek in de stad.
-- Je kiest eerst een route: Gracht en Markt, Haven of Stegen. Elke route heeft drie opdrachten.
+- Je kiest eerst een route: Gracht en Markt, Haven, Stegen, Turfmarkt en Gouwe, of Daken en torens. Elke route heeft drie opdrachten.
 - Je kiest zelf je lijn naar het eindshot. Het eindshot is een landmark dat je netjes in beeld brengt.
 - **De klok is je accu.** Boven in beeld loopt een accu in 75 seconden zichtbaar leeg, met het percentage erin. Onder
   de 30% wordt hij oranje, onder de 12% rood. Is hij leeg, dan landt de drone en krijg je de uitslag.
@@ -156,6 +156,17 @@ Je begint nooit met een kalibratiescherm. De houding waarin je op "Vliegen" tikt
 - **Links** sturen: links en rechts voor de bocht, omhoog en omlaag voor de hoogte. De stick verschijnt
   waar je duim neerkomt.
 - **Rechts** gas: omhoog is sneller, omlaag is remmen.
+
+**Gas en rem blijven altijd in beeld.** Bij kantelen zijn het twee ronde knoppen, bij duimen een hendel die onder je duim
+verschijnt. De knop die je indrukt licht op, en rond het gas loopt een ring vol met je snelheid. Vraagt een opdracht om gas of
+rem, dan klopt die knop even.
+
+**Waar snelheid goed voor is:**
+
+- **In een take** krijg je punten per gevlogen meter. Met gas haal je dus meer meters uit één accu, en de ronde over de Turfmarkt haal je alleen zo.
+- **In een race** telt alleen je tijd.
+- **De rem** maakt je bocht bijna de helft krapper. Handig in de stegen, en nodig bij het carillon.
+- De flow loopt niet sneller op boven de 8 m/s. Gas is dus voor de afstand, rustig sturen voor de vermenigvuldiger.
 - In de stand Piloot worden het twee echte zendersticks (mode 2: gas en yaw links, pitch en roll rechts).
 
 Beide manieren sturen dezelfde vier acties aan (*bocht*, *hoogte*, *gas*, *rem*). Toetsenbord en gamepad
@@ -325,19 +336,21 @@ grote gloed en een spoor van pijlen, zodat je ze niet met de versiering verwart.
 | **3. Kaarslicht** | Sneeuwreel | Sneeuw, blauw uur, kaarsen | Lange lijn, orbit om het Stadhuis |
 | **Bonus: door het glas** | Geen reel | Glas-in-lood | Vlieg door een kerkraam en de hele stad verandert in glas |
 
-**Zo is het nu gebouwd:** drie routes, elk met een ronde die op één accu past.
+**Zo is het nu gebouwd:** vijf routes, elk met een ronde die op één accu past. Bij Turfmarkt en Gouwe lukt dat alleen met gas.
 
 | Route | Lengte | Karakter | Iconen filmen | Precies vliegen | Filmshot |
 |---|---|---|---|---|---|
 | **Gracht en Markt** | 781 m | Rustig | Stadhuis, De Waag en De Zalm | 80 meter vlak langs gevels of water | Een rondje om de toren van de Sint-Jan |
 | **Haven** | 692 m | Pittig | Gouwekerk, De Moriaan en Museum Gouda | Onder het dak van de Visbanken door | Van het water omhoog met de Gouwekerk in beeld |
 | **Stegen** | 604 m | Lastig | Weeshuis, Jeruzalemkapel en Lazaruspoortje | De Stoofsteeg en de Kerksteeg helemaal uit | De Kerksteeg uit met het Stadhuis in beeld |
+| **Turfmarkt en Gouwe** | 1070 m | Snel | Sint-Joostkapel, Oud-Katholieke kerk en Visbanken | 150 meter aan één stuk vol gas, laag over het water | De Gouwe volgen met de toren van de Gouwekerk in beeld |
+| **Daken en torens** | 737 m | Hoog | Agnietenkapel, Arti Legi en Sint-Janskerk | Vijf tellen met de rem ingedrukt langs het carillon | Van boven de daken de Markt op duiken, met het Stadhuis in beeld |
 
 Het keuzescherm toont de route als rode lijn over het witte stadsmodel, met drie stippen voor de opdrachten. Een gehaalde
 opdracht blijft gehaald. In het spel zie je de drie stippen onder je punten, en bij elk doel hangt een klein bordje. Alle
 routes zijn vanaf het begin open. Kaarslicht en het glas blijven op de plank.
 
-![Het keuzescherm met de route Gracht en Markt](concept/routes.webp)
+![Het keuzescherm met de route Turfmarkt en Gouwe](concept/routes.webp)
 
 Nagebootste spelers die nooit afremmen halen de hele ronde zonder crash in 30 van de 30 keer op Gracht en Markt, 26 op Haven
 en 22 op Stegen. Bij nagebootste beginners is dat 8, 12 en 1. Of echte spelers dezelfde volgorde ervaren, moet blijken.
@@ -701,11 +714,11 @@ Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet
 | **3. Race** | Eigen lijn als parcours, ghosts | Een tweede poging is gemiddeld sneller dan de eerste |
 | **4. Gouden uur** | Hoofdstijl, handgemaakte gevels langs route 1, geluid | Screenshot naast de impressie: dezelfde game |
 | **5. Reel** | Opnieuw renderen, 9:16, deelmenu | Van uitslag naar deelmenu in minder dan 30 seconden |
-| **6. Drie routes** | Steegjes, Kaarslicht, bonus door het glas, kaartjes | Klaar om te publiceren |
+| **6. Routes** | Steegjes, Kaarslicht, bonus door het glas, kaartjes | Klaar om te publiceren |
 
 ### Waar we staan
 
-**Stap 0 tot en met 4 zijn gebouwd, en van stap 6 de drie routes. Geen enkele toets is al gehaald**, want die vragen echte mensen en een echte iPhone.
+**Stap 0 tot en met 4 zijn gebouwd, en van stap 6 de routes, inmiddels vijf. Geen enkele toets is al gehaald**, want die vragen echte mensen en een echte iPhone.
 We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voordat we het spel breed delen.
 
 | Stap | Gebouwd | Ontbreekt nog |
@@ -714,7 +727,7 @@ We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voo
 | 2. Take | Rakel, flow, kader, doorgang, eindshot, terugspoelen, accu, vier keurmerken, kaartjes | Standen Filmer en Piloot |
 | 3. Race | Poorten op je eigen lijn, je ghost, Stagiair, Piloot en Meester, herhaling met wisselende camera's | Echte ingevlogen ghosts |
 | 4. Gouden uur | Zakkende zon, hoofdstijl en pijpaarde, geluid | Muziek, vergelijking met de impressie door anderen |
-| 6. Drie routes | Gracht en Markt, Haven en Stegen, elk met drie opdrachten | Kaarslicht, door het glas |
+| 6. Vijf routes | Gracht en Markt, Haven, Stegen, Turfmarkt en Gouwe, Daken en torens, elk met drie opdrachten | Kaarslicht, door het glas |
 | Extra: samen | Scorebord per route, live racen met een code | Een proef met echte telefoons |
 
 De ghosts Stagiair, Piloot en Meester vliegen jouw lijn, maar trager of sneller. Echte ingevlogen ghosts komen later.
@@ -766,7 +779,7 @@ Genomen op 22 december 2026.
 | **Stijl** | Bouwen in pijpaarde, gouden uur als hoofdstijl, glas als beloning voor een perfecte take |
 | **Titel** | *Rakelings* |
 | **Klok** | Een accu die zichtbaar leegloopt. De politieagenten uit eerdere versies zijn eruit |
-| **Routes** | Drie routes met elk drie opdrachten, allemaal direct open |
+| **Routes** | Vijf routes met elk drie opdrachten, allemaal direct open |
 | **Samen** | Live racen met een code, zodat je alleen tegen bekenden vliegt |
 | **De maker** | @into.thewildt krijgt een naamsvermelding. Verdere samenwerking is nog niet besproken |
 | **Ondergrens** | iPhone 13. De iPad is bijzaak: hij werkt mee, zonder harde eis |

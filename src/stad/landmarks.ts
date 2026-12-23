@@ -2,12 +2,12 @@
 import { Bouwer, MAT, type Kleur } from './bouwer';
 
 const LICHT: Kleur = [190, 182, 166], ROOD: Kleur = [178, 30, 44], WIT: Kleur = [246, 242, 234], GLAS: Kleur = [44, 50, 58], DONKER: Kleur = [40, 38, 44];
-export interface Gat { x: number; b: number; onder: number; top: number; boog?: number; rond?: boolean; luik?: boolean; kruis?: boolean; galm?: boolean; leeg?: boolean; dicht?: Kleur }
+export interface Gat { x: number; b: number; onder: number; top: number; boog?: number; rond?: boolean; punt?: boolean; luik?: boolean; kruis?: boolean; galm?: boolean; leeg?: boolean; dicht?: Kleur }
 type P = [number, number, number];
 
 /** Bovenrand van een gat, `d` meter naar buiten geschoven: recht, spits of rond. */
 export function boogLijn(g: Gat, n: number, d = 0): [number, number][] {
-  const h = g.b / 2 + d, bg = g.boog ?? 0; return Array.from({ length: n + 1 }, (_, i) => { if (g.rond) { const a = Math.PI * (1 - i / n), s = Math.cos(a); return [g.x + s * h, g.top - bg + Math.sin(a) * (bg + d)]; } const s = (i / n) * 2 - 1; return [g.x + s * h, g.top + d - bg * Math.pow(Math.abs(s), 1.8)]; });
+  const h = g.b / 2 + d, bg = g.boog ?? 0; if (g.punt) { const o = g.b / 2, R = (bg * bg + o * o) / (2 * o); return Array.from({ length: n + 1 }, (_, i) => { const s = (i / n) * 2 - 1; return [g.x + s * h, g.top - bg + Math.sqrt(Math.max(0, (R + d) ** 2 - (Math.abs(s) * h + R - o) ** 2))]; }); } return Array.from({ length: n + 1 }, (_, i) => { if (g.rond) { const a = Math.PI * (1 - i / n), s = Math.cos(a); return [g.x + s * h, g.top - bg + Math.sin(a) * (bg + d)]; } const s = (i / n) * 2 - 1; return [g.x + s * h, g.top + d - bg * Math.pow(Math.abs(s), 1.8)]; });
 }
 
 /** Muur in het vlak z = 0 met echte gaten: glas ligt terug, dagkanten vangen licht. Gaten in één kolom hebben dezelfde breedte. */

@@ -22,7 +22,7 @@ describe('bekende panden', () => {
       const k = new Bouwer(), los = new Bouwer(); i.bouw!(k, los); const p = k.bouw().getAttribute('position').array, [x0, y0, x1, y1] = vakken.get(i.nr)!; const n = (k.bouw().index?.count ?? p.length / 3) / 3; if (BEKEND.includes(i)) straat += n; else samen += n; expect(n, i.naam).toBeGreaterThan(200); expect(n, i.naam).toBeLessThan(16000);
       const ruim = i.naam === 'De Visbanken' ? 30 : 4; for (let j = 0; j < p.length; j += 3) { expect(Number.isFinite(p[j] + p[j + 1] + p[j + 2]), i.naam).toBe(true); if (p[j] < x0 - ruim || p[j] > x1 + ruim || -p[j + 2] < y0 - ruim || -p[j + 2] > y1 + ruim) throw new Error(`${i.naam} steekt uit bij ${p[j].toFixed(1)}, ${(-p[j + 2]).toFixed(1)}`); }
     }
-    console.log('bekende panden samen', samen, 'driehoeken'); expect(samen).toBeLessThan(80000); console.log('langs de haven en achter de kerk', straat); expect(straat).toBeLessThan(32000);
+    console.log('bekende panden samen', samen, 'driehoeken'); expect(samen).toBeLessThan(80000); console.log('langs de haven en achter de kerk', straat); expect(straat).toBeLessThan(36000);
   });
   it('hebben vrij zicht: geen boom pal voor de gevel, en er verdwijnt er geen', () => {
     const oud = new Int16Array(lees('bomen.txt')), nieuw = vrijZicht(oud); expect(nieuw.length).toBe(oud.length); let verzet = 0; for (let i = 0; i < oud.length; i += 3) { const s = Math.hypot(nieuw[i] - oud[i], nieuw[i + 1] - oud[i + 1]) / Q; if (s) verzet++; expect(s).toBeLessThan(14); } expect(verzet).toBeGreaterThan(1); expect(verzet).toBeLessThan(20);

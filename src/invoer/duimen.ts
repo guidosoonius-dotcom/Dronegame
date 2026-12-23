@@ -39,7 +39,7 @@ export class Duimen {
     const p = this.o.lokaal(e), links = p.x < p.breed / 2 || (e.pointerType === 'mouse' && this.soort === 'duimen'), stip = this.o.stippen[links ? 0 : 1];
     this.vingers.set(e.pointerId, { x: p.x, y: p.y, links, stip, begin: e.timeStamp, ver: 0 });
     this.gebruikt[links ? 'links' : 'rechts'] = true;
-    stip.style.left = `${p.x}px`; stip.style.top = `${p.y}px`; stip.hidden = false; (stip.firstElementChild as HTMLElement).style.transform = '';
+    stip.style.left = `${p.x}px`; stip.style.top = `${p.y}px`; stip.hidden = this.soort === 'kantelen'; stip.querySelector('i')!.style.transform = ''; // bij kantelen licht de knop zelf op
     if (this.vingers.size === 1) this.tik = { eerste: e.timeStamp, tweede: 0 }; else if (this.vingers.size === 2) this.tik.tweede = e.timeStamp;
     if (this.soort === 'kantelen') this.stand[links ? 'rem' : 'gas'] = 1;
   };
@@ -49,7 +49,7 @@ export class Duimen {
     const p = this.o.lokaal(e), R = tuning.duim.straal, l = Math.hypot(p.x - f.x, p.y - f.y), k = l > R ? R / l : 1, dx = (p.x - f.x) * k, dy = (p.y - f.y) * k;
     f.ver = Math.max(f.ver, l);
     if (this.soort === 'kantelen') return;
-    (f.stip.firstElementChild as HTMLElement).style.transform = `translate(${f.links ? dx : 0}px,${dy}px)`;
+    f.stip.querySelector('i')!.style.transform = `translate(${f.links ? dx : 0}px,${dy}px)`;
     if (f.links) { this.stand.bocht = kromme(dx / R); this.stand.hoogte = kromme(-dy / R); }
     else { this.stand.gas = Math.max(0, -dy / R); this.stand.rem = Math.max(0, dy / R); }
   };
@@ -68,6 +68,8 @@ export class Duimen {
   };
 
   get raakt() { return this.vingers.size > 0; }
+  /** Of er nu een duim op de rechterhelft staat. */
+  get gebruiktNu() { return [...this.vingers.values()].some(v => !v.links); }
 
   laatLos() {
     this.vingers.clear(); Object.assign(this.stand, { bocht: 0, hoogte: 0, gas: 0, rem: 0 });

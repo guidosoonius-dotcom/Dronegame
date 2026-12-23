@@ -15,6 +15,8 @@ export const FEITEN = {
   'Lazaruspoortje': 'Uit 1609, van het leprozenhuis. Boven de poort ligt de arme Lazarus voor de deur van de rijke man.',
   'Weeshuis': 'Boven het poortje uit 1643 houden twee weeskinderen het wapen van de stad vast.',
   'Jeruzalemkapel': 'Twaalf hoeken, naar het voorbeeld van de kerk van het Heilig Graf in Jeruzalem.',
+  'Sint-Joostkapel': 'Rond 1425 gesticht door de zakkendragers. Het torentje herinnert aan de toren die in 1869 is gesloopt.',
+  'Oud-Katholieke kerk': 'Begonnen als schuilkerk in 1630, verborgen achter een rij huizen. De gevel is van 1863.',
   'Visbanken': 'Sinds 1588 de vismarkt. Aan de ene kant stond de vis uit Gouda, aan de andere kant die van buiten.',
 } as const;
 export type Pandnaam = keyof typeof FEITEN;

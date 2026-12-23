@@ -6,7 +6,8 @@ import { BANEN, baanVan } from '../src/route';
 import { nieuweToestand, stap, zetNeer, type Omgeving, type Toestand } from '../src/sim/vlucht';
 import { rondeLijn } from '../src/spel/gids';
 import { hangLichtjes } from '../src/spel/lichtjes';
-import { merken, nieuweStand, stapOpdracht, type Doel, type Kijk, type OpStand } from '../src/spel/opdrachten';
+import { readdirSync, readFileSync } from 'node:fs';
+import { knopTip, merken, nieuweStand, stapOpdracht, type Doel, type Kijk, type OpStand } from '../src/spel/opdrachten';
 import { LANDMARKS, vind } from '../src/spel/panden';
 import { Take } from '../src/spel/take';
 import { tuning } from '../src/tuning';
@@ -24,7 +25,7 @@ const recht = (a: readonly [number, number], b: readonly [number, number], hoog:
 
 describe('de opdrachten', () => {
   it('elke route heeft er drie, van elk soort een, over plekken die bestaan', () => {
-    expect(BANEN.map(b => b.id)).toEqual(['gracht', 'haven', 'stegen']);
+    expect(BANEN.map(b => b.id)).toEqual(['gracht', 'haven', 'stegen', 'turfmarkt', 'daken']);
     for (const b of BANEN) { expect(b.opdrachten.map(o => o.soort)).toEqual(['iconen', 'precies', 'film']); for (const o of b.opdrachten) for (const m of merken(o)) { expect(m.open).toBe(true); expect(Number.isFinite(m.pos.x + m.pos.y + m.pos.z)).toBe(true); } }
     expect(new Set(LANDMARKS.map(l => l.naam)).size).toBe(LANDMARKS.length); expect(() => vind('Domtoren')).toThrow();
   });
@@ -61,14 +62,46 @@ describe('de opdrachten', () => {
     const { o, d } = doel('haven', 'kraan'), klim = (van: number, tot: number, traag = 1): [number, number, number][] => Array.from({ length: 41 }, (_, i) => [-92 + i * 0.4 * traag, -212 - i * 0.4 * traag, van + ((tot - van) * i) / 40]), zie = { inBeeld: (n: string) => n === d.toon };
     expect(langs(o, klim(3, 26), zie).s.klaar).toBe(true); expect(langs(o, klim(3, 26)).s.klaar).toBe(false); expect(langs(o, klim(9, 26), zie).s.klaar).toBe(false); expect(langs(o, klim(3, 26, 8), zie).s.klaar).toBe(false);
   });
+  /** Vliegt recht van a naar b met een vaste snelheid, `sec` lang op dezelfde hoogte. */
+  const hard = (o: ReturnType<typeof doel>['o'], a: readonly [number, number], b: readonly [number, number], hoog: number, snel: number, sec: number, s = nieuweStand(), begin = 0, extra: Partial<Kijk> = {}) => {
+    const t = nieuweToestand(), l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l; t.vel.set(dx * snel, 0, -dy * snel);
+    for (let i = 0; i < sec * 30; i++) { const w = (i * snel) / 30; t.pos.set(a[0] + dx * w, hoog, -(a[1] + dy * w)); stapOpdracht(o, s, { t, tijd: begin + i / 30, weg: snel / 30, gefilmd: () => false, inBeeld: () => false, ...extra }); } return s;
+  };
+  it('de knop die je nodig hebt klopt: gas boven het rechte water, de rem bij het carillon, en anders niets', () => {
+    const t = nieuweToestand(), zet = (x: number, y: number, z: number) => { t.pos.set(x, z, -y); return t; }, T = baanVan('turfmarkt').opdrachten, D = baanVan('daken').opdrachten, vers = () => [nieuweStand(), nieuweStand(), nieuweStand()], [, a, b] = doel('turfmarkt', 'sprint').d.langs[0], z = doel('daken', 'zweef').d;
+    expect(knopTip(T, vers(), zet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 2))).toBe('gas'); expect(knopTip(T, vers(), zet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 14))).toBe(null); const af = vers(); af[1].klaar = true; expect(knopTip(T, af, zet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 2))).toBe(null);
+    expect(knopTip(D, vers(), zet(z.x - 20, -z.z + 10, 34))).toBe('rem'); expect(knopTip(D, vers(), zet(z.x - 20, -z.z + 10, 6))).toBe(null); expect(knopTip(baanVan('gracht').opdrachten, vers(), zet(0, 0, 2))).toBe(null);
+  });
+  it('het scorebord kent elke route, met de goede lengte en het aantal plekken om te filmen', () => {
+    const map = 'supabase/migrations/', sql = readdirSync(map).sort().map(f => readFileSync(map + f, 'utf8')).filter(s => s.includes('function public.meld_score')).at(-1)!, check = sql.match(/check \(baan in \(([^)]*)\)\)/)![1];
+    for (const b of BANEN) { const m = sql.match(new RegExp(`when '${b.id}' then (\\d+)`)); expect(m, b.id).not.toBeNull(); expect(Math.abs(+m![1] - rondeLijn(hangLichtjes(gouda, b), b).lengte), b.id).toBeLessThan(6); expect(check).toContain(`'${b.id}'`); }
+    expect(+sql.match(/kader > (\d+) \* 1250/)![1]).toBe(LANDMARKS.length);
+  });
+  it('sprint: aan één stuk hard en laag over het water, een klein haperingetje mag', () => {
+    const { o, d } = doel('turfmarkt', 'sprint'), [, a, b, c] = d.langs[0], n = d.meters / 19; expect(d.snel).toBeGreaterThan(tuning.vlucht.kruis + 2); expect(d.snel).toBeLessThan(tuning.vlucht.top - 2); // zonder gas lukt het niet
+    expect(hard(o, b, c, 2.4, 19, n * 0.8).deel).toBeGreaterThan(0.7); expect(hard(o, a, b, 2.4, 12, 9).deel).toBe(0); expect(hard(o, a, b, 9, 19, 5).deel).toBe(0); expect(hard(o, [a[0], a[1] + 40], [b[0], b[1] + 40], 2.4, 19, 5).deel).toBe(0); // te traag, te hoog, over de daken
+    const s = hard(o, a, b, 2.4, 19, 5); hard(o, b, c, 2.4, 13, 0.4, s, 5); expect(s.deel).toBeGreaterThan(0.6); hard(o, b, c, 2.4, 19, 4, s, 5.4); expect(s.klaar).toBe(true); const z = hard(o, a, b, 2.4, 19, 5); hard(o, b, c, 2.4, 13, 1.2, z, 5); expect(z.deel).toBe(0);
+  });
+  it('volgen: laag langs de Gouwe en de toren niet uit beeld verliezen', () => {
+    const { o, d } = doel('turfmarkt', 'volg'), [, a, b, c] = d.langs, ver: number[] = [], zie = { inBeeld: (n: string, m?: number) => { ver.push(m ?? 0); return n === 'Gouwekerk'; } }, s = hard(o, a, b, 3, 12, 7, nieuweStand(), 0, zie); expect(s.klaar).toBe(true); expect(ver[0]).toBe(d.ver); // tot ver voorbij waar je een gewoon icoon nog filmt
+    expect(hard(o, a, b, 3, 12, 6.2).deel).toBe(0); expect(hard(o, b, c, 12, 12, 6.2, nieuweStand(), 0, zie).deel).toBe(0);
+  });
+  it('zweven: alleen met de rem lukt het om lang genoeg bij het carillon te blijven', () => {
+    const { o, d } = doel('daken', 'zweef'), bij: [number, number] = [d.x - 20, -d.z + 18], op: [number, number] = [d.x - 20, -d.z - 60]; expect(d.traag).toBeGreaterThan(tuning.vlucht.traag + 1); expect(d.traag).toBeLessThan(tuning.vlucht.kruis - 3);
+    expect(hard(o, bij, op, 38, 6.2, d.sec + 0.3).klaar).toBe(true); expect(hard(o, bij, op, 38, 12, 3).deel).toBe(0); expect(hard(o, bij, op, 20, 6.2, 6).deel).toBe(0); expect(hard(o, [bij[0] - 60, bij[1]], op, 38, 6.2, 4).deel).toBe(0);
+  });
+  it('duiken: van boven de daken naar de Markt, op tijd en met het Stadhuis in beeld', () => {
+    const { o, d } = doel('daken', 'duik'), val = (van: number, tot: number, traag = 1): [number, number, number][] => Array.from({ length: 41 }, (_, i) => [64, 90 - i * traag, van + ((tot - van) * i) / 40]), zie = { inBeeld: (n: string) => n === d.toon };
+    expect(langs(o, val(23, 7), zie).s.klaar).toBe(true); expect(langs(o, val(23, 7)).s.klaar).toBe(false); expect(langs(o, val(18, 6), zie).s.klaar).toBe(false); expect(langs(o, val(23, 7, 4), zie).s.klaar).toBe(false);
+  });
 });
 
 /** Vliegt met de echte besturing naar een rij punten. */
-function vlieg(o: Take, t: Toestand, rij: Vector3[], rem = 0, sec = 40) {
+function vlieg(o: Take, t: Toestand, rij: Vector3[], rem = 0, sec = 40, gas = false) {
   const a: Acties = nieuweActies(20); let i = 0, klap = 0;
   for (let n = 0; n < sec * 120 && i < rij.length; n++) {
     while (i < rij.length && Math.hypot(rij[i].x - t.pos.x, rij[i].z - t.pos.z) < 3) i++; const q = rij[Math.min(i, rij.length - 1)], w = Math.atan2(t.pos.x - q.x, t.pos.z - q.z), d = Math.atan2(Math.sin(w - t.yaw), Math.cos(w - t.yaw));
-    a.bocht = Math.max(-1, Math.min(1, -d * 2.2)); a.hoogte = Math.max(-1, Math.min(1, (q.y - t.pos.y) * 0.8)); a.rem = Math.max(rem, Math.min(1, Math.max(0, Math.abs(d) - 0.5) * 1.6)); if (stap(t, a, gouda, DT)) { klap++; break; } o.stap(t, a, DT, 99);
+    a.bocht = Math.max(-1, Math.min(1, -d * 2.2)); a.hoogte = Math.max(-1, Math.min(1, (q.y - t.pos.y) * 0.8)); a.rem = Math.max(rem, Math.min(1, Math.max(0, Math.abs(d) - 0.5) * 1.6)); a.gas = gas && Math.abs(d) < 0.25 ? 1 : 0; if (stap(t, a, gouda, DT)) { klap++; break; } o.stap(t, a, DT, 99);
   }
   return klap;
 }
@@ -99,6 +132,14 @@ describe('de opdrachten in de echte stad', () => {
   it('Stegen: wie het spoor netjes volgt haalt de stegen en de onthulling', () => {
     const b = baanVan('stegen'), g = rondeLijn(hangLichtjes(gouda, b), b), o = new Take(gouda, niets, b.opdrachten), t = nieuweToestand(); zetNeer(t, b.start.pos, b.start.yaw, 8);
     expect(vlieg(o, t, Array.from({ length: Math.floor(g.lengte / 3) - 2 }, (_, i) => g.op(i * 3 + 4, new Vector3())), 0, 75)).toBe(0); expect(nr(o, 'precies').klaar).toBe(true); expect(nr(o, 'film').klaar).toBe(true); expect(o.klaar(t, 'zelf').opdrachten).toEqual([o.s.opdrachten[0].klaar, true, true]);
+  });
+  it('Turfmarkt: met gas over het water haal je de sprint, het volgen en de hele ronde in één accu', () => {
+    const b = baanVan('turfmarkt'), g = rondeLijn(hangLichtjes(gouda, b), b), o = new Take(gouda, niets, b.opdrachten), t = nieuweToestand(); zetNeer(t, b.start.pos, b.start.yaw, 8); expect(b.gas).toBe(true); expect(g.lengte / tuning.vlucht.kruis).toBeGreaterThan(tuning.take.duur);
+    expect(vlieg(o, t, Array.from({ length: Math.floor(g.lengte / 3) - 2 }, (_, i) => g.op(i * 3 + 6, new Vector3())), 0, 75, true)).toBe(0); expect(nr(o, 'precies').klaar).toBe(true); expect(nr(o, 'film').klaar).toBe(true);
+  });
+  it('Daken: de duik naar de Markt hoort bij de route, en met de rem erop haal je het carillon', () => {
+    const b = baanVan('daken'), g = rondeLijn(hangLichtjes(gouda, b), b), o = new Take(gouda, niets, b.opdrachten), t = nieuweToestand(), rij = Array.from({ length: Math.floor(g.lengte / 3) - 2 }, (_, i) => g.op(i * 3 + 4, new Vector3())), dak = rij.findIndex(p => p.y > 34); zetNeer(t, b.start.pos, b.start.yaw, 8);
+    expect(vlieg(o, t, rij.slice(0, dak), 0, 60)).toBe(0); expect(nr(o, 'film').klaar).toBe(true); expect(nr(o, 'precies').klaar).toBe(false); expect(vlieg(o, t, rij.slice(dak, dak + 30), 1, 60)).toBe(0); expect(nr(o, 'precies').klaar).toBe(true);
   });
   it('terugspoelen na een crash zet ook de opdrachten terug', () => {
     const b = baanVan('gracht'), k = new Take(leeg, niets, b.opdrachten), t = nieuweToestand(), a = nieuweActies(10); zetNeer(t, p3(400, 400, 5), 0, 12); t.dichtst = 99; const vooruit = (sec: number, d: number) => { t.dichtst = d; for (let i = 0; i < sec * 120; i++) { t.pos.addScaledVector(t.vel, DT); k.stap(t, a, DT, 99); } };

@@ -30,6 +30,19 @@ function botsvorm(e: Extra) {
   tuinBots(b); return b;
 }
 
+/** Voegt aansluitende stukjes van een lijst [x0, y0, x1, y1, …] samen zolang alles wat ertussen ligt binnen `ruim` van de rechte lijn blijft, tot stukken van hooguit 14 meter. */
+function rechter(a: Int16Array, ruim: (x: number, y: number) => number): Int16Array[] {
+  const uit: Int16Array[] = []; let van = 0;
+  while (van < a.length) {
+    const m = ruim(a[van], a[van + 1]); let tot = van; for (let n = van + 4; n < a.length && a[n] === a[n - 2] && a[n + 1] === a[n - 1]; n += 4) {
+      const dx = a[n + 2] - a[van], dy = a[n + 3] - a[van + 1], l = Math.hypot(dx, dy); if (l > 14 * 40 || l < 1) break; let goed = true;
+      for (let i = van; goed && i < n; i += 4) { const px = a[i + 2] - a[van], py = a[i + 3] - a[van + 1], s = (px * dx + py * dy) / l; goed = Math.abs(px * dy - py * dx) / l <= m && s >= 0 && s <= l; } if (!goed) break; tot = n;
+    }
+    uit.push(Int16Array.of(a[van], a[van + 1], a[tot + 2], a[tot + 3])); van = tot + 4;
+  }
+  return uit;
+}
+
 /** IJzeren leuningen met een gemetselde boog op elke brug, en een hardstenen rand langs de grachten. */
 function bouwOevers(e: Extra, b: Bouwer) {
   const Q = 40, stuk = (a: Int16Array, i: number) => { const [x0, y0, x1, y1] = [0, 1, 2, 3].map(j => a[i + j] / Q), l = Math.hypot(x1 - x0, y1 - y0), hoek = Math.atan2(y1 - y0, x1 - x0); return { x0, y0, l, hoek }; };
@@ -46,7 +59,11 @@ function bouwOevers(e: Extra, b: Bouwer) {
     b.verf([36, 58, 52], MAT.glans); for (let k = 0; k <= n; k++) { const x = (k / n) * l; if (ver) b.vlak([x - 0.03, 0.12, -0.08], [x + 0.03, 0.12, -0.08], [x + 0.03, 1.1, -0.08], [x - 0.03, 1.1, -0.08]); else b.staaf([x, 0.12, -0.08], [x, 1.06, -0.08], 0.024, 5).ring(x, -0.08, 0.045, 0.012, 1.06, 1.16, 5); }
     for (const y of [0.42, 0.72, 1.02]) if (ver) b.vlak([0, y - 0.02, -0.08], [l, y - 0.02, -0.08], [l, y + 0.02, -0.08], [0, y + 0.02, -0.08]); else b.staaf([0, y, -0.08], [l, y, -0.08], y > 1 ? 0.026 : 0.014, 4);
   }
-  if (e.kade) for (let i = 0; i < e.kade.length; i += 4) { const { x0, y0, l, hoek } = stuk(e.kade, i); if (l < 0.05) continue; const ver = !nabij(x0, y0, 120); b.zet(x0, 0, -y0, hoek).verf([172, 164, 152], MAT.steen).vlak([0, 0.035, 0.03], [l, 0.035, 0.03], [l, 0.035, -0.52], [0, 0.035, -0.52]); if (!ver) b.vlak([0, -0.2, 0.03], [l, -0.2, 0.03], [l, 0.035, 0.03], [0, 0.035, 0.03]);
+  if (e.kade) for (const g of rechter(e.kade, (x, y) => (nabij(x / Q, y / Q, 70) ? 0.06 : 0.22) * Q)) { // de hardstenen rand, in zo lang mogelijke rechte stukken
+    const { x0, y0, l, hoek } = stuk(g, 0), ver = !nabij(g[0] / Q, g[1] / Q, 120) && !nabij(g[2] / Q, g[3] / Q, 120); if (l < 0.05) continue;
+    b.zet(x0, 0, -y0, hoek).verf([172, 164, 152], MAT.steen).vlak([0, 0.035, 0.03], [l, 0.035, 0.03], [l, 0.035, -0.52], [0, 0.035, -0.52]); if (!ver) b.vlak([0, -0.2, 0.03], [l, -0.2, 0.03], [l, 0.035, 0.03], [0, 0.035, 0.03]);
+  }
+  if (e.kade) for (let i = 0; i < e.kade.length; i += 4) { const { x0, y0, l, hoek } = stuk(e.kade, i); if (l < 0.05) continue; const ver = !nabij(x0, y0, 120); b.zet(x0, 0, -y0, hoek);
     const r = (k: number) => kans(i, k); for (let x = r(50) * 3, k = 60; x < l - 0.4; x += 1.6 + 5.5 * r(k + 4), k += 5) { // groen in de voegen, riet in het water en klimop over de rand
       if (ver && r(k + 3) < 0.7) continue; const w = 0.42 + 0.34 * r(k), h = 0.5 + 0.42 * r(k + 1), s = r(k + 2);
       if (s < 0.42) { const z = 0.3, y = -1.14; b.plant([[x - w, y, z], [x + w, y, z], [x + w, y + h, z + 0.06], [x - w, y + h, z + 0.06]], 1, s < 0.2).plant([[x, y, z - w * 0.6], [x, y, z + w * 0.6], [x + 0.05, y + h * 0.9, z + w * 0.6], [x + 0.05, y + h * 0.9, z - w * 0.6]], 1); }

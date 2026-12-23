@@ -88,9 +88,10 @@ export class Take {
   private nieuw(t: Toestand) { const x = Math.floor(t.pos.x / 12) + 500, z = Math.floor(t.pos.z / 12) + 500, g = this.s.geweest; for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) if (g.includes((x + i) * 1000 + z + j)) return false; g.push(x * 1000 + z); return true; }
   private beloon(naam: string, basis: number, uit: Gebeurtenis[]) { const p = Math.round(basis * this.s.flow); this.s.doorgang += p; this.s.punten += p; this.s.momenten.push({ soort: 'doorgang', naam, punten: p, tijd: this.tijd }); uit.push({ soort: 'doorgang', naam, punten: p }); }
 
-  private zicht(t: Toestand, l: Landmark) {
-    naar.copy(l.pos).sub(t.pos); const d = naar.length(); naar.divideScalar(d); kijkRichting(t.yaw, t.klim, kijk);
-    return d > l.straal * 0.7 && d < l.straal * 1.6 + 45 && naar.dot(kijk) > 0.88 && this.om.kijk(t.pos, naar, d) > Math.min(d - l.straal * 1.15, d * 0.96) ? d : 0;
+  /** Hoe ver een icoon is als het in beeld staat, anders 0. Met `ver` kijkt hij van veraf naar de top, die boven de daken uitsteekt. */
+  private zicht(t: Toestand, l: Landmark, ver?: number) {
+    naar.copy(l.pos); const ruim = ver ? 0.8 : 0.88; if (ver) naar.y *= 1.35; ver ??= l.straal * 1.6 + 45; naar.sub(t.pos); const d = naar.length(); naar.divideScalar(d); kijkRichting(t.yaw, t.klim, kijk);
+    return d > l.straal * 0.7 && d < ver && naar.dot(kijk) > ruim && this.om.kijk(t.pos, naar, d) > Math.min(d - l.straal * 1.15, d * 0.96) ? d : 0;
   }
   private kader(t: Toestand, dt: number, uit: Gebeurtenis[]) {
     this.kaderNu = null;
@@ -103,7 +104,7 @@ export class Take {
   }
 
   private opdracht(t: Toestand, weg: number, uit: Gebeurtenis[]) {
-    const s = this.s, k = { t, tijd: this.tijd, weg, gefilmd: (n: string) => s.kaders[n] >= 1, inBeeld: (n: string) => this.zicht(t, vind(n)) > 0 };
+    const s = this.s, k = { t, tijd: this.tijd, weg, gefilmd: (n: string) => s.kaders[n] >= 1, inBeeld: (n: string, ver?: number) => this.zicht(t, vind(n), ver) > 0 };
     this.opdrachten.forEach((o, nummer) => {
       const st = s.opdrachten[nummer], tekst = stapOpdracht(o, st, k); if (tekst === null) return;
       if (st.klaar) { s.bonus += T.opdracht; s.punten += T.opdracht; s.momenten.push({ soort: 'opdracht', naam: o.soort, punten: T.opdracht, tijd: this.tijd }); } uit.push({ soort: 'opdracht', nummer, klaar: st.klaar, tekst });

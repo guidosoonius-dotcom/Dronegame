@@ -1,27 +1,30 @@
-// De drie routes door Gouda, elk een ronde die eindigt waar hij begint, met drie opdrachten.
+// De vijf routes door Gouda, elk een ronde die eindigt waar hij begint, met drie opdrachten.
 // Meters oost, noord en hoog ten opzichte van RD (108500, 447230). In three.js is dat (x, z, -y).
 import { CatmullRomCurve3, Vector3 } from 'three';
 import type { Opdracht } from './spel/opdrachten';
 
 type Punt = [number, number, number];
-export type BaanId = 'gracht' | 'haven' | 'stegen';
+export type BaanId = 'gracht' | 'haven' | 'stegen' | 'turfmarkt' | 'daken';
+export const KORT: Record<BaanId, string> = { gracht: 'Gracht', haven: 'Haven', stegen: 'Stegen', turfmarkt: 'Turfmarkt', daken: 'Daken' };
 export interface Baan {
-  id: BaanId; naam: string; wat: string; zwaar: 'Rustig' | 'Pittig' | 'Lastig';
+  id: BaanId; naam: string; wat: string; zwaar: 'Rustig' | 'Pittig' | 'Lastig' | 'Snel' | 'Hoog';
   piloot: { x: number; y: number; kijkt: number }; // vlak achter de startplek
   lijn: CatmullRomCurve3; lengte: number; terug: Vector3[]; // na de lijn vliegt de ronde langs `terug` weer naar de start
   start: { pos: Vector3; yaw: number };
   haltes: { naam: string; x: number; z: number }[]; // waar je onderweg langskomt; het spel noemt telkens het volgende punt
   klim: number; // zoveel meter mag een lichtje hoger hangen dan het vorige
   til: number; // zoveel hoger ligt het spoor vlak na de start
+  zicht: number; // zo ver opzij krijgen gevels hun fijne werk, als deel van gewoon; langs een gracht zie je alleen de rijen aan het water
+  gas: boolean; // te lang om in één accu op kruissnelheid rond te komen
   strak: boolean; // de lichtjes hangen precies op de lijn, zonder te zwaaien
   opdrachten: Opdracht[];
 }
 
 const naar3 = ([x, y, z]: Punt) => new Vector3(x, z, -y);
-function baan(b: Pick<Baan, 'id' | 'naam' | 'wat' | 'zwaar' | 'piloot' | 'opdrachten'> & { punten: Punt[]; terug?: Punt[]; haltes: [string, number, number][]; klim?: number; til?: number; strak?: boolean }): Baan {
+function baan(b: Pick<Baan, 'id' | 'naam' | 'wat' | 'zwaar' | 'piloot' | 'opdrachten'> & { punten: Punt[]; terug?: Punt[]; haltes: [string, number, number][]; klim?: number; til?: number; zicht?: number; gas?: boolean; strak?: boolean }): Baan {
   const lijn = new CatmullRomCurve3(b.punten.map(naar3), false, 'centripetal'); lijn.arcLengthDivisions = 600;
   const pos = lijn.getPointAt(0), t = lijn.getTangentAt(0);
-  return { id: b.id, naam: b.naam, wat: b.wat, zwaar: b.zwaar, piloot: b.piloot, opdrachten: b.opdrachten, lijn, lengte: lijn.getLength(), terug: (b.terug ?? []).map(naar3), start: { pos, yaw: Math.atan2(-t.x, -t.z) }, haltes: b.haltes.map(([naam, x, y]) => ({ naam, x, z: -y })), klim: b.klim ?? 2.6, til: b.til ?? 0, strak: b.strak ?? false };
+  return { id: b.id, naam: b.naam, wat: b.wat, zwaar: b.zwaar, piloot: b.piloot, opdrachten: b.opdrachten, lijn, lengte: lijn.getLength(), terug: (b.terug ?? []).map(naar3), start: { pos, yaw: Math.atan2(-t.x, -t.z) }, haltes: b.haltes.map(([naam, x, y]) => ({ naam, x, z: -y })), klim: b.klim ?? 2.6, til: b.til ?? 0, zicht: b.zicht ?? 1, gas: b.gas ?? false, strak: b.strak ?? false };
 }
 
 export const BANEN: Baan[] = [
@@ -70,6 +73,39 @@ export const BANEN: Baan[] = [
       { soort: 'iconen', tekst: 'Film het Weeshuis, de Jeruzalemkapel en het Lazaruspoortje', doel: { wat: 'iconen', namen: ['Weeshuis', 'Jeruzalemkapel', 'Lazaruspoortje'] } },
       { soort: 'precies', tekst: 'Vlieg de Stoofsteeg en de Kerksteeg helemaal uit', doel: { wat: 'stegen', stegen: [{ naam: 'Stoofsteeg', a: [120.7, 19.8], b: [159, 52] }, { naam: 'Kerksteeg', a: [42.2, -59.8], b: [26.6, -42.1] }] } },
       { soort: 'film', tekst: 'Kom de Kerksteeg uit met het Stadhuis in beeld', doel: { wat: 'onthulling', steeg: { naam: 'Kerksteeg', a: [42.2, -59.8], b: [26.6, -42.1] }, toon: 'Stadhuis', sec: 5 } },
+    ],
+  }),
+  baan({ // ruim een kilometer: zonder gas ben je niet voor het eind van je accu terug
+    id: 'turfmarkt', naam: 'Turfmarkt en Gouwe', wat: 'Laag en hard over de lange grachten', zwaar: 'Snel', piloot: { x: -9.6, y: 152.6, kijkt: 0.75 }, klim: 4.6, zicht: 0.26, gas: true,
+    punten: [
+      [-16, 146.5, 3.4], [-27, 136.5, 3], [-40, 126.5, 2.8], [-53, 117, 3.1], [-63, 110, 3.8], [-72, 102.5, 4.1], [-82, 94, 3.7], [-94, 84.5, 2.8], [-107, 74.5, 2.4], [-121, 65, 2.4], [-135, 54, 2.5], [-148, 43.5, 3], [-161, 34, 3.9],
+      [-175, 22.5, 2.9], [-189, 11.5, 2.4], [-203, 1, 2.4], [-217, -9, 2.4], [-231, -19.5, 2.4], [-245, -30, 2.6], [-257, -40, 3], [-266, -50, 3.7], [-270.5, -61, 4], [-269, -73, 3.4], [-264.5, -85, 2.9],
+      [-256, -97, 2.5], [-245, -109, 2.4], [-233, -121.5, 2.5], [-222, -134, 3], [-213, -146, 3.8], [-205, -156, 3.8], [-194, -167.5, 2.8], [-181, -179.5, 2.4], [-167, -191, 2.4], [-152, -202, 2.4], [-136, -210.5, 2.5], [-119, -216.5, 2.5], [-102, -217, 2.6],
+      [-86, -212.5, 2.6], [-72, -206, 2.5], [-60, -198, 2.5], [-48.8, -189, 2.8], [-35.4, -176.3, 3.2], [-22, -165, 2.8], [-10, -154.5, 2.7], [1, -145, 3.2], [8.5, -136, 4.2], [12.5, -125, 5.2],
+      [16.5, -112, 6], [17.5, -100, 6.2], [16.4, -84, 6], [16.4, -68, 6], [17.3, -54, 6.3], [20, -42, 7], [23, -28, 8], [22.5, -14, 8.5], [19.5, 0, 8], [18.6, 14, 7.6], [19.5, 28, 7.4], [23, 42, 8.2],
+    ],
+    // Van de Markt over de daken van de Hoogstraat terug naar het begin van de gracht.
+    terug: [[28, 56, 11.5], [34, 72, 16], [37, 90, 19.8], [34, 110, 21.2], [29, 130, 20.6], [22, 146, 18.2], [13, 157, 14.6], [2, 160, 10.6], [-8, 153.5, 6.2]],
+    haltes: [['Vrouwebrug', -72, 102.5], ['Trappenbrug', -161, 34], ['Turfbrug', -270.5, -61], ['Sint-Joostkapel', -207, -153.5], ['Visbanken', -42, -182], ['Markt', 19.5, 0], ['Je piloot', -16, 146.5]],
+    opdrachten: [
+      { soort: 'iconen', tekst: 'Film de Sint-Joostkapel, de Oud-Katholieke kerk en de Visbanken', doel: { wat: 'iconen', namen: ['Sint-Joostkapel', 'Oud-Katholieke kerk', 'Visbanken'] } },
+      { soort: 'precies', tekst: 'Vlieg 150 meter aan één stuk vol gas, laag over het water', doel: { wat: 'sprint', meters: 150, snel: 16, hoog: 5, breed: 11, langs: [[[-10, 151], [-72, 102.5], [-161, 34], [-262, -46]], [[-270, -61], [-264, -86], [-213, -146], [-152, -202], [-119, -216.5], [-86, -212.5], [-48.8, -189], [1, -145]]] } },
+      { soort: 'film', tekst: 'Volg de Gouwe met de toren van de Gouwekerk in beeld', doel: { wat: 'volg', toon: 'Gouwekerk', meters: 80, hoog: 7, ver: 280, langs: [[-270, -61], [-264, -86], [-213, -146], [-152, -202], [-119, -216.5]], breed: 12 } },
+    ],
+  }),
+  baan({
+    id: 'daken', naam: 'Daken en torens', wat: 'Met een duik op de Markt en over de Sint-Jan', zwaar: 'Hoog', piloot: { x: 101.8, y: 130.4, kijkt: 2.5 }, klim: 5.6, zicht: 0.2,
+    punten: [
+      [95, 133, 3.6], [84.5, 138.6, 6.4], [75, 137, 11], [69, 128, 15.5], [66.5, 116, 19.5], [66, 103, 22.8], [64, 91, 23.8], [61.5, 81, 20.7], [57.6, 71, 16.5], [54.2, 61.5, 12.2], [53.2, 53, 8.9], [58.5, 45.8, 7.2], [66.4, 38, 6.8],
+      [71, 20, 8], [67.5, 6, 11.8], [59.5, -7, 16.6], [48.5, -18.5, 21.8], [38, -31, 27], [30, -45, 31.6], [24.5, -60, 35.2], [23, -76, 37.6], [26, -92, 38.2], [35, -105, 38.2], [49, -111, 38], [63, -107, 37.6], [76, -99, 36.8],
+      [89, -92, 35.4], [102, -85, 34.2], [116, -77.5, 33.2], [130, -75.5, 32.4], [145, -78, 31.6], [158, -81.5, 30], [168, -83.5, 26.6], [178, -84, 22.6], [189, -81.6, 18], [198, -75.5, 12.6], [202.6, -65.5, 8.2], [203, -54, 5.6],
+      [201.2, -40, 4.8], [200.3, -26, 4.4], [199, -12, 4.1], [195, 1.5, 3.8], [189.5, 13, 3.6], [180, 25, 3.5], [167, 46, 3.5], [153, 71, 3.5], [138, 93, 3.5], [122, 111, 3.5], [112.6, 119, 3.5], [103.6, 126.4, 3.5],
+    ],
+    haltes: [['Markt', 58, 55], ['Toren van de Sint-Jan', 23.5, -80], ['Sint-Janskerk', 116, -77.5], ['Bostelbrug', 194, 4], ['Je piloot', 95, 133]],
+    opdrachten: [
+      { soort: 'iconen', tekst: 'Film de Agnietenkapel, Arti Legi en de Sint-Janskerk', doel: { wat: 'iconen', namen: ['Agnietenkapel', 'Arti Legi', 'Sint-Janskerk'] } },
+      { soort: 'precies', tekst: 'Zweef met je rem ingedrukt vijf tellen langs het carillon', doel: { wat: 'zweef', om: 'Toren van de Sint-Jan', x: 49.3, z: 84.9, straal: 34, laag: 28, traag: 7.6, sec: 5 } },
+      { soort: 'film', tekst: 'Duik van boven de daken de Markt op, met het Stadhuis in beeld', doel: { wat: 'duik', toon: 'Stadhuis', van: 21, tot: 10, sec: 5 } },
     ],
   }),
 ];

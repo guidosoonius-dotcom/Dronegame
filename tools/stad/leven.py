@@ -1,4 +1,4 @@
-"""Kiest plekken voor het leven in de straten langs alle drie de routes: wandelaars, fietsers, groepjes, spelende kinderen, varende sloepen. Uitvoer: leven.txt.
+"""Kiest plekken voor het leven in de straten langs alle vijf de routes: wandelaars, fietsers, groepjes, spelende kinderen, varende sloepen. Uitvoer: leven.txt.
 Gebruik: leven.py WERKMAP UITMAP ROUTES. ROUTES is een json met per route de lijn als [oost, noord, hoog] per meter (zie BANEN in src/route.ts).
 Per ding zeven getallen (1/40 m, hoeken in 1/400 rad): soort, x, y, hoogte, hoek, a, b. De soorten staan in LEEF in src/stad/leven.ts.
 Iedereen blijft uit de buurt van de vlieglijn waar die laag is, en van alles wat er al stond (plekken.txt en dingen.txt veranderen niet).
@@ -13,6 +13,7 @@ def af(punten): # afstand tot een rij punten
     m=np.ones((N,N),bool)
     for x,y in punten: m[cel(x,y)]=False
     return nd.distance_transform_edt(m)/PX
+ALLE=routes; routes=ALLE[:3] # eerst de eerste drie, met dezelfde trekkingen als altijd; onderaan komen de andere twee erbij
 R=[r['lijn'] for r in routes]; ver=[af([(x,y) for x,y,h in r if h<9.5]) for r in R]
 laag=af([(x,y) for r in R for x,y,h in r if h<4.7]+[(r['piloot']['x'],r['piloot']['y']) for r in routes]) # hier hoort niemand te staan
 onder=af([(x,y) for r in R for x,y,h in r if h<3.3]) # een fietser is geen twee meter hoog en past onder de rest van de route door
@@ -158,6 +159,35 @@ for k in rng.permutation(len(j)):
     if len(gek)>=8 or any(np.hypot(x-a,y-b)<14 for a,b in gek): continue
     c=rondje(x,y,h,4.32)
     if c: gek.append((x,y)); zet(11,x,y,h,rng.uniform(-3.1,3.1),*c)
+# --- de Turfmarkt met de Gouwe, en het begin van de route over de daken
+nieuw=[r['lijn'] for r in ALLE[3:]]; laag4=af([(x,y) for r in nieuw for x,y,h in r if h<4.7]+[(r['piloot']['x'],r['piloot']['y']) for r in ALLE[3:]]); onder4=af([(x,y) for r in nieuw for x,y,h in r if h<3.3])
+def weg(u): # wie nu in de vlieglijn van een nieuwe route staat of loopt, gaat naar huis
+    s=round(u[0]*Q); l=np.arange(0,(u[5] if s in(0,1,4) else 0)+.1,.5); return s in(0,1,4,13,30,31,32,33,34,35,36) and min(laag4[cel(u[1]+np.cos(u[4]/10)*k,u[2]+np.sin(u[4]/10)*k)] for k in l)<(2.7 if s in(30,31,32,33,34,35) else 1.5)
+voor=len(uit); uit=[u for u in uit if not weg(u)]; print('opzij gegaan:',voor-len(uit)); laag=np.minimum(laag,laag4); onder=np.minimum(onder,onder4); ver+=[af([(x,y) for x,y,h in r if h<9.5]) for r in nieuw]
+open_=np.isin(lab,[k for k in np.unique(lab[(laag<6)&~muur&~nat]) if k and (lab==k).sum()>1500]); veilig=laag>MENS; oud=np.minimum(np.minimum(ver[0],ver[1]),ver[2])>20; S4,S5=bij(3,24)&oud,bij(4,16)&oud
+stoep=np.minimum(np.minimum(Dm,Dw),nd.distance_transform_edt(~(vol&~nat))/PX); rij=~muur&~nat&(onder>2.2); vaart=nat&(nd.distance_transform_edt(~(vol&nat))/PX>1)
+for n,a,b in [('Turfmarkt noordkant',(-30,150),(-150,62)),('Turfmarkt verderop',(-172,44),(-262,-28)),('Turfmarkt zuidkant',(-60,92),(-240,-46)),('Hoge Gouwe',(-262,-96),(-150,-214)),('Lage Gouwe',(-206,-138),(-70,-192))]: baan(n,a,b,rij,stoep,.75)
+for n,a,b in [('varen op de Turfmarkt',(-78,98),(-155,38)),('varen op de Turfmarkt verderop',(-168,28),(-262,-42)),('varen op de Gouwe',(-250,-104),(-216,-140)),('varen op de Gouwe verderop',(-192,-170),(-116,-216))]: baan(n,a,b,vaart,Di,1.5,1)
+G=S4; zij=vrij&G
+for x,y,j,i in kies(nat&G&(Di>1.15)&(Di<1.6),16,13,2.9): zet(3,x,y,0,langs_water(j,i))
+for x,y,j,i in kies(nat&G&(abs(Di-1.3)<.2),7,14,2.4): zet(15,x,y,-1.1,langs_water(j,i))
+for x,y,j,i in kies(nat&G&(abs(Di-1.35)<.3),14,8,1.2): zet(16,x,y,-1.09,rng.uniform(-3,3))
+for x,y,j,i in kies(nat&G&(Di>1.9),5,40,3):
+    for k in range(rng.integers(3,6)):
+        q=rng.uniform(0,6.28); ex,ey=x+np.cos(q)*1.1,y+np.sin(q)*1.1; r=min(rng.uniform(.45,1.1),Di[cel(ex,ey)]-1.05); r>.25 and zet(12,ex,ey,-1.1,rng.uniform(-3,3),r,rng.uniform(0,6.28))
+for x,y,j,i in kies(zij&veilig&(abs(Dw-.62)<.16)&(Dm>1.6),5,60,1.6): zet(33,x,y,0,naar_water(j,i))
+for x,y,j,i in kies(zij&veilig&(laag<13)&(abs(Dw-2.2)<.4)&(Dm>2),1,60,1.9): zet(34,x,y,0,naar_water(j,i))
+for x,y,j,i in kies(zij&(laag>2.6)&(abs(Dw-1.9)<.35)&(Dm>2.4),9,40,1.5): zet(13,x,y,0,naar_water(j,i)+np.pi/2,rng.choice([0,1,2,2,1]))
+for x,y,j,i in kies(zij&(abs(Dw-.75)<.15)&(Dm>2),6,60,.7): zet(14,x,y,0,naar_water(j,i)+np.pi/2)
+for x,y,j,i in kies(zij&(laag>4)&(laag<16)&(abs(Dm-.95)<.12)&(Dw>1.6),2,120,1.5): zet(36,x,y,0,van_gevel(j,i))
+for k,(x,y,j,i) in enumerate(kies(zij&(laag>4.3)&(laag<15)&(np.minimum(Dm,Dw)>2.1),2,120,2.6)): zet(31,x,y,0,gevel(j,i),k%2)
+for m,n in [(S4,11),(S5,1)]: [zet(30,x,y,0,rng.uniform(-3,3),rng.choice([2,2,3,3,4])) for x,y,j,i in kies(vrij&m&(laag>3.6)&(np.minimum(Dm,Dw)>1.25),n,34,1.6)]
+for x,y,j,i in kies(zij&(laag>3.3)&(abs(Dm-1.35)<.2)&(Dw>1.4),4,60,1.5): zet(35,x,y,0,gevel(j,i)+rng.choice([0,np.pi]))
+for m,n in [(S4,34),(S5,6)]: [zet(37,x,y,0,van_gevel(j,i),rng.uniform(.8,1.25),rng.integers(0,4)) for x,y,j,i in kies(vrij&m&(laag>1.7)&(abs(Dm-.45)<.12)&(Dw>.8),n,12,.7)]
+for x,y,j,i in kies(zij&(laag>1.9)&(abs(Dm-.75)<.2)&(Dw>1),12,24,1.6): zet(2,x,y,0,gevel(j,i),rng.integers(2,5))
+for x,y,j,i in kies(zij&(laag>1.8)&(abs(Dm-.8)<.2)&(Dw>1),14,20,1.1): zet(17,x,y,0,gevel(j,i)+rng.uniform(-.1,.1))
+for x,y,j,i in kies(zij&(abs(Dm-.45)<.12)&(Dw>.8),6,60,.5): zet(18,x,y,0,van_gevel(j,i)+rng.uniform(-.9,.9))
+lopers(4,S4,3,60,1.0); lopers(1,S4,12,26,1.1); lopers(0,S4,56,8,.75); lopers(0,S5,7,5,.75)
 for u in uit: # de glazenwasser bij Concordia doet het raam naast de deur, zodat de naam boven de deur leesbaar blijft
     if u[0]==36/Q and np.hypot(u[1]-111.8,u[2]+253.92)<.5: u[1:3]=[u[1]-1.16,u[2]+2.14]
 a=np.round(np.array(uit)*Q); assert abs(a).max()<32767; a=a.astype('<i2'); c=zlib.compressobj(9,zlib.DEFLATED,-15); t=base64.b64encode(c.compress(a.T.tobytes() if 0 else a.tobytes())+c.flush()); open(O+'/leven.txt','wb').write(t); print(dict(sorted(tel.items()))); print('leven',len(uit),len(t),'bytes')

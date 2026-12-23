@@ -32,7 +32,7 @@ import { css } from './spel/kleuren';
 import { geschikt, Race, rondeOpname, type Tegenstander } from './spel/race';
 import { Samenrace, startplek } from './spel/samen';
 import { hoogtepunten, punten } from './spel/kaart';
-import { merken, SOORTNAAM, type Merk } from './spel/opdrachten';
+import { knopTip, merken, SOORTNAAM, type Merk } from './spel/opdrachten';
 import { Regie } from './spel/regie';
 import { LANDMARKS, Take, type Gebeurtenis, type Reden } from './spel/take';
 import { naam, toonRace, toonSamen, toonTake } from './scherm/uitslag';
@@ -138,6 +138,8 @@ function startPoging() {
   bewaarVorige(); naarFase('aanloop'); stilTijd = 0;
 }
 /** De plekken van de opdrachten die nog open staan. */
+/** De knop die nu even mag kloppen: die van een open opdracht, of het gas voor wie het nog nooit gebruikte. */
+function tip(): 'gas' | 'rem' | null { const k = take ? knopTip(take.opdrachten, take.s.opdrachten, t) : null; if (k) return acties[k] > 0.3 || (k === 'gas' && acties.rem > 0.3) ? null : k; return !duimen.gebruikt.rechts && faseTijd > 4 && faseTijd < 9 ? 'gas' : null; }
 function verseBorden() { borden = take ? take.opdrachten.flatMap((o, i) => merken(o, take!.s.opdrachten[i], n => take!.s.kaders[n] >= 1)).filter(m => m.open).reverse().filter((m, i, rij) => rij.findIndex(x => x.naam === m.naam) === i) : []; }
 const metLichtjes = () => soort === 'oefen' || soort === 'proef' || (soort === 'take' && bewaard.slinger);
 const avondNu = () => (take ? 0.08 + 0.92 * take.avond : race ? 0.45 : 0.36);
@@ -162,7 +164,7 @@ function aanloop(dt: number) {
   if (!klaar) return;
   hud.aanloop(null); if (samen) { kamer()?.gereed(); naarFase('start'); return; }
   naarFase('vliegt');
-  if (race) hud.meld(`Versla ${naam(rivaal!.naam)}`, 2.5); else if (take && bewaard.takes > 1) hud.meld(`Take ${bewaard.takes + 1}`, 1.4); else if (!uitlegAf) hud.meld(gids ? (take ? 'Volg het lichtspoor en scheer langs de gevels' : 'Volg het lichtspoor') : 'Scheer langs de gevels', 3);
+  if (take && baan.gas) hud.meld('Geef gas, dan haal je de ronde op één accu', 3.4); else if (race) hud.meld(`Versla ${naam(rivaal!.naam)}`, 2.5); else if (take && bewaard.takes > 1) hud.meld(`Take ${bewaard.takes + 1}`, 1.4); else if (!uitlegAf) hud.meld(gids ? (take ? 'Volg het lichtspoor en scheer langs de gevels' : 'Volg het lichtspoor') : 'Scheer langs de gevels', 3);
 }
 
 /** Je hangt klaar op je plek. Is iedereen zover, dan tellen alle toestellen op hetzelfde moment af. */
@@ -238,7 +240,7 @@ function vlieg(dt: number) {
   if (soort === 'oefen') {
     if (tijd >= tuning.proef.doel && tijd - dt < tuning.proef.doel) hud.meld('20 seconden gehaald');
   }
-  if (!uitlegAf) { hud.duimGebruikt(duimen.gebruikt.links, duimen.gebruikt.rechts); if (faseTijd > 7) { uitlegAf = true; hud.duimGebruikt(true, true); } }
+  if (!uitlegAf) { if (faseTijd > 7) uitlegAf = true; if (uitlegAf || duimen.gebruikt.links) hud.stuurt(); }
 }
 
 function gebeurt(g: Gebeurtenis) {
@@ -418,7 +420,7 @@ function lus(nu: number) {
     oog.pos.lerpVectors(vorige.pos, t.pos, a); oog.yaw = vorige.yaw + (t.yaw - vorige.yaw) * a; oog.rol = vorige.rol + (t.rol - vorige.rol) * a; oog.klim = vorige.klim + (t.klim - vorige.klim) * a;
     oog.vaart = t.vel.length(); oog.schok = fase === 'cut' ? Math.max(0, 1 - faseTijd * 3) : 0;
     if (race && rivaal) { const toon = (i: number, g: Tegenstander | null) => { if (!g || fase === 'klaar') return beeld.zetDrone(i, null); race!.geest(g, geest); beeld.zetDrone(i, geest.pos.distanceTo(oog.pos) > 1.1 ? geest : null, 2.2); }; toon(2, rivaal); const eigen = race.tegen.find(g => g.deel === 1)!; toon(1, eigen === rivaal ? null : eigen); }
-    if (fase !== 'klaar') { klokStand(); hud.nabij(fase === 'vliegt' ? t.dichtst : 99, t.kant, t.bocht, bewaard.comfort.rustigeRand); }
+    if (fase !== 'klaar') { klokStand(); hud.nabij(fase === 'vliegt' ? t.dichtst : 99, t.kant, t.bocht, bewaard.comfort.rustigeRand); hud.pedalen(acties.gas, acties.rem, oog.vaart, fase === 'vliegt' ? tip() : null, duimen.gebruiktNu); }
   }
   geluid.volg(fase === 'vliegt' || fase === 'aanloop' || fase === 'start', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2));
   if (kantel.u) sensorOud += (performance.now() - kantel.tijdstip - sensorOud) * 0.05;

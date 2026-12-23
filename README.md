@@ -2,7 +2,7 @@
 
 **Rakelings** is een FPV-dronegame door het historische centrum van Gouda, voor iPhone en iPad in de browser.
 
-Speel op <https://rakelings.vercel.app>, het liefst op een iPhone. Kies een van drie routes en vlieg een take door
+Speel op <https://rakelings.vercel.app>, het liefst op een iPhone. Kies een van vijf routes en vlieg een take door
 Gouda zolang je accu het volhoudt: 75 seconden. Elke route heeft drie opdrachten. Daarna race je tegen je eigen lijn,
 of live tegen vrienden: tot acht drones tegelijk, met een code.
 
@@ -20,7 +20,7 @@ Alle speelwaarden staan in [`src/tuning.ts`](src/tuning.ts). Kantelen werkt alle
 | Map | Wat |
 |---|---|
 | `src/sim` | De vlucht, 120 stappen per seconde |
-| `src/route.ts` | De drie routes met hun opdrachten |
+| `src/route.ts` | De vijf routes met hun opdrachten |
 | `src/spel` | Take, opdrachten, bekende panden, race, opname, regie van de herhaling, testronde |
 | `src/stad` | De stad uitpakken en aankleden |
 | `src/online` | Scorebord, kamers en verbindingen tussen de toestellen |

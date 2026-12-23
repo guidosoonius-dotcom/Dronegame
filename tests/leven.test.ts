@@ -13,7 +13,7 @@ const { loper, stel, wagen, praat, kinderen, muzikant, hengelaar, schilder, vege
 const laag = BANEN.flatMap(b => Array.from({ length: 900 }, (_, i) => b.lijn.getPointAt(i / 900)).filter(p => p.y < 4.7));
 
 describe('leven in de straten', () => {
-  it('is er langs alle drie de routes, en niet op de Markt', () => {
+  it('is er langs alle vijf de routes, en niet op de Markt', () => {
     expect(van(loper, stel, wagen, ...staat).length).toBeGreaterThan(120);
     for (const g of stad.groepen) { if (g.loopt) loop(g, 12); if (g.rit) rijdRit(g, 12); }
     const wie = stad.groepen.filter(g => g.ver === MENS.dichtbij && g.vanaf === undefined && g.stijl !== 'pijpaarde').flatMap(g => Array.from({ length: g.plek.length / 4 }, (_, i) => [g.plek[i * 4], g.plek[i * 4 + 2]]));
@@ -43,7 +43,7 @@ describe('leven in de straten', () => {
     const g = dichtbij.find(x => x.loopt)!; loop(g, 0); const x = g.plek[0]; loop(g, 5); expect(g.plek[0]).not.toBe(x); expect(ver.some(m => m.plek.includes(g.plek[0]))).toBe(true); // de menigte loopt mee
   });
   it('heeft bloempotten, bankjes en katten in een paar vormen per buurt', () => {
-    const buurt = stad.groepen.filter(g => g.ver === 70 && g.plek.length === 4 && g.stijl); expect(van(bloemen).length).toBeGreaterThan(50); expect(buurt.length).toBeGreaterThan(12); expect(buurt.length).toBeLessThan(75);
+    const buurt = stad.groepen.filter(g => g.ver === 70 && g.plek.length === 4 && g.stijl); expect(van(bloemen).length).toBeGreaterThan(50); expect(buurt.length).toBeGreaterThan(12); expect(buurt.length).toBeLessThan(125);
     for (const g of buurt) { expect((g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3).toBeLessThan(7000); expect(g.straal).toBeLessThan(40); }
   });
 });
