@@ -8,11 +8,14 @@ export const model = {
   vertexShader: /* glsl */ `
 attribute vec4 aKleur; varying vec3 vP,vN; varying vec4 vK;
 #ifdef INSTANTIE
-attribute vec4 aPlek, aTint;
+attribute vec4 aPlek, aTint; varying vec4 vL;
 ${mensGlsl}
 #endif
 uniform float uTijd; uniform vec3 uCam;
 void main(){ vec3 p=position, n=normal; vK=aKleur; float code=aKleur.a*255.;
+#ifdef INSTANTIE
+  vL=vec4(position,aKleur.b>.999&&aKleur.r<.05?floor(aKleur.r*255.+.5):-1.); // de plek op het lijf zelf en welk kledingstuk: zo loopt de stof mee
+#endif
   if(code>37.5&&code<39.5){ float d=clamp((code<38.5?${HANGT.was}:${HANGT.vlag})-p.y,0.,1.2); p.xz+=vec2(sin(uTijd*1.7+p.x*.9+p.z*.6),cos(uTijd*1.3+p.x*.7-p.z*1.1))*d*.13; } // was en vlaggetjes wapperen
 #ifdef INSTANTIE
   float c=cos(aPlek.w), s=sin(aPlek.w); mat2 R=mat2(c,-s,s,c); float maat=aTint.a, m=code; beweeg(p,n,m,aPlek,maat,uTijd,uCam); p*=maat; p.xz=R*p.xz; n.xz=R*n.xz; p+=aPlek.xyz; vK.rgb=kleedAan(aKleur.rgb,m,maat,aTint.rgb);
@@ -29,7 +32,32 @@ void main(){ vec3 p=position, n=normal; vK=aKleur; float code=aKleur.a*255.;
 #endif
   gl_Position=projectionMatrix*oog; }`,
   fragmentShader: gedeeld + '\n#ifdef GAT\n' + uitTak + '\n#endif\n' + /* glsl */ `
-varying vec3 vP,vN; varying vec4 vK; // GAT: er zitten uitgeknipte vormen tussen. Alles wat dicht is gaat daarbuiten om: dan hoeft de grafische chip niet te rekenen aan wat erachter ligt
+varying vec3 vP,vN; varying vec4 vK;
+#if defined(INSTANTIE) && !defined(GAT)
+varying vec4 vL;
+float bij(float x, float m, float w){ x=(x-m)/w; return exp(-x*x); }
+float kreuk(vec2 u){ float a=ruis(u); return .55-abs(a-.5)*2.2+(ruis(u*2.1+7.)-.5)*.35; } // een plooi is een smalle kam met een breed dal ernaast
+// Hoe ver de stof opbolt, in meters: bij knie, enkel, elleboog en middel dwars, langs jaspanden en broekspijpen in lange plooien.
+float vouw(int m, vec2 u, float y){
+  if(m<32) return kreuk(vec2(u.x*13.+y*9.,y*19.))*(.010*bij(y,.47,.12)+.014*smoothstep(.26,.07,y))+kreuk(vec2(u.x*11.-y*6.,y*3.4))*.010*smoothstep(.08,.50,y);
+  if(m<34) return kreuk(vec2(u.x*15.+y*13.,y*19.))*(.013*bij(y,1.13,.11)+.003)+kreuk(vec2(u.x*10.-y*15.,y*5.))*.009;
+  return kreuk(vec2(u.x*7.+y*5.,y*15.))*.012*bij(y,1.05,.11)+kreuk(vec2(u.x*12.+ruis(u*5.)*1.2,y*2.1))*.020*smoothstep(1.06,.66,y)+kreuk(vec2(u.x*8.-y*12.,y*6.))*.009; }
+// Kleding, huid en haar: een weefsel van dichtbij, plooien waar een lijf buigt, en donkere plekken onder een jas en tussen de benen. sneeuw: hoe goed die blijft liggen.
+void lijf(int m, inout vec3 b, inout vec3 n, vec3 t, vec3 op, inout float glans, out float ao, out float huid, out float sneeuw){ vec3 l=vL.xyz; float d=vL.w, x=abs(l.x), y=l.y, as=m<32?.087:m<34?.235:0., h=atan(m<34?x-as:l.x,l.z), px=fwidth(l.y)+fwidth(l.x)+fwidth(l.z), fijn=smoothstep(.012,.002,px), grof=smoothstep(.05,.012,px); huid=0.; ao=1.; sneeuw=smoothstep(.35,.75,n.y)*.55;
+  if(d<-.5||abs(d-floor(d+.5))>.01) return; int deel=int(d+.5); vec2 u=vec2(h*(m<32?.075:m<34?.05:.17),y)+float(m)*.31;
+  if(m<32) ao=(1.-.42*smoothstep(.045,.0,x)*smoothstep(.30,.80,y))*(1.-.45*smoothstep(.62,.84,y))*mix(.72,1.,smoothstep(0.,.10,y)); else if(m<34) ao=1.-.30*smoothstep(1.24,1.38,y)*smoothstep(.0,-.05,x-as); else if(y<1.47) ao=1.-.34*bij(y,1.28,.11)*smoothstep(.13,.19,x);
+  if(deel==3||deel==7){ huid=1.; sneeuw=0.; b*=vec3(.74,.70,.68)*(.93+.14*ruis(u*90.)); if(m==34&&y>1.5&&l.z>.03) b*=mix(vec3(1.),vec3(1.04,.74,.68),bij(x,.043,.020)*bij(y,1.615,.020)*.8+bij(x,0.,.016)*bij(y,1.612,.014)*.5)*(1.-.30*bij(x,.031,.017)*bij(y,1.662,.013))*(1.-.22*bij(y,1.572,.006)*bij(x,0.,.03)); return; }
+  if(deel==2||deel==8&&y>1.6){ float s=ruis(vec2(h*34.,y*5.+h*2.)); b*=mix(1.,.55+.95*s*s+.25*ruis(vec2(h*80.,y*9.)),grof); glans=.10+.25*s; sneeuw*=.3; return; }
+  if(deel==6||deel==10){ glans=.35; b*=.80+.30*ruis(u*40.); sneeuw*=.35; return; }
+  if(deel==9) return;
+  float w=0.; vec2 g=vec2(0.); if(deel==1){ w=ruis(vec2(u.x*520.,y*60.))-.5; b*=1.+.30*(bij(y,.62,.20)*max(cos(h),0.)-.35); } // spijkerstof, op de dijen lichter
+  else if(deel==4){ vec2 k=u*150.; w=.6*sin(k.x*6.2832)+.5*(ruis(k*vec2(1.,2.))-.5); g.x=.9*cos(k.x*6.2832)*fijn; } // gebreid
+  else w=(ruis(u*430.)-.5)*.8+(ruis(u*vec2(130.,170.))-.5)*.7;
+  b*=(1.+.38*w*fijn)*(.90+.20*wolk(u*2.6+3.));
+  if(deel!=4&&grof>.01){ const float e=.005; float a=vouw(m,u,y); g=vec2(vouw(m,u+vec2(e,0.),y)-a,vouw(m,u+vec2(0.,e),y+e)-a)/e*grof; ao*=mix(1.,clamp(.80+a*30.,.52,1.10),grof); }
+  n=normalize(n+t*g.x-op*g.y); }
+#endif
+// GAT: er zitten uitgeknipte vormen tussen. Alles wat dicht is gaat daarbuiten om: dan hoeft de grafische chip niet te rekenen aan wat erachter ligt
 void main(){ int m=int(vK.a*255.+.5);
 #ifdef GAT
   if(m==45){ // vuur: ruis die omhoog trekt, onder breed en geel, aan de punt rood en rafelig
@@ -55,6 +83,9 @@ void main(){ int m=int(vK.a*255.+.5);
     float dek=clamp(wit+smoothstep(.45,.75,wolk(p.xz*2.1+p.y*1.7)*.8+bn.y*.35+(l-.12)*.8)*smoothstep(.45,.95,diep)*.55,0.,1.); k=mix(mix(vec3(l),k,.9)*vec3(.62,.80,.74),vec3(.83,.87,.95),dek); if(uEffen>.5) k=vec3(.70,.68,.67)*(.75+.5*l); // de naalden iets koeler en dieper dan op de foto
     vec3 v=volume(p+n*.8); float z=zonlicht(p,n,.2), warm=smoothstep(.42,.78,ruis(p.xz*3.1+p.y*2.3)*.6+ruis(p.zy*4.7-p.x*1.9)*.45); vec3 u=k*(schijn(bn,p,v,z)+C(255.,178.,92.)*uLampen*(.12+1.25*warm)*smoothstep(.2,.9,diep))*mix(.16,1.,smoothstep(.05,.95,diep)); vec4 w=af(mist(u,p),p); gl_FragColor=vec4(w.rgb,uHard>.5?1.:g.a); return; }
 #endif
+#if defined(INSTANTIE) && !defined(GAT)
+  float ao=1., huid=0., sneeuw=0.; if(m>=30&&m<=34) lijf(m,b,n,t,op,glans,ao,huid,sneeuw); else if(m==14||m==35||m==36) b*=mix(1.,.72+.56*ruis(vec2(vL.x*70.+vL.z*22.,vL.y*30.+vL.z*24.)),smoothstep(.02,.004,fw.x)); // vacht en veren
+#endif
   float sh; vec2 sg; vec2 mt=vec2(q.x,-q.y)+floor(p.xz*.02).x*.37; vec3 tx; if(m==11) tx=stof(mt,2,sh,sg); else tx=stofRij(mt,m==3?4:m==6?0:3,sh,sg); vec3 nr=normalize(n+t*sg.x+op*sg.y);
   if(m==3){ b*=tx*(.84+.3*wolk(q*.35)); n=nr; glans=.5; }
   else if(m==4){ b*=mix(vec3(1.),tx,.85)*(.78+.40*wolk(q*.45+3.))*(.8+.3*wolk(vec2(q.x*1.9,q.y*.14)+9.)); n=nr; }
@@ -64,10 +95,13 @@ void main(){ int m=int(vK.a*255.+.5);
   else if(m==7||m==38||m==39) extra=b*uZonK*max(-dot(n,uZon),0.)*zonlicht(p,-n,.05)*.45; // doek laat licht door
   float mx=max(b.r,max(b.g,b.b)), vol=(mx-min(b.r,min(b.g,b.b)))/max(mx,.01); b=mix(b,vec3(dot(b,vec3(.3,.5,.2))),.10*vol)*(1.-.48*smoothstep(.55,.95,vol)*smoothstep(.08,.35,mx)); b=min(b,vec3(.74)); // verf in volle kleur is in het echt donkerder dan je denkt, en wit is nooit helemaal wit
   float sn=uSneeuw*smoothstep(.3,.7,n.y);
+#if defined(INSTANTIE) && !defined(GAT)
+  if(m>=30&&m<=34) sn=uSneeuw*sneeuw;
+#endif
 #ifdef LOS
   sn=0.; // een toestel in de lucht blijft vrij van sneeuw, anders valt het weg tegen de witte stad
 #else
-  if(m==40){ float kr=0.; for(int i=0;i<3;i++){ float a=float(i)*1.9+.4; vec2 u=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz; kr=max(kr,smoothstep(.022,.004,abs(ruis(u*vec2(.55,.35)+float(i)*7.)-.5))*(.5+.5*ruis(u*3.))); } b=mix(mix(b,C(206.,224.,238.),.45)*(.80+.3*wolk(p.xz*.7)),C(240.,246.,252.),kr*.75); } else if(m!=1&&m!=5&&m!=9&&m!=10&&m!=12&&m!=13&&(m!=14||uEffen>.5)) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*mix(.04,m==41?.12:.5,uEffen)),C(240.,244.,252.),m==41?sn*.45:m>=30&&m<=34?sn*.55:sn); // de kerstboom blijft groen onder de sneeuw, en een dier schudt zich uit
+  if(m==40){ float kr=0.; for(int i=0;i<3;i++){ float a=float(i)*1.9+.4; vec2 u=mat2(cos(a),sin(a),-sin(a),cos(a))*p.xz; kr=max(kr,smoothstep(.022,.004,abs(ruis(u*vec2(.55,.35)+float(i)*7.)-.5))*(.5+.5*ruis(u*3.))); } b=mix(mix(b,C(206.,224.,238.),.45)*(.80+.3*wolk(p.xz*.7)),C(240.,246.,252.),kr*.75); } else if(m!=1&&m!=5&&m!=9&&m!=10&&m!=12&&m!=13&&(m!=14||uEffen>.5)) b=mix(mix(b,vec3(dot(b,vec3(.3,.5,.2))*.6+.35),uSneeuw*mix(.04,m==41?.12:.5,uEffen)),C(240.,244.,252.),m==41?sn*.45:sn); // de kerstboom blijft groen onder de sneeuw, en een dier schudt zich uit
 #endif
   vec3 v=volume(p+n*1.1);
 #if defined(INSTANTIE) || defined(LOS)
@@ -77,7 +111,9 @@ void main(){ int m=int(vK.a*255.+.5);
 #endif
   vec3 k=b*schijn(n,p,v,z)+extra; vec3 r=reflect(V,n);
   k+=glans*(uZonK*z*pow(max(dot(r,uZon),0.),28.)*.6+hemelBasis(r)*.3*pow(1.-max(-dot(V,n),0.),3.));
-  if(m>=30&&m<=34) k+=b*(uZonK*z*.5+v)*pow(1.-max(-dot(V,n),0.),3.)*.35; // stof en haar vangen licht langs de rand
+#if defined(INSTANTIE) && !defined(GAT)
+  if(m>=30&&m<=34){ float l=dot(n,uZon); k=k*mix(vec3(ao),vec3(1.),.12)+b*(uZonK*z*.5+v)*pow(1.-max(-dot(V,n),0.),3.)*.35*(1.-huid*.6)+huid*b*vec3(.42,.10,.04)*uZonK*z*smoothstep(-.35,.10,l)*smoothstep(.50,.05,l); } // stof en haar vangen licht langs de rand, en door de huid schijnt het rood
+#endif
   if(m==40) k=mix(k,inRuit(p,normalize(r+(vec3(ruis(p.xz*2.3),.5,ruis(p.xz*2.1+7.))-.5)*.05),2.5),.14+.70*pow(1.-max(-dot(V,n),0.),3.)); // ijs spiegelt de huizen eromheen, met krassen van de schaatsen
   if(m==1) k=b*(.35+7.*uLampen);
   if(m==10){ vec2 kq=vec2(q.x,-q.y)*.17+h2(floor(p.xz*.2)); vec3 g=plaatFijn(kq,12.+step(.5,h2(floor(p.xz*.1))),fw.x*.17); float f=.05+.6*pow(1.-max(-dot(V,n),0.),4.); k=mix(g*(.16+2.1*uLampen),inRuit(p,r,2.),f); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*4.*z; } // glas in lood
