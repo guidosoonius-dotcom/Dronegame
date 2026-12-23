@@ -1,6 +1,7 @@
-import { LinearFilter, NoColorSpace, TextureLoader, type DataArrayTexture, type Texture } from 'three';
+import { LinearFilter, NoColorSpace, Texture, type DataArrayTexture } from 'three';
 import { laadPlaten } from '../beeld/platen';
 import { laadBronnen, type Bronnen } from '../beeld/stof';
+import { beeldVan, pakUit } from './halen';
 import { vrijZicht } from './iconen';
 import bomenUrl from './data/bomen.txt?url';
 import dingenUrl from './data/dingen.txt?url';
@@ -17,25 +18,16 @@ import { bouwStad, type Stad } from './uitpakken';
 
 export interface Geladen { stad: Stad; bomen: Int16Array; volume: Texture; grond: Texture; platen: DataArrayTexture; bronnen: Bronnen }
 
-const TEKENS = 1144240; // samen de grootte van de tekstbestanden, voor de voortgangsbalk
-
-async function haal(url: string, tel: (n: number) => void): Promise<ArrayBuffer> {
-  const r = await fetch(url);
-  if (!r.ok || !r.body) throw new Error(`${url}: ${r.status}`);
-  const delen: Uint8Array<ArrayBuffer>[] = [], lezer = r.body.getReader();
-  for (;;) { const { done, value } = await lezer.read(); if (done) break; delen.push(value); tel(value.length); }
-  const rauw = Uint8Array.from(atob(await new Blob(delen).text()), c => c.charCodeAt(0));
-  return new Response(new Blob([rauw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
-}
-
 async function textuur(url: string): Promise<Texture> {
-  const t = await new TextureLoader().loadAsync(url);
+  const t = new Texture(await beeldVan(url)); t.needsUpdate = true;
   t.flipY = false; t.colorSpace = NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = LinearFilter;
   return t;
 }
 
-export async function laadStad(voortgang: (deel: number) => void): Promise<Geladen> {
-  let n = 0; const tel = (b: number) => voortgang(Math.min(1, (n += b) / TEKENS));
-  const [stad, kade, bomen, gevels, nokken, plekken, leuning, dingen, modellen, volume, grond, platen, bronnen] = await Promise.all([haal(stadUrl, tel), haal(kadeUrl, tel), haal(bomenUrl, tel), haal(gevelsUrl, tel), haal(nokkenUrl, tel), haal(plekkenUrl, tel), haal(leuningUrl, tel), haal(dingenUrl, tel), haal(modellenUrl, tel), textuur(volumeUrl), textuur(grondUrl), laadPlaten(), laadBronnen()]);
-  return { stad: bouwStad(stad, kade, { gevels: new Int16Array(gevels), nokken: new Int16Array(nokken), plekken: new Int16Array(plekken), leuning: new Int16Array(leuning), dingen: new Int16Array(dingen), modellen }), bomen: vrijZicht(new Int16Array(bomen)), volume, grond, platen, bronnen };
+/** `bouwt` krijgt een seintje vlak voor het zware werk. De huizen worden gebouwd terwijl de beelden nog binnenkomen. */
+export async function laadStad(bouwt: () => Promise<void>): Promise<Geladen> {
+  const beelden = Promise.all([textuur(volumeUrl), textuur(grondUrl), laadPlaten(), laadBronnen()]); beelden.catch(() => 0);
+  const [stad, kade, bomen, gevels, nokken, plekken, leuning, dingen, modellen] = await Promise.all([stadUrl, kadeUrl, bomenUrl, gevelsUrl, nokkenUrl, plekkenUrl, leuningUrl, dingenUrl, modellenUrl].map(pakUit));
+  await bouwt(); const gebouwd = bouwStad(stad, kade, { gevels: new Int16Array(gevels), nokken: new Int16Array(nokken), plekken: new Int16Array(plekken), leuning: new Int16Array(leuning), dingen: new Int16Array(dingen), modellen });
+  const [volume, grond, platen, bronnen] = await beelden; return { stad: gebouwd, bomen: vrijZicht(new Int16Array(bomen)), volume, grond, platen, bronnen };
 }

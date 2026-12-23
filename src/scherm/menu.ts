@@ -24,7 +24,7 @@ export function koppelSchuif(el: HTMLElement, lees: () => boolean, zet: (aan: bo
 export class Menubeeld {
   private readonly beeld: Beeld; private readonly rustig: boolean;
   private stand: Stand = { pos: OOG, yaw: 0, neus: NEUS, hoek: 1, schuif: 0, hef: 0 };
-  private staand = false; private tijd = 0; private duur = 2.8; private opzij = 0;
+  private staand = false; private tijd = 0; private duur = 2.8; private vanaf = 0; private opzij = 0;
   private readonly drone: Houding = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 }; private readonly raak = new Vector3();
   /** Staan de instellingen open? Dan schuift de toren naar de rand. */
   open = false;
@@ -34,8 +34,8 @@ export class Menubeeld {
     new ResizeObserver(opnieuw).observe($('start')); new ResizeObserver(opnieuw).observe($('menu')); new ResizeObserver(opnieuw).observe($('onder')); void document.fonts.ready.then(opnieuw);
   }
 
-  /** De lijn begint opnieuw te lopen; na een vlucht wat vlotter dan de eerste keer. */
-  begin(eerste: boolean) { this.tijd = 0; this.duur = eerste ? 2.8 : 1.5; this.opzij = 0; this.beeld.lint.deel = 0; this.legUit(); }
+  /** De lijn begint opnieuw te lopen; na een vlucht wat vlotter dan de eerste keer. `vanaf`: zo ver was de drone op het laadscherm al. */
+  begin(eerste: boolean, vanaf = 0) { this.tijd = 0; this.duur = eerste ? 2.8 - 0.8 * vanaf : 1.5; this.vanaf = vanaf; this.opzij = 0; this.beeld.lint.deel = vanaf; this.legUit(); }
 
   legUit() {
     const m = $('menu').getBoundingClientRect(), b = m.width, h = m.height; if (!b || !h) return;
@@ -54,7 +54,7 @@ export class Menubeeld {
   }
 
   stap(dt: number, klok: number) {
-    this.tijd += dt; const B = this.beeld, L = B.lint, deel = this.rustig ? 1 : zacht(klem(this.tijd / this.duur, 0, 1)), D = this.drone; L.deel = deel; L.toon(true);
+    this.tijd += dt; const B = this.beeld, L = B.lint, deel = this.rustig ? 1 : this.vanaf + (1 - this.vanaf) * zacht(klem(this.tijd / this.duur, 0, 1)), D = this.drone; L.deel = deel; L.toon(true);
     L.op(deel, D.pos); L.richting(deel, this.raak); D.yaw = Math.atan2(-this.raak.x, -this.raak.z);
     const hangt = this.rustig ? 0 : klem((this.tijd - this.duur) / 1.2, 0, 1); D.klim = -0.4 + 0.12 * Math.sin(klok * 1.1) * hangt; D.rol = 0.4 + 0.1 * Math.sin(klok * 0.8) * hangt; D.pos.y += 0.12 * Math.sin(klok * 1.7) * hangt; D.pos.x += 0.1 * Math.sin(klok * 1.2) * hangt;
     B.zetDrone(0, D, 4.4);

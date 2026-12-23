@@ -1,5 +1,6 @@
 // De plaatjes achter het glas en langs het water: één webp met 4 bij 4 tegels, uitgepakt tot een stapel. Zo kost alles samen één plek in de shader.
 import * as THREE from 'three';
+import { beeldVan } from '../stad/halen';
 import url from './data/platen.webp?url';
 
 const T = 512;
@@ -7,7 +8,7 @@ const T = 512;
 export const PLAAT = { kamers: 0, kroos: 4, etalage: 5, glas: 12, plant: 14 } as const;
 
 export async function laadPlaten(): Promise<THREE.DataArrayTexture> {
-  const beeld = new Image(); beeld.src = url; await beeld.decode();
+  const beeld = await beeldVan(url);
   const doek = document.createElement('canvas'); doek.width = doek.height = T; const c = doek.getContext('2d', { willReadFrequently: true })!;
   const tegel = (i: number) => { c.clearRect(0, 0, T, T); c.drawImage(beeld, (i % 4) * T, Math.floor(i / 4) * T, T, T, 0, 0, T, T); return c.getImageData(0, 0, T, T).data; };
   const uit = new Uint8Array(T * T * 4 * 15); for (let i = 0; i < 15; i++) uit.set(tegel(i), i * T * T * 4);

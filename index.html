@@ -113,10 +113,21 @@
 </div>
 
 <main id="menu" class="laadt">
+  <div id="voor" aria-hidden="true">
+    <div class="plaat">
+      <img src="/src/scherm/beeld/klei.avif" alt="" fetchpriority="high">
+      <div class="venster"><div><img class="kleur" alt=""></div></div>
+      <i id="pandring" hidden></i>
+      <div class="spoor"><svg viewBox="0 0 1000 750" preserveAspectRatio="none"><path/></svg></div>
+      <div class="toestel"><i></i><img src="/src/scherm/beeld/drone.webp" alt=""></div>
+    </div>
+    <div class="lucht"></div>
+    <svg class="duif" viewBox="0 0 40 20" hidden><path d="M20 11Q13 1 1 4Q12 8 18 14L20 18L22 14Q28 8 39 4Q27 1 20 11Z"/></svg>
+  </div>
   <div class="blad">
     <header><h1>Rakelings</h1><p id="intro">Vlieg een drone door Gouda, in één take.</p><p id="tip"></p></header>
     <p id="beste" hidden></p>
-    <div id="laad"><progress id="laadbalk" max="1" value="0" aria-label="Gouda laden"></progress><p id="laadtekst">Gouda laden</p>
+    <div id="laad"><progress class="stem" id="laadbalk" max="1" value="0" aria-label="Gouda laden"></progress><div id="weet"><h2 id="weetkop">Gouda</h2><p id="laadtekst">Een ogenblik, de stad wordt gebouwd.</p></div>
       <p class="bron">Gebouwen: © 3DBAG by tudelft3d and 3DGI, bewerkt. Water, bruggen en bomen: BGT via PDOK.</p></div>
     <nav id="start" aria-label="Menu" hidden>
       <button class="halte groot" id="vliegknop"><span>Vliegen</span><svg class="punt" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5"/><path d="M16 12.5L28 20L16 27.5Z"/></svg></button>
@@ -159,6 +170,6 @@
   <div id="borden"></div>
   <p id="kopie" role="status"></p>
 </dialog>
-<script type="module" src="/src/main.ts"></script>
+<script type="module" src="/src/begin.ts"></script>
 </body>
 </html>

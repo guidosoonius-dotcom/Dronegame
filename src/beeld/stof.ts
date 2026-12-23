@@ -17,6 +17,7 @@ import sneeuw from './data/stof_sneeuw.webp?url';
 import takBlad from './data/tak_blad.webp?url';
 import takKaal from './data/tak_kaal.webp?url';
 import zandsteen from './data/stof_zandsteen.webp?url';
+import { beeldVan } from '../stad/halen';
 import type { Vlakvuller } from './vlakvuller';
 
 /** Per stof het beeld, hoe breed en hoog het in meters is, en hoe diep het reliëf. De volgorde hoort bij VOLGORDE in tools/stad/stof.py. */
@@ -34,7 +35,7 @@ export interface Bronnen { stof: THREE.Texture[]; hoogte: THREE.Texture; lucht: 
 const T = 1024, R = 512;
 
 async function beeld(url: string): Promise<THREE.Texture> {
-  const t = await new THREE.TextureLoader().loadAsync(url);
+  const t = new THREE.Texture(await beeldVan(url)); t.needsUpdate = true;
   t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; return t;
 }
 

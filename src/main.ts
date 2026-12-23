@@ -1,6 +1,3 @@
-import '@fontsource/federo';
-import '@fontsource-variable/hanken-grotesk';
-import './stijl.css';
 import { Vector3 } from 'three';
 import { Beeld, type Oog } from './beeld/beeld';
 import { Beeldtijden, Kwaliteit } from './beeld/kwaliteit';
@@ -39,6 +36,7 @@ import { merken, SOORTNAAM, type Merk } from './spel/opdrachten';
 import { Regie } from './spel/regie';
 import { LANDMARKS, Take, type Gebeurtenis, type Reden } from './spel/take';
 import { naam, toonRace, toonSamen, toonTake } from './scherm/uitslag';
+import { VERDER, voorfilm } from './scherm/voorfilm';
 import type { Groep } from './stad/aankleding';
 import { laadStad } from './stad/laden';
 import { Straatnaam } from './stad/straten';
@@ -444,18 +442,18 @@ async function laad() {
   draai.legUit();
   try {
     if (typeof DecompressionStream === 'undefined') throw new Error('oud');
-    const g = await laadStad(deel => { $<HTMLProgressElement>('laadbalk').value = deel; });
+    await voorfilm.klaarOmTeLaden; const g = await laadStad(() => { voorfilm.naar(0.72, 3); return voorfilm.adem(); });
     omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); zetBaan(BANEN[0]);
-    beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht(); await beeld.klaar();
+    voorfilm.naar(0.95, 5); await voorfilm.adem(); beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht(); await beeld.klaar();
     mensen = g.stad.groepen.filter(x => x.loopt || x.rond); bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
-    maat(); $('laad').hidden = true; $('start').hidden = false; menuTekst(); menubeeld = new Menubeeld(beeld, rustig); const spoor = (b: Baan) => slingerVan(b).gids; routes = new Routes(beeld, rustig, bewaard, spoor); bordscherm = new Bordscherm(beeld, rustig, scores, spoor); kamerscherm = new Kamerscherm(beeld, rustig, scores, spoor, {
+    maat(); $('start').hidden = false; menuTekst(); menubeeld = new Menubeeld(beeld, rustig); const spoor = (b: Baan) => slingerVan(b).gids; routes = new Routes(beeld, rustig, bewaard, spoor); bordscherm = new Bordscherm(beeld, rustig, scores, spoor); kamerscherm = new Kamerscherm(beeld, rustig, scores, spoor, {
       get begin() { return bewaard.baan; }, klaarzetten: async () => { samenMet = await klaarzetten(besturingNu()); },
       oren: { anders: () => kamerscherm.toon(), start: startSamen, plek: (van, d) => samen?.anderen.get(van)?.plekken(d, raceNu()), stand: (van, s, e, uit) => samen?.hoor(van, s, e, uit), dicht: () => { kamerscherm.kamer = null; if (samen) naarMenu(); else kamerscherm.toon(); } },
     });
-    menubeeld.begin(true); void scores.rij(); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); } requestAnimationFrame(nu => { vorigNu = nu; lus(nu); $('menu').classList.remove('laadt'); });
+    menubeeld.begin(true); void scores.rij(); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); }); await voorfilm.land(); // achter het laadscherm draait de stad nu al
+    menubeeld.begin(true, innerWidth > innerHeight ? VERDER : 0); $('laad').hidden = true; $('menu').classList.remove('laadt'); voorfilm.weg(); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); }
   } catch (e) {
-    console.error(e); $('laadbalk').hidden = true;
-    $('laadtekst').textContent = (e as Error).message === 'oud' ? 'Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.' : 'Gouda laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.';
+    console.error(e); voorfilm.mis((e as Error).message === 'oud' ? 'Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.' : 'Gouda laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.');
   }
 }
 
