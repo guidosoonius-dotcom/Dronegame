@@ -243,13 +243,16 @@ vliegt, ziet alles. Wie eroverheen vliegt, ziet daken.
 | **Ster op de Markt** | Rode en lichte steen in het plaveisel | Richtpunt voor de duik vanaf de daken |
 | **De Roode Leeuw** | Korenmolen uit 1727 aan de rand van de binnenstad | Verre horizon, later een doorgang tussen draaiende wieken |
 
-**Zo zijn ze gemaakt.** De plek, de breedte en de hoogte van elk pand komen uit 3DBAG. De Waag, De Zalm, de Agnietenkapel en de
-Gouwekerk zijn nagebouwd met foto's ernaast. De andere zeven zijn gemaakt naar beschrijvingen, kaarten en maten, omdat er
-geen foto's van te downloaden waren. Goede eigen foto's van die gevels zouden ze een stuk preciezer maken. Enkele bomen
-die pal voor een bekende gevel stonden, zijn een paar meter opgeschoven.
+**Zo zijn ze gemaakt.** De plek, de breedte en de hoogte van elk pand komen uit 3DBAG, de indeling van de gevel uit foto's:
+ramen, luiken, lijsten, ankers, opschriften en beeldhouwwerk. Twee stukken stonden niet goed op een foto en zijn daarom
+geschat: de bovenste helft van Arti Legi en de doorgang onder in het Lazaruspoortje. Enkele bomen die pal voor een bekende
+gevel stonden, zijn een paar meter opgeschoven.
 
-**Het Stadhuis** is apart nagemeten: de hoofdmaten uit 3DBAG, de gevels uit rechtgetrokken dronebeelden. Van de westkant
-zijn geen beelden, dus die is gespiegeld naar de oostkant.
+![Stadhuis van opzij, De Moriaan, Museum Gouda, Weeshuis, Arti Legi, Visbanken, Lazaruspoortje en Jeruzalemkapel](concept/plekken.webp)
+
+**Het Stadhuis** is apart nagemeten: de hoofdmaten uit 3DBAG, de gevels uit rechtgetrokken dronebeelden en foto's. De westkant
+heeft zijn eigen indeling: een houten luifel met fietsen eronder, een rij smalle keldergaten en het reliëf van Sint-Joris met
+de draak. De luiken zijn rood met twee witte vakken en staan half open.
 
 ![Het Stadhuis met links de westkant van de Markt](concept/stadhuis.webp)
 
@@ -530,7 +533,7 @@ tussen echte telefoons op een mobiel netwerk.
 Het Stadhuis en de toren van de Sint-Jan zijn los gebouwde modellen. De andere huizen krijgen hun gevel uit bouwjaar,
 breedte en vorm. Zo staat er bij een smal pand uit 1650 een trapgevel, zonder handwerk per huis. De bouwstijl van een huis
 past in één getal per hoekpunt; `src/stad/stijlen.ts` kiest hem en de gevelshader tekent hem. De handgemaakte
-panden aan de Markt staan in `src/stad/marktpanden.ts`.
+panden aan de Markt staan in `src/stad/marktpanden.ts`, de andere bekende gevels in `src/stad/panden.ts` en `src/stad/iconen.ts`.
 
 **Geschilderde texturen.** Baksteen, pleister, natuursteen, lei, kroos, zes etalages, vier woonkamers, twee kerkramen en
 de planten komen uit één vel van 0,69 MB. De bronbeelden zijn met AI gemaakt (Higgsfield), zonder echte winkels of
@@ -583,6 +586,9 @@ rekentijd steeg in die nagebootste kaart van 305 naar 311 milliseconden, vlak na
 **Met de bouwstijlen en de panden naar foto's** komen er ongeveer 5% driehoeken bij en hooguit 2 tekenopdrachten. In drie
 metingen tegen de vorige versie was een beeld 0, 6 en 9% trager; de metingen zelf schommelen ook een paar procent. Klein werk
 zoals klossen, bloembakken en stoeppaaltjes staat alleen binnen 65 meter van een route. Op een iPhone is dit nog niet gemeten.
+
+**Met de acht plekken naar foto's** komen er 1 tot 3% driehoeken bij en geen tekenopdrachten. De rekentijd per beeld ging in
+twee metingen van 321 naar 328 en van 326 naar 334 milliseconden, ruim 2%.
 
 Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
 beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.

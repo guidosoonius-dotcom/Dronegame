@@ -5,6 +5,7 @@ import { Bouwer, MAT, type Kleur } from './bouwer';
 import { omDeBoom } from './kerst';
 import { inMarkt, KLANTEN, opMarkt } from './markt';
 import { mens, POSE, VORMEN, type Vorm } from './mensen';
+import { FIETSENREK } from './stadhuis';
 
 export interface Plek { soort: number; x: number; y: number; hoek: number; extra: number }
 /** `schim` is de vorm van de slagschaduw; `null` is geen schaduw, en zonder keuze dezelfde vorm. Voorbij `ver` meter wordt niets getekend; over de laatste `zacht` meter krimpt het weg.
@@ -12,9 +13,10 @@ export interface Plek { soort: number; x: number; y: number; hoek: number; extra
 export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; vanaf?: number; zacht?: number; stijl?: Stijl; straal?: number; enkelSchim?: boolean; rond?: Float32Array; wissel?: { i: number; plek: Record<Stijl, number[]> }[] }
 export type Stijl = 'goud' | 'pijpaarde';
 
-// Twee lantaarns stonden midden in de Stoofsteeg; die staan nu tegen de muur, zodat je erlangs kunt vliegen.
-const VERZET = [[127.75, 26.575, 128.65, 25.45], [151.25, 44.9, 152.3, 43.75]];
-export const leesPlekken = (a: Int16Array): Plek[] => Array.from({ length: a.length / 5 }, (_, i) => { const x = a[i * 5 + 1] / 40, y = a[i * 5 + 2] / 40, v = VERZET.find(v => v[0] === x && v[1] === y); return { soort: a[i * 5], x: v ? v[2] : x, y: v ? v[3] : y, hoek: a[i * 5 + 3] / 400, extra: a[i * 5 + 4] / 40 }; });
+// Twee lantaarns stonden midden in de Stoofsteeg; die staan nu tegen de muur, zodat je erlangs kunt vliegen. Aan de westkant van het Stadhuis gaan een lantaarn
+// en twee wandelaars opzij voor de luifel met fietsen. Per rij: oude plek, nieuwe plek en eventueel hoe ver iemand loopt.
+const VERZET = [[127.75, 26.575, 128.65, 25.45], [151.25, 44.9, 152.3, 43.75], [36.1, 13.425, 35.345, 16.231], [34.9, 10.25, 32.594, 3.14, 26], [40.875, 29.375, 40.875, 29.375, 9]];
+export const leesPlekken = (a: Int16Array): Plek[] => Array.from({ length: a.length / 5 }, (_, i) => { const x = a[i * 5 + 1] / 40, y = a[i * 5 + 2] / 40, v = VERZET.find(v => v[0] === x && v[1] === y); return { soort: a[i * 5], x: v ? v[2] : x, y: v ? v[3] : y, hoek: a[i * 5 + 3] / 400, extra: v?.[4] ?? a[i * 5 + 4] / 40 }; });
 
 const IJZER: Kleur = [34, 44, 42], HOUT: Kleur = [150, 104, 66], VERF: Kleur = [255, 255, 255];
 const JASSEN: Kleur[] = [[52, 84, 98], [74, 66, 56], [214, 200, 172], [84, 98, 70], [132, 84, 66], [66, 66, 76], [178, 92, 58], [196, 156, 96], [104, 74, 88], [70, 88, 122]], REGENJAS: Kleur[] = [[232, 188, 66], [206, 84, 62], [84, 140, 158], [118, 150, 92]];
@@ -80,7 +82,7 @@ export function bouwAankleding(plekken: Plek[]): Groep[] {
     g.loopt = Float32Array.from(wie.flatMap(p => [p.x, -p.y, Math.cos(p.hoek - Math.PI / 2), -Math.sin(p.hoek - Math.PI / 2), p.extra, ...(p.x || p.y ? [(0.8 + 0.6 * rnd()) * (v === 'kind' ? 0.8 : 1), rnd() * 60] : [1, 0])]));
     const staat = ([a, b, kijkt]: readonly number[]) => { const [x, y] = opMarkt(a, b); return [x, 0, -y, kijkt + Math.PI / 2]; }; g.wissel = wie.flatMap((p, i) => { const nr = p.klant; return nr === undefined ? [] : [{ i, plek: { goud: staat(KLANTEN[nr].goud), pijpaarde: staat(KLANTEN[nr].pijpaarde) } }]; }); zetStijl(g, 'goud'); return g; }), verderop = mensen.map((g, i): Groep => ({ vorm: mens(VORMEN[i], { fijn: 'ver' }), schim: g.schim, plek: g.plek, tint: g.tint, vanaf: MENS.dichtbij, ver: MENS.ver })); // dezelfde mensen, op afstand in minder vlakken
   return [...mensen, ...verderop, groep(lantaarn(), van(1)), { stijl: 'goud', ver: 130, zacht: 15, ...groep(bloemenmand(), van(1).filter(opDeMarkt)) }, // in de winter hangen daar kransen
-    { ver: 105, zacht: 20, ...groep(fiets(), van(2).flatMap(p => Array.from({ length: p.extra }, (_, i) => ({ x: p.x + Math.cos(p.hoek) * i * 0.62, y: p.y + Math.sin(p.hoek) * i * 0.62, hoek: p.hoek + 1.05 + rnd() * 0.16, tint: FIETS[Math.floor(rnd() * FIETS.length)] })))) },
+    { ver: 105, zacht: 20, ...groep(fiets(), [...van(2), ...FIETSENREK].flatMap(p => Array.from({ length: p.extra }, (_, i) => ({ x: p.x + Math.cos(p.hoek) * i * 0.62, y: p.y + Math.sin(p.hoek) * i * 0.62, hoek: p.hoek + 1.05 + rnd() * 0.16, tint: FIETS[Math.floor(rnd() * FIETS.length)] })))) },
     { schim: null, ...groep(sloep(), van(3).map(p => ({ ...p, z: -1.08, tint: ([[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]] as Kleur[])[Math.floor(rnd() * 4)] }))) },
     groep(terras(), van(4).map(p => ({ ...p, tint: ([[196, 62, 50], [46, 92, 78], [222, 164, 66]] as Kleur[])[Math.floor(rnd() * 3)] })))];
 }

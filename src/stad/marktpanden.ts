@@ -1,24 +1,14 @@
 // Vijftien gevels aan de Markt, pand voor pand naar foto's: de rij van "Anno 1900" tot "Anno 1540" aan de westkant en de rij voor de Sint-Jan aan de zuidoostkant.
 // Breedte, goot en nok komen uit 3DBAG, de indeling uit de foto's. De namen op de puien zijn verzonnen.
 import { MAT, type Bouwer, type Kleur } from './bouwer';
-import { dubbel, GOUD, IJZER, om, opGevel, plak, WIT, type P, type Punt } from './gevelhulp';
+import { dubbel, GOUD, IJZER, kozijn, type Muur, om, opGevel, plak, WIT, type P, type Punt } from './gevelhulp';
 import type { Icoon } from './iconen';
 import { boogLijn, wand, type Gat } from './landmarks';
 import { tekst } from './letters';
 
 const BAK = MAT.baksteen, ZWART: Kleur = [40, 42, 46], GLAS: Kleur = [44, 50, 58], STEEN: Kleur = [150, 148, 140], NAT: Kleur = [188, 180, 162], ROODWIT: Kleur = [192, 34, 40];
 const KAAS = 5, BROOD = 6, BOEKEN = 7, CAFE = 8, BLOEMEN = 9, KLEDING = 10; // welke etalage, zie PLAAT in src/beeld/platen.ts
-type Muur = [Kleur, number];
 
-/** Hoogte van de bovenkant van een gat op plek x. */
-const kop = (g: Gat, x: number) => { const s = Math.min(1, Math.abs((x - g.x) * 2) / g.b), b = g.boog ?? 0; return g.rond ? g.top - b + b * Math.sqrt(1 - s * s) : g.top - b * s ** 1.8; };
-/** Houten kozijn met roeden in een gat. `rij` zijn de dwarsroeden als deel van de hoogte; een minteken maakt er een dikke wisseldorpel van. */
-function kozijn(k: Bouwer, g: Gat, z: number, hout: Kleur, kol: number, rij: number[], p = 0.07) {
-  const l = g.x - g.b / 2, r = g.x + g.b / 2, v = g.top - (g.boog ?? 0), Z = z + 0.06, n = g.boog ? 8 : 1, A = boogLijn(g, n), B = boogLijn(g, n, -p); k.verf(hout).blok(l, g.onder, z, l + p, v, Z, 'aob').blok(r - p, g.onder, z, r, v, Z, 'aob').blok(l, g.onder, z, r, g.onder + p, Z, 'aolr');
-  for (let i = 0; i < n; i++) k.vlak([B[i][0], B[i][1] - (n === 1 ? p : 0), Z], [B[i + 1][0], B[i + 1][1] - (n === 1 ? p : 0), Z], [A[i + 1][0], A[i + 1][1], Z], [A[i][0], A[i][1], Z]);
-  for (let i = 1; i < kol; i++) { const x = l + (g.b * i) / kol, d = kol % 2 === 0 && i === kol / 2 ? 0.03 : 0.016; k.vlak([x - d, g.onder, Z - 0.02], [x + d, g.onder, Z - 0.02], [x + d, kop(g, x), Z - 0.02], [x - d, kop(g, x), Z - 0.02]); }
-  for (const f of rij) { const y = g.onder + (v - g.onder) * Math.abs(f); if (f < 0) k.blok(l, y - 0.045, z, r, y + 0.045, Z + 0.02, 'alr'); else k.vlak([l, y - 0.016, Z - 0.02], [r, y - 0.016, Z - 0.02], [r, y + 0.016, Z - 0.02], [l, y + 0.016, Z - 0.02]); }
-}
 /** Glas met een kamer erachter: kleur is hier het begin van het plaatje, hoeveel licht er brandt, en niets. Een deel van de ramen heeft gordijnen. */
 function kamer(k: Bouwer, g: Gat, z: number) {
   const t = Math.abs(Math.sin(g.x * 91.7 + g.onder * 47.3 + k.nr * 13.1)), l = g.x - g.b / 2, r = g.x + g.b / 2, n = g.boog ? 6 : 1, A = boogLijn(g, n);

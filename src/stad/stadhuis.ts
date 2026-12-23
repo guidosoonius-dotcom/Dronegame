@@ -2,6 +2,7 @@
 // tot een tekening op schaal; daar komen de hoogtes van lijsten, ramen, pinakels en spits vandaan.
 import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
+import { luik, type Punt } from './gevelhulp';
 import { boogLijn, nisbeeld, wand, type Gat } from './landmarks';
 import { tekst } from './letters';
 
@@ -17,6 +18,10 @@ const T = 1.75, B = 1.6, UIT = 1.15;
 
 /** Midden van de voorgevel van het Stadhuis, op de kaart. */
 export const STADHUIS = { x: 39.37, y: 2.41 };
+/** Van maten langs het gebouw naar een punt op de kaart: x naar het oosten, t naar achteren vanaf de voorgevel. */
+const opKaart = (x: number, t: number): Punt => [STADHUIS.x + x * NOORD[1] + t * NOORD[0], STADHUIS.y - x * NOORD[0] + t * NOORD[1]];
+/** Rijen fietsen onder de luifel aan de westkant: beginpunt, richting en aantal. */
+export const FIETSENREK = [[1.35, 3], [3.75, 3], [6.35, 2], [8.55, 3], [11.05, 3], [13.35, 2]].map(([t, extra]) => { const [x, y] = opKaart(-W - 0.92, t); return { x, y, extra, hoek: Math.atan2(NOORD[1], NOORD[0]) }; });
 
 const MAST = [68.8, 63.7];
 /** Lampjes voor de kerst langs de goot, de trapgevels en de toren: x, hoogte, z en maat, ten opzichte van STADHUIS. */
@@ -43,7 +48,7 @@ function hek(k: Bouwer, x0: number, x1: number, y: number, h: number, z: number,
   for (let i = 0; i < n; i++) { const x = x0 + ((x1 - x0) * (i + 0.5)) / n, b = ((x1 - x0) / n) * 0.27; k.blok(x - b, y + 0.13, z - 0.06, x + b, y + h - 0.14, z + 0.06, 'bo'); }
 }
 
-interface Venster { x: number; b: number; onder: number; kruis: number; glas: number; top: number; boog: number; luik?: boolean }
+interface Venster { x: number; b: number; onder: number; kruis: number; glas: number; top: number; boog: number; luik?: boolean; vol?: boolean }
 const nis = (v: Venster): Gat => ({ x: v.x, b: v.b, onder: v.onder, top: v.top, boog: v.boog, rond: true, dicht: DIEP, kruis: false });
 /** Kruisraam in zijn nis: vier lichten achter een stenen kruis, tracering in het boogveld en een lijst om de boog. */
 function kruisraam(k: Bouwer, v: Venster, diep: number, tracering = true) {
@@ -56,12 +61,11 @@ function kruisraam(k: Bouwer, v: Venster, diep: number, tracering = true) {
     const y = top - boog + 0.02, r = h * 0.46, q = z + 0.09, dik = 0.035, op = Math.min(1, (boog * 0.72) / r); k.verf(KRUIS, MAT.steen);
     for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) { const A = (i / 5) * Math.PI, C = ((i + 1) / 5) * Math.PI; k.staaf([x + s * h * 0.49 + Math.cos(A) * r, y + Math.sin(A) * r * op, q], [x + s * h * 0.49 + Math.cos(C) * r, y + Math.sin(C) * r * op, q], dik, 3); } k.staaf([x, y + 0.02, q], [x + s * h * 0.2, y + boog * 0.62, q], dik, 3).staaf([x + s * h * 0.2, y + boog * 0.62, q], [x, y + boog * 0.8, q], dik, 3); }
   }
+  if (v.vol) k.verf(ZIJ, MAT.steen).blok(x - h, glas + 0.12, z, x + h, top - boog - 0.05, z + 0.12, 'ab'); // het bovenste stuk van de nis is dichtgemetseld
   if (v.luik) luiken(k, x, h, onder, kruis);
 }
-/** Halve luiken naast de onderste lichten: rood met de witte zandloper van Gouda. */
-function luiken(k: Bouwer, x: number, h: number, onder: number, top: number) {
-  for (const s of [-1, 1]) { const a = s < 0 ? x - 2 * h - 0.01 : x + h + 0.05, e = s < 0 ? x - h - 0.05 : x + 2 * h + 0.01, m = (a + e) / 2, c = (onder + top) / 2, z = 0.1; k.verf(ROOD).blok(a, onder, 0, e, top, 0.08, 'a').verf(WIT).drie([a + 0.05, onder + 0.06, z], [e - 0.05, onder + 0.06, z], [m, c, z]).drie([e - 0.05, top - 0.06, z], [a + 0.05, top - 0.06, z], [m, c, z]); }
-}
+/** Halve luiken naast de onderste lichten: ze staan schuin open, rood met twee witte vakken. */
+function luiken(k: Bouwer, x: number, h: number, onder: number, top: number) { for (const s of [-1, 1]) luik(k, x + s * (h + 0.02), onder, top, h, s, ROOD, 0.95, WIT); }
 /** Klein raam op de muur, zonder nis: vier lichten in een stenen raamwerk. */
 function luchtraam(k: Bouwer, x: number, b: number, onder: number, top: number, luik = false) {
   const h = b / 2, c = onder + (top - onder) * 0.47; k.verf(KRUIS, MAT.steen).blok(x - h - 0.09, onder - 0.12, 0, x + h + 0.09, top + 0.1, 0.05, 'a').verf(GLAS, MAT.ruit); for (const s of [-1, 1]) for (const [y0, y1] of [[onder, c - 0.05], [c + 0.05, top]]) { const l = s < 0 ? x - h : x + 0.05, r = s < 0 ? x - 0.05 : x + h; k.vlak([l, y0, 0.056], [r, y0, 0.056], [r, y1, 0.056], [l, y1, 0.056]); }
@@ -143,16 +147,32 @@ function ypsilon(k: Bouwer, x: number, h: number, voet: number, hals: number, to
 function zijgevel(k: Bouwer, hier: Hier, s: number) {
   hier(k, s * W, 0, s > 0 ? 0 : -L, (s * Math.PI) / 2); const X = (t: number) => (s > 0 ? t : L - t), KNIK = 15.4, S: [Kleur, number] = [ZIJ, MAT.steen], stuk = (a: number, b: number, y0: number, y1: number, v: Venster[]) => { wand(k, Math.min(X(a), X(b)), Math.max(X(a), X(b)), y0, y1, v.map(nis), S, 0.3); for (const q of v) kruisraam(k, q, 0.3); };
   const rij = (t: number[], onder: number, kruis: number, glas: number, top: number, boog: number): Venster[] => t.map(q => ({ x: X(q), b: 1.28, onder, kruis, glas, top, boog, luik: true }));
-  stuk(0, KNIK, 0, 8.45, [...rij([4.9, 7.6, 10.3], 3.25, 4.7, 6.35, 7.0, 0.5), ...rij([13.7], 4.9, 6.15, 7.4, 8.05, 0.5)]); stuk(KNIK, L, 0, 8.45, rij([17.1, 19.8, 22.5, 25.2, 31], 4.9, 6.15, 7.4, 8.05, 0.5));
-  stuk(0, KNIK, 8.45, GOOT, rij([4.9, 7.6, 10.3, 13.1], 8.85, 10.1, 11.25, 11.9, 0.48)); stuk(KNIK, L, 8.45, GOOT, rij([17.8, 20.4, 23, 25.6, 31], 9.75, 10.9, 11.95, 12.32, 0.26));
+  if (s > 0) { stuk(0, KNIK, 0, 8.45, [...rij([4.9, 7.6, 10.3], 3.25, 4.7, 6.35, 7.0, 0.5), ...rij([13.7], 4.9, 6.15, 7.4, 8.05, 0.5)]); stuk(KNIK, L, 0, 8.45, rij([17.1, 19.8, 22.5, 25.2, 31], 4.9, 6.15, 7.4, 8.05, 0.5)); }
+  else { stuk(0, KNIK, 0, 8.45, [...rij([2.6, 5.3, 8], 3.3, 4.42, 5.8, 7.85, 0.5), ...rij([13.2], 3.75, 4.87, 6.2, 8.05, 0.5)].map(v => ({ ...v, vol: true }))); stuk(KNIK, L, 0, 8.45, rij([17.1, 20.1, 23.2, 26.4, 30.9], 4.9, 6.15, 7.4, 8.05, 0.5)); }
+  stuk(0, KNIK, 8.45, GOOT, rij(s > 0 ? [4.9, 7.6, 10.3, 13.1] : [2.6, 5.3, 8, 10.6, 13.2], 8.85, 10.1, 11.25, 11.9, 0.48)); stuk(KNIK, L, 8.45, GOOT, rij(s > 0 ? [17.8, 20.4, 23, 25.6, 31] : [17.8, 20.4, 23.3, 26.4, 30.9], 9.75, 10.9, 11.95, 12.32, 0.26));
   const balk = (a: number, b: number, y0: number, y1: number, d: number) => k.blok(Math.min(X(a), X(b)), y0, 0, Math.max(X(a), X(b)), y1, d, 'a'); k.verf(LICHT, MAT.steen); balk(0, L, 2.42, 2.56, 0.12); balk(0, KNIK, 8.2, 8.36, 0.13); balk(KNIK, L, 8.72, 8.88, 0.13); balk(0.9, L, 12.5, GOOT, 0.36); balk(0.9, L, 12.4, 12.5, 0.2); balk(KNIK - 0.27, KNIK + 0.27, 0, 12.4, 0.2);
   for (let t = 1.7; t < L - 0.3; t += 1.32) balk(t - 0.09, t + 0.09, 12.2, 12.5, 0.28);
-  for (const t of [6.2, 9, 12, 18.4, 21.2, 24, 28.6]) { const x = X(t); k.verf(LICHT, MAT.steen).blok(x - 0.52, 0.62, 0, x + 0.52, 1.72, 0.05, 'a').verf(DONKER, MAT.ruit).vlak([x - 0.4, 0.75, 0.055], [x + 0.4, 0.75, 0.055], [x + 0.4, 1.4, 0.055], [x, 1.6, 0.055], [x - 0.4, 1.4, 0.055]).verf(DONKER); for (const u of [-0.2, 0, 0.2]) k.staaf([x + u, 0.75, 0.08], [x + u, 1.5, 0.08], 0.018, 3); }
-  if (s > 0) klokkenspel(k, X(2.3));
+  for (const t of s > 0 ? [6.2, 9, 12, 18.4, 21.2, 24, 28.6] : []) { const x = X(t); k.verf(LICHT, MAT.steen).blok(x - 0.52, 0.62, 0, x + 0.52, 1.72, 0.05, 'a').verf(DONKER, MAT.ruit).vlak([x - 0.4, 0.75, 0.055], [x + 0.4, 0.75, 0.055], [x + 0.4, 1.4, 0.055], [x, 1.6, 0.055], [x - 0.4, 1.4, 0.055]).verf(DONKER); for (const u of [-0.2, 0, 0.2]) k.staaf([x + u, 0.75, 0.08], [x + u, 1.5, 0.08], 0.018, 3); }
+  if (s > 0) klokkenspel(k, X(2.3)); else westkant(k, X);
   // dwarskap: 2,6 m breed, met wangen van steen
   const c = X(16.9), b = 1.32, h = 15.2, n = 17.4, diep = (y: number) => -((y - GOOT) * W) / (NOK - GOOT) - 0.35; k.verf(ZIJ, MAT.steen).vlak([c - b, GOOT, 0], [c + b, GOOT, 0], [c + b, h, 0], [c - b, h, 0]).vlak([c + b, GOOT, 0], [c + b, GOOT, diep(GOOT)], [c + b, h, diep(h)], [c + b, h, 0]).vlak([c - b, GOOT, diep(GOOT)], [c - b, GOOT, 0], [c - b, h, 0], [c - b, h, diep(h)]);
   k.verf(LEI, MAT.lei).vlak([c + b + 0.14, h - 0.1, -0.3], [c + b + 0.14, h - 0.1, diep(h) - 0.2], [c, n, diep(n) - 0.2], [c, n, -0.3]).vlak([c - b - 0.14, h - 0.1, diep(h) - 0.2], [c - b - 0.14, h - 0.1, -0.3], [c, n, -0.3], [c, n, diep(n) - 0.2]);
   const g = [[1.5, 15.55], [1.12, 16.15], [0.76, 16.75], [0.4, 17.4]]; let y = h; for (const [q, t] of g) { k.verf(ZIJ, MAT.steen).blok(c - q, y, -0.42, c + q, t, 0.02, 'o').verf(LICHT, MAT.steen).blok(c - q - 0.06, t, -0.48, c + q + 0.06, t + 0.1, 0.08); y = t; } fiaal(k, c, -0.2, 0.13, 17.4, 17.8, 19); luchtraam(k, c, 1.1, 13.25, 14.85, true);
+}
+/** Wat alleen de westkant heeft: de houten luifel met fietsen eronder, lage kelderramen, muurankers en het reliëf van Sint-Joris met de draak. */
+function westkant(k: Bouwer, X: (t: number) => number) {
+  const HOUT: Kleur = [74, 58, 48], IJZER: Kleur = [46, 46, 50], y0 = 2.14, y1 = 2.38, d = 1.66, p = (t: number, y: number, z: number): P => [X(t), y, z]; k.verf([96, 92, 92], MAT.lei).vlak(p(15.5, y0, d), p(0.5, y0, d), p(0.5, y1, 0), p(15.5, y1, 0)); k.verf(HOUT).vlak(p(0.5, y0 - 0.06, d), p(15.5, y0 - 0.06, d), p(15.5, y1 - 0.06, 0), p(0.5, y1 - 0.06, 0)).vlak(p(15.5, y0 - 0.12, d), p(0.5, y0 - 0.12, d), p(0.5, y0 + 0.02, d), p(15.5, y0 + 0.02, d));
+  for (const t of [0.5, 15.5]) k.vlak(p(t, y0 - 0.1, d), p(t, y1 - 0.1, 0), p(t, y1, 0), p(t, y0 + 0.02, d)); k.blok(X(15.5), y0 - 0.22, d - 0.3, X(0.5), y0 - 0.08, d - 0.16);
+  for (const t of [0.75, 3.3, 5.85, 8.15, 10.6, 13, 15.25]) { const x = X(t), z = d - 0.23; k.blok(x - 0.07, 0, z - 0.07, x + 0.07, y0 - 0.2, z + 0.07, 'o').staaf([x, y1 - 0.14, 0], [x, y0 - 0.14, z], 0.055, 4); let a: P = [x, 1.05, z - 0.04]; for (let i = 1; i <= 5; i++) { const q = (i / 5) * (Math.PI / 2), e: P = [x, 1.05 + 1.05 * Math.sin(q), z - 0.04 - 0.95 * (1 - Math.cos(q))]; k.staaf(a, e, 0.06, 4); a = e; } }
+  // twaalf smalle keldergaten op een rij
+  for (let i = 0; i < 12; i++) { const x = X(17.4 + i * 1.12); k.verf(LICHT, MAT.steen).blok(x - 0.24, 0.92, 0, x + 0.24, 2.06, 0.05, 'a').verf(DONKER).vlak([x - 0.14, 1.02, 0.055], [x + 0.14, 1.02, 0.055], [x + 0.14, 1.82, 0.055], [x, 1.95, 0.055], [x - 0.14, 1.82, 0.055]).verf(IJZER).staaf([x, 1.02, 0.075], [x, 1.93, 0.075], 0.016, 3); }
+  k.verf(IJZER); for (const [y, h, T] of [[5.9, 1.15, [1.3, 3.95, 6.65, 10.4, 15.9, 18.6, 21.65, 24.8, 32.4]], [10.5, 1.05, [1.3, 3.95, 6.65, 9.3, 11.9, 14.5, 19.1, 21.85, 24.85, 28.7, 32.4]]] as [number, number, number[]][]) for (const t of T) k.blok(X(t) - 0.028, y, 0, X(t) + 0.028, y + h, 0.06, 'aob');
+  // Sint-Joris verslaat de draak: een nis van lichte steen, bovenin de stralende zon en onderin de tekst voor 1940-1945
+  const x = X(28.65), S: Kleur = [204, 197, 180], F: Kleur = [158, 149, 130], D: Kleur = [118, 111, 96], g: Gat = { x, b: 1.46, onder: 3.45, top: 8.05, boog: 0.72 }, A = boogLijn(g, 8), z = 0.09, at = (u: number, y: number, uit = z): P => [x + u, y, uit]; lijst(k, g, 0.13, 0.12); k.verf(S, MAT.pleister); for (let i = 0; i < 8; i++) k.vlak([A[i][0], g.onder, 0.03], [A[i + 1][0], g.onder, 0.03], [A[i + 1][0], A[i + 1][1], 0.03], [A[i][0], A[i][1], 0.03]);
+  k.verf(F, MAT.steen); for (let i = 0; i < 9; i++) { const a = (i / 8) * Math.PI, c = Math.cos(a), q = Math.sin(a); k.staaf(at(c * 0.17, 7.4 + q * 0.17, 0.06), at(c * 0.38, 7.4 + q * 0.34, 0.06), 0.028, 3); } k.rondel(x, 7.42, 0.07, 0.15, 10);
+  k.verf(F, MAT.steen).romp([[5.62, 0.2, 0.09, 0.14, x + 0.02], [5.86, 0.15, 0.1, 0.15, x + 0.02], [6.3, 0.21, 0.12, 0.16, x + 0.04], [6.5, 0.17, 0.1, 0.16, x + 0.05], [6.58, 0.06, 0.06, 0.16, x + 0.05]], 8).romp([[6.56, 0.06, 0.06, 0.18, x + 0.07], [6.7, 0.115, 0.11, 0.19, x + 0.08], [6.82, 0.1, 0.1, 0.18, x + 0.08], [6.88, 0.02, 0.02, 0.18, x + 0.08]], 8).staaf(at(-0.12, 6.42, 0.18), at(-0.36, 6.78, 0.22), 0.07, 5).staaf(at(-0.36, 6.78, 0.22), at(-0.3, 7.16, 0.28), 0.055, 5).staaf(at(0.2, 6.4, 0.18), at(0.4, 6.1, 0.24), 0.065, 5).staaf(at(0.4, 6.1, 0.24), at(0.22, 5.86, 0.28), 0.05, 5).staaf(at(-0.06, 5.7, 0.18), at(-0.26, 5.28, 0.22), 0.09, 5).staaf(at(-0.26, 5.28, 0.22), at(-0.3, 4.82, 0.18), 0.065, 5).staaf(at(0.12, 5.7, 0.18), at(0.26, 5.36, 0.24), 0.09, 5).staaf(at(0.26, 5.36, 0.24), at(0.2, 4.98, 0.2), 0.065, 5); k.verf(D, MAT.steen).staaf(at(-0.42, 7.26, 0.3), at(0.58, 6.66, 0.22), 0.03, 4).staaf(at(-0.36, 7.1, 0.28), at(-0.26, 7.3, 0.28), 0.026, 3); k.verf(F, MAT.steen).vlak(at(0.0, 6.5, 0.06), at(-0.12, 5.7, 0.06), at(-0.56, 5.9, 0.06), at(-0.4, 6.42, 0.06));
+  { const B: [number, number, number][] = [[0.42, 6.12, 0.05], [0.6, 5.75, 0.08], [0.56, 5.3, 0.12], [0.28, 4.86, 0.16], [-0.08, 4.78, 0.17], [-0.4, 4.98, 0.13], [-0.52, 5.32, 0.09], [-0.36, 5.58, 0.06]]; k.verf(D, MAT.steen); for (let i = 0; i < B.length - 1; i++) k.staaf(at(B[i][0], B[i][1], 0.15), at(B[i + 1][0], B[i + 1][1], 0.15), (B[i][2] + B[i + 1][2]) / 2, 5); k.romp([[5.98, 0.06, 0.06, 0.2, x + 0.34], [6.14, 0.13, 0.08, 0.22, x + 0.36], [6.26, 0.04, 0.05, 0.2, x + 0.42]], 6).vlak(at(-0.1, 4.94, 0.22), at(0.2, 4.98, 0.22), at(0.6, 4.72, 0.12), at(0.34, 4.6, 0.12)); }
+  k.verf(F, MAT.steen).blok(x - 0.62, 3.6, 0.03, x + 0.62, 4.46, 0.08, 'a').verf(D); tekst(k, '1940 1945', x, 4.27, 0.085, 0.1, 0.3, 0.12); for (let i = 0; i < 6; i++) k.vlak(at(-0.5 + (i % 2) * 0.05, 3.7 + i * 0.09, 0.086), at(0.5 - (i % 3) * 0.05, 3.7 + i * 0.09, 0.086), at(0.5 - (i % 3) * 0.05, 3.735 + i * 0.09, 0.086), at(-0.5 + (i % 2) * 0.05, 3.735 + i * 0.09, 0.086));
 }
 /** Klokkenspel uit 1961: om het half uur geeft graaf Floris V de stad haar rechten. Eronder hangt de kaak, het balkonnetje waar je te kijk stond. */
 function klokkenspel(k: Bouwer, x: number) {
