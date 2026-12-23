@@ -3,6 +3,7 @@ import { bouwPiloot, loop, rijd, zetStijl, type Groep } from '../stad/aankleding
 import type { Dieren, Wie } from '../stad/dieren';
 import { bouwDrone } from '../stad/drone';
 import type { Gids } from '../spel/gids';
+import { KLEUREN } from '../spel/kleuren';
 import type { Houding } from '../spel/opname';
 import type { Poort } from '../spel/race';
 import type { Geladen } from '../stad/laden';
@@ -41,7 +42,8 @@ export class Beeld {
   private readonly slinger = new THREE.BufferGeometry();
   private readonly slingerBeeld: THREE.Points;
   private readonly bomen: Bomen;
-  private readonly drones: THREE.Mesh[] = [];
+  private readonly drones: THREE.Mesh[] = []; private readonly anderen: (THREE.Mesh | undefined)[] = [];
+  private los!: THREE.Material;
   private readonly poortVorm = new THREE.InstancedBufferGeometry();
   private readonly poortBeeld: THREE.Mesh;
   private readonly spoorVorm = new THREE.BufferGeometry(); private readonly spoorBeeld: THREE.Mesh;
@@ -86,7 +88,7 @@ export class Beeld {
     for (const t of knip(g.stad.detail)) this.wereld.add(new THREE.Mesh(t, detail));
     this.groepen(g.stad.groepen, true); this.groepen([bouwPiloot()]);
     const los = this.mat(model, { side: THREE.DoubleSide, defines: { LOS: 1 } }); // eigen toestel, je vorige zelf en de rivaal
-    for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; this.drones.push(m); }
+    this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; this.drones.push(m); }
     const ring = new THREE.TorusGeometry(1, 0.045, 8, 48); for (const n of ['position', 'normal']) this.poortVorm.setAttribute(n, ring.attributes[n]); this.poortVorm.setIndex(ring.index);
     this.poortBeeld = this.zet(new THREE.Mesh(this.poortVorm, this.mat(poort, this.door)), 6); this.poortBeeld.visible = false;
     this.laag.teken([g.stad.beeld, ...g.stad.schaduw], this.bomen.alle, boomVormVertex);
@@ -183,6 +185,12 @@ export class Beeld {
   /** Zet een toestel in beeld: 0 jijzelf in de herhaling, 1 je vorige vlucht, 2 de rivaal. */
   zetDrone(i: number, h: Houding | null, maat = 1) {
     const m = this.drones[i]; m.visible = !!h; if (!h) return;
+    m.position.copy(h.pos); m.rotation.set(h.klim * 0.35 - 0.16, h.yaw, -h.rol, 'YXZ'); m.scale.setScalar(maat);
+  }
+
+  /** De drone van een andere speler, in zijn eigen kleur. Pas gebouwd als er iemand met die kleur meevliegt. */
+  zetAnder(kleur: number, h: Houding | null, maat = 1) {
+    let m = this.anderen[kleur]; if (!m) { if (!h) return; m = this.anderen[kleur] = this.zet(new THREE.Mesh(bouwDrone(KLEUREN[kleur]), this.los), 1); } m.visible = !!h; if (!h) return;
     m.position.copy(h.pos); m.rotation.set(h.klim * 0.35 - 0.16, h.yaw, -h.rol, 'YXZ'); m.scale.setScalar(maat);
   }
 

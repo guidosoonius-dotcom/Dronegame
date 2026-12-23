@@ -50,7 +50,11 @@ export const hud = {
     const s = $('straat'), aan = s.classList.contains('aan'); if (!naam) { if (aan || straatKlok) { clearTimeout(straatKlok); straatKlok = 0; s.classList.remove('aan'); } return; }
     clearTimeout(straatKlok); s.classList.remove('aan'); straatKlok = window.setTimeout(() => { tekst(s, naam); s.classList.add('aan'); straatKlok = window.setTimeout(() => this.straat(null), 3400); }, aan ? 350 : 0);
   },
-  leeg() { this.straat(null); this.doel(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); for (const i of [0, 1, 2, 3]) this.merk(i, null); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = true; },
+  /** De naam boven een andere drone in de race. */
+  naam(i: number, m: { tekst: string; kleur: string; x: number; y: number; helder: number } | null) { const e = $('namen').children[i] as HTMLElement; if (!m) { if (!e.hidden) e.hidden = true; return; } e.hidden = false; tekst(e, m.tekst); e.style.setProperty('--k', m.kleur); e.style.left = `${(m.x * 100).toFixed(2)}%`; e.style.top = `${(m.y * 100).toFixed(2)}%`; e.style.opacity = m.helder.toFixed(2); },
+  /** Drie, twee, een. Of op wie we nog wachten. */
+  aftel(groot: string | null, klein = '') { const a = $('aftel'); a.hidden = groot === null; if (groot === null) return; const b = a.firstElementChild as HTMLElement; if (b.textContent !== groot) { b.textContent = groot; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; } tekst(a.lastElementChild as HTMLElement, klein); },
+  leeg() { this.aftel(null); for (let i = 0; i < 7; i++) this.naam(i, null); this.straat(null); this.doel(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); for (const i of [0, 1, 2, 3]) this.merk(i, null); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = true; },
   meld(t: string, sec = 2.2) { const m = $('melding'); tekst(m, t); m.hidden = !t; clearTimeout(meldKlok); if (t) meldKlok = window.setTimeout(() => { m.hidden = true; }, sec * 1000); },
   aanloop(t: string | null, helling = 0, vol = 0) {
     $('aanloop').hidden = t === null; if (t === null) return;

@@ -26,6 +26,11 @@ export function routeLabels(b: Baan, g: Gids): Bijschrift[] {
   return uit;
 }
 
+/** Een route als rode lijn over het witte kleimodel, naast een scherm met tekst. */
+export function routeKaart(beeld: Beeld, b: Baan, g: Gids, rustig: boolean, paneel: HTMLElement): Kaart {
+  const P: { pos: Vector3; tijd: number }[] = []; for (let s = 0; s <= g.lengte; s += 2) P.push({ pos: g.op(Math.min(s, g.lengte - 0.01), new Vector3()), tijd: s }); $('kaartrand').hidden = false; return new Kaart(beeld, P, routeLabels(b, g), rustig, paneel);
+}
+
 export class Routes {
   baan: Baan; kaart: Kaart | null = null;
   private readonly beeld: Beeld; private readonly rustig: boolean; private readonly bewaard: Bewaard; private readonly gids: (b: Baan) => Gids; private race = false;
@@ -46,7 +51,6 @@ export class Routes {
     $('routewat').textContent = b.wat; const beste = [S.shot && `Beste take ${nl(S.shot.punten)}`, S.race && `snelste race ${nl(S.race.tijd, 1)} s`].filter(Boolean).join(', '); $('routebeste').textContent = beste; $('routebeste').hidden = !beste;
     $('opdrachten').replaceChildren(...b.opdrachten.map((o, i) => { const li = el('li', S.gehaald[i] ? 'aan' : ''); li.append(teken(o.soort, S.gehaald[i]), el('span', 'stem', `${SOORTNAAM[o.soort]}${S.gehaald[i] ? ', gehaald' : ''}: `), el('span', '', o.tekst)); return li; }));
     $('routerace').hidden = !S.shot; $('routes').classList.toggle('racen', this.race && !!S.shot);
-    this.kaart?.toon(false); const P: { pos: Vector3; tijd: number }[] = []; for (let s = 0; s <= g.lengte; s += 2) P.push({ pos: g.op(Math.min(s, g.lengte - 0.01), new Vector3()), tijd: s });
-    $('kaartrand').hidden = false; this.kaart = new Kaart(this.beeld, P, routeLabels(b, g), this.rustig, $('routes'));
+    this.kaart?.toon(false); this.kaart = routeKaart(this.beeld, b, g, this.rustig, $('routes'));
   }
 }

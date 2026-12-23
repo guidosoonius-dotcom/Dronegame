@@ -43,6 +43,8 @@
   <div id="wijzer" hidden><svg viewBox="-32 -32 64 64" aria-hidden="true"><path d="M-16 -22L22 0L-16 22L-6 0Z"/></svg><span id="wijzertekst"></span></div>
   <p id="straat" aria-hidden="true"></p>
   <div id="merken" aria-hidden="true"><p hidden></p><p hidden></p><p hidden></p><p hidden></p></div>
+  <div id="namen" aria-hidden="true"><p hidden></p><p hidden></p><p hidden></p><p hidden></p><p hidden></p><p hidden></p><p hidden></p></div>
+  <div id="aftel" role="status" hidden><b></b><span></span></div>
   <div id="kader" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
   <div id="kaartje" role="status" hidden><b id="kaartkop"></b><span id="kaarttekst"></span></div>
   <p id="melding" role="status" hidden></p>
@@ -56,7 +58,7 @@
   <div id="uitslag" hidden>
     <div class="slip">
       <p id="uitslagtake"></p><h2 id="uitslagkop"></h2>
-      <p class="score"><b id="punten"></b><span id="puntlabel"></span></p>
+      <div class="score"><p><b id="punten"></b><span id="puntlabel"></span></p><button id="plek" hidden><b></b><span></span></button></div>
       <div id="regels"></div>
       <ul id="keur"></ul>
       <p id="merktekst"></p>
@@ -73,6 +75,38 @@
       <div class="knoppen"><button class="knop" id="routevlieg">Vlieg</button><button class="knop" id="routerace" hidden>Race</button><button class="knop stil" id="routeterug">Menu</button></div>
     </div>
   </div>
+  <div id="kamer" hidden>
+    <div class="slip">
+      <div id="kamerkeus">
+        <h2>Samen racen</h2>
+        <p>Vlieg tegelijk dezelfde ronde, met hooguit acht drones.</p>
+        <form id="kamervorm" autocomplete="off">
+          <label><span>Je naam</span><input id="kamernaam" maxlength="16" enterkeyhint="next" autocapitalize="words" spellcheck="false" autocomplete="nickname"></label>
+          <label><span>Code</span><input id="kamercode" maxlength="5" enterkeyhint="go" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"></label>
+          <button class="knop" id="kamerin">Doe mee</button>
+        </form>
+        <p id="kamerfout" role="status"></p>
+        <div class="knoppen"><button class="knop" id="kamernieuw">Nieuwe race</button><button class="knop stil" id="kamereigen">Je eigen lijn</button><button class="knop stil" id="kamerterug">Menu</button></div>
+      </div>
+      <div id="kamerzaal" hidden>
+        <div class="zaalkop"><h2 id="zaalcode" aria-label="Code"></h2><button class="knop stil" id="zaaldeel">Deel</button></div>
+        <p id="zaalwat" role="status"></p>
+        <ul id="zaalleden"></ul>
+        <div class="keuzelijn" id="zaalroutes" role="group" aria-label="Route"></div>
+        <div class="knoppen"><button class="knop" id="zaalstart">Start</button><button class="knop stil" id="zaaluit">Verlaten</button></div>
+      </div>
+    </div>
+  </div>
+  <div id="bord" hidden>
+    <div class="slip">
+      <h2>Scorebord</h2>
+      <div class="keuzelijn" id="bordbaan" role="group" aria-label="Route"></div>
+      <div id="bordkeus"><div role="group" aria-label="Soort"><button class="tab" data-v="take">Takes</button><button class="tab" data-v="race">Races</button></div><div role="group" aria-label="Periode"><button class="tab" data-v="week">Deze week</button><button class="tab" data-v="altijd">Altijd</button></div></div>
+      <ol id="bordlijst"></ol>
+      <p id="bordtekst" role="status"></p>
+      <div class="knoppen"><button class="knop" id="bordvlieg">Vlieg</button><button class="knop stil" id="bordterug">Menu</button></div>
+    </div>
+  </div>
   <div id="kaartrand" aria-hidden="true" hidden><svg id="kaartlijn"></svg><div id="bijschriften"></div></div>
   <pre id="meter" hidden></pre>
 </div>
@@ -85,8 +119,9 @@
       <p class="bron">Gebouwen: © 3DBAG by tudelft3d and 3DGI, bewerkt. Water, bruggen en bomen: BGT via PDOK.</p></div>
     <nav id="start" aria-label="Menu" hidden>
       <button class="halte groot" id="vliegknop"><span>Vliegen</span><svg class="punt" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5"/><path d="M16 12.5L28 20L16 27.5Z"/></svg></button>
-      <button class="halte" id="raceknop" hidden><span>Race</span><i class="punt"></i></button>
+      <button class="halte" id="raceknop"><span>Race</span><i class="punt"></i></button>
       <button class="halte" id="oefenknop"><span>Oefenen</span><i class="punt"></i></button>
+      <button class="halte" id="bordknop"><span>Scorebord</span><i class="punt"></i></button>
       <button class="halte" id="instelknop"><span>Instellingen</span><i class="punt"></i></button>
     </nav>
     <div id="onder" hidden>
@@ -100,9 +135,21 @@
   <form method="dialog" class="kop"><h2 id="instelkop">Instellingen</h2><div id="bladen" role="group" aria-label="Soort instelling"></div><button class="knop">Klaar</button></form>
   <div id="rijen"></div>
   <div id="over" hidden>
-    <button class="knop stil" id="proefknop">Testronde</button>
+    <p id="wieben"></p>
+    <div class="knoppen"><button class="knop stil" id="noemknop">Naam wijzigen</button><button class="knop stil" id="wisknop">Verwijder mijn scores</button><button class="knop stil" id="proefknop">Testronde</button></div>
+    <p class="bron">Op het scorebord staan alleen de naam die je kiest en je scores. Vlieg je een jaar niet, dan verdwijnen ze. Race je samen, dan maken jullie toestellen rechtstreeks verbinding en kunnen ze elkaars internetadres zien. Doe dat dus met mensen die je kent.</p>
     <p class="bron">Gebouwen: <a href="https://docs.3dbag.nl/en/copyright" target="_blank" rel="noreferrer">© 3DBAG by tudelft3d and 3DGI</a>, bewerkt. Water, bruggen en bomen: BGT via PDOK. Straatnamen: NWB. Inspiratie: @into.thewildt.</p>
   </div>
+</dialog>
+
+<dialog id="naamvel" class="vel" aria-labelledby="naamkop">
+  <form id="naamvorm" autocomplete="off">
+    <h2 id="naamkop">Je naam op het scorebord</h2>
+    <input id="naamveld" maxlength="16" enterkeyhint="done" autocapitalize="words" spellcheck="false" autocomplete="nickname" aria-labelledby="naamkop" aria-describedby="naamtip naamfout">
+    <div class="knoppen"><button class="knop" id="naamgoed">Bewaar</button><button type="button" class="knop stil" id="naamniet">Liever niet</button></div>
+    <p id="naamfout" role="alert"></p>
+    <p id="naamtip">Iedereen kan het scorebord lezen. Kies dus een bijnaam of alleen je voornaam.</p>
+  </form>
 </dialog>
 
 <dialog id="proef" class="vel" aria-labelledby="proefkop">

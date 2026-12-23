@@ -1,13 +1,14 @@
-// Alles blijft op het toestel. Er gaat niets naar een server.
+// Wat het toestel onthoudt. Alleen je naam en je scores gaan ook naar het scorebord, en pas als je zelf een naam kiest.
 import type { Comfort } from './beeld/beeld';
 import type { Besturing } from './invoer/duimen';
 import type { Stijl } from './beeld/sfeer';
+import type { Melding, Speler } from './online/bord';
 import type { BaanId } from './route';
 import type { Ronde } from './spel/proef';
 import type { Gevoeligheid } from './tuning';
 
 /** Wat je op één route hebt bereikt: je beste take, je snelste race op die lijn (met zoveel punten) en welke opdrachten je haalde. */
-export interface Baanstand { shot: { punten: number; lijn: number[] } | null; race: { lijn: number; tijd: number } | null; gehaald: boolean[] }
+export interface Baanstand { shot: { punten: number; lijn: number[] } | null; race: { lijn: number; tijd: number } | null; gehaald: boolean[]; ronde?: number } // ronde: je snelste tijd op de route zelf
 
 export interface Bewaard {
   comfort: Comfort;
@@ -22,6 +23,7 @@ export interface Bewaard {
   kaartjes: string[];
   scherm: { vast: boolean | null; tips: number; klapte: boolean }; // staandvergrendeling: gezien, hoe vaak gevraagd, en of het beeld laatst omklapte
   rondes: Partial<Record<Besturing, Ronde>>;
+  speler: Speler; wacht: Melding[]; // wie je bent op het scorebord, en scores die nog op verbinding wachten
 }
 const SLEUTEL = 'rakelings.stap0';
 
@@ -38,7 +40,7 @@ export function lees(): Bewaard {
   const begin: Bewaard = {
     comfort: { horizonVast: rustig, kleineHoek: rustig, geenSchok: rustig, rustigeRand: rustig },
     gevoeligheid: 'normaal', omgekeerd: false, geluid: true, meetpaneel: false, beste: { tijd: 0, lichtjes: 0 },
-    stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, baan: 'gracht', banen: {}, kaartjes: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {},
+    stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, baan: 'gracht', banen: {}, kaartjes: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {}, speler: { sleutel: '', naam: '' }, wacht: [],
   };
   try { const oud = haalOver(JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Record<string, unknown>); return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }
 }

@@ -3,10 +3,12 @@ import type { Comfort } from '../beeld/beeld';
 import type { Stijl } from '../beeld/sfeer';
 import type { Besturing } from '../invoer/duimen';
 import { Kantel } from '../invoer/kantel';
+import type { Bord } from '../online/bord';
 import { bewaar, type Bewaard } from '../opslag';
 import { alsTekst, gehaald, nieuweRonde, stand, type Ronde } from '../spel/proef';
 import { tuning, type Gevoeligheid } from '../tuning';
 import { $, nl } from './hud';
+import { vraagNaam } from './naam';
 
 const maak = <K extends keyof HTMLElementTagNameMap>(soort: K, tekst = '', klasse = '') => { const e = document.createElement(soort); e.textContent = tekst; if (klasse) e.className = klasse; return e; };
 const knop = (tekst: string, klasse: string, doe: () => void) => { const k = maak('button', tekst, klasse); k.onclick = doe; return k; };
@@ -15,7 +17,7 @@ const toestel = () => `scherm ${screen.width} bij ${screen.height}, scherpte ${n
 /** Eén instelling: een rode lijn met op elk punt een keuze. */
 interface Rij { id: string; naam: string; keus: [waarde: string, tekst: string][]; lees: () => string; zet: (v: string) => void }
 
-export function koppelPanelen(b: Bewaard, anders: (id: string) => void, open: (aan: boolean) => void, vlieg: (soort: Besturing, r: Ronde) => void) {
+export function koppelPanelen(b: Bewaard, anders: (id: string) => void, open: (aan: boolean) => void, vlieg: (soort: Besturing, r: Ronde) => void, scores: Bord) {
   const instel = $<HTMLDialogElement>('instel'), proef = $<HTMLDialogElement>('proef');
 
   const zaak = (id: string, naam: string, uit: string, aan: string, lees: () => boolean, zet: (v: boolean) => void): Rij => ({ id, naam, keus: [['uit', uit], ['aan', aan]], lees: () => (lees() ? 'aan' : 'uit'), zet: v => zet(v === 'aan') });
@@ -38,7 +40,9 @@ export function koppelPanelen(b: Bewaard, anders: (id: string) => void, open: (a
     l.append(...knoppen); e.append(n, l); return e;
   }
   const tabs = BLADEN.map(([naam], i) => { const k = knop(naam, 'tab', () => blad(i)); k.type = 'button'; return k; }); $('bladen').append(...tabs);
-  function blad(i: number) { tabs.forEach((k, j) => k.setAttribute('aria-pressed', String(i === j))); $('rijen').replaceChildren(...BLADEN[i][1].map(rij)); $('over').hidden = i !== 2; }
+  function blad(i: number) { tabs.forEach((k, j) => k.setAttribute('aria-pressed', String(i === j))); $('rijen').replaceChildren(...BLADEN[i][1].map(rij)); $('over').hidden = i !== 2; wie(); }
+  let zekerWis = false; const wis = $<HTMLButtonElement>('wisknop'); const wie = (t = '') => { zekerWis = false; wis.textContent = 'Verwijder mijn scores'; wis.hidden = !scores.naam; $('noemknop').textContent = scores.naam ? 'Naam wijzigen' : 'Kies een naam'; $('wieben').textContent = t || (scores.naam ? `Op het scorebord heet je ${scores.naam}.` : 'Je staat nog niet op het scorebord.'); };
+  $('noemknop').onclick = async () => { await vraagNaam(scores); wie(); }; wis.onclick = async () => { if (!zekerWis) { zekerWis = true; wis.textContent = 'Ja, alles weg'; return; } wis.disabled = true; const goed = await scores.wis(); wis.disabled = false; wie(goed ? 'Je naam en je scores zijn van het scorebord gehaald.' : 'Dat lukt nu niet. Probeer het nog eens als je verbinding hebt.'); };
   $('instelknop').onclick = () => { blad(0); instel.showModal(); open(true); }; instel.onclose = () => open(false);
 
   function bord(soort: Besturing): HTMLElement {
