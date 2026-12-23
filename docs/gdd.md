@@ -423,7 +423,7 @@ zijn tot op het laatste cijfer gelijk aan de versie ervoor.
 | Wat | Hoe je het ziet |
 |---|---|
 | **Lucht en zon** | Echte wolkenluchten voor gouden uur, schemer en winter. De zon gloeit, werpt stralen tussen de bomen en zakt tijdens je take |
-| **Steen, dak en straat** | Gefotografeerde baksteen, pannen, lei en klinkers met reliëf. Elke steen vangt het strijklicht |
+| **Steen, dak en straat** | Fotorealistische baksteen, pannen, lei en klinkers met reliëf. Elke steen vangt het strijklicht |
 | **Water** | De gracht spiegelt huizen, bomen en lichtjes. Er drijft blad op, in de winter ijsschotsen |
 | **Bomen** | Volle takken met fijn blad. 's Winters kaal, met rijp en lampjes. Vlak bij de drone wijkt het blad, zodat je de weg blijft zien |
 | **Winter** | Sneeuw die in banen van de daken glijdt, lantaarns die de gevels verlichten, sparrenslingers en een grote kerstboom |

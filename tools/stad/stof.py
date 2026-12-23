@@ -1,4 +1,4 @@
-"""Maakt van gefotografeerde bouwstoffen naadloze texturen met reliëf, en van drie panorama's een hemel. Gebruik: stof.py BRONMAP UITMAP [wat,wat,...]
+"""Maakt van fotorealistische bouwstoffen (gemaakt met Higgsfield) naadloze texturen met reliëf, en van drie panorama's een hemel. Gebruik: stof.py BRONMAP UITMAP [wat,wat,...]
 BRONMAP/<naam>/a.png is het origineel. Per stof komt er een kleurbeeld van hooguit 1024 bij 1024 (gemiddeld 0,5 in lineair licht, zodat het pand zijn eigen kleur houdt)
 en in hoogte.webp per stof een hoogtekaart van 512 bij 512; de browser rekent daar het reliëf uit. De volgorde staat in VOLGORDE en in src/beeld/stof.ts.
 wat: een stof, lucht, tak, platen of hoogte (dat laatste voegt de losse hoogtekaarten samen)."""
