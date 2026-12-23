@@ -4,7 +4,7 @@
 import type { Groep, Plek } from './aankleding';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { kans, type Gevel } from './gevels';
-import { stadhuisRanden, STADHUIS } from './landmarks';
+import { stadhuisRanden, STADHUIS } from './stadhuis';
 import { KERSTBOOM, peer } from './markt';
 import type { Kist } from './modellen';
 import { DING, type Ding } from './straat';

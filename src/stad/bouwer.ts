@@ -18,10 +18,14 @@ export class Bouwer {
   kleur: Kleur = [255, 255, 255];
   mat = 0;
   nr = -1; // bij welk pand dit hoort, voor de spiegeling in het water
+  zweeft = false; // hangt over iets heen: telt niet mee voor de schaduw, want die wordt van bovenaf gemeten
+  private los: boolean[] = [];
 
   get driehoeken() { return this.pos.length / 9; }
   get punten(): readonly number[] { return this.pos; }
   get nummers(): readonly number[] { return this.pnd; }
+  /** Punten en pandnummers van alles wat schaduw geeft. */
+  schim(): [Float32Array, Float32Array] { const vol = this.los.flatMap((z, i) => (z ? [] : [i])); return [Float32Array.from({ length: vol.length * 9 }, (_, i) => this.pos[vol[Math.floor(i / 9)] * 9 + (i % 9)]), Float32Array.from({ length: vol.length * 6 }, (_, i) => this.pnd[vol[Math.floor(i / 6)] * 6 + (i % 6)])]; }
 
   verf(k: Kleur, mat: number = 0) { this.kleur = k; this.mat = mat; return this; }
   /** Plaatst wat hierna komt: verschoven naar x, y, z en gedraaid om de verticale as. */
@@ -31,6 +35,7 @@ export class Bouwer {
   drie(p: P, q: P, r: P, normaal?: P[], kleuren?: Kleur[]) {
     const V = [p, q, r].map(v => a.set(...v).applyMatrix4(this.m).toArray());
     if (!normaal) { a.set(V[1][0] - V[0][0], V[1][1] - V[0][1], V[1][2] - V[0][2]); b.set(V[2][0] - V[0][0], V[2][1] - V[0][1], V[2][2] - V[0][2]); n.crossVectors(a, b); if (n.lengthSq() < 1e-12) return this; n.normalize(); }
+    this.los.push(this.zweeft);
     for (let i = 0; i < 3; i++) {
       if (normaal) n.set(...normaal[i]).transformDirection(this.m);
       this.pos.push(...V[i]); this.nor.push(n.x, n.y, n.z); this.kl.push(...(kleuren ? kleuren[i] : this.kleur), this.mat); this.pnd.push(this.nr, 0);

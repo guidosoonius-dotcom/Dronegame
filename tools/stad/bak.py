@@ -20,41 +20,31 @@ def tri(rings,n):
     T=P[I]; m=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0])@n; I[m<0]=I[m<0][:,::-1]; return P,I
 faces=[];blds=[]
 def stadhuis(bi):
-    """Simple hand model of the town hall on its real footprint: body, stepped gable, tower, corner turrets, steps."""
-    o=np.array([38.6,-.6]); ax=np.array([13.,40.]); ax/=np.hypot(*ax); sx=np.array([ax[1],-ax[0]]) # ax = north, sx = east
-    W,L,E,R=5.2,41.,11.,18.5; w3=lambda x,y,z:np.array([*(o+sx*x+ax*y),z])
+    """Eenvoudige vorm van het Stadhuis voor het licht, met dezelfde maten als src/stad/stadhuis.ts: romp, topgevels, toren, dwarskappen, bordes en schavot."""
+    o=np.array([39.37,2.41]); ax=np.array([13.,40.]); ax/=np.hypot(*ax); sx=np.array([ax[1],-ax[0]]) # ax = noord, sx = oost
+    W,L,E,R=5.95,33.7,12.8,21.7; w3=lambda x,y,z:np.array([*(o+sx*x+ax*y),z])
     def face(pts,wall):
         P=np.array([w3(*p) for p in pts]); n=newell(P); P,I=tri([P],n); faces.append((bi,wall,n,P,I))
     def box(x0,x1,y0,y1,z0,z1,top=True):
         face([(x0,y0,z0),(x1,y0,z0),(x1,y0,z1),(x0,y0,z1)],True); face([(x1,y1,z0),(x0,y1,z0),(x0,y1,z1),(x1,y1,z1)],True)
         face([(x1,y0,z0),(x1,y1,z0),(x1,y1,z1),(x1,y0,z1)],True); face([(x0,y1,z0),(x0,y0,z0),(x0,y0,z1),(x0,y1,z1)],True)
         if top: face([(x0,y0,z1),(x1,y0,z1),(x1,y1,z1),(x0,y1,z1)],False)
-    def ring(cx,cy,r0,r1,z0,z1,n,wall,tw=0):
-        a=[(np.cos(2*np.pi*(i+.5)/n+tw),np.sin(2*np.pi*(i+.5)/n+tw)) for i in range(n+1)]
+    def ring(cx,cy,r0,r1,z0,z1,n,wall):
+        a=[(np.cos(2*np.pi*(i+.5)/n),np.sin(2*np.pi*(i+.5)/n)) for i in range(n+1)]
         for p,q in zip(a,a[1:]):
             b=[(cx+p[0]*r0,cy+p[1]*r0,z0),(cx+q[0]*r0,cy+q[1]*r0,z0)]
             face(b+([(cx+q[0]*r1,cy+q[1]*r1,z1),(cx+p[0]*r1,cy+p[1]*r1,z1)] if r1>.03 else [(cx,cy,z1)]),wall)
-    # body with pitched roof
-    face([(W,0,0),(W,L,0),(W,L,E),(W,0,E)],True); face([(-W,L,0),(-W,0,0),(-W,0,E),(-W,L,E)],True)
+    box(-W,W,0,L,0,E) # romp met zadeldak
     face([(W,.3,E),(W,L-.3,E),(0,L-.3,R),(0,.3,R)],False); face([(-W,L-.3,E),(-W,.3,E),(0,.3,R),(0,L-.3,R)],False)
-    # stepped gables front and back
-    k=6; X=[W-(W-.9)*i/k for i in range(k+1)]; Z=[E+1+(R+.8-E-1)*i/(k-1) for i in range(k)]
-    pr=[(W,0)]; [pr.extend([(X[i],Z[i]),(X[i+1],Z[i])]) for i in range(k)]; pr+= [(-x,z) for x,z in pr[::-1]]
-    for y,s in ((0,1),(L,-1)):
-        a=[(x,y,z) for x,z in pr]; b=[(x,y+s*.7,z) for x,z in pr]; face(a if s>0 else a[::-1],True); face(b[::-1] if s>0 else b,True)
-        for i in range(len(pr)-1):
-            q=[a[i],b[i],b[i+1],a[i+1]] if s>0 else [a[i],a[i+1],b[i+1],b[i]]; face(q,abs(pr[i][0]-pr[i+1][0])<1e-6)
-    # tower on the front, with spire
-    box(-1.7,1.7,-1.1,2.3,0,21.5); box(-1.35,1.35,-.75,1.95,21.5,25.); ring(0,.6,1.75,.0,25.,34.,8,False); ring(0,.6,.12,.0,33.8,35.6,4,True)
-    for x in (-1.5,1.5):
-        for y in (-.9,2.1): ring(x,y,.28,.22,21.5,23.2,6,True); ring(x,y,.34,.0,23.2,25.4,6,False)
-    for x in (-W,W): ring(x,.1,.8,.8,0,E+3.,8,True); ring(x,.1,.95,.0,E+3.,E+7.,8,False)
-    for x in (-W,W): ring(x,L-.1,.6,.6,0,E+2.,8,True); ring(x,L-.1,.72,.0,E+2.,E+5.,8,False)
-    for y in (10.,20.,30.):
-        for s in (-1,1): # dormers
-            box(s*W*.62-.7,s*W*.62+.7,y-.7,y+.7,E+1.5,E+3.9); ring(s*W*.62,y,1.05,.0,E+3.9,E+5.2,4,False)
-    # double stairs in front
-    for i in range(6): box(-3.6+i*.42,3.6-i*.42,-3.-(0),-1.,i*.33,(i+1)*.33)
+    z=E
+    for x,t in ((W,16.2),(5.2,17.9),(3.9,19.7),(2.7,21.4)): box(-x,x,0,.7,z,t); z=t
+    z=E
+    for x,t in ((6.,13.6),(5.3,14.9),(4.6,16.15),(3.9,17.4),(3.2,18.6),(2.5,19.9),(1.85,21.1),(1.15,22.3),(.6,23.6),(.4,26.4)): box(-x,x,L-.7,L,z,t); z=t
+    box(-1.75,1.75,0,2.2,16,26.2); ring(0,.6,1.1,.0,26.2,36.3,8,False); box(-1.2,1.1,15,18,19,24.5)
+    for s in (-1,1):
+        box(min(s*3.4,s*W),max(s*3.4,s*W),15.6,18.2,E,15.9)
+        for i in range(6): a,b=1.5+i*.69,2.19+i*.69; box(min(s*a,s*b),max(s*a,s*b),-3.3,-1.2,0,2.45*(1-(i+.5)/6))
+    box(-1.5,1.5,-3.3,0,0,2.45); box(-4.6,4.6,L,L+5.6,0,3.9)
     return E
 for id,(q,tr) in sorted(B.items()):
     V=np.array(q['vertices'],float)*tr['scale']+np.array(tr['translate'])-[OX,OY,0]
