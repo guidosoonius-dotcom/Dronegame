@@ -2,7 +2,7 @@
 const alles = import.meta.glob<string>(['./data/*.{txt,webp}', '../beeld/data/*.webp'], { query: '?url', import: 'default', eager: true });
 
 /** Zoveel is het bij elkaar, voor de voortgang. tests/laadscherm.test.ts kijkt of het nog klopt. */
-export const SAMEN = 5362094;
+export const SAMEN = 5375090;
 const kast = new Map<string, Promise<Blob>>(); let binnen = 0, melding: (deel: number) => void = () => {}, laatst = 0;
 
 async function haal(url: string): Promise<Blob> {

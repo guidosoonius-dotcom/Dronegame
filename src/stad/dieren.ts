@@ -43,7 +43,7 @@ export class Dieren {
   constructor(k: Kist, dingen: Ding[], mensen: Groep[]) {
     this.vogels = dingen.filter(d => d.soort === DING.duif || d.soort === DING.meeuw).map((d, nr) => ({ d, nr, duif: d.soort === DING.duif, r: Math.hypot(d.x - d.a, d.y - d.b), begin: Math.atan2(d.y - d.b, d.x - d.a), zin: 1, start: -1, duur: 0, top: 0 }));
     this.eenden = dingen.filter(d => d.soort === DING.eend).map((d, nr) => ({ d, nr, schrik: 0, vx: 1, vz: 0 }));
-    for (const g of mensen) for (let i = 0; g.loopt && i < g.loopt.length / 7; i++) if (g.loopt[i * 7 + 4] > 8 && this.bazen.length < 9 && kans(i, 60 + g.loopt.length) < 0.12) this.bazen.push({ g, i });
+    for (const g of mensen) for (let i = 0; g.loopt && i < g.loopt.length / 7; i++) if (g.loopt[i * 7 + 4] > 8 && this.bazen.length < 16 && kans(i, 60 + g.loopt.length) < 0.12) this.bazen.push({ g, i });
     const n = this.vogels.length, zit = (duif: boolean) => (i: number): [Kleur, number] => [WIT, duif === this.vogels[i].duif ? (duif ? 1.12 : 0.95) + 0.1 * kans(i, 1) : 1];
     this.duif = leeg(dier(k.vorm('duif')), n, zit(true), { schim: duifschim().bouw(), ver: 58, zacht: 10 }); this.meeuw = leeg(dier(k.vorm('meeuw')), n, zit(false), { schim: null, ver: 95, zacht: 15 });
     const v = vlieger(); this.vlucht = leeg(dier(v.bouw()), n, i => (this.vogels[i].duif ? [VEREN[Math.floor(kans(i, 2) * 4)], 1.12 + 0.1 * kans(i, 3)] : [[238, 240, 242], 1.72 + 0.12 * kans(i, 3)]), { ver: 130 });

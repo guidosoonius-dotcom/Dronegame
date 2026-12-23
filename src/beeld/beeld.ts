@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bouwPiloot, loop, rijd, zetStijl, type Groep } from '../stad/aankleding';
+import { rijdRit } from '../stad/leven';
 import type { Dieren, Wie } from '../stad/dieren';
 import { bouwDrone } from '../stad/drone';
 import type { Gids } from '../spel/gids';
@@ -149,7 +150,7 @@ export class Beeld {
     return lijst.map(g => {
       const v = new THREE.InstancedBufferGeometry(); for (const n in g.vorm.attributes) v.setAttribute(n, g.vorm.attributes[n]);
       const plek = new THREE.InstancedBufferAttribute(kies ? g.plek.slice() : g.plek, 4), tint = new THREE.InstancedBufferAttribute(kies ? g.tint.slice() : g.tint, 4); v.setAttribute('aPlek', plek); v.setAttribute('aTint', tint); v.instanceCount = g.plek.length / 4;
-      const los = { g, plek, tint, vormen: [v], beelden: g.enkelSchim ? [] : [this.zet(new THREE.Mesh(v, uitgeknipt(g.vorm.attributes.aKleur as THREE.BufferAttribute) ? gat : vol), 1)] }; if (g.schim === null || !g.schim || (g.ver ?? 280) >= 170) los.beelden[0]?.layers.enable(LAAG); if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
+      const los = { g, plek, tint, vormen: [v], beelden: g.enkelSchim ? [] : [this.zet(new THREE.Mesh(v, uitgeknipt(g.vorm.attributes.aKleur as THREE.BufferAttribute) ? gat : vol), 1)] }; if (g.schim === null || !g.schim || (g.ver ?? 280) >= 170) los.beelden[0]?.layers.enable(LAAG); if (g.spiegel) los.beelden[0]?.layers.set(g.spiegel === 'alleen' ? LAAG : 0); if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
       if (g.schim === null) return plek; // sloepen liggen in het water
       const w = g.schim ? v.clone() : v; if (g.schim) { for (const n in g.schim.attributes) w.setAttribute(n, g.schim.attributes[n]); w.setAttribute('aPlek', plek); w.setAttribute('aTint', tint); w.instanceCount = v.instanceCount; los.vormen.push(w); } los.beelden.push(this.zet(new THREE.Mesh(w, s), 3));
       return plek;
@@ -265,11 +266,11 @@ export class Beeld {
   private kies(tijd: number) {
     const m = this.cam.matrixWorld.elements, l = Math.hypot(m[8], m[10]), d = l > 0.3 ? 1 / l : 0, zon = this.u.uZon.value, b: Blik = { x: this.cam.position.x, z: this.cam.position.z, vx: -m[8] * d, vz: -m[10] * d, breed: Math.tan((this.cam.fov * G) / 2) * this.cam.aspect * 1.45, marge: d ? Math.min(60, 8 + 3.6 / Math.max(zon.y, 0.06)) : 400 };
     this.bomen.volg(this.cam.position, d && !this.schuif ? b : undefined);
-    for (const { g } of this.losse) if (g.loopt) loop(g, tijd); else if (g.rond && g.stijl === this.stijl) rijd(g, tijd);
+    for (const { g } of this.losse) { if (g.stijl && g.stijl !== this.stijl) continue; if (g.loopt) loop(g, tijd); else if (g.rond) rijd(g, tijd); if (g.rit) rijdRit(g, tijd); }
     this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.wie = null;
     for (const o of this.losse) {
       const n = o.g.stijl && o.g.stijl !== this.stijl ? 0 : kiesZichtbaar(o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal, o.g.vanaf);
-      o.plek.needsUpdate = o.tint.needsUpdate = true; for (const v of o.vormen) v.instanceCount = n; for (const x of o.beelden) x.visible = n > 0;
+      if (n) o.plek.needsUpdate = o.tint.needsUpdate = true; for (const v of o.vormen) v.instanceCount = n; for (const x of o.beelden) x.visible = n > 0;
     }
   }
 

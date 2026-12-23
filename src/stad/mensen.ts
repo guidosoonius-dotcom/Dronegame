@@ -8,8 +8,8 @@ const DEEL = { jas: 0, broek: 1, haar: 2, huid: 3, sjaal: 4, hemd: 5, schoen: 6,
 const v = (deel: keyof typeof DEEL, licht = 0.8): Kleur => [DEEL[deel], Math.round(Math.min(1, Math.max(0, licht)) * 255), 255];
 const ZWART: Kleur = [26, 22, 24], TAS: Kleur = [58, 60, 66], LEER: Kleur = [112, 74, 48], KNOOP: Kleur = [54, 44, 38];
 
-/** Hoe iemand erbij staat; telt bij de maat op en wordt in de shader weer afgesplitst. */
-export const POSE = { loopt: 0, staat: 2, zit: 4 } as const;
+/** Hoe iemand erbij staat; telt bij de maat op en wordt in de shader weer afgesplitst. `duwt` loopt achter een wagen, `doet` zwaait met romp en armen heen en weer, `rent` loopt op de klok. */
+export const POSE = { loopt: 0, staat: 2, zit: 4, fietst: 6, duwt: 8, doet: 10, rent: 12 } as const;
 export const VORMEN = ['jas', 'jack', 'rok', 'pet', 'trui', 'colbert', 'winter', 'kind'] as const;
 export type Vorm = (typeof VORMEN)[number];
 /** `dichtbij` heeft een gezicht, vingers en plooien, `ver` is dezelfde figuur in weinig vlakken en `grof` is er alleen voor de slagschaduw. */
@@ -177,20 +177,25 @@ export function mens(vorm: Vorm = 'jack', { fijn = 'dichtbij', armen = true, haa
 export const mensGlsl = /* glsl */ `
 void draai(inout vec3 p, inout vec3 n, float h, float a){ float c=cos(a), s=sin(a), y=p.y-h; p.yz=vec2(h+y*c+p.z*s,p.z*c-y*s); n.yz=vec2(n.y*c+n.z*s,n.z*c-n.y*s); }
 void wend(inout vec3 p, inout vec3 n, float a){ float c=cos(a), s=sin(a); p.xz=vec2(c*p.x+s*p.z,c*p.z-s*p.x); n.xz=vec2(c*n.x+s*n.z,c*n.z-s*n.x); }
+uniform float uSneeuw;
 void beweeg(inout vec3 p, inout vec3 n, float m, vec4 plek, inout float maat, float tijd, vec3 kijk){
   float st=floor(maat*.5); maat-=st*2.; if(m<29.5||m>37.5) return; // ook een bril of zender heeft de gewone maat nodig
   if(m>36.5){ float w=tijd*(maat>1.5?17.:34.)+fract(maat*791.7)*6.28, a=plek.w>18.?.22:.12+.85*sin(w), x=abs(p.x); p.y+=x*sin(a)+max(x-.17,0.)*(plek.w>18.?-.12:.45*sin(w-1.1)); p.x*=cos(a); return; } // vleugels: klappen of zweven
   if(m>34.5){ if(p.y<.28) draai(p,n,.28,sin(dot(plek.xz,vec2(sin(plek.w),cos(plek.w)))*7./maat+(m>35.5?3.1416:0.))*.55); return; } // hondenpoten
-  float z=st<.5?1.:0., zit=st>1.5?1.:0., f=dot(plek.xz,vec2(sin(plek.w),cos(plek.w)))*4.1/maat, sf=sin(f), wie=fract(maat*431.7); // de pas volgt de afgelegde weg, zo schuiven voeten niet
+  bool rent=st>5.5, fiets=st>2.5&&st<3.5, duwt=st>3.5&&st<4.5&&uSneeuw<.5; float wie=fract(maat*431.7), z=st<.5||(st>3.5&&st<4.5)||rent?1.:0., zit=st>1.5&&st<2.5?1.:0., f=rent?tijd*11.+wie*40.:dot(plek.xz,vec2(sin(plek.w),cos(plek.w)))*4.1/maat, sf=sin(f), doet=st>4.5&&!rent?sin(tijd*2.4+plek.x*3.):0.; // de pas volgt de afgelegde weg, zo schuiven voeten niet
   float rust=sin(tijd*1.3+plek.x*7.), hoog=p.y; if(p.y<1.47) p.x*=mix(.95,1.07,wie);
   if(m<31.5){ float h=f+(m>30.5?3.1416:0.), s=sin(h), c=cos(h), heup=(s*.43+.03)*z, knie=(.98*pow(max(c,0.),1.6)+.10*max(-c,0.))*z, voet=.34*max(s,0.)*max(s,0.)-.72*pow(max(-s,0.),3.)-.3*max(c,0.)*max(-s,0.); // zwaai, buig, en rol af van hiel naar teen
-    if(zit>.5){ heup=1.42; knie=1.46; } float enkel=z*(voet-heup+knie); if(hoog<.17) draai(p,n,.085,enkel*smoothstep(.16,.085,hoog)); draai(p,n,.49,-knie*smoothstep(.56,.42,hoog)); draai(p,n,.9,heup); p.z+=z*(m>30.5?-1.:1.)*sf*.02; }
-  else if(m<33.5){ float s=sin(f+(m>32.5?0.:3.1416)), g=(s*.40-.02)*z+(1.-z)*rust*.03+zit*.5, elleboog=(.30+.26*max(s,0.))*z+(1.-z)*.22+zit*.75; draai(p,n,1.14,elleboog*smoothstep(1.2,1.07,hoog)); draai(p,n,1.41,g); wend(p,n,-sf*.12*z); }
+    if(rent){ heup*=1.35; knie*=1.25; } if(zit>.5){ heup=1.42; knie=1.46; } float enkel=z*(voet-heup+knie);
+    if(fiets){ float w=tijd*4.6+wie*40.+(m>30.5?3.1416:0.); vec2 v=vec2(.02+.17*sin(w),-.605+.17*cos(w)); float d=min(length(v),.812); heup=atan(v.x,-v.y)+acos(clamp((.0042+d*d)/(.82*d),-1.,1.)); knie=3.1416-acos(clamp((.3321-d*d)/.3321,-1.,1.)); enkel=knie-heup+.12*sin(w); } // de voet blijft op de trapper
+    if(hoog<.17) draai(p,n,.085,enkel*smoothstep(.16,.085,hoog)); draai(p,n,.49,-knie*smoothstep(.56,.42,hoog)); draai(p,n,.9,heup); p.z+=z*(m>30.5?-1.:1.)*sf*.02; }
+  else if(m<33.5){ float s=sin(f+(m>32.5?0.:3.1416)), g=(s*.40-.02)*z+(1.-z)*rust*.03+zit*.5, elleboog=(.30+.26*max(s,0.))*z+(1.-z)*.22+zit*.75; if(rent){ g*=1.6; elleboog=1.5; } if(fiets){ g=.96; elleboog=.10; } if(duwt){ g=.42; elleboog=.80; } if(st>4.5&&!rent) g=elleboog=0.;
+    float groet=0.; if(m<32.5&&zit+(st>.5&&st<1.5?1.:0.)>.5){ vec2 d=kijk.xz-plek.xz; float a=atan(d.x,d.y)-plek.w; a=mod(a+3.1416,6.2832)-3.1416; groet=step(maat<.8?.35:.72,wie)*smoothstep(19.,14.,length(d))*step(abs(a),1.7); g=mix(g,2.75,groet); elleboog=mix(elleboog,.25,groet); } // wie de drone ziet aankomen zwaait, kinderen het vaakst
+    draai(p,n,1.14,elleboog*smoothstep(1.2,1.07,hoog)); draai(p,n,1.41,g); p.x-=groet*max(p.y-1.41,0.)*(.16+.34*sin(tijd*7.5+wie*40.)); wend(p,n,-sf*.12*z*(duwt?0.:1.)+doet*.30); }
   else { if(hoog<1.){ float r=smoothstep(1.,.45,hoog); p.z*=1.+z*r*.75*abs(sf); p.x*=1.+z*r*.08; p.z+=z*r*.12*sf*clamp(p.x*-8.,-1.,1.); } // jaspand en rok geven mee met de stap
-    else wend(p,n,-sf*.12*z*smoothstep(1.,1.3,hoog));
+    else wend(p,n,(-sf*.12*z*(duwt?0.:1.)+doet*.30)*smoothstep(1.,1.3,hoog));
     p.x+=(1.-z)*(1.-zit)*rust*.012*max(hoog-.9,0.);
     if(hoog>1.47){ vec2 d=kijk.xz-plek.xz; float l=length(d), a=atan(d.x,d.y)-plek.w; a=mod(a+3.1416,6.2832)-3.1416; float ziet=smoothstep(15.,8.,l)*step(abs(a),2.1), k=smoothstep(1.47,1.555,hoog), rond=sin(tijd*.37+plek.x*3.)*(.12+.38*(1.-z)); draai(p,n,1.52,k*(ziet*clamp(atan(kijk.y-plek.y-1.6,l),-.2,.55)+zit*(1.-ziet)*-.08)); wend(p,n,k*mix(rond,clamp(a,-1.05,1.05),ziet)); } }
-  if(m>31.5) draai(p,n,.95,-.045*z);
+  if(m>31.5) draai(p,n,.95,-.045*z-(fiets?.24:rent?.10:0.)); if(fiets) p.yz+=vec2(.09,-.20);
   p.y-=z*.036*sf*sf; p.x+=z*.012*cos(f)*smoothstep(0.,.9,hoog); p.y-=zit*.42; }
 vec3 kleedAan(vec3 c, float m, float maat, vec3 jas){ if(c.r+c.g+c.b>2.99) return jas; if(m<29.5||m>34.5||c.b<.999||c.r>.05) return c;
   float a=fract(maat*791.7), b=fract(maat*1373.3), d=fract(maat*2957.1), e=fract(maat*613.9), i=floor(c.r*255.+.5); vec3 u;

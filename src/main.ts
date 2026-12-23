@@ -212,15 +212,16 @@ function rondeRond() {
 function bewaarVorige() { vorige.pos.copy(t.pos); vorige.yaw = t.yaw; vorige.rol = t.rol; vorige.klim = t.klim; }
 
 /** Afstand over de grond tot de dichtstbijzijnde voorbijganger. */
-function mensBij() { let d = 1e9; for (const { plek: m, stijl } of mensen) if (!stijl || stijl === bewaard.stijl) for (let i = 0; i < m.length; i += 4) d = Math.min(d, (m[i] - t.pos.x) ** 2 + (m[i + 2] - t.pos.z) ** 2); return Math.sqrt(d); }
+/** Hoe ver de dichtstbijzijnde voorbijganger is. Fietsers en schippers rijden zelf onder je door en tellen daarvoor niet mee, maar het toestel tilt zich ook over hen heen (`raakt`). */
+function mensBij() { let d = 1e9, raakt = false; for (const { plek: m, stijl, telt, mens } of mensen) if (!stijl || stijl === bewaard.stijl) for (let i = 0, n = mens ? 0 : (telt ?? m.length) * 4; i < m.length; i += 4) { const a = (m[i] - t.pos.x) ** 2 + (m[i + 2] - t.pos.z) ** 2; if (i < n) d = Math.min(d, a); if (a < 1.44 && t.pos.y < m[i + 1] + 2.4) raakt = true; } return { mens: Math.sqrt(d), raakt }; }
 
 function vlieg(dt: number) {
   if (samen) { const nu = raceNu(), achter = nu - race!.tijd - rest - dt; if (achter > 0.04) race!.tijd += achter; if (nu > 300) return stopSamen(); versneld = 1; } // de klok van de race loopt door, ook als dit toestel hapert of je even weg was
-  versneld = Math.min(1, versneld + dt * 0.9); rest += dt * Math.max(0, versneld); let n = 0; const mens = mensBij();
+  versneld = Math.min(1, versneld + dt * 0.9); rest += dt * Math.max(0, versneld); let n = 0; const { mens, raakt } = mensBij();
   while (rest >= DT && n++ < tuning.ritme.maxStappen) {
     rest -= DT; tijd += DT; bewaarVorige();
     const klap = stap(t, acties, omgeving, DT);
-    if (mens < 1.2 && t.pos.y < 2.4) { t.vel.y = Math.max(t.vel.y, 3.2); if (take) take.s.flow = Math.max(1, take.s.flow - DT * 2); } // het toestel tilt zichzelf over mensen heen
+    if (raakt && t.pos.y < 2.4) { t.vel.y = Math.max(t.vel.y, 3.2); if (take) take.s.flow = Math.max(1, take.s.flow - DT * 2); } // het toestel tilt zichzelf over mensen heen
     if (race) {
       if (klap) { race.botsing(t); bewaarVorige(); geluid.klap(); hud.meld(`Botsing, plus ${tuning.race.botsing} seconde`, 1.2); }
       const w = race.stap(t, DT); if (w) poortje(w); if (w === 'klaar') return eindRace(); continue;
@@ -445,7 +446,7 @@ async function laad() {
     await voorfilm.klaarOmTeLaden; const g = await laadStad(() => { voorfilm.naar(0.72, 3); return voorfilm.adem(); });
     omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); zetBaan(BANEN[0]);
     voorfilm.naar(0.95, 5); await voorfilm.adem(); beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht(); await beeld.klaar();
-    mensen = g.stad.groepen.filter(x => x.loopt || x.rond); bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
+    mensen = g.stad.groepen.filter(x => x.loopt || x.rond || x.mens); bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
     maat(); $('start').hidden = false; menuTekst(); menubeeld = new Menubeeld(beeld, rustig); const spoor = (b: Baan) => slingerVan(b).gids; routes = new Routes(beeld, rustig, bewaard, spoor); bordscherm = new Bordscherm(beeld, rustig, scores, spoor); kamerscherm = new Kamerscherm(beeld, rustig, scores, spoor, {
       get begin() { return bewaard.baan; }, klaarzetten: async () => { samenMet = await klaarzetten(besturingNu()); },
       oren: { anders: () => kamerscherm.toon(), start: startSamen, plek: (van, d) => samen?.anderen.get(van)?.plekken(d, raceNu()), stand: (van, s, e, uit) => samen?.hoor(van, s, e, uit), dicht: () => { kamerscherm.kamer = null; if (samen) naarMenu(); else kamerscherm.toon(); } },

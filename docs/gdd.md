@@ -570,6 +570,16 @@ dichtstbijzijnde lamp per plek.
 **Mensen.** Acht figuren met eigen kleuren per persoon. Plooien, wol, breiwerk en huid rekent de shader uit op het lijf zelf, dus de stof loopt mee. Ze lopen, staan of zitten op het terras. De
 stap volgt de afgelegde weg, zodat voeten niet over de straat glijden.
 
+**Leven in de straten.** In de straten en langs de grachten lopen, zitten en fietsen ruim twee keer zoveel mensen als eerst: 526, waar het er
+233 waren. Er zijn fietsers en bakfietsen op vaste rondjes, varende sloepen, kinderen met een bal of een sneeuwpop, een schilder, een accordeonist,
+hengelaars, vegers en een glazenwasser. Wie je ziet aankomen, zwaait soms. `tools/stad/leven.py` kiest de plekken op de echte kaart: vrij van muren, van het
+water en van de lage vlieglijn. `src/stad/leven.ts` maakt er mensen en spullen van. Wie verder dan 50 meter weg is, zit in één gezamenlijke menigte van twee
+vormen; bankjes, fietsen en bloempotten zijn per buurtje van 48 meter samengevoegd. Een beeld kost daardoor bijna evenveel tijd als ervoor: 679 tegen
+672 milliseconden in een nagebootste grafische kaart.
+
+**Het laadscherm.** Terwijl de stad laadt, zie je Gouda als papieren maquette die van links naar rechts kleur krijgt. De drone trekt de rode lijn mee met
+wat er echt binnen is, en er staat steeds een ander weetje over de stad. Het laatste beeld gaat vloeiend over in de echte stad (`src/begin.ts` en `src/scherm/voorfilm.ts`).
+
 **Kramen, dieren en straatspullen.** Zevenendertig modellen komen van Polyfork, waarvan zeventien voor de winter. `tools/stad/modellen.mjs` haalt ze op,
 maakt ze lichter en zet ze samen in één bestand van 100 kB. Kaas, ballonnen, ijs, lichtsnoeren, vlaggetjes, sterren en vogels in de
 vlucht zijn zelf gebouwd. Kaarsen, deurkransen en lampjes onder de dakrand tekent de gevelshader, en de lampjes in de
@@ -587,11 +597,11 @@ drone ziet meer en sneller, dus we blijven eronder.
 | | Budget uit het ontwerp | Nu gemeten |
 |---|---|---|
 | Beeldsnelheid | 60 per seconde, resolutie past zich aan | 60 op een iPhone 15, gemeten vóór de grafische ronde. Daarna nog niet gemeten |
-| Tekenopdrachten | ≤ 150 | 206 tot 338 |
-| Driehoeken | ≤ 250.000 | 535.000 tot 1.188.000, het meest in de winter |
+| Tekenopdrachten | ≤ 150 | 226 tot 349 |
+| Driehoeken | ≤ 250.000 | 557.000 tot 1.076.000 op acht vaste plekken |
 | Schaduw | Eén kaart rond de speler; de rest is ingebakken | Een scherpe kaart rond de drone, een grove voor de hele stad |
 | Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, schaduw in hoeken, spiegeling, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
-| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 5,7 MB voor alles samen |
+| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 5,9 MB voor alles samen |
 
 **Wat de grafische ronde kost.** Een beeld vraagt ruim twee keer zoveel tekenwerk als ervoor: 681 tegen 319 milliseconden in een
 nagebootste grafische kaart, op dezelfde acht plekken. Op een iPhone 15 verwachten we nog steeds 60 beelden per seconde, op een
