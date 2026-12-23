@@ -192,7 +192,7 @@ export function vervalt(nr: number, isMuur: boolean, p: P[]): boolean {
 }
 /** Panden aan de haven: 3DBAG telt vanaf de lage grond erachter, de straat ligt twee meter hoger. Hoeveel ze zakken, en hoe hoog het dak vlak achter de voorgevel mag zijn. */
 const ZAKT: Record<number, { m: number; a: Punt; b: Punt; top: number; diep: number }> = {
-  164: { m: 2, a: [114.13, -259.82], b: [108.42, -249.3], top: 13.2, diep: 1.5 }, 2331: { m: 2, a: [116.07, -263.43], b: [114.13, -259.82], top: 12.1, diep: 1.5 }, 90: { m: 2, a: [132.81, -295.09], b: [128.43, -286.93], top: 13.1, diep: 2.4 }, 91: { m: 2.5, a: [128.43, -286.93], b: [124.8, -280], top: 15.7, diep: 0.6 },
+  164: { m: 2, a: [114.13, -259.82], b: [108.42, -249.3], top: 13.2, diep: 1.5 }, 2331: { m: 2, a: [116.07, -263.43], b: [114.13, -259.82], top: 12.1, diep: 1.5 }, 167: { m: 0.7, a: [108.42, -249.3], b: [105.33, -243.81], top: 8.5, diep: 2.1 }, 90: { m: 2, a: [132.81, -295.09], b: [128.43, -286.93], top: 13.1, diep: 2.4 }, 91: { m: 2.5, a: [128.43, -286.93], b: [124.8, -280], top: 15.7, diep: 0.6 },
 };
 /** Het oude dak van het gasthuis loopt achter de gevel door. Wat boven het nieuwe schilddak uitsteekt, zakt eronder. */
 export function druk(nr: number, pos: Float32Array, van: number, tot: number) {

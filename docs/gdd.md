@@ -263,16 +263,16 @@ aan de zuidoostkant, onder de Sint-Jan. Vorm, kleur en ramen volgen de foto; de 
 
 ![De zuidoostkant van de Markt](concept/gevels-zuidoost.webp)
 
-**Zestien markante panden langs Haven en Stegen** staan er sinds de derde bouwronde naar foto's, met breedte, goot en nok uit 3DBAG:
+**Zeventien markante panden langs Haven en Stegen** staan er sinds de derde bouwronde naar foto's, met breedte, goot en nok uit 3DBAG:
 
 | Route | Panden |
 |---|---|
 | **Stegen**, achter de Sint-Jan | Willem Vroesenhuis met het poortje uit 1614, Kosterhuis, Tapijthuis, Steenhouwerij, De Vier Heemskinderen, Dubbele Buurt 1 |
-| **Haven**, heen en terug | De Zon, bank Oosthaven 1 en 2, 't Vergulde Lam, Het Dubbeld Ancker, De Réunie, Concordia, het groene pakhuis ernaast, Oosthaven 31, Westhaven 34, Theodorushuis (Westhaven 33) |
+| **Haven**, heen en terug | De Zon, bank Oosthaven 1 en 2, 't Vergulde Lam, Het Dubbeld Ancker, De Réunie, Concordia, met het groene pakhuis en Westhaven 26 ernaast, Oosthaven 31, Westhaven 34, Theodorushuis (Westhaven 33) |
 
 Concordia (Westhaven 27) en het Theodorushuis (Westhaven 33) zijn gemaakt naar foto's van de opdrachtgever; die foto's staan niet in het
-project. Op Concordia's foto staat ook het groene pakhuis ernaast. De straat langs de Westhaven ligt ongeveer twee meter hoger dan de grond
-achter de huizen, en 3DBAG telt vanaf die lage kant. Vier panden daar zijn daarom 2 tot 2,5 meter verlaagd (`ZAKT` in `iconen.ts`), met de
+project. Op Concordia's foto staan ook het groene pakhuis en de linkerhelft van Westhaven 26; de rechterhelft is het spiegelbeeld. De straat langs de Westhaven ligt ongeveer twee meter hoger dan de grond
+achter de huizen, en 3DBAG telt vanaf die lage kant. Vijf panden daar zijn daarom 0,7 tot 2,5 meter verlaagd (`ZAKT` in `iconen.ts`), met de
 hoogtekaart AHN als controle. De steen boven de poort van het Theodorushuis is leeg, want de tekst is op de foto niet te lezen. Opschriften zijn oude huisnamen, geen winkelmerken van nu. De Zon ligt vlak naast het begin van Haven; zijn voorgevel zie je alleen als je van de
 route af gaat.
 
@@ -376,7 +376,8 @@ het beeld niet met zekerheid benoemen.
 ### Kaartjes
 
 Elk landmark dat je goed kadert, levert een kaartje op met jouw eigen shot, één feit en de bron. Zo leer je
-Gouda kennen zonder ooit een leesscherm te openen. Het laatste kaartje nodigt je uit om de route te lopen.
+Gouda kennen zonder ooit een leesscherm te openen. Tijdens het vliegen staat het feit als ondertitel onder in beeld, over de
+straat heen, zodat het pand en de gevels ernaast vrij blijven. Het laatste kaartje nodigt je uit om de route te lopen.
 
 ---
 

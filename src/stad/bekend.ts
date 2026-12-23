@@ -198,6 +198,26 @@ function concordia(k: Bouwer) { // vijf vensters donkere baksteen, een witte mid
   const L: Kleur = [66, 70, 78], y = 14.35, z = -0.8; k.verf(L, MAT.lei).vlak([0, 13.62, 0.1], [w, 13.62, 0.1], [w, y, z], [0, y, z]).vlak([w, y, z], [0, y, z], [0, 11.6, -3], [w, 11.6, -3]).verf(...B).drie([w, 13.62, 0.1], [w, 11.6, -3], [w, y, z]).drie([0, 11.6, -3], [0, 13.62, 0.1], [0, y, z]);
   for (const x of [0.42, w - 0.42]) k.verf(...B).blok(x - 0.4, 12.6, -1.4, x + 0.4, 16, -0.35, 'o').verf(NAT, MAT.steen).blok(x - 0.43, 14.75, -1.43, x + 0.43, 14.92, -0.32, 'bo').verf([104, 100, 94], MAT.steen).blok(x - 0.52, 16, -1.52, x + 0.52, 16.2, -0.23).blok(x - 0.4, 16.2, -1.4, x + 0.4, 16.42, -0.35, 'o');
 }
+const WEST26: [Punt, Punt] = [[108.42, -249.3], [105.33, -243.81]];
+function westhaven26(k: Bouwer) { // laag bruin huis naast Concordia, naar de linkerhelft op de foto; rechts is het spiegelbeeld
+  const w = opGevel(k, ...WEST26), B: Muur = [[126, 101, 90], BAK], BOOG: Kleur = [146, 98, 82], X = [1.15, 3.15, 5.15], Y = [1.95, 4.35], G = X.map((x, i) => vakje(x, 1.3, i ? 0.95 : 0.08, 4.6, 0.2)), z = -0.14;
+  const plat = (x0: number, x1: number, y0: number, y1: number, d: number) => k.vlak([x0, y0, d], [x1, y0, d], [x1, y1, d], [x0, y1, d]), kam = Y.map(x => vakje(x, 1.5, 6.05, 8.22));
+  wand(k, 0, w, 0, 5.3, G, B, 0.2); verdiepingen(k, w, 5.3, 8.4, B, [{ x: Y, b: 1.5, y: 6.05, h: 2.17, kol: 3, rij: [0.31, -0.62], rand: WIT, dik: 0.07 }], 0.2);
+  for (const g of kam) k.verf([112, 142, 122], MAT.doek).vlak([g.x - 0.68, 7.44, z - 0.02], [g.x + 0.68, 7.44, z - 0.02], [g.x + 0.68, 8.14, z - 0.02], [g.x - 0.68, 8.14, z - 0.02]);
+  G.forEach((g, i) => { // getoogde kozijnen, boven in de ramen geel glas in lood
+    k.verf(BOOG, BAK).vlak([g.x - 0.72, 4.72, 0.012], [g.x + 0.72, 4.72, 0.012], [g.x + 0.8, 5.06, 0.012], [g.x - 0.8, 5.06, 0.012]); k.verf(WIT); om(k, g, 0.08, 0.05); if (!i) return;
+    kamer(k, g, -0.18); kozijn(k, g, -0.17, WIT, 2, [0.31, 0.57, -0.81], 0.12); k.verf([240, 202, 116], MAT.doek); plat(g.x - 0.53, g.x + 0.53, 3.78, 4.38, -0.13); k.verf([120, 92, 48]); for (let j = -2; j <= 2; j++) if (j) plat(g.x + j * 0.18 - 0.006, g.x + j * 0.18 + 0.006, 3.78, 4.4, -0.125); for (const y of [3.93, 4.08, 4.23]) plat(g.x - 0.53, g.x + 0.53, y, y + 0.012, -0.125); k.verf(WIT); plat(g.x - 0.035, g.x + 0.035, 3.78, 4.5, -0.11); k.blok(g.x - 0.72, 0.86, 0, g.x + 0.72, 0.97, 0.12, 'a');
+  });
+  { // de deur met het sierraam: drie in elkaar gevlochten amandelen
+    const g = G[0], c = g.x, m = 3.68, boog = (x0: number, y0: number, x1: number, y1: number, dx: number, dy: number) => { const q = (t: number): [number, number] => [x0 + (x1 - x0) * t + dx * 4 * t * (1 - t), y0 + (y1 - y0) * t + dy * 4 * t * (1 - t)]; for (let i = 0; i < 8; i++) { const [a, b] = q(i / 8), [e, f] = q((i + 1) / 8), l = Math.hypot(e - a, f - b) || 1, nx = (-(f - b) / l) * 0.022, ny = ((e - a) / l) * 0.022; k.vlak([a + nx, b + ny, z], [a - nx, b - ny, z], [e - nx, f - ny, z], [e + nx, f + ny, z]); } };
+    k.verf([60, 62, 64], MAT.glans); plat(c - 0.6, c + 0.6, 2.9, 4.5, -0.17); k.verf(WIT); kozijn(k, { ...g, onder: 2.86 }, -0.17, WIT, 1, [], 0.09); k.blok(c - 0.65, 2.78, -0.19, c + 0.65, 2.92, 0.04, 'ab').blok(c - 0.65, 0.08, -0.19, c - 0.5, 2.8, -0.05, 'ab').blok(c + 0.5, 0.08, -0.19, c + 0.65, 2.8, -0.05, 'ao');
+    for (const s of [-1, 1]) { boog(c, 2.98, c, 4.38, s * 0.27, 0); boog(c - 0.55, m, c + 0.55, m, 0, s * 0.29); boog(c + s * 0.55, 2.98, c + s * 0.55, 4.3, -s * 0.5, 0); }
+    k.verf([30, 32, 34]); plat(c - 0.5, c + 0.5, 0.08, 2.78, -0.17); k.verf([48, 50, 52]).blok(c - 0.36, 1.35, -0.17, c + 0.36, 2.5, -0.14, 'a').blok(c - 0.36, 0.3, -0.17, c + 0.36, 0.98, -0.14, 'a').verf(GOUD, MAT.glans).blok(c - 0.12, 1.13, -0.17, c + 0.12, 1.18, -0.13, 'a').blok(c - 0.45, 1.3, -0.17, c - 0.4, 1.38, -0.1, 'a').verf([134, 130, 122], MAT.steen).blok(c - 0.8, 0, 0, c + 0.8, 0.1, 0.4, 'a');
+  }
+  k.verf(ZWART).staaf([2.15, 3.12, 0], [2.15, 3.2, 0.26], 0.02, 3).ring(2.15, 0.3, 0.17, 0.03, 3, 3.2, 4).ring(2.15, 0.3, 0.05, 0.09, 2.58, 2.64, 4).verf([214, 206, 180], MAT.doek).ring(2.15, 0.3, 0.08, 0.14, 2.64, 3, 4).verf([38, 54, 56], MAT.glans).rondel(2.15, 1.62, 0.02, 0.17, 10).verf([142, 150, 156], MAT.glans).staaf([0.04, 0.1, 0.05], [0.04, 8.3, 0.05], 0.045, 4);
+  kroon(k, w, 8.87, 0.52, WIT); const L: Kleur = [70, 72, 78], n = w / 2, N: P = [n, 11.9, -2.3], A: P = [0, 8.8, 0.08], C: P = [w, 8.8, 0.08]; k.verf(L, MAT.lei).drie(A, C, N).vlak(C, [w, 8.75, -2.5], [n, 11.9, -2.5], N).vlak([0, 8.75, -2.5], A, N, [n, 11.9, -2.5]).verf([116, 122, 128], MAT.glans).staaf(A, N, 0.06, 4).staaf(C, N, 0.06, 4);
+  k.verf(WIT).blok(n - 1.05, 8.95, -1.9, n + 1.05, 10.4, -0.32, 'ao').blok(n - 1.2, 10.4, -1.95, n + 1.2, 10.56, -0.2, 'o'); for (const x of [n - 0.46, n + 0.46]) { const q = vakje(x, 0.62, 9.38, 10.26); kamer(k, q, -0.31); kozijn(k, q, -0.32, WIT, 1, [], 0.07); }
+}
 const PAKHUIS: [Punt, Punt] = [[116.07, -263.43], [114.13, -259.82]];
 function pakhuis(k: Bouwer) { // het smalle groene pakhuis naast Concordia: zwarte deuren, getoogde ramen in drieën en een hijsbalk
   const w = opGevel(k, ...PAKHUIS), m = w / 2, S: Muur = [[140, 148, 122], STUC], L: Kleur = [160, 166, 142], H: Kleur = [34, 36, 40], X = [m - 1.05, m, m + 1.05], G: Gat[] = [[m - 1.46, 0.78], [m, 1.5], [m + 1.46, 0.78]].map(([x, b]) => ({ x, b, onder: 0.05, top: 3.06, boog: 0.16, leeg: true }));
@@ -249,7 +269,8 @@ export const BEKEND: Icoon[] = [
   los('De Réunie', 384, 1840, [130, -210], W, reunie, [[...REUNIE]], REUNIE),
   los('Oosthaven 31', 361, 1906, [170, -265], W, oosthaven31, [[...OOST31]], OOST31),
   los('Het Dubbeld Ancker', 168, 1700, [92, -238], W, ancker, [[...ANCKER]], ANCKER),
-  los('Concordia', 164, 1762, [104, -260], R, concordia, [[...CONCORDIA]], CONCORDIA),
+  los('Concordia', 164, 1762, [104, -260], R, concordia, [[...CONCORDIA]], [CONCORDIA[0], WEST26[1]]),
+  los('Westhaven 26', 167, 1775, [104, -250], 15, westhaven26, [[...WEST26]]),
   los('Het groene pakhuis', 2331, 1893, [112, -264], W, pakhuis, [[...PAKHUIS]]),
   los('Westhaven 34', 90, 1730, [122, -294], W, westhaven34, [[...WEST34]], [WEST34[0], THEODORUS[1]]),
   los('Het Theodorushuis', 91, 1907, [118, -289], R, theodorus, [[...THEODORUS]]),

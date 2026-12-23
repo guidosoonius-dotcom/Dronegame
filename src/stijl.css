@@ -173,7 +173,7 @@ dialog::backdrop{background:none}
 #aanloop .lijn{stroke:rgba(255,255,255,.75);stroke-dasharray:1 8}
 #ring{stroke:var(--kaars);stroke-width:5;stroke-dasharray:0 100}
 #aanlooptekst{font-weight:700;font-size:25px;line-height:1.15;text-align:center;max-width:17em;text-wrap:balance}
-#melding{position:absolute;left:50%;top:28%;transform:translateX(-50%);font-weight:700;font-size:26px;line-height:1.15;text-align:center;width:max-content;max-width:80%;text-wrap:balance;pointer-events:none}
+#melding{position:absolute;left:50%;top:calc(98px + var(--vb));transform:translateX(-50%);font-weight:700;font-size:20px;line-height:1.15;text-align:center;width:max-content;max-width:80%;text-wrap:balance;pointer-events:none}
 #cut{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none}
 #cut::before{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:46%;transform:translateY(-50%) rotate(-7deg);background:var(--rood)}
 #cut b{position:relative;font:400 min(28cqh,140px)/.9 var(--kop);transform:rotate(-7deg)}
@@ -183,14 +183,16 @@ dialog::backdrop{background:none}
 #straat.aan{opacity:.94;transition-duration:.5s}
 #straat::before,#straat::after{content:"";width:26px;height:2px;border-radius:1px;background:currentColor;opacity:.75;box-shadow:0 0 8px rgba(var(--donker),.9)}
 #spel:has(#meter:not([hidden])) #straat{bottom:calc(88px + var(--vo))}
-#merken p{position:absolute;transform:translate(-50%,calc(-100% - 12px));padding:4px 11px 5px;border-radius:14px;background:rgba(var(--donker),.62);color:#fff6e4;font:400 18px/1.15 var(--kop);white-space:nowrap;pointer-events:none}
+#merken p{position:absolute;transform:translate(-50%,calc(-100% - 12px));padding:3px 9px 4px;border-radius:12px;background:rgba(var(--donker),.46);color:#fff6e4;font:400 15px/1.15 var(--kop);white-space:nowrap;pointer-events:none}
 #merken p::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:11px;margin-left:-1px;background:#fff6e4;box-shadow:0 0 5px rgba(var(--donker),.8)}
 #kader{position:absolute;width:var(--m);aspect-ratio:1.25;transform:translate(-50%,-50%);pointer-events:none}
 #kader i{position:absolute;width:26px;height:26px;border:3px solid #fff;border-right:0;border-bottom:0;filter:drop-shadow(0 1px 4px rgba(var(--donker),.7))}
 #kader i:nth-child(1){left:0;top:0}#kader i:nth-child(2){right:0;top:0;transform:rotate(90deg)}#kader i:nth-child(3){right:0;bottom:0;transform:rotate(180deg)}#kader i:nth-child(4){left:0;bottom:0;transform:rotate(270deg)}
 #kader b{position:absolute;left:0;right:0;bottom:-12px;height:4px;background:var(--kaars);transform-origin:0 50%;border-radius:2px}
-#kaartje{position:absolute;left:calc(24px + var(--vl));bottom:calc(150px + var(--vo));max-width:300px;padding:11px 16px 13px;background:rgba(255,243,224,.95);color:var(--inkt);border-radius:12px;pointer-events:none;animation:in .35s cubic-bezier(.2,.8,.3,1)}
-#kaartje b{display:block;font:400 25px/1.1 var(--kop)}#kaartje span{display:block;font-size:15px;line-height:1.35;margin-top:3px}
+/* Een weetje staat als ondertitel onder in beeld: boven de straat kijk je niet, langs de gevels wel. De straatnaam wacht zolang. */
+#kaartje{position:absolute;left:50%;bottom:calc(12px + var(--vo));transform:translateX(-50%);width:max-content;max-width:min(470px,58cqw);padding:6px 34px 8px;background:linear-gradient(90deg,transparent,rgba(var(--donker),.56) 16%,rgba(var(--donker),.56) 84%,transparent);color:#fff6e4;font-size:14px;line-height:1.35;text-align:center;text-wrap:balance;text-shadow:0 1px 4px rgba(var(--donker),.8);pointer-events:none;animation:op .4s}
+#kaartje b{font:400 17px/1.2 var(--kop);color:var(--kaars);margin-right:8px}
+#spel:has(#kaartje:not([hidden])) #straat{opacity:0}#spel:has(#meter:not([hidden])) #kaartje{bottom:calc(88px + var(--vo))}
 @keyframes in{from{transform:translateX(-24px);opacity:0}}
 @keyframes op{from{opacity:0}}
 #doel{position:absolute;right:calc(18px + var(--vr));top:calc(12px + var(--vb));font-size:15px;font-weight:600;line-height:48px;pointer-events:none;white-space:nowrap}
