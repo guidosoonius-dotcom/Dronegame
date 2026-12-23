@@ -263,15 +263,17 @@ aan de zuidoostkant, onder de Sint-Jan. Vorm, kleur en ramen volgen de foto; de 
 
 ![De zuidoostkant van de Markt](concept/gevels-zuidoost.webp)
 
-**Vijftien markante panden langs Haven en Stegen** staan er sinds de derde bouwronde naar foto's, met breedte, goot en nok uit 3DBAG:
+**Zestien markante panden langs Haven en Stegen** staan er sinds de derde bouwronde naar foto's, met breedte, goot en nok uit 3DBAG:
 
 | Route | Panden |
 |---|---|
 | **Stegen**, achter de Sint-Jan | Willem Vroesenhuis met het poortje uit 1614, Kosterhuis, Tapijthuis, Steenhouwerij, De Vier Heemskinderen, Dubbele Buurt 1 |
-| **Haven**, heen en terug | De Zon, bank Oosthaven 1 en 2, 't Vergulde Lam, Het Dubbeld Ancker, De Réunie, Concordia, Oosthaven 31, Westhaven 34, Theodorushuis (Westhaven 33) |
+| **Haven**, heen en terug | De Zon, bank Oosthaven 1 en 2, 't Vergulde Lam, Het Dubbeld Ancker, De Réunie, Concordia, het groene pakhuis ernaast, Oosthaven 31, Westhaven 34, Theodorushuis (Westhaven 33) |
 
-Van Concordia en het Theodorushuis is alleen een beschrijving gevonden. De indeling van die twee gevels is een gok binnen de echte
-maten. Opschriften zijn oude huisnamen, geen winkelmerken van nu. De Zon ligt vlak naast het begin van Haven; zijn voorgevel zie je alleen als je van de
+Concordia (Westhaven 27) en het Theodorushuis (Westhaven 33) zijn gemaakt naar foto's van de opdrachtgever; die foto's staan niet in het
+project. Op Concordia's foto staat ook het groene pakhuis ernaast. De straat langs de Westhaven ligt ongeveer twee meter hoger dan de grond
+achter de huizen, en 3DBAG telt vanaf die lage kant. Vier panden daar zijn daarom 2 tot 2,5 meter verlaagd (`ZAKT` in `iconen.ts`), met de
+hoogtekaart AHN als controle. De steen boven de poort van het Theodorushuis is leeg, want de tekst is op de foto niet te lezen. Opschriften zijn oude huisnamen, geen winkelmerken van nu. De Zon ligt vlak naast het begin van Haven; zijn voorgevel zie je alleen als je van de
 route af gaat.
 
 ![De markante panden langs Haven en Stegen](concept/markant.webp)

@@ -190,9 +190,14 @@ export function vervalt(nr: number, isMuur: boolean, p: P[]): boolean {
   if (i.strook) { const { a, b, z, rand } = i.strook, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l; if (p.every(([x, y]) => { const u = (x - a[0]) * tx + (y - a[1]) * ty, d = (x - a[0]) * ty - (y - a[1]) * tx; return d > z && u > -rand && u < l + rand; })) return true; }
   return !!i.rond && p.every(([x, y, h]) => h > i.rond!.y && Math.hypot(x - i.rond!.p[0], y - i.rond!.p[1]) < i.rond!.r);
 }
+/** Panden aan de haven: 3DBAG telt vanaf de lage grond erachter, de straat ligt twee meter hoger. Hoeveel ze zakken, en hoe hoog het dak vlak achter de voorgevel mag zijn. */
+const ZAKT: Record<number, { m: number; a: Punt; b: Punt; top: number; diep: number }> = {
+  164: { m: 2, a: [114.13, -259.82], b: [108.42, -249.3], top: 13.2, diep: 1.5 }, 2331: { m: 2, a: [116.07, -263.43], b: [114.13, -259.82], top: 12.1, diep: 1.5 }, 90: { m: 2, a: [132.81, -295.09], b: [128.43, -286.93], top: 13.1, diep: 2.4 }, 91: { m: 2.5, a: [128.43, -286.93], b: [124.8, -280], top: 15.7, diep: 0.6 },
+};
 /** Het oude dak van het gasthuis loopt achter de gevel door. Wat boven het nieuwe schilddak uitsteekt, zakt eronder. */
 export function druk(nr: number, pos: Float32Array, van: number, tot: number) {
   if (nr === 617) { for (let i = van; i < tot; i++) { const y = pos[i * 3 + 1]; if (y > 7.3) pos[i * 3 + 1] = 7.3 + (y - 7.3) * 0.36; } return; } // het dak van het Lazaruspoortje ligt laag achter de geveltop
+  const zakt = ZAKT[nr]; if (zakt) { const { m, a, b, top, diep } = zakt, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l; for (let i = van; i < tot; i++) { let y = pos[i * 3 + 1]; if (y > 3) y -= m; if ((pos[i * 3] - a[0]) * ty + (pos[i * 3 + 2] + a[1]) * tx > -diep) y = Math.min(y, top); pos[i * 3 + 1] = y; } return; }
   if (nr === 1903) { for (let i = van; i < tot; i++) { const x = pos[i * 3], y = -pos[i * 3 + 2], d = (y + 116.3) - (x - 28.7) * 0.151; if (d > -1.7) pos[i * 3 + 1] = Math.min(pos[i * 3 + 1], 11.2); } return; } // De Zon: het dak begint achter de opbouw
   if (nr !== 653) return; const [a, b] = GASTHUIS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, { goot, nok, in: i0, diep } = GASTDAK;
   for (let i = van; i < tot; i++) { const x = pos[i * 3] - a[0], y = -pos[i * 3 + 2] - a[1], u = x * tx + y * ty, z = x * ty - y * tx; if (u < -1 || u > l + 1 || z > 0.5 || z < -diep - 1.4) continue; const f = Math.min(1, (0.4 - z) / (diep / 2 + 0.4), (z + diep + 1.6) / (diep / 2 + 1.6), (u + 0.4) / (i0 + 0.4), (l + 0.4 - u) / (i0 + 0.4)); pos[i * 3 + 1] = Math.min(pos[i * 3 + 1], goot - 0.4 + (nok - goot) * Math.max(0, f)); }

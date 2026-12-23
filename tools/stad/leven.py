@@ -32,7 +32,7 @@ for d in D: bezet(d[1]/Q,d[2]/Q,{3:1.4,5:2.2,6:1}.get(round(d[0]),.7))
 markt=np.hypot(X-42,Y-12)<66
 vrij=~muur&~nat&(gr<120)&~markt; lab,_=nd.label(nd.binary_erosion(~muur&~nat,iterations=1)); open_=np.isin(lab,[k for k in np.unique(lab[(laag<6)&~muur&~nat]) if k and (lab==k).sum()>1500])
 uit=[]; tel={}
-def zet(soort,x,y,h=0,hoek=0,a=0,b=0): uit.append((soort/Q,x,y,h,((hoek+np.pi)%(2*np.pi)-np.pi)*10,a,b)); tel[soort]=tel.get(soort,0)+1
+def zet(soort,x,y,h=0,hoek=0,a=0,b=0): uit.append([soort/Q,x,y,h,((hoek+np.pi)%(2*np.pi)-np.pi)*10,a,b]); tel[soort]=tel.get(soort,0)+1
 def kies(m,n,afstand,r=0): # n plekken in masker m, minstens `afstand` uit elkaar; houdt daarna straal r bezet
     j,i=np.nonzero(m&~vol&open_|m&nat&~vol); o=rng.permutation(len(j)); gek=[]
     for k in o:
@@ -158,4 +158,6 @@ for k in rng.permutation(len(j)):
     if len(gek)>=8 or any(np.hypot(x-a,y-b)<14 for a,b in gek): continue
     c=rondje(x,y,h,4.32)
     if c: gek.append((x,y)); zet(11,x,y,h,rng.uniform(-3.1,3.1),*c)
+for u in uit: # de glazenwasser bij Concordia doet het raam naast de deur, zodat de naam boven de deur leesbaar blijft
+    if u[0]==36/Q and np.hypot(u[1]-111.8,u[2]+253.92)<.5: u[1:3]=[u[1]-1.16,u[2]+2.14]
 a=np.round(np.array(uit)*Q); assert abs(a).max()<32767; a=a.astype('<i2'); c=zlib.compressobj(9,zlib.DEFLATED,-15); t=base64.b64encode(c.compress(a.T.tobytes() if 0 else a.tobytes())+c.flush()); open(O+'/leven.txt','wb').write(t); print(dict(sorted(tel.items()))); print('leven',len(uit),len(t),'bytes')
