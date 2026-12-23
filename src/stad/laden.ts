@@ -3,6 +3,7 @@ import { laadPlaten } from '../beeld/platen';
 import { laadBronnen, type Bronnen } from '../beeld/stof';
 import { beeldVan, pakUit } from './halen';
 import { vrijZicht } from './iconen';
+import { metTuin } from './tuin';
 import bomenUrl from './data/bomen.txt?url';
 import dingenUrl from './data/dingen.txt?url';
 import grondUrl from './data/grond.webp?url';
@@ -30,5 +31,5 @@ export async function laadStad(bouwt: () => Promise<void>): Promise<Geladen> {
   const beelden = Promise.all([textuur(volumeUrl), textuur(grondUrl), laadPlaten(), laadBronnen()]); beelden.catch(() => 0);
   const [stad, kade, bomen, gevels, nokken, plekken, leuning, dingen, leven, modellen] = await Promise.all([stadUrl, kadeUrl, bomenUrl, gevelsUrl, nokkenUrl, plekkenUrl, leuningUrl, dingenUrl, levenUrl, modellenUrl].map(pakUit));
   await bouwt(); const gebouwd = bouwStad(stad, kade, { gevels: new Int16Array(gevels), nokken: new Int16Array(nokken), plekken: new Int16Array(plekken), leuning: new Int16Array(leuning), dingen: new Int16Array(dingen), leven: new Int16Array(leven), modellen });
-  const [volume, grond, platen, bronnen] = await beelden; return { stad: gebouwd, bomen: vrijZicht(new Int16Array(bomen)), volume, grond, platen, bronnen };
+  const [volume, grond, platen, bronnen] = await beelden; return { stad: gebouwd, bomen: metTuin(vrijZicht(new Int16Array(bomen))), volume, grond, platen, bronnen };
 }

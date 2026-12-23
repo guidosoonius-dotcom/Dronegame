@@ -40,6 +40,7 @@ import { VERDER, voorfilm } from './scherm/voorfilm';
 import type { Groep } from './stad/aankleding';
 import { laadStad } from './stad/laden';
 import { Straatnaam } from './stad/straten';
+import { boomMaat } from './stad/tuin';
 import { tuning } from './tuning';
 
 type Fase = 'menu' | 'routes' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'leeg' | 'uitslag' | 'pauze' | 'klaar' | 'kamer' | 'bord' | 'start';
@@ -372,8 +373,8 @@ function pauzeer() {
 function hervatten() { geluid.start(); void blijfWakker(); $('pauze').hidden = true; nul = null; stilTijd = 0; hervat = true; draai.legUit(); naarFase('aanloop'); }
 
 /** Kies je route. Het kleimodel van de stad ligt ernaast. */
-function naarRoutes(race = false) {
-  naarFase('routes'); $('menu').hidden = true; menubeeld.weg(); beeld.schuif = 0; beeld.zetSfeer('pijpaarde', 0.4, klei); routes.open(race); flits();
+function naarRoutes() {
+  naarFase('routes'); $('menu').hidden = true; menubeeld.weg(); beeld.schuif = 0; beeld.zetSfeer('pijpaarde', 0.4, klei); routes.open(); flits();
 }
 /** Zet alles van de vlucht uit. Daarna komt er een ander scherm. */
 function opruimen() {
@@ -392,7 +393,7 @@ function naarKamer(code = '') { naarFase('kamer'); opruimen(); kamer()?.terug();
 function naarBordscherm(s: 'take' | 'race' = 'take') { naarFase('bord'); opruimen(); beeld.zetSfeer('pijpaarde', 0.4, klei); bordscherm.open(baanVan(bewaard.baan), s); flits(); }
 const besturingNu = (): Besturing => (Kantel.mogelijk ? (bewaard.besturing ?? 'kantelen') : 'duimen');
 function menuTekst() {
-  const b = bewaard, B = $('beste'), standen = BANEN.map(x => b.banen[x.id]), n = standen.reduce((s, x) => s + (x?.gehaald.filter(Boolean).length ?? 0), 0); $('kamereigen').hidden = !standen.some(x => x?.shot);
+  const b = bewaard, B = $('beste'), standen = BANEN.map(x => b.banen[x.id]), n = standen.reduce((s, x) => s + (x?.gehaald.filter(Boolean).length ?? 0), 0);
   B.hidden = !b.takes; if (b.takes) { const g = document.createElement('b'); g.textContent = `${n} van ${BANEN.length * 3}`; B.replaceChildren('Opdrachten', g, `${b.kaartjes.length} van ${LANDMARKS.length} kaartjes`); }
   $('sturen').hidden = !Kantel.mogelijk; for (const k of $('sturen').querySelectorAll('button')) k.setAttribute('aria-pressed', String(k.dataset.v === besturingNu()));
   $('onder').hidden = false; $('moment').setAttribute('aria-checked', String(b.stijl === 'pijpaarde'));
@@ -446,7 +447,7 @@ async function laad() {
     await voorfilm.klaarOmTeLaden; const g = await laadStad(() => { voorfilm.naar(0.72, 3); return voorfilm.adem(); });
     omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); zetBaan(BANEN[0]);
     voorfilm.naar(0.95, 5); await voorfilm.adem(); beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht(); await beeld.klaar();
-    mensen = g.stad.groepen.filter(x => x.loopt || x.rond || x.mens); bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
+    mensen = g.stad.groepen.filter(x => x.loopt || x.rond || x.mens); bomen = Float32Array.from([...g.bomen].flatMap((v, i, a) => (i % 3 || boomMaat(a[i + 2]).soort % 2 < 1 && boomMaat(a[i + 2]).soort ? [] : [v / 40, -a[i + 1] / 40, boomMaat(a[i + 2]).straal]))); kwaliteit.kies(bewaard.beeld);
     maat(); $('start').hidden = false; menuTekst(); menubeeld = new Menubeeld(beeld, rustig); const spoor = (b: Baan) => slingerVan(b).gids; routes = new Routes(beeld, rustig, bewaard, spoor); bordscherm = new Bordscherm(beeld, rustig, scores, spoor); kamerscherm = new Kamerscherm(beeld, rustig, scores, spoor, {
       get begin() { return bewaard.baan; }, klaarzetten: async () => { samenMet = await klaarzetten(besturingNu()); },
       oren: { anders: () => kamerscherm.toon(), start: startSamen, plek: (van, d) => samen?.anderen.get(van)?.plekken(d, raceNu()), stand: (van, s, e, uit) => samen?.hoor(van, s, e, uit), dicht: () => { kamerscherm.kamer = null; if (samen) naarMenu(); else kamerscherm.toon(); } },
@@ -459,7 +460,7 @@ async function laad() {
 }
 
 // ---- knoppen
-$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarKamer(); $('kamereigen').onclick = () => { kamerscherm.dicht(); naarRoutes(true); }; $('bordknop').onclick = () => naarBordscherm(); $('plek').onclick = () => plekDoe();
+$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarKamer(); $('bordknop').onclick = () => naarBordscherm(); $('plek').onclick = () => plekDoe();
 $('bordvlieg').onclick = () => { zetBaan(bordscherm.baan); bewaard.baan = baan.id; bewaar(bewaard); void begin(besturingNu(), 'take'); };
 const kiesBaan = () => { zetBaan(routes.baan); bewaard.baan = baan.id; bewaar(bewaard); };
 $('routevlieg').onclick = () => { kiesBaan(); void begin(besturingNu(), 'take'); };

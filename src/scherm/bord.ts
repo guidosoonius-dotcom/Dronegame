@@ -28,7 +28,7 @@ export class Bordscherm {
     const lijst = $('bordlijst'), tekst = $('bordtekst'); lijst.replaceChildren(); tekst.textContent = 'Scores ophalen'; const s = await this.bord.lees(this.baan.id, this.soort, this.week); if (beurt !== this.beurt) return;
     if (!s) { tekst.textContent = 'Het scorebord is nu niet bereikbaar. Je scores blijven op je toestel staan en gaan later mee.'; return; }
     lijst.replaceChildren(...s.rijen.map(r => this.rij(r))); lijst.scrollTop = 0;
-    tekst.textContent = !s.rijen.length ? (this.soort === 'take' ? `Nog geen takes${this.week ? ' deze week' : ''}. Jij kunt de eerste zijn.` : `Nog geen races${this.week ? ' deze week' : ''}. Vlieg een ronde via Race.`)
+    tekst.textContent = !s.rijen.length ? (this.soort === 'take' ? `Nog geen takes${this.week ? ' deze week' : ''}. Jij kunt de eerste zijn.` : `Nog geen races${this.week ? ' deze week' : ''}. Vlieg een ronde via Samen racen.`)
       : s.jij && !s.rijen.some(r => r.jij) ? `Jij staat ${s.jij.plek}e van ${nl(s.aantal)}, met ${this.waarde(s.jij.waarde)}.` : '';
     lijst.querySelector('.jij')?.scrollIntoView({ block: 'nearest' });
   }

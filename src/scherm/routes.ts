@@ -2,7 +2,7 @@
 import { Vector3 } from 'three';
 import type { Beeld } from '../beeld/beeld';
 import { baanStand, type Bewaard } from '../opslag';
-import { BANEN, baanVan, type Baan, type BaanId } from '../route';
+import { BANEN, baanVan, type Baan } from '../route';
 import type { Gids } from '../spel/gids';
 import type { Bijschrift } from '../spel/kaart';
 import { merken, SOORTNAAM, type Soort } from '../spel/opdrachten';
@@ -33,14 +33,10 @@ export function routeKaart(beeld: Beeld, b: Baan, g: Gids, rustig: boolean, pane
 
 export class Routes {
   baan: Baan; kaart: Kaart | null = null;
-  private readonly beeld: Beeld; private readonly rustig: boolean; private readonly bewaard: Bewaard; private readonly gids: (b: Baan) => Gids; private race = false;
+  private readonly beeld: Beeld; private readonly rustig: boolean; private readonly bewaard: Bewaard; private readonly gids: (b: Baan) => Gids;
   constructor(beeld: Beeld, rustig: boolean, bewaard: Bewaard, gids: (b: Baan) => Gids) { this.beeld = beeld; this.rustig = rustig; this.bewaard = bewaard; this.gids = gids; this.baan = baanVan(bewaard.baan); }
 
-  /** `race`: je wilt racen, dus eerst een route waar je al een lijn hebt. */
-  open(race: boolean) {
-    this.race = race; const heeft = (id: BaanId) => !!baanStand(this.bewaard, id).shot; let b = baanVan(this.bewaard.baan); if (race && !heeft(b.id)) b = BANEN.find(x => heeft(x.id)) ?? b;
-    $('routes').hidden = false; this.kies(b);
-  }
+  open() { $('routes').hidden = false; this.kies(baanVan(this.bewaard.baan)); }
   dicht() { $('routes').hidden = true; this.kaart?.toon(false); this.kaart = null; }
 
   private kies(b: Baan) {
@@ -50,7 +46,7 @@ export class Routes {
     [...$('routelijst').children].forEach((e, i) => e.querySelector('.trio')!.replaceWith(trio(baanStand(this.bewaard, BANEN[i].id).gehaald)));
     $('routewat').textContent = b.wat; const beste = [S.shot && `Beste take ${nl(S.shot.punten)}`, S.race && `snelste race ${nl(S.race.tijd, 1)} s`].filter(Boolean).join(', '); $('routebeste').textContent = beste; $('routebeste').hidden = !beste;
     $('opdrachten').replaceChildren(...b.opdrachten.map((o, i) => { const li = el('li', S.gehaald[i] ? 'aan' : ''); li.append(teken(o.soort, S.gehaald[i]), el('span', 'stem', `${SOORTNAAM[o.soort]}${S.gehaald[i] ? ', gehaald' : ''}: `), el('span', '', o.tekst)); return li; }));
-    $('routerace').hidden = !S.shot; $('routes').classList.toggle('racen', this.race && !!S.shot);
+    $('routerace').hidden = !S.shot;
     this.kaart?.toon(false); this.kaart = routeKaart(this.beeld, b, g, this.rustig, $('routes'));
   }
 }

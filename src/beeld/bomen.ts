@@ -1,6 +1,7 @@
 // Bomen in vier lagen, van dichtbij naar ver steeds minder driehoeken. Een kruin bestaat uit vlakken met een foto van een volle tak.
 // Verder weg blijven er minder over en worden ze groter; de shader laat ze geleidelijk krimpen en groeien, dus van laag wisselen zie je niet.
 import * as THREE from 'three';
+import { boomMaat } from '../stad/tuin';
 import type { Blik } from './keuze';
 
 const BOLLEN: [number, number, number, number][] = [[0, 0.05, 0, 0.74], [0.5, -0.12, 0.14, 0.5], [-0.42, -0.08, 0.36, 0.52], [-0.2, -0.16, -0.5, 0.5], [0.3, 0.34, -0.3, 0.46], [-0.3, 0.42, 0.06, 0.45], [0.12, 0.58, 0.16, 0.4], [0.22, -0.2, 0.52, 0.42]];
@@ -70,7 +71,7 @@ export class Bomen {
   readonly plek: Float32Array; private kaal = false; private readonly tel = GRENS.map(() => ({ zicht: 0, alles: 0 })); private readonly rest = GRENS.map(() => [] as number[]);
 
   constructor(a: Int16Array) {
-    const n = a.length / 3; this.plek = Float32Array.from({ length: n * 4 }, (_, i) => (i % 4 === 3 ? 0 : a[Math.floor(i / 4) * 3 + (i % 4)] / 40));
+    const n = a.length / 3; this.plek = Float32Array.from({ length: n * 4 }, (_, i) => { const v = a[Math.floor(i / 4) * 3 + Math.min(i % 4, 2)]; return i % 4 < 2 ? v / 40 : i % 4 < 3 ? boomMaat(v).straal : boomMaat(v).soort; });
     const zet = (g: THREE.InstancedBufferGeometry) => { g.setAttribute('aBoom', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; return g; };
     const nodig = (van: number, alles: number) => Math.min(alles, Math.ceil(deelOp(van - 4) * alles)); // zoveel takken staan er aan het begin van een laag nog
     this.lagen = [0, ...GRENS.slice(0, 3)].map((van, l) => zet(vorm(van ? nodig(van, TAKKEN) : TAKKEN, van ? nodig(van, KAAL) : KAAL, l < 1 ? 2 : l < 2 ? 1 : 0, l < 2))); this.alle = zet(bolvorm());

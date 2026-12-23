@@ -95,7 +95,7 @@ Kies route  →  Take (max. 75 s)  →  Uitslag en replay  →  Race je eigen li
   meteen een nieuwe take.
 - Er is geen game over. Ook een afgebroken take levert een replay en kaartjes op.
 
-### Race
+### Versla jezelf
 
 - Je beste take wordt automatisch een parcours. Elke 40 meter staat er een poort op je eigen lijn, zo
   breed als je toen ruimte had. Vloog je rakelings, dan is de poort dus smal.
@@ -262,6 +262,28 @@ aan de zuidoostkant, onder de Sint-Jan. Vorm, kleur en ramen volgen de foto; de 
 ![De westkant van de Markt](concept/gevels.webp)
 
 ![De zuidoostkant van de Markt](concept/gevels-zuidoost.webp)
+
+**Vijftien markante panden langs Haven en Stegen** staan er sinds de derde bouwronde naar foto's, met breedte, goot en nok uit 3DBAG:
+
+| Route | Panden |
+|---|---|
+| **Stegen**, achter de Sint-Jan | Willem Vroesenhuis met het poortje uit 1614, Kosterhuis, Tapijthuis, Steenhouwerij, De Vier Heemskinderen, Dubbele Buurt 1 |
+| **Haven**, heen en terug | De Zon, bank Oosthaven 1 en 2, 't Vergulde Lam, Het Dubbeld Ancker, De Réunie, Concordia, Oosthaven 31, Westhaven 34, Theodorushuis (Westhaven 33) |
+
+Van Concordia en het Theodorushuis is alleen een beschrijving gevonden. De indeling van die twee gevels is een gok binnen de echte
+maten. Opschriften zijn oude huisnamen, geen winkelmerken van nu. De Zon ligt vlak naast het begin van Haven; zijn voorgevel zie je alleen als je van de
+route af gaat.
+
+![De markante panden langs Haven en Stegen](concept/markant.webp)
+
+**De tuin bij het Willem Vroesenhuis** ligt er zoals op de foto's: het gietijzeren hek op een bakstenen muurtje, de rode beuk met zijn
+brede kroon, heesters en varens langs de Jeruzalemstraat, geraniums langs het plein, bankjes, een borstbeeld op een zuil, een bronzen beeld en
+de laatste grafsteen. De vormen van de twee beelden zijn vereenvoudigd.
+
+![De tuin bij het Willem Vroesenhuis](concept/tuin.webp)
+
+**De Sint-Jan** is opnieuw gebouwd naar foto's: de toren met zijn banden, galmgaten, klok en spits, en de hele kerk met haar kapellen,
+topgevels, steunberen en dakruiters.
 
 **Alle andere gevels** krijgen een van vijftien bouwstijlen die bij het bouwjaar past, van renaissance met trapgevel tot
 wederopbouw. Een stijl bepaalt steen, dak, raamvorm, roeden, omlijsting, luiken, banden, kroonlijst en topgevel. Buren
@@ -440,7 +462,9 @@ zijn tot op het laatste cijfer gelijk aan de versie ervoor.
 De menu's hebben één idee: **je vlucht is een rode lijn**. Die lijn is echt, geen plaatje. Hij hangt in de stad, loopt
 door de keuzes van het menu, draait om de toren van de Sint-Jan en eindigt bij de drone. Kies je Vliegen, dan begint daar je take.
 
-- **Startscherm:** Vliegen, Race, Oefenen en Instellingen zijn punten op de lijn. Daaronder kies je je besturing en
+- **Startscherm:** Vliegen (in je eentje), Samen racen (met vrienden), Oefenen, Scorebord en Instellingen zijn punten op de lijn. Bij
+  Samen racen hangen er drie drones aan de lijn in plaats van één. Racen tegen je eigen lijn heet Versla jezelf en staat
+  bij de routes en op de uitslag, dus altijd bij het vliegen in je eentje. Daaronder kies je je besturing en
   schuif je tussen gouden uur en winter. De stad erachter verandert meteen mee.
 - **Instellingen:** drie bladen, Spel, Vliegen en Meer. Elke keuze is een kort stuk lijn met punten.
 - **Uitslag:** Gouda als wit kleimodel, met jouw vlucht als rode lijn en de drone die hem navliegt. Hooguit vier
@@ -512,7 +536,7 @@ Techniek: WebCodecs op iOS 26 en nieuwer, met MediaRecorder als terugval op oude
 
 ### Scorebord
 
-Per route een bord voor takes en een voor races, van deze week en van altijd. Je kiest zelf een naam van hooguit zestien
+Per route een bord voor Vliegen (je beste takes) en een voor Samen racen, van deze week en van altijd. Je kiest zelf een naam van hooguit zestien
 tekens; pas dan gaat er iets naar het bord. Lukt dat niet, dan wacht de score op het toestel en gaat hij later mee.
 
 - **Geen account.** Het toestel maakt een geheime sleutel. De database bewaart daar alleen een afdruk van.
@@ -634,6 +658,10 @@ zoals klossen, bloembakken en stoeppaaltjes staat alleen binnen 65 meter van een
 **Met de acht plekken naar foto's** komen er 1 tot 3% driehoeken bij en geen tekenopdrachten. De rekentijd per beeld ging in
 drie metingen met een nagebootste kaart 2 tot 3% omhoog, de laatste keer van 353 naar 364 milliseconden.
 
+**Met de Sint-Jan, de markante panden en de tuin** kost een beeld op de acht vaste plekken ongeveer 5% meer rekentijd, en langs de haven
+en bij de tuin ongeveer 11%. Dat is het gemiddelde van twee metingen in de nagebootste kaart; ze liepen uiteen van 0 tot 19%. Op een
+iPhone is dit nog niet gemeten.
+
 Bomen kennen vier stappen in detail. Verderop vallen er twijgen weg, maar pas als ze al tot niets gekrompen zijn. De takken die blijven
 zijn precies dezelfde, dus een boom verspringt niet als je dichterbij komt.
 
@@ -679,7 +707,7 @@ We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voo
 
 | Stap | Gebouwd | Ontbreekt nog |
 |---|---|---|
-| 1. Gouda | De verrijkte stad met veertien herkenbare panden | Het oordeel van een Gouwenaar |
+| 1. Gouda | De verrijkte stad met de Markt en bijna dertig herkenbare panden langs de routes | Het oordeel van een Gouwenaar |
 | 2. Take | Rakel, flow, kader, doorgang, eindshot, terugspoelen, accu, vier keurmerken, kaartjes | Standen Filmer en Piloot |
 | 3. Race | Poorten op je eigen lijn, je ghost, Stagiair, Piloot en Meester, herhaling met wisselende camera's | Echte ingevlogen ghosts |
 | 4. Gouden uur | Zakkende zon, hoofdstijl en pijpaarde, geluid | Muziek, vergelijking met de impressie door anderen |
@@ -760,6 +788,11 @@ ja, dan kan die zelf een ghost invliegen. Tot dan heet de snelste ghost *Meester
 - Gouda bij Kaarslicht 2026, kaarsen, Waag en renovatie tot midden 2027:
   <https://marches-de-noel.fr/nl/kerstactiviteiten/gouda>
 - Pijpenmakers in Gouda, 349 fabrieken in 1749: <http://www.maanstof.nl/goudsepijpen/geschiedenis.html>
+- Willem Vroesenhuis: <https://rijksmonumenten.nl/monument/16995>, <https://www.diegoude.nl/publicaties/oud-gouda/het-oude-mannenhuis>,
+  <https://nl.wikipedia.org/wiki/Willem_Vroesenhuis>
+- Sint-Jan, bouwgeschiedenis: <https://rijksmonumenten.nl/monument/16722>, <https://www.archimon.nl/zuidholland/gouda.html>
+- Huizen aan de haven: <https://www.dbnl.org/tekst/sten009monu10_01/sten009monu10_01_0043.php>,
+  <https://monumentenregister.cultureelerfgoed.nl/monumenten/16969>, <https://welkomingouda.nl/blog/historisch-gouda-14-iconische-monumenten>
 - De Roode Leeuw: <https://isgeschiedenis.nl/nieuws/de-geschiedenis-van-gouda-in-5-historische-gebouwen>
 - Schermvergrendeling en volledig scherm op iOS: <https://openpwa.net/reference/manifest/orientation>,
   <https://videojs.org/docs/guides/fullscreen>

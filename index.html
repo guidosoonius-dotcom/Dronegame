@@ -62,7 +62,7 @@
       <div id="regels"></div>
       <ul id="keur"></ul>
       <p id="merktekst"></p>
-      <div class="knoppen"><button class="knop" id="nogeens">Nog een take</button><button class="knop stil" id="racen">Race</button><button class="knop stil" id="uitslagstop">Routes</button></div>
+      <div class="knoppen"><button class="knop" id="nogeens">Nog een take</button><button class="knop stil" id="racen">Versla jezelf</button><button class="knop stil" id="uitslagstop">Routes</button></div>
     </div>
     <button id="wissel" hidden></button>
   </div>
@@ -72,21 +72,21 @@
       <div id="routelijst" role="group" aria-label="Route"></div>
       <p id="routewat"></p><p id="routebeste" hidden></p>
       <ul id="opdrachten"></ul>
-      <div class="knoppen"><button class="knop" id="routevlieg">Vlieg</button><button class="knop" id="routerace" hidden>Race</button></div>
+      <div class="knoppen"><button class="knop" id="routevlieg">Vlieg</button><button class="knop" id="routerace" hidden>Versla jezelf</button></div>
     </div>
   </div>
   <div id="kamer" hidden>
     <div class="slip">
       <div id="kamerkeus">
         <h2>Samen racen</h2>
-        <p>Vlieg tegelijk dezelfde ronde, met hooguit acht drones.</p>
+        <p>Live tegen je vrienden over dezelfde route, met hooguit acht drones.</p>
         <form id="kamervorm" autocomplete="off">
           <label><span>Je naam</span><input id="kamernaam" maxlength="16" enterkeyhint="next" autocapitalize="words" spellcheck="false" autocomplete="nickname"></label>
           <label><span>Code</span><input id="kamercode" maxlength="5" enterkeyhint="go" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off"></label>
           <button class="knop" id="kamerin">Doe mee</button>
         </form>
         <p id="kamerfout" role="status"></p>
-        <div class="knoppen"><button class="knop" id="kamernieuw">Nieuwe race</button><button class="knop stil" id="kamereigen">Je eigen lijn</button></div>
+        <div class="knoppen"><button class="knop" id="kamernieuw">Nieuwe race</button></div>
       </div>
       <div id="kamerzaal" hidden>
         <div class="zaalkop"><h2 id="zaalcode" aria-label="Code"></h2><button class="knop stil" id="zaaldeel">Deel</button></div>
@@ -101,7 +101,7 @@
     <div class="slip">
       <h2>Scorebord</h2>
       <div class="keuzelijn" id="bordbaan" role="group" aria-label="Route"></div>
-      <div id="bordkeus"><div role="group" aria-label="Soort"><button class="tab" data-v="take">Takes</button><button class="tab" data-v="race">Races</button></div><div role="group" aria-label="Periode"><button class="tab" data-v="week">Deze week</button><button class="tab" data-v="altijd">Altijd</button></div></div>
+      <div id="bordkeus"><div role="group" aria-label="Soort"><button class="tab" data-v="take">Vliegen</button><button class="tab" data-v="race">Samen racen</button></div><div role="group" aria-label="Periode"><button class="tab" data-v="week">Deze week</button><button class="tab" data-v="altijd">Altijd</button></div></div>
       <ol id="bordlijst"></ol>
       <p id="bordtekst" role="status"></p>
       <div class="knoppen"><button class="knop" id="bordvlieg">Vlieg</button></div>
@@ -130,8 +130,8 @@
     <div id="laad"><progress class="stem" id="laadbalk" max="1" value="0" aria-label="Gouda laden"></progress><div id="weet"><h2 id="weetkop">Gouda</h2><p id="laadtekst">Een ogenblik, de stad wordt gebouwd.</p></div>
       <p class="bron">Gebouwen: © 3DBAG by tudelft3d and 3DGI, bewerkt. Water, bruggen en bomen: BGT via PDOK.</p></div>
     <nav id="start" aria-label="Menu" hidden>
-      <button class="halte groot" id="vliegknop"><span>Vliegen</span><svg class="punt" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5"/><path d="M16 12.5L28 20L16 27.5Z"/></svg></button>
-      <button class="halte" id="raceknop"><span>Race</span><i class="punt"></i></button>
+      <button class="halte groot" id="vliegknop"><span>Vliegen <small>in je eentje</small></span><svg class="punt" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5"/><path d="M16 12.5L28 20L16 27.5Z"/></svg></button>
+      <button class="halte" id="raceknop"><span>Samen racen <small>met vrienden</small></span><svg class="punt drie" viewBox="0 0 64 26" aria-hidden="true"><circle cx="12" cy="13" r="8.5"/><circle cx="52" cy="13" r="8.5"/><circle cx="32" cy="13" r="10.5"/></svg></button>
       <button class="halte" id="oefenknop"><span>Oefenen</span><i class="punt"></i></button>
       <button class="halte" id="bordknop"><span>Scorebord</span><i class="punt"></i></button>
       <button class="halte" id="instelknop"><span>Instellingen</span><i class="punt"></i></button>

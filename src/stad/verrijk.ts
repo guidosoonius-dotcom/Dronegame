@@ -12,6 +12,7 @@ import { bouwMarkt } from './markt';
 import { Kist } from './modellen';
 import { bouwLeven } from './leven';
 import { bouwToren } from './toren';
+import { bouwTuin, tuinBots } from './tuin';
 import { bouwStraat, leesDingen } from './straat';
 
 export interface Extra { gevels: Int16Array; nokken: Int16Array; plekken: Int16Array; leuning: Int16Array; dingen: Int16Array; leven: Int16Array; modellen: ArrayBuffer; kade?: Int16Array }
@@ -26,7 +27,7 @@ function botsvorm(e: Extra) {
     if (p.soort === 1) b.zet(p.x, 0, -p.y).ring(0, 0, 0.11, 0.11, 0, 3.2, 4).ring(0, 0, 0.26, 0.26, 3.2, 4.0, 4);
     if (p.soort === 4) b.zet(p.x, 0, -p.y).ring(0, 0, 1.4, 1.4, 2.12, 2.28, 6).ring(0, 0, 1.4, 0.02, 2.28, 2.72, 6);
   }
-  return b;
+  tuinBots(b); return b;
 }
 
 /** IJzeren leuningen met een gemetselde boog op elke brug, en een hardstenen rand langs de grachten. */
@@ -58,7 +59,7 @@ export function verrijk(e: Extra, panden: Pand[], gevels: Gevel[], winkels: Set<
   const vast = new Bouwer(), los = new Bouwer(), hoog = new Bouwer(), oever = new Bouwer(), schijn = new Bouwer();
   const k = new Kist(e.modellen), dingen = leesDingen(e.dingen), plekken = leesPlekken(e.plekken);
   const muren = bouwGevels(gevels, e.nokken, panden, winkels, vast, los, blind);
-  hoog.nr = panden.findIndex(p => p.soort === 2); schijn.nr = hoog.nr; bouwStadhuis(hoog, los, schijn); hoog.nr = panden.findIndex(p => p.soort === 1); bouwToren(hoog); bouwKerk(hoog); bouwIconen(hoog, los);
+  hoog.nr = panden.findIndex(p => p.soort === 2); schijn.nr = hoog.nr; bouwStadhuis(hoog, los, schijn); hoog.nr = panden.findIndex(p => p.soort === 1); bouwToren(hoog); bouwKerk(hoog); bouwIconen(hoog, los); bouwTuin(los);
   bouwOevers(e, oever); const straat = bouwStraat(k, dingen, plekken, gevels, winkels, los), leven = bouwLeven(k, leesDingen(e.leven)), mensen = bouwAankleding([...plekken, ...leven.plekken], leven.wie), markt = bouwMarkt(k), dieren = new Dieren(k, [...dingen, ...leven.dieren], mensen), kerst = bouwKerst(dingen, plekken, gevels, winkels, e.leuning);
   const detail = samen([vast, hoog, los, oever]), schim = (b: Bouwer) => { const g = new BufferGeometry(), [punten, nummers] = b.schim(); for (let i = 0; i < nummers.length; i += 2) nummers[i + 1] = panden[nummers[i]]?.soort === 0 && verfVan(nummers[i]) === undefined ? panden[nummers[i]].stijl!.code : 0; g.setAttribute('position', new BufferAttribute(punten, 3)); g.setAttribute('aPand', new BufferAttribute(nummers, 2)); return g; };
   return { muren, detail, schaduw: [muren, schim(vast), schim(hoog), schim(schijn)], groepen: [...mensen, ...straat, ...markt.groepen, ...dieren.groepen, ...kerst, ...leven.groepen], dieren, botsStijl: markt.bots, bots: [muren.attributes.position.array as Float32Array, new Float32Array(vast.punten), new Float32Array(hoog.punten), new Float32Array(botsvorm(e).punten)], winkels };
