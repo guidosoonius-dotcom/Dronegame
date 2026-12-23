@@ -84,7 +84,7 @@ function zalm(k: Bouwer, los: Bouwer) {
   }
   for (const [i, g] of twee.entries()) { k.verf(WIT); om(k, g, 0.14, 0.09); hek(k, g.x - 0.66, g.x + 0.66, 7.7, 0.1, 0.56); if (i === 2) for (const s of [-1, 1]) k.verf(WIT).blok(g.x + s * 0.95 - 0.1, 7.6, 0, g.x + s * 0.95 + 0.1, 10.5, 0.16, 'a'); else k.verf(ROOM).blok(g.x - 0.16, 10.2, 0, g.x + 0.16, 10.46, 0.16, 'a'); }
   k.verf(WIT).blok(X[2] - 1.15, 10.5, 0, X[2] + 1.15, 10.66, 0.26, 'a').verf([196, 198, 200]).blok(-0.06, 7.38, 0, w + 0.06, 7.56, 0.14, 'a');
-  k.verf(GOUD, MAT.glans); tekst(k, 'HOTEL', w * 0.215, 10.68, 0.06, 0.5, 0.6); tekst(k, 'DE ZALM', w * 0.785, 10.68, 0.06, 0.5, 0.42);
+  k.verf([142, 92, 24], MAT.mat); tekst(k, 'HOTEL', w * 0.215, 10.68, 0.06, 0.5, 0.6); tekst(k, 'DE ZALM', w * 0.785, 10.68, 0.06, 0.5, 0.42); // donker oud goud: licht goud valt in de zon weg tegen de witte gevel
   k.verf(WIT).blok(-0.04, 11.24, 0, w + 0.04, 11.36, 0.1, 'a'); lijst(k, 0, w, 12.2, 0.55, WIT, 0.62, MAT.mat, wit[0]); k.verf(ROOM); for (let i = 0; i <= 12; i++) { const x = (w * i) / 12; k.vlak([x - 0.1, 11.4, 0.13], [x + 0.1, 11.4, 0.13], [x + 0.1, 11.85, 0.36], [x - 0.1, 11.85, 0.36]); }
   k.verf(WIT).blok(-0.1, 12.2, -0.5, w + 0.1, 12.85, 0.05).blok(-0.18, 12.85, -0.55, w + 0.18, 12.97, 0.14);
   k.verf(LEI, MAT.lei).vlak([-0.1, 12.4, 0], [w + 0.1, 12.4, 0], [8.3, 15.4, -2.4], [3.15, 15.4, -2.4]); // het schuine dak achter de kuif

@@ -398,19 +398,38 @@ pijpenmakerijen draaiende hield. Verse sneeuw, blauw uur, en als enige kleur het
 - **Prijs:** seizoensgebonden, en minder direct verbonden met de zomerse steegjes.
 - **Aangepast tijdens het bouwen:** helemaal wit maakte de huizen te gelijk. Nu ligt er een waas van klei en rijp over de
   gevels en zie je baksteen, pleister en deuren eronder terug. Kerstgroen, rood en kaarslicht mogen volle kleur hebben.
+- **Later losgelaten:** sinds de grafische ronde is de winter een echte winteravond in volle kleur. De witte klei leeft voort in de
+  menu's en op de kaart van je vlucht: daar is Gouda een maquette met boombollen van klei.
 
 ### Zo ziet het spel er nu uit
 
-Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de take bijna om: de zon staat laag en de lucht kleurt paars. Daaronder een steeg en vier bekende panden.
+Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de take bijna om: de zon staat laag boven de haven. Daaronder de route Stegen en vier bekende panden.
 
 | | |
 |---|---|
 | ![De weekmarkt naast het Stadhuis](concept/spel-markt.webp) | ![De gracht langs route 1](concept/spel-gracht.webp) |
-| ![Het Stadhuis en de Markt van boven](concept/spel-avond.webp) | ![De Markt met kerst, in pijpaarde](concept/spel-pijpaarde.webp) |
+| ![Zonsondergang boven de haven](concept/spel-avond.webp) | ![De Markt met kerst, in de winter](concept/spel-pijpaarde.webp) |
 | ![Laag door de straten op de route Stegen](concept/spel-stegen.webp) | ![De Waag, De Zalm, de Agnietenkapel en de Gouwekerk](concept/panden.webp) |
 
 Je kiest het gouden uur of winter (pijpaarde) met het schuifje op het startscherm, of onder Instellingen. Goudse Glazen als beloning is nog niet gebouwd; de ramen
 van de Sint-Jan staan er wel al in.
+
+### Van geschilderd naar bijna een foto
+
+De eerste versies hadden grote, rustige vlakken, zoals de impressies. Op verzoek van de opdrachtgever is het beeld daarna zo echt
+mogelijk gemaakt. **Aan het spel zelf veranderde niets**: botsvormen, routes, lichtjes, wandelaars en 174 nagespeelde vluchten
+zijn tot op het laatste cijfer gelijk aan de versie ervoor.
+
+| Wat | Hoe je het ziet |
+|---|---|
+| **Lucht en zon** | Echte wolkenluchten voor gouden uur, schemer en winter. De zon gloeit, werpt stralen tussen de bomen en zakt tijdens je take |
+| **Steen, dak en straat** | Gefotografeerde baksteen, pannen, lei en klinkers met reliëf. Elke steen vangt het strijklicht |
+| **Water** | De gracht spiegelt huizen, bomen en lichtjes. Er drijft blad op, in de winter ijsschotsen |
+| **Bomen** | Volle takken met fijn blad. 's Winters kaal, met rijp en lampjes. Vlak bij de drone wijkt het blad, zodat je de weg blijft zien |
+| **Winter** | Sneeuw die in banen van de daken glijdt, lantaarns die de gevels verlichten, sparrenslingers en een grote kerstboom |
+| **Mensen** | Wollen jassen met plooien, gebreide sjaals en mutsen, spijkerstof en een natuurlijke huid |
+| **Verte** | De stad loopt door tot aan de horizon en lost op in de nevel |
+| **Camera** | Filmkleuren, gloed rond fel licht, en een oog dat went aan licht en donker |
 
 ### Menu's: Eén lijn
 
@@ -538,12 +557,17 @@ breedte en vorm. Zo staat er bij een smal pand uit 1650 een trapgevel, zonder ha
 past in één getal per hoekpunt; `src/stad/stijlen.ts` kiest hem en de gevelshader tekent hem. De handgemaakte
 panden aan de Markt staan in `src/stad/marktpanden.ts`, de andere bekende gevels in `src/stad/panden.ts` en `src/stad/iconen.ts`.
 
-**Geschilderde texturen.** Baksteen, pleister, natuursteen, lei, kroos, zes etalages, vier woonkamers, twee kerkramen en
-de planten komen uit één vel van 0,69 MB. De bronbeelden zijn met AI gemaakt (Higgsfield), zonder echte winkels of
-herkenbare mensen. De kleur van een huis komt nog steeds uit de shader, dus een nieuwe stijl vraagt geen nieuwe
-texturen. `tools/stad/platen.py` maakt het vel opnieuw.
+**Fotografische texturen.** Baksteen in twee soorten, pleister, zandsteen, lei, dakpannen, klinkers, gras, schors, sneeuw en
+gevallen blad zijn beelden van een stuk muur of grond van één tot drie meter. Ze zijn met AI gemaakt (Higgsfield), net als de drie luchten, de takken,
+de etalages en de woonkamers, zonder echte winkels of herkenbare mensen. De kleur van een huis komt nog steeds uit de shader: een textuur
+voegt alleen korrel, voegen en reliëf toe. Elke rij stenen schuift een eigen stuk op, zodat je geen herhaling ziet.
+`tools/stad/stof.py` maakt ze naadloos en rekent het reliëf uit. Samen met de luchten zijn ze 3,5 MB.
 
-**Mensen.** Vijf figuren (jas, jack, rok, pet, kind) met eigen kleuren per persoon. Ze lopen, staan of zitten op het terras. De
+**Licht.** Het strijklicht van tevoren berekend, plus een scherpe zonneschaduw rond de drone en een grove voor de hele stad.
+'s Winters en 's avonds verlicht elke lantaarn de gevels, de sneeuw en de mensen om zich heen; `src/beeld/lampen.ts` legt daarvoor een kaart aan met de
+dichtstbijzijnde lamp per plek.
+
+**Mensen.** Acht figuren met eigen kleuren per persoon. Plooien, wol, breiwerk en huid rekent de shader uit op het lijf zelf, dus de stof loopt mee. Ze lopen, staan of zitten op het terras. De
 stap volgt de afgelegde weg, zodat voeten niet over de straat glijden.
 
 **Kramen, dieren en straatspullen.** Zevenendertig modellen komen van Polyfork, waarvan zeventien voor de winter. `tools/stad/modellen.mjs` haalt ze op,
@@ -562,12 +586,19 @@ drone ziet meer en sneller, dus we blijven eronder.
 
 | | Budget uit het ontwerp | Nu gemeten |
 |---|---|---|
-| Beeldsnelheid | 60 per seconde, resolutie past zich aan | 60 op een iPhone 15, gemeten vóór de nieuwe texturen en de markt. Bij Beeld: Automatisch gaan eerst de scherpte en dan de effecten omlaag |
-| Tekenopdrachten | ≤ 150 | 120 tot 192 |
-| Driehoeken | ≤ 250.000 | 385.000 tot 736.000, het meest in pijpaarde |
-| Schaduw | Eén kaart rond de speler; de rest is ingebakken | Eén hoogtekaart van de stad die met de zon meeloopt |
-| Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
-| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 2,9 MB voor alles samen |
+| Beeldsnelheid | 60 per seconde, resolutie past zich aan | 60 op een iPhone 15, gemeten vóór de grafische ronde. Daarna nog niet gemeten |
+| Tekenopdrachten | ≤ 150 | 206 tot 338 |
+| Driehoeken | ≤ 250.000 | 535.000 tot 1.188.000, het meest in de winter |
+| Schaduw | Eén kaart rond de speler; de rest is ingebakken | Een scherpe kaart rond de drone, een grove voor de hele stad |
+| Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, schaduw in hoeken, spiegeling, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
+| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 5,7 MB voor alles samen |
+
+**Wat de grafische ronde kost.** Een beeld vraagt ruim twee keer zoveel tekenwerk als ervoor: 681 tegen 319 milliseconden in een
+nagebootste grafische kaart, op dezelfde acht plekken. Op een iPhone 15 verwachten we nog steeds 60 beelden per seconde, op een
+iPhone 13 wordt het krap. **Dat is een schatting, geen meting.** Bij Beeld: Automatisch grijpt het spel zelf in als het hapert. Het
+levert eerst scherpte in, dan de spiegeling en de schaduw in hoeken, en pas daarna de rest van de nabewerking. Eén losse hapering telt niet mee.
+
+*De rest van dit hoofdstuk beschrijft de rondes daarvoor.*
 
 De nieuwe stad gaat dus ruim over het oude budget heen: tot bijna drie keer zoveel driehoeken (met de markt, de dieren en de kerst rekent een beeld zo'n 7 tot 8% langer dan daarvoor, gemeten zonder grafische kaart). **Eerste meting op een echte
 iPhone** (22 december, iPhone 15): 60 beelden per seconde op volle scherpte, de traagste 1% op 55, met
@@ -593,8 +624,8 @@ zoals klossen, bloembakken en stoeppaaltjes staat alleen binnen 65 meter van een
 **Met de acht plekken naar foto's** komen er 1 tot 3% driehoeken bij en geen tekenopdrachten. De rekentijd per beeld ging in
 drie metingen met een nagebootste kaart 2 tot 3% omhoog, de laatste keer van 353 naar 364 milliseconden.
 
-Bomen kennen vier stappen in detail. Blad groeit en krimpt met de afstand, zodat een boom bij het wisselen van stap aan
-beide kanten hetzelfde oogt. Op 54 plekken langs de route verspringt er geen beeldpunt meer; eerst waren dat er tot 107.
+Bomen kennen vier stappen in detail. Verderop vallen er twijgen weg, maar pas als ze al tot niets gekrompen zijn. De takken die blijven
+zijn precies dezelfde, dus een boom verspringt niet als je dichterbij komt.
 
 ### Uit `gouda-game` te hergebruiken
 

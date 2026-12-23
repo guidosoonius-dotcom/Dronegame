@@ -41,6 +41,7 @@ async function beeld(url: string): Promise<THREE.Texture> {
 export async function laadBronnen(): Promise<Bronnen> {
   const [h, g, s, w, tb, tk, ...stof] = await Promise.all([hoogte, luchtGoud, luchtSchemer, luchtWinter, takBlad, takKaal, ...LIJST.map(l => l[0])].map(beeld));
   for (const t of [g, s, w]) { t.wrapS = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
+  for (const t of stof) t.wrapS = t.wrapT = THREE.RepeatWrapping; // sommige zijn kleiner bewaard; bij het vergroten lopen de randen zo netjes door
   return { stof, hoogte: h, lucht: { goud: g, schemer: s, winter: w }, takBlad: tb, takKaal: tk };
 }
 

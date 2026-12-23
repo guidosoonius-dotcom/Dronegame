@@ -1,5 +1,5 @@
 """Maakt van gefotografeerde bouwstoffen naadloze texturen met reliëf, en van drie panorama's een hemel. Gebruik: stof.py BRONMAP UITMAP [wat,wat,...]
-BRONMAP/<naam>/a.png is het origineel. Per stof komt er een kleurbeeld van 1024 bij 1024 (gemiddeld 0,5 in lineair licht, zodat het pand zijn eigen kleur houdt)
+BRONMAP/<naam>/a.png is het origineel. Per stof komt er een kleurbeeld van hooguit 1024 bij 1024 (gemiddeld 0,5 in lineair licht, zodat het pand zijn eigen kleur houdt)
 en in hoogte.webp per stof een hoogtekaart van 512 bij 512; de browser rekent daar het reliëf uit. De volgorde staat in VOLGORDE en in src/beeld/stof.ts.
 wat: een stof, lucht, tak, platen of hoogte (dat laatste voegt de losse hoogtekaarten samen)."""
 import sys, os, numpy as np
@@ -7,6 +7,8 @@ from PIL import Image
 from scipy import ndimage as nd
 B, U = sys.argv[1], sys.argv[2]; TMP = U + '/los'
 T, R = 1024, 512
+# Wat een foto van een meter breed laat zien is fijner dan je vliegend ooit ziet: die worden kleiner bewaard. De grafische chip tekent ze weer op 1024.
+MAAT = {'gras': 768, 'klinker': 768, 'handvorm': 768, 'dakpan': 768, 'schors': 640}
 VOLGORDE = ['baksteen', 'handvorm', 'pleister', 'zandsteen', 'lei', 'dakpan', 'klinker', 'gras', 'schors', 'sneeuw', 'blad']
 lees = lambda n: np.asarray(Image.open(f'{B}/{n}/a.png').convert('RGB')).astype(np.float32) / 255
 lin, srgb = (lambda a: np.power(np.clip(a, 0, 1), 2.2)), (lambda a: np.power(np.clip(a, 0, 1), 1 / 2.2))
@@ -116,21 +118,24 @@ def takken():  # vier volle takken per beeld, elk uit een waaier van losse twijg
                 sch = nd.shift(nd.gaussian_filter(al[..., 0], 9), (14, 6), order=1)[..., None]; cel[..., :3] *= 1 - .42 * sch * (n == 'tak_blad'); cel[..., :3] = cel[..., :3] * (1 - al) + d[..., :3] * licht * al; cel[..., 3:] = cel[..., 3:] * (1 - al) + al
             k = np.where(cel[..., 3:] > .01, cel[..., :3] / np.maximum(cel[..., 3:], .01), 0); rand = np.ones((T, T), np.float32); rand[:10] = rand[:, :10] = rand[:, -10:] = 0
             vel.paste(Image.fromarray((np.clip(np.concatenate([k, cel[..., 3:] * rand[..., None]], 2), 0, 1) * 255 + .5).astype('u1')), (i % 2 * T, i // 2 * T))
-        k, a = rgba(vel, T); w = a > .5; k[k.sum(2) < .02] = k[w].mean(0); b = np.concatenate([k, np.repeat(a[..., None], 3, 2)], 1); Image.fromarray((b * 255 + .5).astype('u1')).save(f'{U}/{uit}.webp', quality=84, method=6); print(uit, os.path.getsize(f'{U}/{uit}.webp'), 'dekking', a.mean().round(3), 'kleur', lin(k[w]).mean(0).round(3))
+        k, a = rgba(vel, T); w = a > .5; k[k.sum(2) < .02] = k[w].mean(0); b = np.concatenate([k, np.repeat(a[..., None], 3, 2)], 1); Image.fromarray((b * 255 + .5).astype('u1')).save(f'{U}/{uit}.webp', quality=66, method=6); print(uit, os.path.getsize(f'{U}/{uit}.webp'), 'dekking', a.mean().round(3), 'kleur', lin(k[w]).mean(0).round(3))
+def bewaar(k, n, q):
+    m = MAAT.get(n, T); rand = 32; im = Image.fromarray(np.pad((srgb(k) * 255 + .5).astype('u1'), ((rand, rand), (rand, rand), (0, 0)), mode='wrap')); v = rand * m // T  # de randen sluiten ook na het verkleinen op elkaar aan
+    im.resize((m + 2 * v, m + 2 * v), Image.LANCZOS).crop((v, v, v + m, v + m)).save(f'{U}/stof_{n}.webp', quality=q, method=6)
 def platen():  # 4 bij 4 tegels van 512: kamers, kroos, etalages en glas in lood; tegel 15 is de dekking van tegel 14
     oud = Image.open(sys.argv[4]).convert('RGB'); uit = Image.new('RGB', (2048, 2048)); leg = lambda i, im: uit.paste(im.resize((512, 512), Image.LANCZOS), (i % 4 * 512, i // 4 * 512)); k = Image.open(f'{B}/kamers/a.png').convert('RGB'); h = k.width // 2
     for i in range(4): leg(i, k.crop((i % 2 * h + 6, i // 2 * h + 6, (i % 2 + 1) * h - 6, (i // 2 + 1) * h - 6)))
     for i, n in enumerate(['kaas', 'brood', 'boek', 'cafe', 'bloem', 'kleding']): leg(5 + i, Image.open(f'{B}/w_{n}/a.png').convert('RGB'))
     for i in (4, 12, 13, 14, 15): uit.paste(oud.crop((i % 4 * 512, i // 4 * 512, i % 4 * 512 + 512, i // 4 * 512 + 512)), (i % 4 * 512, i // 4 * 512))
-    uit.save(f'{U}/platen.webp', quality=80, method=6); print('platen', os.path.getsize(f'{U}/platen.webp'))
+    uit.save(f'{U}/platen.webp', quality=68, method=6); print('platen', os.path.getsize(f'{U}/platen.webp'))
 def hoogte():
     uit = Image.new('L', (4 * R, 3 * R), 128)
     for i, n in enumerate(VOLGORDE): uit.paste(Image.open(f'{TMP}/{n}.png'), (i % 4 * R, i // 4 * R))
-    uit.save(f'{U}/hoogte.webp', quality=86, method=6); print('hoogte', os.path.getsize(f'{U}/hoogte.webp'))
+    uit.save(f'{U}/hoogte.webp', quality=72, method=6); print('hoogte', os.path.getsize(f'{U}/hoogte.webp'))
 
 if __name__ == '__main__':
     os.makedirs(TMP, exist_ok=True); los = {'lucht': lucht, 'tak': takken, 'platen': platen, 'hoogte': hoogte}
     maak = {'baksteen': lambda: steen('baksteen2', 1944, 1952, (.20, .30, .50, .66)), 'handvorm': lambda: steen('baksteen', 1024, 1024, (.22, .34, .62, .74)), 'pleister': lambda: grond('pleister', 2048, .8, 120, .75, (1, 14)), 'zandsteen': zand, 'lei': lei, 'dakpan': pan, 'klinker': klink, 'gras': lambda: grond('gras', 1900, 1., 120, .7), 'schors': schors, 'sneeuw': sneeuw, 'blad': blad}
     for n in sys.argv[3].split(',') if len(sys.argv) > 3 else VOLGORDE:
         if n in los: los[n](); continue
-        k, h = maak[n](); Image.fromarray((srgb(k) * 255 + .5).astype('u1')).save(f'{U}/stof_{n}.webp', quality={'pleister': 80, 'sneeuw': 80, 'gras': 62, 'blad': 66}.get(n, 70), method=6); Image.fromarray((h * 255 + .5).astype('u1')).resize((R, R), Image.BOX).save(f'{TMP}/{n}.png'); print(n, os.path.getsize(f'{U}/stof_{n}.webp'), 'gemiddeld', k.mean((0, 1)).round(3))
+        k, h = maak[n](); bewaar(k, n, {'gras': 56, 'blad': 58, 'sneeuw': 66}.get(n, 62)); Image.fromarray((h * 255 + .5).astype('u1')).resize((R, R), Image.BOX).save(f'{TMP}/{n}.png'); print(n, os.path.getsize(f'{U}/stof_{n}.webp'), 'gemiddeld', k.mean((0, 1)).round(3))
