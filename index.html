@@ -49,12 +49,12 @@
   <div id="kaartje" role="status" hidden><b id="kaartkop"></b><span id="kaarttekst"></span></div>
   <p id="melding" role="status" hidden></p>
   <div id="cut" hidden><b>CUT!</b><span id="cuttekst"></span></div>
-  <div class="scherm" id="pauze" hidden><h2>Pauze</h2><p id="pauzetekst"></p><div class="knoppen"><button class="knop" id="verder">Verder vliegen</button><button class="knop stil" id="pauzestop">Stoppen</button></div></div>
+  <div class="scherm" id="pauze" hidden><h2>Pauze</h2><p id="pauzetekst"></p><div class="knoppen"><button class="knop" id="verder">Verder vliegen</button><button class="knop lijn" id="pauzestop">Naar het menu</button></div></div>
   <div class="scherm" id="slot" hidden>
     <svg viewBox="-60 -60 120 120" aria-hidden="true"><path class="boog" d="M-13 -45A47 47 0 1 1 -41 -23"/><path class="punt" d="M-48 -38L-43 -17L-26 -30Z"/><rect x="-19" y="-7" width="38" height="29" rx="5"/><path class="beugel" d="M-11 -7V-14A11 11 0 0 1 11 -14V-7"/></svg>
-    <div><h2>Zet je scherm vast</h2><p id="slotwaarom"></p><ol id="slotstappen"></ol><div class="knoppen"><button class="knop stil" id="slotverder">Zonder slot vliegen</button></div></div>
+    <div><h2>Zet je scherm vast</h2><p id="slotwaarom"></p><ol id="slotstappen"></ol><div class="knoppen"><button class="knop lijn" id="slotverder">Zonder slot vliegen</button><button class="knop lijn" id="slotstop">Naar het menu</button></div></div>
   </div>
-  <div class="scherm" id="klaar" hidden><h2 id="klaarkop"></h2><p id="klaartekst"></p><div class="knoppen"><button class="knop" id="volgende"></button><button class="knop stil" id="klaarstop">Naar het menu</button></div></div>
+  <div class="scherm" id="klaar" hidden><h2 id="klaarkop"></h2><p id="klaartekst"></p><div class="knoppen"><button class="knop" id="volgende"></button><button class="knop lijn" id="klaarstop">Naar het menu</button></div></div>
   <div id="uitslag" hidden>
     <div class="slip">
       <p id="uitslagtake"></p><h2 id="uitslagkop"></h2>
@@ -72,7 +72,7 @@
       <div id="routelijst" role="group" aria-label="Route"></div>
       <p id="routewat"></p><p id="routebeste" hidden></p>
       <ul id="opdrachten"></ul>
-      <div class="knoppen"><button class="knop" id="routevlieg">Vlieg</button><button class="knop" id="routerace" hidden>Race</button><button class="knop stil" id="routeterug">Menu</button></div>
+      <div class="knoppen"><button class="knop" id="routevlieg">Vlieg</button><button class="knop" id="routerace" hidden>Race</button></div>
     </div>
   </div>
   <div id="kamer" hidden>
@@ -86,7 +86,7 @@
           <button class="knop" id="kamerin">Doe mee</button>
         </form>
         <p id="kamerfout" role="status"></p>
-        <div class="knoppen"><button class="knop" id="kamernieuw">Nieuwe race</button><button class="knop stil" id="kamereigen">Je eigen lijn</button><button class="knop stil" id="kamerterug">Menu</button></div>
+        <div class="knoppen"><button class="knop" id="kamernieuw">Nieuwe race</button><button class="knop stil" id="kamereigen">Je eigen lijn</button></div>
       </div>
       <div id="kamerzaal" hidden>
         <div class="zaalkop"><h2 id="zaalcode" aria-label="Code"></h2><button class="knop stil" id="zaaldeel">Deel</button></div>
@@ -104,9 +104,10 @@
       <div id="bordkeus"><div role="group" aria-label="Soort"><button class="tab" data-v="take">Takes</button><button class="tab" data-v="race">Races</button></div><div role="group" aria-label="Periode"><button class="tab" data-v="week">Deze week</button><button class="tab" data-v="altijd">Altijd</button></div></div>
       <ol id="bordlijst"></ol>
       <p id="bordtekst" role="status"></p>
-      <div class="knoppen"><button class="knop" id="bordvlieg">Vlieg</button><button class="knop stil" id="bordterug">Menu</button></div>
+      <div class="knoppen"><button class="knop" id="bordvlieg">Vlieg</button></div>
     </div>
   </div>
+  <button id="naarmenu" aria-label="Naar het menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h12V10"/></svg>Menu</button>
   <div id="kaartrand" aria-hidden="true" hidden><svg id="kaartlijn"></svg><div id="bijschriften"></div></div>
   <pre id="meter" hidden></pre>
 </div>

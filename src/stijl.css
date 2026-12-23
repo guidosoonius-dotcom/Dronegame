@@ -15,6 +15,7 @@ a{color:inherit}
 
 .knop{min-height:max(44px,calc(48*var(--u)));padding:0 calc(24*var(--u));border-radius:calc(24*var(--u));background:var(--rood);color:var(--room);font:400 calc(22*var(--u))/1.1 var(--kop);text-align:center;white-space:nowrap;transition:transform .12s}
 .knop:active{transform:scale(.96)}
+.knop.lijn{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--inkt)}
 .knop.stil{padding:0;background:none;color:inherit;font-size:calc(20*var(--u))}
 .knoppen{display:flex;flex-wrap:wrap;align-items:center;gap:calc(4*var(--u)) calc(24*var(--u))}
 .bron{font-size:max(12px,calc(12.5*var(--u)));line-height:1.4;font-weight:500}
@@ -181,7 +182,7 @@ dialog::backdrop{background:none}
 
 /* ---- uitslag: links je punten, rechts je eigen lijn over de stad ---- */
 #uitslag,#routes,#kamer,#bord{position:absolute;inset:0;color:var(--inkt);--links:max(calc(40*var(--u)),var(--vl));--slip:calc(300*var(--u))}
-#routes,#kamer,#bord{--slip:calc(336*var(--u))}
+#routes,#kamer,#bord{--slip:calc(336*var(--u))}#uitslag{--slip:calc(320*var(--u))}#uitslag.race{--slip:calc(356*var(--u))} /* de knoppenrij blijft op het vlak, ook met Nog een race */
 #uitslag::before,#routes::before,#kamer::before,#bord::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(250,242,235,.97) 0,rgba(250,242,235,.95) calc(var(--links) + var(--slip) - 38*var(--u)),rgba(250,242,235,0) calc(var(--links) + var(--slip) + 74*var(--u)))}
 .slip{position:absolute;left:0;top:0;bottom:0;width:calc(var(--links) + var(--slip));padding:calc(10*var(--u) + var(--vb)) 0 calc(14*var(--u) + var(--vo)*.4) var(--links);display:flex;flex-direction:column;justify-content:center;animation:in .4s cubic-bezier(.2,.8,.3,1)}
 .slip>*{flex:none}
@@ -238,7 +239,11 @@ input{width:100%;min-width:0;height:max(44px,calc(46*var(--u)));padding:0;border
 #aftel{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;color:#fff6e4;text-shadow:0 2px 26px rgba(var(--donker),.85),0 0 5px rgba(var(--donker),.6);background:radial-gradient(closest-side,rgba(var(--donker),.4),transparent)}
 #aftel b{font:400 min(46cqh,220px)/.95 var(--kop);animation:tel .9s cubic-bezier(.2,.9,.3,1)}#aftel b:empty{display:none}#aftel span{font-size:22px;font-weight:700;text-wrap:balance;max-width:20em}
 @keyframes tel{from{transform:scale(1.7);opacity:0}}
-#wissel{position:absolute;right:max(18px,var(--vr));top:calc(14px + var(--vb));height:44px;padding:0 18px;border-radius:22px;background:rgba(255,244,226,.95);font-size:15px;font-weight:600}
+/* de weg terug: op elk scherm buiten de vlucht op dezelfde plek */
+#naarmenu,#wissel{--menu:max(108px,calc(116*var(--u)));position:absolute;top:calc(14px + var(--vb));height:max(46px,calc(48*var(--u)));border-radius:calc(24*var(--u) + 1px)}
+#naarmenu{right:max(18px,var(--vr));width:var(--menu);display:flex;align-items:center;justify-content:center;gap:calc(8*var(--u));background:var(--inkt);color:var(--room);font:400 calc(21*var(--u))/1 var(--kop);transition:transform .12s}#naarmenu:active{transform:scale(.96)}
+#naarmenu svg{width:calc(21*var(--u));height:calc(21*var(--u));fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#wissel{right:calc(max(18px,var(--vr)) + var(--menu) + 10px);padding:0 calc(18*var(--u));background:rgba(255,244,226,.95);font-size:max(14px,calc(15*var(--u)));font-weight:600}
 #kaartrand{position:absolute;inset:0;padding-right:max(16px,var(--vr));pointer-events:none}
 #kaartlijn{position:absolute;inset:0;width:100%;height:100%}#kaartlijn line{stroke:var(--inkt);stroke-width:2}#kaartlijn circle{fill:var(--room);stroke:var(--inkt);stroke-width:2}
 #kaartlijn *,#bijschriften p{opacity:0;transition:opacity .35s}#kaartlijn .aan,#bijschriften .aan{opacity:1}

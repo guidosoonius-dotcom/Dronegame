@@ -426,6 +426,9 @@ door de keuzes van het menu, draait om de toren van de Sint-Jan en eindigt bij d
 - **Instellingen:** drie bladen, Spel, Vliegen en Meer. Elke keuze is een kort stuk lijn met punten.
 - **Uitslag:** Gouda als wit kleimodel, met jouw vlucht als rode lijn en de drone die hem navliegt. Hooguit vier
   bijschriften wijzen je beste momenten aan, bij een race de gemiste poorten. Met één knop wissel je naar de film.
+- **Altijd terug:** op de uitslag, de routekeuze, het racescherm en het scorebord staat rechtsboven op dezelfde plek een
+  donkere knop Menu. Pauze, het schermslot en de testronde hebben naast de hoofdkeuze een knop Naar het menu. Tijdens het
+  vliegen stop je met het kruisje linksboven.
 - **Letters:** Federo voor titels en knoppen, een heruitgave van de Feder-Grotesk van Jakob Erbar uit 1909, die past
   bij het Goudse plateel uit die tijd. Hanken Grotesk voor kleine tekst en cijfers. Beide zijn vrij te gebruiken (OFL).
 - **Kleuren:** crème, donker wijnrood en het rood uit het wapen van Gouda.

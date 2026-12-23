@@ -82,7 +82,8 @@ const duimen = new Duimen({ vlak: $('spel'), stippen: [$('stipL'), $('stipR')], 
 const toetsen = new Toetsen(actief, () => naarMenu());
 
 function maat() { beeld?.maat(draai.breed, draai.hoog, kwaliteit.px, kwaliteit.trap.mooi); }
-function naarFase(f: Fase) { fase = f; faseTijd = 0; $('spel').classList.toggle('vliegt', actief()); }
+const metMenuknop: Fase[] = ['uitslag', 'routes', 'kamer', 'bord']; // hier staat rechtsboven altijd de weg terug naar het menu
+function naarFase(f: Fase) { fase = f; faseTijd = 0; $('spel').classList.toggle('vliegt', actief()); $('naarmenu').hidden = !metMenuknop.includes(f); }
 
 // ---- invoer: één lijstje acties, wie het ook vult
 function leesInvoer() {
@@ -459,8 +460,8 @@ async function laad() {
 }
 
 // ---- knoppen
-$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarKamer(); $('kamereigen').onclick = () => { kamerscherm.dicht(); naarRoutes(true); }; $('kamerterug').onclick = naarMenu; $('bordknop').onclick = () => naarBordscherm(); $('bordterug').onclick = naarMenu; $('plek').onclick = () => plekDoe();
-$('bordvlieg').onclick = () => { zetBaan(bordscherm.baan); bewaard.baan = baan.id; bewaar(bewaard); void begin(besturingNu(), 'take'); }; $('routeterug').onclick = naarMenu;
+$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarKamer(); $('kamereigen').onclick = () => { kamerscherm.dicht(); naarRoutes(true); }; $('bordknop').onclick = () => naarBordscherm(); $('plek').onclick = () => plekDoe();
+$('bordvlieg').onclick = () => { zetBaan(bordscherm.baan); bewaard.baan = baan.id; bewaar(bewaard); void begin(besturingNu(), 'take'); };
 const kiesBaan = () => { zetBaan(routes.baan); bewaard.baan = baan.id; bewaar(bewaard); };
 $('routevlieg').onclick = () => { kiesBaan(); void begin(besturingNu(), 'take'); };
 $('routerace').onclick = () => { kiesBaan(); const o = Opname.lees(baanStand(bewaard, baan.id).shot?.lijn); if (geschikt(o)) { laatste = o; void begin(besturingNu(), 'race'); } };
@@ -469,7 +470,7 @@ $('wissel').onclick = () => { flits(); wissel(!metKaart); };
 $('oefenknop').onclick = () => { zetBaan(BANEN[0]); void begin(besturingNu(), 'oefen'); };
 const verder_ = (s: Soort) => { soort = s; nul = null; geluid.start(); void blijfWakker(); if (besturing === 'kantelen') draai.legUit(); startPoging(); };
 $('nogeens').onclick = () => (samen ? naarKamer() : verder_('take')); $('racen').onclick = () => verder_('race');
-$('stop').onclick = $('pauzestop').onclick = $('klaarstop').onclick = naarMenu; $('uitslagstop').onclick = () => { const met = !!samen; naarMenu(); if (!met) naarRoutes(); };
+$('stop').onclick = $('naarmenu').onclick = $('pauzestop').onclick = $('slotstop').onclick = $('klaarstop').onclick = naarMenu; $('uitslagstop').onclick = () => { naarMenu(); naarRoutes(); };
 $('slotverder').onclick = () => slotKlaar(false); $('nul').onclick = zetNul; $('verder').onclick = hervatten;
 $('volgende').onclick = () => { nul = null; uitlegAf = false; duimen.gebruikt = { links: false, rechts: false }; geluid.start(); startPoging(); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauzeer(); });

@@ -32,8 +32,8 @@ export class Kaart {
   legUit(b: number, h: number) {
     this.maat = { b, h }; const v = this.vak, m = Math.min(46, (v.o - v.b) * 0.13); this.stand = kadreer(this.alle, b, h, { l: v.l + 22, r: v.r - 14, b: v.b + m, o: v.o - m }, YAW, NEUS);
     this.beeld.kijk(this.stand, 0); const p = this.labels.map(l => this.opScherm(l.pos)), maten = this.labels.map(l => ({ b: l.el.offsetWidth, h: l.el.offsetHeight }));
-    const wissel = $('wissel'), slip = this.paneel, rij = slip.querySelector<HTMLElement>('.knoppen')!, dicht = (e: HTMLElement, x = 0, y = 0): Vak => ({ l: x + e.offsetLeft, b: y + e.offsetTop, r: x + e.offsetLeft + e.offsetWidth, o: y + e.offsetTop + e.offsetHeight });
-    const P = plaats(p, maten, v, [dicht(rij, slip.offsetLeft, slip.offsetTop), ...(wissel.hidden ? [] : [dicht(wissel)])], this.lijn.map(q => this.opScherm(q))); this.labels.forEach((l, i) => { l.bij = P[i] && { x: P[i]!.x - p[i].x, y: P[i]!.y - p[i].y, ...maten[i] }; });
+    const knoppen = [$('wissel'), $('naarmenu')].filter(k => !k.hidden), slip = this.paneel, rij = slip.querySelector<HTMLElement>('.knoppen')!, dicht = (e: HTMLElement, x = 0, y = 0): Vak => ({ l: x + e.offsetLeft, b: y + e.offsetTop, r: x + e.offsetLeft + e.offsetWidth, o: y + e.offsetTop + e.offsetHeight });
+    const P = plaats(p, maten, v, [dicht(rij, slip.offsetLeft, slip.offsetTop), ...knoppen.map(k => dicht(k))], this.lijn.map(q => this.opScherm(q))); this.labels.forEach((l, i) => { l.bij = P[i] && { x: P[i]!.x - p[i].x, y: P[i]!.y - p[i].y, ...maten[i] }; });
   }
   private opScherm(q: Vector3) { this.v.copy(q).project(this.beeld.cam); return { x: ((this.v.x + 1) / 2) * this.maat.b, y: ((1 - this.v.y) / 2) * this.maat.h }; }
 
