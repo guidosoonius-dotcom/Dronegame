@@ -9,8 +9,10 @@ void main(){ float B=mix(34.,26.,uSneeuw); vec3 val=mix(vec3(1.5,-.75,.5),vec3(.
   gl_Position=projectionMatrix*v; float weg=uSneeuw>.5?1.:step(aV.x,.085); gl_PointSize=weg*min(uPx*mix(.13,.05,uSneeuw)/max(d,.3),uPx*mix(.07,.03,uSneeuw)); }`,
   fragmentShader: gedeeld + /* glsl */ `varying float vA; varying vec3 vR; varying float vD;
 void main(){ vec2 q=gl_PointCoord-.5; if(uSneeuw>.5){ float a=smoothstep(.5,.25,length(q))*vA; if(a<.02) discard; gl_FragColor=vec4(vec3(uDirect>.5?1.:.95),a); return; }
-  float c=cos(vR.x), s=sin(vR.x); q=mat2(c,s,-s,c)*q; q.x/=max(abs(cos(vR.y)),.16); float r=length(q*vec2(1.,1.7)+vec2(0.,.35*q.x*q.x)); if(r>.44) discard; float nerf=smoothstep(.0,.03,abs(q.y));
-  vec3 k=mix(C(236.,150.,40.),C(196.,80.,32.),vR.z)*(.7+.3*nerf)*(uHemel*.7+uZonK*(.35+.4*abs(sin(vR.y)))); vec4 u=af(k,uCam); gl_FragColor=vec4(u.rgb,vA); }`,
+  float c=cos(vR.x), s=sin(vR.x), kant=cos(vR.y); q=mat2(c,s,-s,c)*q*1.06; q.y/=max(abs(kant),.14); q.y+=q.x*q.x*.45-.04; float x=q.x+.5, w=fwidth(q.x)*1.2; if(x<0.||x>1.) discard; // een lindeblad: spits, met een steel, en krom getrokken
+  float breed=.40*pow(sin(3.1416*pow(max(x-.14,0.)/.86,.72)),.85)*(1.+.05*sin(x*70.)), vorm=max(smoothstep(w,-w,abs(q.y)-breed),smoothstep(w,0.,abs(q.y)-.014)*step(x,.2)); if(vorm<.02) discard;
+  float nerf=min(smoothstep(.0,.022,abs(q.y)),smoothstep(.0,.10,abs(fract((x-abs(q.y)*.8)*6.)-.5)));
+  vec3 k=mix(C(232.,168.,44.),C(188.,84.,30.),vR.z)*(.62+.38*nerf)*(.85+.3*abs(q.y)/max(breed,.05))*(uHemel*.75+uZonK*(.16+.34*abs(kant))); vec4 u=af(k,uCam); gl_FragColor=vec4(u.rgb,vA*vorm); }`,
 };
 
 export const lichtje = {

@@ -1,10 +1,10 @@
-// De geschilderde texturen: één webp met 4 bij 4 tegels, uitgepakt tot een stapel. Zo kost alles samen één plek in de shader.
+// De plaatjes achter het glas en langs het water: één webp met 4 bij 4 tegels, uitgepakt tot een stapel. Zo kost alles samen één plek in de shader.
 import * as THREE from 'three';
 import url from './data/platen.webp?url';
 
 const T = 512;
-/** Welke laag wat is; tools/stad/platen.py legt ze in deze volgorde. */
-export const PLAAT = { baksteen: 0, pleister: 1, steen: 2, lei: 3, kroos: 4, etalage: 5, kamers: 11, glas: 12, plant: 14 } as const;
+/** Welke laag wat is; tools/stad/stof.py legt ze in deze volgorde. */
+export const PLAAT = { kamers: 0, kroos: 4, etalage: 5, glas: 12, plant: 14 } as const;
 
 export async function laadPlaten(): Promise<THREE.DataArrayTexture> {
   const beeld = new Image(); beeld.src = url; await beeld.decode();

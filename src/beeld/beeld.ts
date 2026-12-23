@@ -7,20 +7,27 @@ import { KLEUREN } from '../spel/kleuren';
 import type { Houding } from '../spel/opname';
 import type { Poort } from '../spel/race';
 import type { Geladen } from '../stad/laden';
-import { knip } from '../stad/tegels';
+import { MAT } from '../stad/bouwer';
+import { codeVan, knip, splits } from '../stad/tegels';
 import { tuning } from '../tuning';
 import { Bomen } from './bomen';
 import { kiesZichtbaar, type Blik } from './keuze';
 import { Kaartlaag } from './kaartlaag';
+import { lampenkaart } from './lampen';
+import { WINTERLICHT } from '../stad/markt';
 import { Lint } from './lint';
+import { bouwRand } from './rand';
 import { Nabewerking } from './nabewerking';
+import { Nabij } from './nabij';
 import { sfeerOp, sfeerUniforms, zetSfeer, type Stijl } from './sfeer';
 import { lichtje, poort, spoor, vlok, vogel } from './shaders/deeltjes';
 import { KAART } from './shaders/gedeeld';
 import { gebouw } from './shaders/gebouw';
-import { boom, boomVormVertex } from './shaders/groen';
+import { boom, boomSchaduw, boomVormVertex } from './shaders/groen';
 import { model, plak } from './shaders/model';
-import { grond, lucht, water, wolken } from './shaders/omgeving';
+import { grond, lucht, water } from './shaders/omgeving';
+import { LAAG, Spiegel } from './spiegel';
+import { legStof, type Bronnen } from './stof';
 import { Vlakvuller } from './vlakvuller';
 
 /** Alles wat de camera nodig heeft om één beeld te tekenen. */
@@ -30,6 +37,8 @@ export interface Stand { pos: THREE.Vector3; yaw: number; neus: number; hoek: nu
 export interface Comfort { horizonVast: boolean; kleineHoek: boolean; geenSchok: boolean; rustigeRand: boolean }
 interface Shader { vertexShader: string; fragmentShader: string }
 
+/** Zoveel van het blad doet mee in de schaduw en in de spiegel. */
+const SCHADUWBLAD = 0.42, SPIEGELBLAD = 0.36;
 const G = Math.PI / 180, klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** De draad begint bij jou en loopt zestig meter vooruit, net onder de lijn waar je vliegt. Om de zeven meter staat een pijl. */
@@ -55,13 +64,15 @@ export class Beeld {
   readonly lint: Lint;
   private readonly laag: Kaartlaag;
   private readonly na: Nabewerking;
+  private readonly nabij: Nabij; private readonly spiegel: Spiegel; private readonly fijn: THREE.Mesh[] = []; private readonly rand: THREE.Mesh[];
   private readonly u;
   private hoek = 100;
   private px = 1;
-  private mooi = true;
+  private mooi = true; private rijk = true;
   private stijl: Stijl = 'goud';
   private avond = 0;
-  private opKaart = -9;
+  private opKaart = -9; private readonly kaartZon = new THREE.Vector3();
+  private readonly luchten: Bronnen['lucht']; private readonly takken: THREE.Texture[]; private readonly lampen: Record<Stijl, THREE.Texture>;
   /** Schuift het midden van het beeld naar rechts, om plaats te maken voor de uitslag. */
   schuif = 0;
   /** En omhoog. */
@@ -73,9 +84,12 @@ export class Beeld {
     this.gl = new THREE.WebGLRenderer({ canvas: doek, antialias: false, stencil: true, powerPreference: 'high-performance' });
     this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; // de shaders rekenen zelf naar schermkleur
     this.gl.info.autoReset = false;
-    const vul = new Vlakvuller(this.gl), vak = (v: unknown) => ({ value: v as never });
+    (this.gl.getContext().getExtension('WEBGL_provoking_vertex') as { provokingVertexWEBGL(eerste: number): void } | null)?.provokingVertexWEBGL(0x8e4d); // voor `flat` telt het eerste hoekpunt; anders moet een iPhone elke driehoek eerst omrekenen
+    const vul = new Vlakvuller(this.gl), vak = (v: unknown) => ({ value: v as never }), stof = legStof(vul, g.bronnen); this.luchten = g.bronnen.lucht; this.takken = [stof.takBlad, stof.takKaal];
+    const palen = g.stad.groepen.find(x => x.lamp)?.plek ?? []; this.lampen = { goud: lampenkaart(palen), pijpaarde: lampenkaart([...palen, ...WINTERLICHT.flatMap(([x, y]) => [x, 0, -y, 0])]) };
+    this.nabij = new Nabij(this.gl); this.spiegel = new Spiegel(this.gl, g.grond);
     this.u = {
-      ...sfeerUniforms(), uVolume: vak(g.volume), uGrond: vak(g.grond), uPlaat: vak(g.platen), uSchaduw: vak(null), uKaart: vak(null), uWolken: vak(null),
+      ...sfeerUniforms(), ...this.nabij.uniforms, ...this.spiegel.uniforms, uVolume: vak(g.volume), uGrond: vak(g.grond), uPlaat: vak(g.platen), uSchaduw: vak(null), uKaart: vak(null), uStof: vak(stof.stof), uGolf: vak(stof.golf), uRuis: vak(stof.ruis), uTak: vak(stof.takBlad), uHard: { value: 0 }, uDun: { value: 1 }, uLampT: vak(this.lampen.goud), uLucht: vak(this.luchten.goud), uLucht2: vak(this.luchten.schemer),
       uCam: { value: new THREE.Vector3() }, uTijd: { value: 0 }, uPx: { value: 1000 }, uDirect: { value: 0 },
     };
     this.laag = new Kaartlaag(this.gl, vul, 2048);
@@ -83,9 +97,10 @@ export class Beeld {
     this.bomen = new Bomen(g.bomen); this.dieren = g.stad.dieren;
 
     const steen = this.mat(gebouw, { side: THREE.DoubleSide });
-    for (const t of [...knip(g.stad.beeld), ...knip(g.stad.muren)]) this.wereld.add(new THREE.Mesh(t, steen));
-    const detail = this.mat(model, { side: THREE.DoubleSide });
-    for (const t of knip(g.stad.detail)) this.wereld.add(new THREE.Mesh(t, detail));
+    const huizen = [...knip(g.stad.beeld), ...knip(g.stad.muren)], [blad, dicht] = splits(g.stad.detail, c => c === MAT.plant), onderdelen = knip(dicht), planten = knip(blad, 180), ookInWater = (m: THREE.Mesh) => { m.layers.enable(LAAG); this.wereld.add(m); };
+    for (const t of huizen) ookInWater(new THREE.Mesh(t, steen));
+    const detail = this.mat(model, { side: THREE.DoubleSide }), plant = this.mat(model, { side: THREE.DoubleSide, defines: { GAT: 1 } });
+    for (const [lijst, m] of [[onderdelen, detail], [planten, plant]] as const) for (const t of lijst) { const x = new THREE.Mesh(t, m); this.fijn.push(x); ookInWater(x); }
     this.groepen(g.stad.groepen, true); this.groepen([bouwPiloot()]);
     const los = this.mat(model, { side: THREE.DoubleSide, defines: { LOS: 1 } }); // eigen toestel, je vorige zelf en de rivaal
     this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; this.drones.push(m); }
@@ -94,11 +109,15 @@ export class Beeld {
     this.laag.teken([g.stad.beeld, ...g.stad.schaduw], this.bomen.alle, boomVormVertex);
     this.u.uKaart.value = this.laag.kaart.texture as never;
 
-    const groen = this.mat(boom, { side: THREE.DoubleSide });
-    for (const b of this.bomen.lagen) this.zet(new THREE.Mesh(b, groen), 1);
-    const vlak = (s: Shader, y: number, maat: number) => this.zet(new THREE.Mesh(new THREE.PlaneGeometry(maat, maat, 24, 24).rotateX(-Math.PI / 2), this.mat(s)), 2).position.set(KAART.x + KAART.maat / 2, y, -(KAART.y + KAART.maat / 2));
-    vlak(grond, 0, 1900); vlak(water, -1.1, KAART.maat);
-    this.zet(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), this.mat(lucht, { side: THREE.BackSide, depthWrite: false })), 5);
+    const groen = this.mat(boom, { side: THREE.DoubleSide, alphaToCoverage: true });
+    for (const b of this.bomen.lagen) this.zet(new THREE.Mesh(b, groen), 1.5).layers.enable(LAAG);
+    this.nabij.voeg(huizen); this.nabij.voeg(onderdelen); // wat een scherpe schaduw werpt: huizen, onderdelen en de bomen tot 122 meter
+    this.nabij.voeg(this.bomen.lagen.slice(0, 2), new THREE.ShaderMaterial({ ...boomSchaduw, side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, uniforms: { uTijd: { value: 0 }, uHard: { value: 1 }, uDun: { value: SCHADUWBLAD }, uCam: this.nabij.oog, uSneeuw: this.u.uSneeuw, uTak: this.u.uTak } }));
+    const vlak = (s: Shader, y: number, maat: number) => { const m = this.zet(new THREE.Mesh(new THREE.PlaneGeometry(maat, maat, 24, 24).rotateX(-Math.PI / 2), this.mat(s)), 2); m.position.set(KAART.x + KAART.maat / 2, y, -(KAART.y + KAART.maat / 2)); return m; };
+    vlak(grond, 0, 1900); this.spiegel.let(vlak(water, -1.1, KAART.maat));
+    this.zet(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), this.mat(lucht, { side: THREE.BackSide, depthWrite: false })), 5).layers.enable(LAAG);
+
+    this.rand = bouwRand((s, e) => this.mat(s, e)).map(m => this.zet(m, 2)); for (const m of this.rand) m.frustumCulled = true;
 
     const zwerm = new THREE.InstancedBufferGeometry(), nVogel = 70;
     zwerm.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.5, 0, 0, -0.4, 0.9, 0, -0.1, 0, 0, 0.5, -0.9, 0, -0.1, 0, 0, -0.4], 3));
@@ -121,18 +140,16 @@ export class Beeld {
     this.lint = new Lint((s, e) => this.mat(s, e), this.u, this.door); this.zet(this.lint.beelden[0], 1); this.zet(this.lint.beelden[1], 6);
 
     this.zetSfeer('goud', 0);
-    const wolk = new THREE.WebGLRenderTarget(2048, 512, { depthBuffer: false, wrapS: THREE.RepeatWrapping, generateMipmaps: false, minFilter: THREE.LinearFilter });
-    const wm = vul.materiaal(wolken, { uZon: this.u.uZon }); vul.teken(wm, wolk); wm.dispose(); this.u.uWolken.value = wolk.texture as never;
   }
 
   /** Mensen, lantaarns en fietsen: elk soort is één tekenopdracht, plus één voor hun lange schaduwen op straat. */
   private groepen(lijst: Groep[], kies = false): THREE.InstancedBufferAttribute[] {
-    const m = this.mat(model, { side: THREE.DoubleSide, defines: { INSTANTIE: 1 } });
+    const vol = this.mat(model, { side: THREE.DoubleSide, defines: { INSTANTIE: 1 } }), gat = this.mat(model, { side: THREE.DoubleSide, defines: { INSTANTIE: 1, GAT: 1 }, alphaToCoverage: true }), uitgeknipt = (k: THREE.BufferAttribute) => { for (let i = 0; i < k.count; i++) { const c = codeVan(k, i); if (c === MAT.plant || c >= MAT.tak) return true; } return false; };
     const s = this.mat(plak, { side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilZPass: THREE.IncrementStencilOp });
     return lijst.map(g => {
       const v = new THREE.InstancedBufferGeometry(); for (const n in g.vorm.attributes) v.setAttribute(n, g.vorm.attributes[n]);
       const plek = new THREE.InstancedBufferAttribute(kies ? g.plek.slice() : g.plek, 4), tint = new THREE.InstancedBufferAttribute(kies ? g.tint.slice() : g.tint, 4); v.setAttribute('aPlek', plek); v.setAttribute('aTint', tint); v.instanceCount = g.plek.length / 4;
-      const los = { g, plek, tint, vormen: [v], beelden: g.enkelSchim ? [] : [this.zet(new THREE.Mesh(v, m), 1)] }; if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
+      const los = { g, plek, tint, vormen: [v], beelden: g.enkelSchim ? [] : [this.zet(new THREE.Mesh(v, uitgeknipt(g.vorm.attributes.aKleur as THREE.BufferAttribute) ? gat : vol), 1)] }; if (g.schim === null || !g.schim || (g.ver ?? 280) >= 170) los.beelden[0]?.layers.enable(LAAG); if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
       if (g.schim === null) return plek; // sloepen liggen in het water
       const w = g.schim ? v.clone() : v; if (g.schim) { for (const n in g.schim.attributes) w.setAttribute(n, g.schim.attributes[n]); w.setAttribute('aPlek', plek); w.setAttribute('aTint', tint); w.instanceCount = v.instanceCount; los.vormen.push(w); } los.beelden.push(this.zet(new THREE.Mesh(w, s), 3));
       return plek;
@@ -144,15 +161,17 @@ export class Beeld {
   mat(s: Shader, extra: THREE.ShaderMaterialParameters = {}) { return new THREE.ShaderMaterial({ ...s, uniforms: this.u, ...extra }); }
   zet<T extends THREE.Object3D>(o: T, volgorde = 0) { o.frustumCulled = false; o.renderOrder = volgorde; this.wereld.add(o); return o; }
 
+  /** Zet alle shaders klaar, ook van dingen die nu nog niet in beeld zijn. Anders hapert het spel zodra je voor het eerst boven de daken komt of een poort ziet. */
+  klaar(): Promise<unknown> { return this.gl.compileAsync(this.wereld, this.cam); }
+
   /** Stijl en tijdstip. De zon zakt vloeiend; de schaduw volgt in kleine stappen. */
   zetSfeer(stijl: Stijl, avond: number, licht = sfeerOp(stijl, avond)) {
-    const anders = stijl !== this.stijl || this.opKaart < -1;
-    if (anders) for (const o of this.losse) zetStijl(o.g, stijl); this.bomen.kerst(stijl === 'pijpaarde');
-    this.stijl = stijl; this.avond = avond; zetSfeer(this.u, licht, stijl);
-    if (anders || Math.abs(avond - this.opKaart) > 0.12) { this.laag.zetZon(this.u.uZon.value, true); this.opKaart = avond; }
+    const anders = stijl !== this.stijl || this.opKaart < -1, kaal = stijl === 'pijpaarde' && !licht.effen; // op de witte kaart staan de bomen vol in blad: ronde bollen van klei
+    if (anders) for (const o of this.losse) zetStijl(o.g, stijl); this.bomen.winter(kaal); this.u.uTak.value = this.takken[kaal ? 1 : 0] as never;
+    this.u.uLampT.value = this.lampen[stijl] as never; this.stijl = stijl; this.avond = avond; zetSfeer(this.u, licht, stijl); this.u.uLucht.value = (stijl === 'pijpaarde' ? this.luchten.winter : this.luchten.goud) as never; if (anders) { this.na.opnieuw(); this.nabij.opnieuw(); }
+    if (anders || this.kaartZon.angleTo(this.u.uZon.value) > 0.032) { this.laag.zetZon(this.u.uZon.value, true); this.kaartZon.copy(this.u.uZon.value); this.opKaart = avond; }
     this.u.uSchaduw.value = this.laag.schaduw as never;
   }
-
 
   /** De lichtjes van een route; een andere route hangt een nieuwe slinger op. */
   hangSlinger(lichtjes: THREE.Vector3[]) {
@@ -216,11 +235,13 @@ export class Beeld {
   /** 0 niets, 1 helemaal wit. */
   flits(v: number) { this.na.u.uFlits.value = v; }
 
-  maat(breed: number, hoog: number, px: number, mooi = true) {
+  /** `rijk`: met een echte spiegel in de gracht en schaduw in de hoeken. */
+  maat(breed: number, hoog: number, px: number, mooi = true, rijk = mooi) {
     if (!breed || !hoog) return;
-    this.px = px; this.mooi = mooi; this.maten = { breed: Math.round(breed * px), hoog: Math.round(hoog * px) };
+    this.px = px; this.mooi = mooi; this.rijk = rijk; this.maten = { breed: Math.round(breed * px), hoog: Math.round(hoog * px) };
     this.gl.setPixelRatio(px); this.gl.setSize(breed, hoog, false);
-    if (mooi) this.na.maat(this.maten.breed, this.maten.hoog, 4); else this.na.weg();
+    if (rijk) this.spiegel.maat(this.maten.breed, this.maten.hoog); else this.spiegel.weg();
+    if (mooi) this.na.maat(this.maten.breed, this.maten.hoog, 4); else { this.na.weg(); this.nabij.opnieuw(); this.nabij.uniforms.uNabijT.value.z = 0; }
     this.cam.aspect = breed / hoog; this.u.uPx.value = hoog * px;
   }
 
@@ -243,6 +264,7 @@ export class Beeld {
   /** Laat de mensen lopen en houd alleen over wat in beeld kan komen, met ruimte voor de lange schaduwen. */
   private kies(tijd: number) {
     const m = this.cam.matrixWorld.elements, l = Math.hypot(m[8], m[10]), d = l > 0.3 ? 1 / l : 0, zon = this.u.uZon.value, b: Blik = { x: this.cam.position.x, z: this.cam.position.z, vx: -m[8] * d, vz: -m[10] * d, breed: Math.tan((this.cam.fov * G) / 2) * this.cam.aspect * 1.45, marge: d ? Math.min(60, 8 + 3.6 / Math.max(zon.y, 0.06)) : 400 };
+    this.bomen.volg(this.cam.position, d && !this.schuif ? b : undefined);
     for (const { g } of this.losse) if (g.loopt) loop(g, tijd); else if (g.rond && g.stijl === this.stijl) rijd(g, tijd);
     this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.wie = null;
     for (const o of this.losse) {
@@ -256,12 +278,16 @@ export class Beeld {
     this.gl.info.reset();
     if (this.schuif || this.hef) this.cam.setViewOffset(1000, 1000 / this.cam.aspect, -1000 * this.schuif, (1000 * this.hef) / this.cam.aspect, 1000, 1000 / this.cam.aspect); else if (this.cam.view?.enabled) this.cam.clearViewOffset();
     this.u.uCam.value.copy(this.cam.position); this.u.uTijd.value = tijd;
-    this.bomen.volg(this.cam.position);
-    this.kies(tijd);
-    if (Math.abs(this.avond - this.opKaart) > 0.004 && this.laag.zetZon(this.u.uZon.value)) this.opKaart = this.avond;
+    this.kies(tijd); for (const r of this.rand) r.visible = this.cam.position.y > 9; // laag tussen de huizen zie je niet zo ver
+    if (Math.abs(this.avond - this.opKaart) > 0.004 && this.laag.zetZon(this.u.uZon.value)) { this.opKaart = this.avond; this.kaartZon.copy(this.u.uZon.value); }
     this.laag.stap(); this.u.uSchaduw.value = this.laag.schaduw as never;
-    this.u.uDirect.value = this.mooi ? 0 : 1;
-    if (this.mooi) { this.na.u.uSnel.value = snel; this.na.teken(this.wereld, this.cam, this.laag.schaduw, uit); }
+    this.u.uDirect.value = this.u.uHard.value = this.mooi ? 0 : 1;
+    if (this.mooi) {
+      const m = this.cam.matrixWorld.elements, l = Math.max(Math.hypot(m[8], m[10]), 0.05), u = this.u, plek = this.cam.position;
+      this.bomen.dun(SCHADUWBLAD, true); this.nabij.stap(plek, -m[8] / l, -m[10] / l, u.uZon.value); this.bomen.dun(1);
+      this.spiegel.teken(this.wereld, this.cam, p => { u.uCam.value.copy(p); u.uPx.value *= 0.5; u.uHard.value = 1; u.uDun.value = SPIEGELBLAD; this.bomen.dun(SPIEGELBLAD); for (const f of this.fijn) { const s = f.geometry.boundingSphere!; f.visible = Math.hypot(s.center.x - plek.x, s.center.z - plek.z) < 84; } }, // kleine onderdelen ver weg zie je in het water niet terug
+        () => { u.uCam.value.copy(plek); u.uPx.value *= 2; u.uHard.value = 0; u.uDun.value = 1; this.bomen.dun(1); for (const f of this.fijn) f.visible = true; });
+      this.na.u.uSnel.value = snel; this.na.teken(this.wereld, this.cam, this.laag.schaduw, this.u.uZon.value, tijd, uit, this.rijk); }
     else this.gl.render(this.wereld, this.cam);
     this.telling = { oproepen: this.gl.info.render.calls, driehoeken: this.gl.info.render.triangles };
   }

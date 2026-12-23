@@ -17,3 +17,13 @@ export function knip(g: BufferGeometry, maat = 90): BufferGeometry[] {
     return t;
   });
 }
+
+/** Verdeelt een geometrie in tweeën, op materiaalcode: [wel, niet]. De hoekpunten blijven gedeeld. */
+export function splits(g: BufferGeometry, hoort: (code: number) => boolean): [BufferGeometry, BufferGeometry] {
+  const kl = g.attributes.aKleur as BufferAttribute, idx = g.index!, uit: [number[], number[]] = [[], []];
+  for (let i = 0; i < idx.count; i += 3) uit[hoort(codeVan(kl, idx.getX(i))) ? 0 : 1].push(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2));
+  return uit.map(v => { const t = new BufferGeometry(); for (const n in g.attributes) t.setAttribute(n, g.attributes[n]); t.setIndex(new BufferAttribute(new Uint32Array(v), 1)); return t; }) as [BufferGeometry, BufferGeometry];
+}
+
+/** Welk materiaal een hoekpunt heeft (MAT in src/stad/bouwer.ts); dat staat in de alfa van zijn kleur. */
+export const codeVan = (kleur: BufferAttribute, i: number) => Math.round(kleur.getW(i) * (kleur.normalized ? 255 : 1));

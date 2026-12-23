@@ -18,10 +18,11 @@ export class Vlakvuller {
     return new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }', fragmentShader: `precision highp float;\n${fragment}` });
   }
 
-  teken(m: THREE.ShaderMaterial, doel: THREE.WebGLRenderTarget | null) {
+  /** `laag` kiest een beeld uit een stapel. */
+  teken(m: THREE.ShaderMaterial, doel: THREE.WebGLRenderTarget | null, laag = 0) {
     this.vlak.material = m;
     const oud = this.gl.getRenderTarget(), auto = this.gl.autoClear;
-    this.gl.autoClear = false; this.gl.setRenderTarget(doel); this.gl.render(this.scene, this.cam);
+    this.gl.autoClear = false; this.gl.setRenderTarget(doel, laag); this.gl.render(this.scene, this.cam);
     this.gl.setRenderTarget(oud); this.gl.autoClear = auto;
   }
 }

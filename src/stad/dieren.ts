@@ -1,10 +1,12 @@
 // Duiven en meeuwen die opvliegen als je laag overkomt, eenden die opzij schieten, honden aan de lijn en luchtballonnen.
 // Alles volgt uit de tijd en de plek van de drone, dus in de herhaling gebeurt hetzelfde. Zonder browser te testen.
+import type { BufferAttribute } from 'three';
 import type { Groep } from './aankleding';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { kans } from './gevels';
 import type { Kist } from './modellen';
 import { DING, type Ding } from './straat';
+import { codeVan } from './tegels';
 
 export const DIER = { schrik: 13, schrikHoog: 9.5, vlucht: 7, top: 5.4, eend: 6.5, eendOpzij: 0.95, zwem: 0.34 };
 /** Deze draai komt bij de kijkrichting als een vogel zweeft in plaats van klapt. De shader herkent dat; de stand zelf verandert er niet door. */
@@ -27,6 +29,8 @@ function vlieger(): Bouwer {
 /** Grove vorm voor de schaduw van een zittende duif. */
 const duifschim = () => new Bouwer().romp([[0.03, 0.03, 0.04], [0.1, 0.06, 0.1, -0.02], [0.17, 0.05, 0.07, 0.03], [0.24, 0.03, 0.03, 0.07]], 5).vlak([-0.02, 0.09, -0.08], [0.02, 0.09, -0.08], [0.02, 0.06, -0.18], [-0.02, 0.06, -0.18]);
 
+/** Op een dier blijft geen sneeuw liggen. */
+const dier = (g: Groep['vorm']) => { const k = g.attributes.aKleur as BufferAttribute; for (let i = 0; i < k.count; i++) if (codeVan(k, i) === MAT.mat) k.setW(i, MAT.dier / (k.normalized ? 255 : 1)); return g; };
 const leeg = (vorm: Groep['vorm'], n: number, tint: (i: number) => [Kleur, number], meer: Partial<Groep> = {}): Groep => ({ vorm, plek: new Float32Array(n * 4).fill(WEG), tint: Float32Array.from(Array.from({ length: n }, (_, i) => { const [k, m] = tint(i); return [...k.map(v => v / 255), m]; }).flat()), ...meer });
 const VEREN: Kleur[] = [[150, 152, 162], [132, 134, 146], [176, 172, 172], [116, 112, 118]], WIT: Kleur = [255, 255, 255];
 
@@ -41,12 +45,12 @@ export class Dieren {
     this.eenden = dingen.filter(d => d.soort === DING.eend).map((d, nr) => ({ d, nr, schrik: 0, vx: 1, vz: 0 }));
     for (const g of mensen) for (let i = 0; g.loopt && i < g.loopt.length / 7; i++) if (g.loopt[i * 7 + 4] > 8 && this.bazen.length < 9 && kans(i, 60 + g.loopt.length) < 0.12) this.bazen.push({ g, i });
     const n = this.vogels.length, zit = (duif: boolean) => (i: number): [Kleur, number] => [WIT, duif === this.vogels[i].duif ? (duif ? 1.12 : 0.95) + 0.1 * kans(i, 1) : 1];
-    this.duif = leeg(k.vorm('duif'), n, zit(true), { schim: duifschim().bouw(), ver: 58, zacht: 10 }); this.meeuw = leeg(k.vorm('meeuw'), n, zit(false), { schim: null, ver: 95, zacht: 15 });
-    const v = vlieger(); this.vlucht = leeg(v.bouw(), n, i => (this.vogels[i].duif ? [VEREN[Math.floor(kans(i, 2) * 4)], 1.12 + 0.1 * kans(i, 3)] : [[238, 240, 242], 1.72 + 0.12 * kans(i, 3)]), { ver: 130 });
-    this.eend = leeg(k.vorm('eend', { y: -0.25 }), this.eenden.length, i => (kans(i, 4) < 0.55 ? [[34, 92, 70], 1.02] : [[134, 104, 74], 0.94]), { schim: null, ver: 85, zacht: 15 });
+    this.duif = leeg(dier(k.vorm('duif')), n, zit(true), { schim: duifschim().bouw(), ver: 58, zacht: 10 }); this.meeuw = leeg(dier(k.vorm('meeuw')), n, zit(false), { schim: null, ver: 95, zacht: 15 });
+    const v = vlieger(); this.vlucht = leeg(dier(v.bouw()), n, i => (this.vogels[i].duif ? [VEREN[Math.floor(kans(i, 2) * 4)], 1.12 + 0.1 * kans(i, 3)] : [[238, 240, 242], 1.72 + 0.12 * kans(i, 3)]), { ver: 130 });
+    this.eend = leeg(dier(k.vorm('eend', { y: -0.25 })), this.eenden.length, i => (kans(i, 4) < 0.55 ? [[34, 92, 70], 1.02] : [[134, 104, 74], 0.94]), { schim: null, ver: 85, zacht: 15 });
     // de lijn zit aan de hond vast: de baas loopt er altijd even ver naast
     const h = k.giet('hond', new Bouwer(), { maat: 0.8 }).verf([150, 44, 40]).staaf([0, 0.5, 0.36], [-0.4, 0.86, 0], 0.009, 3);
-    this.hond = leeg(h.bouw(), this.bazen.length, i => [([[196, 132, 76], [120, 84, 60], [222, 204, 170]] as Kleur[])[i % 3], 0.9 + 0.16 * kans(i, 5)], { ver: 80, zacht: 15 });
+    this.hond = leeg(dier(h.bouw()), this.bazen.length, i => [([[196, 132, 76], [120, 84, 60], [222, 204, 170]] as Kleur[])[i % 3], 0.9 + 0.16 * kans(i, 5)], { ver: 80, zacht: 15 });
     this.ballon = leeg(k.vorm('ballon', { maat: 8.5 }), 2, i => [i ? [232, 176, 62] : [206, 62, 48], 1], { schim: null, ver: 1300, stijl: 'goud' });
     this.groepen = [this.duif, this.meeuw, this.vlucht, this.eend, this.hond, this.ballon];
   }

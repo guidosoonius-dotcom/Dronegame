@@ -81,7 +81,7 @@ const draai = new Draai($('spel'), () => kantel.u, (omgeklapt, gedraaid) => {
 const duimen = new Duimen({ vlak: $('spel'), stippen: [$('stipL'), $('stipR')], lokaal: e => draai.lokaal(e), actief, tweeTik: () => zetNul() });
 const toetsen = new Toetsen(actief, () => naarMenu());
 
-function maat() { beeld?.maat(draai.breed, draai.hoog, kwaliteit.px, kwaliteit.trap.mooi); }
+function maat() { const t = kwaliteit.trap; beeld?.maat(draai.breed, draai.hoog, t.px, t.mooi, t.rijk); }
 const metMenuknop: Fase[] = ['uitslag', 'routes', 'kamer', 'bord']; // hier staat rechtsboven altijd de weg terug naar het menu
 function naarFase(f: Fase) { fase = f; faseTijd = 0; $('spel').classList.toggle('vliegt', actief()); $('naarmenu').hidden = !metMenuknop.includes(f); }
 
@@ -446,7 +446,7 @@ async function laad() {
     if (typeof DecompressionStream === 'undefined') throw new Error('oud');
     const g = await laadStad(deel => { $<HTMLProgressElement>('laadbalk').value = deel; });
     omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); zetBaan(BANEN[0]);
-    beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht();
+    beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht(); await beeld.klaar();
     mensen = g.stad.groepen.filter(x => x.loopt || x.rond); bomen = Float32Array.from({ length: g.bomen.length }, (_, i) => (i % 3 === 1 ? -1 : 1) * g.bomen[i] / 40); kwaliteit.kies(bewaard.beeld);
     maat(); $('laad').hidden = true; $('start').hidden = false; menuTekst(); menubeeld = new Menubeeld(beeld, rustig); const spoor = (b: Baan) => slingerVan(b).gids; routes = new Routes(beeld, rustig, bewaard, spoor); bordscherm = new Bordscherm(beeld, rustig, scores, spoor); kamerscherm = new Kamerscherm(beeld, rustig, scores, spoor, {
       get begin() { return bewaard.baan; }, klaarzetten: async () => { samenMet = await klaarzetten(besturingNu()); },

@@ -1,9 +1,12 @@
 // De strook tussen de route en het Stadhuis: weekmarkt met kaas in het gouden uur, ijsbaan met kersthuisjes in pijpaarde.
 // Alles staat in één eigen stelsel: `a` loopt langs de strook naar het noorden, `b` naar het Stadhuis toe.
+import { Matrix4 } from 'three';
 import type { Groep } from './aankleding';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { mens, POSE } from './mensen';
 import type { Kist } from './modellen';
+import { lampje, vlam } from './lichtjes';
+import { gekapt } from './spar';
 
 const M = { x: 30.3, y: 21, hoek: 1.279, a: 18, b: 7.7 }, C = Math.cos(M.hoek), S = Math.sin(M.hoek);
 /** Van de strook naar de kaart (oost, noord). */
@@ -25,6 +28,11 @@ const ZEIL: Kleur[] = [[186, 58, 48], [44, 96, 82], [50, 86, 128], [222, 150, 54
 const WAAR: Kleur[] = [[176, 44, 44], [222, 176, 84], [236, 230, 218], [66, 106, 76], [92, 112, 150]];
 export const KERSTBOOM = { x: 31, y: -19, maat: 1.6 }, BAAN = { a: 4, b: -3.6, lang: 24, breed: 8 };
 
+/** De boompjes in het rek vervangen we door echte takken. */
+const GROEN = new Set(['516833', 'e9f2fc', '644024']), VUUR = [[-11.6, 1.6], [7.8, 1.6], [-12.9, -5.6]] as const;
+/** Wat er in de winter op de Markt nog meer licht geeft: de vuurkorven en de huisjes. */
+export const WINTERLICHT = [...VUUR, ...[-5.5, -0.7, 4.1, 8.9, 13.7].map(a => [a, 3.9] as const)].map(([a, b]) => opMarkt(a, b));
+
 /** Bouwt in kaartmeters ten opzichte van het midden van de strook. `op` zet de bouwer op een plek in de strook. */
 class Plein {
   readonly b = new Bouwer(); readonly schim = new Bouwer(); readonly bots = new Bouwer();
@@ -41,8 +49,8 @@ class Plein {
 }
 
 function kaas(b: Bouwer, x: number, y: number, z: number, r: number, h: number, kleur: Kleur) { b.verf(kleur).ring(x, z, r * 0.9, r, y, y + h * 0.3, 8).ring(x, z, r, r * 0.88, y + h * 0.3, y + h, 8, 0.5, true).schijf(x, y + h, z, r * 0.88, 8); }
-/** Een lampje van acht driehoekjes. */
-export function peer(b: Bouwer, x: number, y: number, z: number, r = 0.055) { b.verf(LAMP, MAT.lamp).ring(x, z, 0, r, y - r, y, 4).ring(x, z, r, 0, y, y + r, 4); }
+/** Een lampje. */
+export const peer = (b: Bouwer, x: number, y: number, z: number, r = 0.055) => lampje(b, x, y, z, r * 0.8);
 
 /** Een kraam van twee zeilen breed. De toonbank ligt op 1,02 m. */
 function kraam(p: Plein, a: number, b: number, draai: number, soort: 'groente' | 'kaas' | 'brood' | 'stof' | 'manden', kleur: Kleur, nr: number) {
@@ -83,7 +91,7 @@ function ijsbaan(k: Kist): Plein {
   for (const [i, a] of [-5.5, -0.7, 4.1, 8.9, 13.7].entries()) { p.model(i === 2 ? 'chocola' : 'kerstkraam', a, 5.4, Math.PI); const q = p.op(a, 5.4, Math.PI); for (let j = 0; j < 7; j++) peer(q, -1.8 + j * 0.6, 2.62 + 0.1 * Math.cos(j * 2.1), 2.08, 0.07); q.verf([112, 68, 32], MAT.lamp).vlak([-1.5, 1.1, 0.25], [1.5, 1.1, 0.25], [1.5, 2.35, 0.25], [-1.5, 2.35, 0.25]); for (const [j, y] of [1.42, 1.86].entries()) { q.verf([74, 50, 34], MAT.den).blok(-1.45, y, 0.27, 1.45, y + 0.04, 0.5); for (let n = 0; n < 8; n++) { const x = -1.25 + n * 0.355, v = 0.07 + 0.035 * ((n * 5 + i + j) % 3); q.verf(WAAR[(n * 3 + i + j * 2) % 5], MAT.den).ring(x, 0.38, v * 0.8, v, y + 0.04, y + 0.04 + v * 1.3, 5).ring(x, 0.38, v, 0, y + 0.04 + v * 1.3, y + 0.04 + v * 2.2, 5); } }
     p.blok(a, 5.4, 0, [-1.8, 0, -1.7, 1.8, 2.7, 1.7]); p.blok(a, 5.4, 0, [-1.3, 2.7, -1.7, 1.3, 3.7, 1.7]); p.blok(a, 5.4, 0, [-0.5, 3.7, -1.7, 0.5, 4.8, 1.7]); }
   p.model('sneeuwpop', -10.6, -3.9, -1.9, 0, 1.25); p.blok(-10.6, -3.9, 0, [-0.45, 0, -0.45, 0.45, 1.75, 0.45]);
-  const { x, y, maat } = KERSTBOOM; k.giet('kerstboom', p.b, { x: x - M.x, z: M.y - y, maat, hoek: 0.4 }); for (const u of [p.schim.zet(x - M.x, 0, M.y - y), p.bots.zet(x, 0, -y)]) u.ring(0, 0, 0.4, 0.4, 0, 1.4, 5).ring(0, 0, 2.44 * maat, 0.1, 1.2, 9.7 * maat, 9);
+  const { x, y, maat } = KERSTBOOM; for (const u of [p.schim.zet(x - M.x, 0, M.y - y), p.bots.zet(x, 0, -y)]) u.ring(0, 0, 0.4, 0.4, 0, 1.4, 5).ring(0, 0, 2.44 * maat, 0.1, 1.2, 9.7 * maat, 9);
   // onder de boom: cadeaus, grote kerstballen, een arrenslee en rendieren van licht
   const bij = (naam: string, r: number, h: number, draai: number, m: number, blok?: [number, number, number, number, number, number]) => { const px = x + Math.cos(h) * r, py = y + Math.sin(h) * r; k.giet(naam, p.b, { x: px - M.x, z: M.y - py, hoek: draai, maat: m }); if (blok) { p.schim.zet(px - M.x, 0, M.y - py, draai).blok(...blok, 'o'); p.bots.zet(px, 0, -py, draai).blok(...blok, 'o'); } };
   for (const [naam, r, h, m] of [['cadeaus', 2.1, 0.3, 1.25], ['cadeau', 2.5, 1.15, 1.1], ['cadeaus', 2.2, 2.2, 1.1], ['cadeau', 1.9, 3.1, 0.8], ['cadeaus', 2.3, 4.0, 1.3], ['cadeau', 2.3, 4.9, 1.25], ['cadeaus', 2.2, 5.6, 1.0]] as const) bij(naam, r, h, h * 2, m);
@@ -91,8 +99,8 @@ function ijsbaan(k: Kist): Plein {
   const voor = 2.95; bij('slee', 5.1, voor, voor, 1, [-0.8, 0, -1.4, 0.8, 1.6, 1.4]); for (const [r, h, m] of [[5.9, voor - 0.72, 1.25], [5.4, voor - 1.02, 1.1], [5.6, 5.3, 1.2], [5.2, 5.65, 0.95]]) bij('rendier', r, h, h, m);
   // kerstbomen te koop, een brievenbus voor de kerstman en vuurkorven om je handen te warmen
   p.model('bomenkraam', -12.6, 5.2, Math.PI); p.blok(-12.6, 5.2, 0, [-2, 0, -0.9, 2, 1.1, 0.9]); p.blok(-12.6, 5.2, 0, [-2, 2.5, -1, 2, 3.5, 1]);
-  p.model('bomenrek', -15.9, -0.4, Math.PI / 2); p.blok(-15.9, -0.4, Math.PI / 2, [-2, 0, -1, 2, 1.9, 1]); p.model('brievenbus', -9.4, 4.4, Math.PI, 0, 1.05); p.blok(-9.4, 4.4, 0, [-0.3, 0, -0.3, 0.3, 1.35, 0.3]);
-  for (const [i, [a, b]] of ([[-11.6, 1.6], [7.8, 1.6], [-12.9, -5.6]] as const).entries()) { p.model('vuurkorf', a, b); p.blok(a, b, 0, [-0.3, 0, -0.3, 0.3, 1.2, 0.3]); const q = p.op(a, b, i); for (let j = 0; j < 5; j++) { const h = j * 1.257, r = j ? 0.11 : 0, t = j ? 0.36 + 0.09 * (j % 3) : 0.62; q.verf(j % 2 ? [255, 150, 54] : [255, 190, 84], MAT.lamp).ring(Math.cos(h) * r, Math.sin(h) * r, 0.02, 0.11, 0.8, 0.95, 4).ring(Math.cos(h) * r, Math.sin(h) * r, 0.11, 0, 0.95, 0.95 + t, 4); } }
+  { const { x: rx, z: rz, hoek } = p.plek(-15.9, -0.4, Math.PI / 2); k.giet('bomenrek', p.b, { x: rx, z: rz, hoek }, (_, kl) => !GROEN.has(kl)); gekapt(p.b, new Matrix4().makeRotationY(hoek).setPosition(rx, 0, rz)); } p.blok(-15.9, -0.4, Math.PI / 2, [-2, 0, -1, 2, 1.9, 1]); p.model('brievenbus', -9.4, 4.4, Math.PI, 0, 1.05); p.blok(-9.4, 4.4, 0, [-0.3, 0, -0.3, 0.3, 1.35, 0.3]);
+  for (const [a, b] of VUUR) { p.model('vuurkorf', a, b); p.blok(a, b, 0, [-0.3, 0, -0.3, 0.3, 1.2, 0.3]); vlam(p.op(a, b), 0, 0.8, 0, 1.05); }
   return p;
 }
 

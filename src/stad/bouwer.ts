@@ -1,7 +1,7 @@
 // Een kleine bouwkit voor modellen van blokken, buizen en vlakken. Zonder browser, dus ook te testen.
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from 'three';
 
-export const MAT = { mat: 0, lamp: 1, glans: 2, lei: 3, steen: 4, ruit: 5, baksteen: 6, doek: 7, plant: 8, glas: 9, lood: 10, pleister: 11, etalage: 12, raam: 13, beenL: 30, beenR: 31, armL: 32, armR: 33, lijf: 34, pootA: 35, pootB: 36, vleugel: 37, was: 38, vlag: 39, ijs: 40, den: 41 } as const;
+export const MAT = { mat: 0, lamp: 1, glans: 2, lei: 3, steen: 4, ruit: 5, baksteen: 6, doek: 7, plant: 8, glas: 9, lood: 10, pleister: 11, etalage: 12, raam: 13, dier: 14, beenL: 30, beenR: 31, armL: 32, armR: 33, lijf: 34, pootA: 35, pootB: 36, vleugel: 37, was: 38, vlag: 39, ijs: 40, den: 41, tak: 42, lampje: 43, bal: 44, vuur: 45 } as const;
 export type Kleur = readonly [number, number, number];
 type P = [number, number, number];
 /** Doorsnede van een rond lichaam: hoogte, halve breedte, halve diepte, en hoe ver naar voren en opzij. */

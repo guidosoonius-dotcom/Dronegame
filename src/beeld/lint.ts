@@ -10,7 +10,7 @@ void main(){ if(vU>uDeel) discard; float l=.72+.38*max(0.,dot(normalize(vN),norm
 type Mat = (s: { vertexShader: string; fragmentShader: string }, extra?: THREE.ShaderMaterialParameters) => THREE.ShaderMaterial;
 
 export class Lint {
-  /** Het lint zelf, en een zwakke versie voor de stukken achter een gevel. */
+  /** Het lint zelf, en een zwakke versie voor de stukken achter een gevel. Op de witte kaart blijft hij ook achter boomkruinen goed leesbaar. */
   readonly beelden: [THREE.Mesh, THREE.Mesh];
   private lijn: THREE.CatmullRomCurve3 | null = null;
   private readonly u = { uDeel: { value: 1 }, uDik: { value: new THREE.Vector2(0.07, 0.002) }, uDicht: { value: 0.34 } };
@@ -19,7 +19,7 @@ export class Lint {
     const uniforms = { ...gedeeldeU, ...this.u }, leeg = new THREE.BufferGeometry();
     this.beelden = [
       new THREE.Mesh(leeg, mat({ vertexShader: vorm, fragmentShader: kleur('gl_FragColor=af(mix(k,mist(k,vP),.18),vP);') }, { uniforms, side: THREE.DoubleSide })),
-      new THREE.Mesh(leeg, mat({ vertexShader: vorm, fragmentShader: kleur('gl_FragColor=vec4(af(k,vP).rgb,uDicht);') }, { ...door, uniforms, depthFunc: THREE.GreaterDepth })),
+      new THREE.Mesh(leeg, mat({ vertexShader: vorm, fragmentShader: kleur('gl_FragColor=vec4(af(k,vP).rgb,uEffen>.5?.72:uDicht);') }, { ...door, uniforms, depthFunc: THREE.GreaterDepth })),
     ];
     this.toon(false);
   }

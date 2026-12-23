@@ -1,52 +1,51 @@
 import { gedeeld } from './gedeeld';
 
 const HASH = 'float h(float n){ return fract(sin(n*12.9898)*43758.5453); }';
-// aBoom: oost, noord, straal, soort. De kruin bestaat uit bollen; dichtbij komen er losse bladeren omheen.
-// Blad groeit en krimpt met de afstand, en verre bollen worden vanzelf hoekig. Wisselt een boom van laag, dan is aan
-// beide kanten van de grens precies hetzelfde te zien. De maten horen bij GRENS in bomen.ts.
-const plaats = /* glsl */ `
-attribute vec4 aBoom; attribute vec4 aDeel; varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vMaat; uniform float uTijd, uSneeuw; uniform vec3 uCam;
+// aBoom: oost, noord, straal, soort. Elke boom krijgt een eigen draai, hoogte en kleur uit zijn plek.
+const boomMaat = /* glsl */ `float z=h(aBoom.x*.37+aBoom.y*.71), rr=aBoom.z*1.12, stam=2.5+z*1.3, hoog=rr*(1.08+z*.3), dr=z*6.2831; mat2 R=mat2(cos(dr),sin(dr),-sin(dr),cos(dr));`;
+/** Hoeveel takken er op een afstand staan en hoe groot ze zijn. De maten horen bij deelOp en GRENS in bomen.ts. uDun: de spiegel en de schaduw doen het met minder, grotere takken. */
+const plaats = (schaduw: boolean) => /* glsl */ `
+attribute vec4 aBoom, aDeel; attribute vec3 aHoek; varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vDiep; uniform float uTijd, uSneeuw, uDun; uniform vec3 uCam;
 ${HASH}
-void main(){ float z=h(aBoom.x*.37+aBoom.y*.71), rr=aBoom.z*1.12, stam=2.5+z*1.3, hoog=rr*(1.08+z*.3); vec3 p=position; float dr=z*6.2831; mat2 R=mat2(cos(dr),sin(dr),-sin(dr),cos(dr));
-  vSoort=vec3(aDeel.w,z,h(z*77.)); vK=aDeel.xy; vZaad=aDeel.z; vMaat=1.;
-#ifndef KAART
-  float ver=distance(vec2(aBoom.x,-aBoom.y),uCam.xz);
-  if(aDeel.w>3.5) vMaat=uSneeuw*step(z,.82)*(1.-smoothstep(92.,114.,ver)); // lampje
-  else if(aDeel.w>2.5) vMaat=1.-smoothstep(0.,6.,ver-22.-aDeel.z*14.); else if(aDeel.w>1.5) vMaat=1.-smoothstep(0.,8.,ver-78.-aDeel.z*32.);
-  else if(aDeel.w>.5){ float hoekig=smoothstep(122.,160.,ver); p+=normal*aDeel.z*(mix(.8,1.,smoothstep(80.,118.,ver))*mix(1.,aDeel.x>.5?0.:1.12,hoekig)*mix(1.,aDeel.y>.5?.8507:1.,hoekig)-1.); }
-#endif
-  if(aDeel.w>.5){ p.xz=R*p.xz; vec3 o=normalize(p*vec3(1.,.9,1.)); vec3 nn=normal; nn.xz=R*nn.xz; vN=normalize(mix(o,nn,.55));
-    p=vec3(p.x*rr,p.y*hoog+stam+hoog*.78,p.z*rr); float wind=sin(uTijd*1.1+z*20.+p.y*.7)*.05+sin(uTijd*2.7+position.x*9.+position.z*7.)*(aDeel.w>1.5?.035:.012); p.x+=wind*(p.y*.18); p.z+=wind*.6*(p.y*.18); }
-  else { p=vec3(p.x*(.07+rr*.028),p.y*(stam+hoog*.9),p.z*(.07+rr*.028)); p.xz=R*p.xz; vec3 nn=normal; nn.xz=R*nn.xz; vN=nn; }
-  #ifndef KAART
-  p*=1.-smoothstep(400.,455.,ver);
-#endif
-  p+=vec3(aBoom.x,0.,-aBoom.y); vP=p; vec4 oog=viewMatrix*vec4(p,1.);
-#ifndef KAART
-  if(aDeel.w>3.5) oog.xy+=aDeel.xy*max(.042,ver*.0017)*vMaat;
-#endif
-  gl_Position=vMaat<.02?vec4(2.,2.,2.,1.):projectionMatrix*oog; }`;
+void main(){ ${boomMaat} float soort=aDeel.w, lot=fract(aDeel.z), ver=distance(vec2(aBoom.x,-aBoom.y),uCam.xz), maat=1.; vec3 p=position, o=aHoek, n=normal;
+  if(soort>1.5&&soort<3.5){ float deel=clamp(pow(28./max(ver,1.),1.35),.032,1.2)*(soort>2.5?1.:uDun); maat=smoothstep(deel,deel*.82,lot)*(soort>2.5?pow(deel,-.30):pow(deel,-.40)${schaduw ? '*.80' : ''})*(.92+.16*h(aDeel.z*7.+z*31.)); }${schaduw ? ' // iets kleiner, dan vallen er zonnevlekken tussen de bladeren door' : ''}
+  else if(soort>3.5) maat=uSneeuw*step(z,.82)*(1.-smoothstep(92.,114.,ver)); // lampje
+  vSoort=vec3(soort,z,h(z*77.)); vK=aDeel.xy; vZaad=aDeel.z; vDiep=smoothstep(.15,1.02,length(p*vec3(1.,.95,1.)))*(.72+.28*smoothstep(-.7,.5,p.y));
+  p.xz=R*p.xz; o.xz=R*o.xz; n.xz=R*n.xz; p=vec3(p.x*rr,p.y*hoog+stam+hoog*.78,p.z*rr); if(soort<1.5){ if(soort>.5) p.y=0.; else if(position.y<-.6) p.y=.34; p+=o*(.62+rr*.10); } else if(soort<3.5){${schaduw ? '' : ' maat*=smoothstep(1.5,4.4,distance(p+vec3(aBoom.x,0.,-aBoom.y),uCam));'} p+=o*rr*1.05*maat; }${schaduw ? '' : ' // blad vlak bij de drone wijkt uit: ook midden in een kruin zie je waar je heen vliegt'}
+  float wieg=p.y*p.y*.0011, w=uTijd*1.1+z*20.; p.x+=sin(w+p.y*.35)*wieg; p.z+=cos(w*.83+p.y*.3)*wieg*.7; if(soort>1.5&&soort<2.5){ float t=uTijd*(2.2+lot)+lot*60.; p+=o*rr*(sin(t)*.045+sin(t*2.3+aDeel.x*2.)*.03)+vec3(sin(t*.7),0.,cos(t*.8))*.018*(aDeel.y+1.); }
+  p*=1.-smoothstep(400.,455.,ver); p+=vec3(aBoom.x,0.,-aBoom.y); vP=p; vN=n; vec4 oog=viewMatrix*vec4(p,1.);
+  ${schaduw ? '' : 'if(soort>3.5) oog.xy+=aDeel.xy*max(.042,ver*.0017)*maat;'}
+  gl_Position=maat<.02${schaduw ? '||soort>3.5' : ''}?vec4(2.,2.,2.,1.):projectionMatrix*oog; }`;
+
+// De dekking wordt met de afstand iets ruimer genomen, anders verdampt een boom in de verte. Bij gladde randen (vier monsters) loopt de rand zacht uit.
+export const uitTak = /* glsl */ `uniform sampler2D uTak; uniform float uHard;
+vec4 takOp(vec2 u){ vec2 d=fwidth(u)*1024.; float fijn=max(0.,log2(max(max(d.x,d.y),1e-4))); vec4 t=texture(uTak,u); t.a*=1.+fijn*mix(.22,.75,uSneeuw); t.a=uHard>.5?step(.42,t.a):clamp((t.a-.42)/max(fwidth(t.a),.02)+.5,0.,1.); return t; }
+vec4 tak(vec2 k, float zaad){ float i=floor(zaad); if(uSneeuw>.5&&i>1.5){ i-=2.; k.x=-k.x; } return takOp((vec2(mod(i,2.),floor(i*.5))+vec2(k.x*.5+.5,.5-k.y*.5))*.5); }`; // 's winters staan er twee kale takken op het blad; de onderste helft is sparrengroen
 
 export const boom = {
-  vertexShader: plaats,
-  fragmentShader: gedeeld + /* glsl */ `
-varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vMaat;
-void main(){ vec3 p=vP, n=normalize(vN), naar=p-uCam; float a=length(naar); vec3 V=naar/a; vec3 b;
-  if(vSoort.x>3.5){ float r=length(vK); if(r>1.) discard; gl_FragColor=af(mist(mix(C(255.,232.,180.),C(255.,186.,96.),smoothstep(.2,1.,r))*(.45+4.5*uLampen)*(.8+.2*sin(uTijd*(1.+vZaad*2.)+vZaad*40.)),p),p); return; }
-  if(vSoort.x<.5){ b=C(92.,74.,62.)*(.7+.5*ruis(vec2(p.x*9.+p.z*9.,p.y*2.5))); b=mix(b,C(200.,200.,206.),uSneeuw*.5); gl_FragColor=af(mist(belicht(b,n,p),p),p); return; }
-  float fijn=smoothstep(55.,8.,a), diep=vSoort.x>1.5?1.:mix(1.,.62,smoothstep(130.,30.,a));
-  float tint=0.;
-  if(vSoort.x>1.5){ if(uSneeuw>.5&&vZaad>.55) discard; float raak=0.; // acht blaadjes per pluk, elk met een eigen draai en tint
-    for(int i=0;i<8;i++){ float f=float(i)+vZaad*37.; vec2 m=(vec2(h1(f),h1(f+.37))-.5)*1.36, q=vK.xy-m; float w=h1(f+.71)*6.283; q=mat2(cos(w),sin(w),-sin(w),cos(w))*q; float s=(.30+.12*h1(f+.13))*(.15+.85*smoothstep(.5,3.4,a))*vMaat; q/=s; float r=abs(q.y)*1.9+q.x*q.x*.9; if(r<.85*(1.-.25*q.x)){ raak=1.; tint=h1(f+.53); n=normalize(n+V*-.0+vec3(q.y*.5,.0,q.x*.3)+(h1(f+.9)-.5)*.7); } }
-    if(raak<.5) discard; }
-  else { float g=ruis(p.xy*3.1+p.z*2.3)*.6+ruis(p.zy*7.3+p.x*5.1)*.4, rk=abs(dot(n,V)); if(g>.42+rk*1.5+(1.-smoothstep(70.,20.,a))*.6-(1.-smoothstep(1.,4.5,a))*.55) discard;
-    n=normalize(n+(vec3(ruis(p.yz*5.1),ruis(p.xz*5.1),ruis(p.xy*5.1))-.5)*1.1*fijn+(vec3(ruis(p.yz*13.),ruis(p.xz*13.),ruis(p.xy*13.))-.5)*.9*fijn); }
-  float k=vSoort.z; vec3 k1=k<.34?C(238.,166.,44.):k<.62?C(224.,112.,36.):k<.8?C(212.,96.,46.):C(168.,156.,54.); vec3 k2=k<.34?C(214.,120.,30.):k<.62?C(196.,84.,36.):k<.8?C(176.,70.,44.):C(116.,122.,44.);
-  float t=vSoort.x>1.5?tint:.55*ruis(p.xz*2.1+p.y*2.7); b=mix(k2,k1,t); b=mix(b,mix(C(168.,166.,176.),C(250.,252.,255.),smoothstep(-.2,.6,n.y+t*.4)),uSneeuw*.95);
-  float binnen=smoothstep(-1.,.75,vN.y)*.5+.5; vec3 v=volume(p+normalize(vN)*1.5+vec3(0.,.5,0.)); vec2 zz=texture(uSchaduw,regio(p+uZon*2.4)).rg; float zon=smoothstep(-.3,.5,p.y+2.4*uZon.y-zz.r)*mix(.55,1.,smoothstep(-2.5,1.,p.y+2.4*uZon.y+1.-zz.g));
-  vec3 L=b*diep*(schijn(n,p,v,zon)*binnen+uZonK*zon*(.16+.55*pow(max(dot(V,uZon),0.),3.))*(1.-uSneeuw)*smoothstep(-.4,.6,dot(normalize(vN),uZon)+.5)*vec3(1.1,.85,.4));
-  gl_FragColor=af(mist(L,p),p); }`,
+  vertexShader: plaats(false),
+  fragmentShader: gedeeld + uitTak + /* glsl */ `
+varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vDiep;
+void main(){ vec3 p=vP, naar=p-uCam; float a=length(naar); vec3 V=naar/a;
+  if(vSoort.x>3.5){ float r=length(vK); if(r>1.) discard; vec4 u=af(mist(mix(C(255.,232.,180.),C(255.,186.,96.),smoothstep(.2,1.,r))*(.45+4.5*uLampen)*(.8+.2*sin(uTijd*(1.+vZaad*2.)+vZaad*40.)),p),p); gl_FragColor=vec4(u.rgb,1.); return; }
+  if(vSoort.x<1.5){ vec3 n=normalize(vN), t=normalize(vec3(-n.z,0.,n.x)+vec3(1e-4)), op=cross(n,t); float ho; vec2 go; vec3 b=C(134.,116.,98.)*stof(vec2(vK.x*.9+vSoort.y*3.,-vK.y),8,ho,go); n=normalize(n+(t*go.x+op*go.y)*.75); b*=mix(.45,1.,ho); b=mix(b,C(96.,112.,72.)*.9,smoothstep(.45,.75,wolk(p.xz*2.+p.y*.7))*.35*(1.-uSneeuw));
+    b=mix(b,C(240.,244.,252.),uSneeuw*smoothstep(.15,.6,normalize(vN).y+go.y*.25+(ho-.5)*.4)); vec3 v=volume(p+n*.8+vec3(0.,.4,0.)); vec4 u=af(mist(b*schijn(n,p,v,zonlicht(p,normalize(vN),.2))*(vK.y>3.?.62:1.),p),p); gl_FragColor=vec4(u.rgb,1.); return; }
+  vec4 g=tak(vK,vZaad); vec3 b=uitFoto(g.rgb), rond=normalize(vN), vlak=normalize(cross(dFdx(p),dFdy(p))); if(dot(vlak,V)>0.) vlak=-vlak; g.a*=smoothstep(.10,.38,-dot(vlak,V)); if(g.a<.03) discard; // een vlak dat je van opzij ziet verdwijnt, anders wordt het een streep
+  if(vSoort.x>2.5){ vec3 n=normalize(rond*.6+vlak*.4+vec3(0.,.35,0.)), v=volume(p+rond*.8); float wit=smoothstep(.07,.34,b.g+(rond.y*.5+.1)*.10); b=mix(mix(vec3(dot(b,vec3(.33))),b,.7)*1.25,vec3(.86,.89,.96),wit*.92); vec4 u=af(mist(b*schijn(n,p,v,zonOp(p+uZon*.25,vec3(0.),p+uZon*.8,.2))*mix(.72,1.,vDiep),p),p); gl_FragColor=vec4(u.rgb,uHard>.5?1.:g.a); return; }
+  // kleur: de meeste lindes worden geel, een enkele boom oranje, roest of nog groen; binnen een boom verschilt het per tak
+  float k=vSoort.z, eigen=h1(vZaad*3.7); vec3 tint=k<.46?vec3(1.18,1.12,.95):k<.66?vec3(1.12,.80,.62):k<.76?vec3(1.02,.62,.40):vec3(.80,1.06,1.05); tint=mix(tint,vec3(.92,.95,.9),.25*eigen)*(.86+.28*h1(vZaad*9.1+k)); b*=tint*.80; b=max(mix(vec3(dot(b,vec3(.3,.6,.1))),b,1.10),0.)*mix(vec3(.66,.98,.80),vec3(1.),smoothstep(.15,.85,vDiep)); // binnenin is het blad nog groener
+  if(uEffen>.5) b=vec3(.70,.68,.67)*(.62+1.3*dot(b,vec3(.3,.6,.1)));
+  float licht=dot(b,vec3(.3,.6,.1)), tegen=max(dot(V,uZon),0.), kant=dot(rond,uZon); vec3 n=normalize(rond*.62+vlak*.5+(g.rgb-.5).gbr*.35), v=volume(p+rond*1.5+vec3(0.,.5,0.)); float zon=zonOp(p+uZon*.30,vec3(0.),p+uZon*1.1,.2), diep=mix(.30,1.,vDiep);
+  vec3 L=b*(uZonK*zon*(max(dot(n,uZon),0.)*.72+.28*smoothstep(-.3,.7,kant))*mix(.55,1.,vDiep)+omgeving(n)*v.x*diep*(.9+.1*n.y)+uKaats*v.y*.6*diep+uKaars*v.z*.5+lampOp(n,p)*1.3);
+  vec3 door=b*mix(vec3(1.),b/max(licht,.02),.55)*vec3(1.15,1.02,.72); L+=door*uZonK*zon*(.14+.85*tegen*tegen*tegen)*smoothstep(.75,-.6,kant)*mix(.5,1.,vDiep); // blad laat licht door en gloeit als de zon erachter staat
+  vec4 u=af(mist(L,p),p); gl_FragColor=vec4(u.rgb,uHard>.5?1.:g.a); }`,
 };
 
-/** Alleen de vorm, voor de kaart van bovenaf. */
-export const boomVormVertex = `#define KAART\n${plaats}`;
+/** Dezelfde boom voor de zonneschaduw: alleen de vorm en de gaten tussen het blad. */
+export const boomSchaduw = {
+  vertexShader: plaats(true),
+  fragmentShader: /* glsl */ `precision highp float; uniform float uSneeuw; ${uitTak} varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad; void main(){ if(vSoort.x>1.5&&tak(vK,vZaad).a<.5) discard; gl_FragColor=vec4(1.); }`,
+};
+
+/** Alleen de bollen, voor de kaart van bovenaf. */
+export const boomVormVertex = `attribute vec4 aBoom; varying vec3 vP; ${HASH} void main(){ ${boomMaat} vec3 p=position; p.xz=R*p.xz; p=vec3(p.x*rr,p.y*hoog+stam+hoog*.78,p.z*rr)+vec3(aBoom.x,0.,-aBoom.y); vP=p; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;

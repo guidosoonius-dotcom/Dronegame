@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
-import { Beeldtijden, Kwaliteit } from '../src/beeld/kwaliteit';
+import { Beeldtijden, Kwaliteit, trappen } from '../src/beeld/kwaliteit';
 import { alsTekst, gehaald, nieuweRonde, noteer, stand } from '../src/spel/proef';
 import { hangLichtjes, Teller } from '../src/spel/lichtjes';
 import { nieuweActies } from '../src/invoer/acties';
@@ -54,5 +54,16 @@ describe('scherpte', () => {
   it('blijft vol op een snel toestel', () => expect(draai(new Kwaliteit(3), () => 1 / 60)).toBe(2));
   it('zakt tot het vloeiend is', () => { const px = draai(new Kwaliteit(3), p => 0.008 + 0.006 * p * p); expect(px).toBeLessThan(2); expect(0.008 + 0.006 * px * px).toBeLessThan(0.022); });
   it('blijft scherp in de energiestand, waar 30 beelden het plafond is', () => expect(draai(new Kwaliteit(3), () => 1 / 30)).toBe(2));
+  it('levert eerst scherpte in, dan de spiegel, en pas daarna de nabewerking', () => { const t = trappen(3); expect(t.map(x => +x.mooi + +x.rijk)).toEqual([2, 2, 1, 1, 0, 0]); expect(t[0].px).toBe(2); expect(t[1].px).toBeCloseTo(1.6); });
+  it('zakt verder als niet de scherpte maar de spiegel te zwaar is', () => { const k = new Kwaliteit(3); for (let s = 0; s < 40; ) { const dt = k.trap.rijk ? 0.024 : 0.0166; k.meet(dt); s += dt; } expect(k.trap).toEqual({ px: 1.6, mooi: true, rijk: false }); });
+  it('grijpt ook in bij vijftig beelden, maar niet bij een enkele hapering', () => {
+    const k = new Kwaliteit(3); draai(k, p => (p > 1.7 ? 1 / 50 : 1 / 60), 12); expect(k.trap).toEqual({ px: 1.6, mooi: true, rijk: true });
+    const h = new Kwaliteit(3); let n = 0; draai(h, () => (++n % 60 === 0 ? 0.1 : 1 / 60), 40); expect(h.trap).toEqual({ px: 2, mooi: true, rijk: true });
+  });
+  it('blijft mooi als niets helpt', () => { const k = new Kwaliteit(3); draai(k, () => 0.026, 60); expect(k.trap).toEqual({ px: 2, mooi: true, rijk: true }); });
+  it('houdt bij de keuze mooi alle effecten, en bij vlot het lichtste beeld', () => {
+    const k = new Kwaliteit(3); k.kies('mooi'); draai(k, p => 0.01 + 0.01 * p * p, 60); expect(k.trap).toEqual({ px: 1.6, mooi: true, rijk: true });
+    k.kies('vlot'); draai(k, () => 1 / 60, 20); expect(k.trap.mooi).toBe(false); expect(k.px).toBeCloseTo(1.1);
+  });
   it('meet beeldsnelheid en de traagste beelden', () => { const b = new Beeldtijden(); for (let i = 0; i < 99; i++) b.voeg(1 / 60); b.voeg(0.1); expect(b.uitslag.traagste).toBeCloseTo(10); expect(b.uitslag.fps).toBeGreaterThan(55); });
 });

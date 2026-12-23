@@ -1,5 +1,6 @@
 """Pakt de gemaakte texturen in tot één vel van 4 bij 4 tegels. Gebruik: platen.py BRONMAP UITBESTAND [kwaliteit]
-Volgorde (zie PLAAT in src/beeld/platen.ts): baksteen, pleister, natuursteen, lei, kroos, zes etalages, vier kamers, twee kerkramen, planten, en de dekking van die planten."""
+Volgorde (zie PLAAT in src/beeld/platen.ts): baksteen, pleister, natuursteen, lei, kroos, zes etalages, vier kamers, twee kerkramen, planten, en de dekking van die planten.
+Dit maakt het eerste vel. `stof.py ... platen OUDVEL` zet daar de scherpere foto's van de etalages en kamers overheen; dat is het vel dat het spel gebruikt."""
 import sys, numpy as np
 from PIL import Image
 B, U, K = sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 74

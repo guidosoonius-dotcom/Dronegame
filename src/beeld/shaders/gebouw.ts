@@ -24,7 +24,9 @@ float roeden(vec2 g, vec2 h, int s, vec2 fw, float fijn){ vec2 f=fw*.8; float v=
   if(s==6) return max(v,lijn(g.y,.032,f.y));
   return max(lijn(g.x,.040,f.x),max(lijn(g.y-h.y*.36,.013,f.y),lijn(g.y+h.y*.30,.013,f.y))*fijn); }
 
-vec3 klei(vec3 b){ return uSneeuw>.5?mix(b*1.12+.02,C(226.,222.,216.)*(.80+.34*dot(b,vec3(.3,.5,.2))),.42):b; } // pijpaarde: een waas van witte klei, met de eigen kleur van het huis eronder
+// Een kamer achter het raam: een foto die een eind achter het glas hangt. Hij schuift mee met je blik, maar nooit voorbij zijn eigen rand.
+vec2 inKamer(vec2 g, vec2 kijk, vec2 h, float D){ float H=max(h.x,h.y)*1.22; vec2 k=kijk*D/H, m=1.-h/H; return .5+.5*vec2(1.,-1.)*(g/H+m*k/(m+abs(k))); }
+vec3 klei(vec3 b){ return uEffen>.5?mix(b*1.12+.02,C(226.,222.,216.)*(.80+.34*dot(b,vec3(.3,.5,.2))),.62):uSneeuw>.5?mix(b,vec3(dot(b,vec3(.3,.5,.2))),.10):b; } // de kaart van je vlucht is van witte klei; in de winter houdt elk huis zijn eigen kleur
 
 void main(){
   vec3 n=normalize(vN), p=vP, gloed=vec3(0.), basis; if(!gl_FrontFacing) n=-n;
@@ -38,18 +40,20 @@ void main(){
   float steen=kerk?1.:icoon?(ik<.5||(ik>2.5&&ik<3.5)?0.:1.):iMuur<11?1.:0.;
   bool lei=!muur&&!plat&&((soort>.5&&soort<2.5)||(icoon?ik<.5||(ik>1.5&&ik<2.5):iDak==3));
   // eerst kiezen welke textuur, dan één keer lezen
-  vec3 t=plat?vec3(1,0,0):normalize(vec3(-n.z,0.,n.x)), b=cross(n,t); if(b.y<0.) b=-b; vec2 dq=vec2(dot(p,t),dot(p,b)); float laag=0.; vec2 uvT;
-  if(muur){ laag=kerk?(hoogK?0.:2.):steen>.5||soort>2.5||(!icoon&&iMuur<16)?0.:1.; uvT=vec2(u+h1(zaad)*9.,-p.y)/(laag<.5?2.4:laag<1.5?3.6:2.7); } else { laag=lei?3.:1.; uvT=vec2(dq.x,-dq.y)/(lei?4.1:4.6)+h1(zaad)*vec2(5.,3.); }
-  vec3 tx=plaat(uvT,laag)*2.; float txl=dot(tx,vec3(.3,.5,.2));
+  vec3 t=plat?vec3(1,0,0):normalize(vec3(-n.z,0.,n.x)), b=cross(n,t); if(b.y<0.) b=-b; vec2 dq=vec2(dot(p,t),dot(p,b)); float laag=0.; vec2 mt; int bs;
+  if(muur){ laag=kerk?(hoogK?0.:2.):steen>.5||soort>2.5||(!icoon&&iMuur<16)?0.:1.; mt=vec2(u+floor(h1(zaad)*40.)*.217,-p.y); bs=laag<.5?(soort>2.5||hoogK||(jaar<1790.&&h1(zaad*2.3)<.75)?1:0):laag<1.5?2:3; } // oude panden hebben handgevormde steen
+  else { laag=lei?3.:1.; mt=vec2(dq.x,-dq.y)+floor(h1(zaad)*20.)*vec2(.22,.29); bs=plat?2:lei?4:5; }
+  float sh; vec2 sg; vec3 tx; if(bs==2) tx=stof(mt,2,sh,sg); else tx=stofRij(mt,bs,sh,sg); float txl=dot(tx,vec3(.3,.5,.2)), verf=laag<.5&&!icoon&&huis&&iMuur>10?1.:0.;
   if(muur){
     vec3 T=normalize(vec3(-vN.z,0.,vN.x)); vec2 kijk=vec2(dot(V,T),V.y)/max(-dot(V,n),.12); // u loopt langs T
     vec2 fw=max(fwidth(vec2(u,p.y)),vec2(.004)); float dicht=smoothstep(30.,6.,ver), px=max(fw.x,fw.y);
-    basis=kerk?(hoogK?C(176.,128.,106.):C(198.,190.,172.)):icoon?(ik<.5?C(234.,229.,218.):ik<1.5?C(176.,152.,118.):ik<2.5?C(150.,98.,76.):ik<3.5?C(166.,154.,130.):ik<4.5?C(152.,90.,68.):C(140.,98.,80.)):vVerf*(.90+.22*h1(zaad*3.1+7.));
-    float vlek=wolk(vec2(u*.42+zaad*3.,p.y*.34)), regen=wolk(vec2(u*2.7+zaad,p.y*.16)), nat=smoothstep(1.5,.0,p.y+vlek*.9-.3);
-    basis*=mix(vec3(1.),tx,laag<.5?(!icoon&&huis&&iMuur>10?.42:.95):.9); // verf vult de voegen
-    basis*=.80+.38*vlek;
+    basis=kerk?(hoogK?C(176.,128.,106.):C(184.,174.,154.)):icoon?(ik<.5?C(234.,229.,218.):ik<1.5?C(176.,152.,118.):ik<2.5?C(150.,98.,76.):ik<3.5?C(166.,154.,130.):ik<4.5?C(152.,90.,68.):C(140.,98.,80.)):vVerf*(.90+.22*h1(zaad*3.1+7.)); if(steen>.5&&!kerk) basis=mix(vec3(dot(basis,vec3(.35,.45,.2))),basis,.74)*mix(vec3(1.02,.98,.92),vec3(.94,1.,1.05),h1(zaad*8.7))*(.88+.24*h1(zaad*4.9))*vec3(1.02,1.05,.90);
+    float vlek=wolk(vec2(u*.42+zaad*3.,p.y*.34)), regen=ruis(vec2(u*1.3+zaad+p.y*.05,p.y*.35))*.62+ruis(vec2(u*3.3+zaad*3.,p.y*.8))*.38, nat=smoothstep(1.5,.0,p.y+vlek*.9-.3);
+    basis*=mix(vec3(1.),tx,laag<.5?mix(.95,.40,verf):.9)*mix(1.,mix(.62,1.,smoothstep(.10,.60,sh)),laag<.5?1.-.6*verf:.25); // diep in de voeg komt minder licht; verf vult hem half
+    basis*=.80+.38*vlek; if(kerk) basis*=mix(vec3(1.),vec3(.66,.64,.62),smoothstep(.50,.78,wolk(vec2(u*.21+zaad,p.y*.09+3.))*.7+ruis(vec2(u*2.1,p.y*.16))*.3)*.65); // eeuwen roet en regen
+    vec2 rel=sg*(laag<.5?mix(1.1,.6,verf):1.); float zs=dot(n,uZon)<-.05?0.:zonOp(p,n,pz,.05)*smoothstep(-.05,.10,dot(n,uZon));
     basis*=mix(vec3(1.),vec3(.70,.69,.68),smoothstep(.52,.82,regen)*(steen>.5?.42:.55)*(zij?1.25:1.)); basis=mix(basis,basis*vec3(.60,.64,.58),nat*.8);
-    if(zij&&steen>.5){ float kalk=smoothstep(.60,.70,wolk(vec2(u*.3+zaad*9.,p.y*.42+4.))); basis=mix(basis,mix(basis,C(206.,194.,176.)*(.7+.3*txl),.5),kalk*.7); } // resten van oude witkalk
+    if(zij&&steen>.5&&h1(zaad*5.7)<.30){ float kalk=smoothstep(.585,.625,wolk(vec2(u*.3+zaad*9.,p.y*.42+4.))+(ruis(vec2(u,p.y)*3.1)-.5)*.07+(sh-.55)*.10); basis=mix(basis,mix(basis,C(196.,184.,166.)*(.7+.3*txl),.42),kalk*.6); } // resten van oude witkalk, het langst op de steen zelf
     float raam=0., diepte=0., brandt=0., deur=0., winkel=0., glasin=0., bol=0.; vec2 q=vec2(9.), hs=vec2(1.), cel=vec2(0.); float cz=zaad;
     vec3 kozijn=iKoz==0?C(236.,232.,222.):iKoz==1?C(228.,210.,168.):iKoz==2?C(48.,78.,64.):C(98.,66.,50.), lijstk=iKoz==1?C(230.,214.,176.):C(234.,229.,217.), houtk=verfkleur(zaad);
     if(huis&&w>1.5){ // verdiepingen en ramen volgen uit goothoogte en gevelbreedte
@@ -110,13 +114,16 @@ void main(){
         float nl_=hs.x>1.7?4.:hs.x>1.1?3.:2., bs=hs.x*2./nl_, ys=hs.y-hs.x*1.45, m=lijn(mod(g.x+hs.x+bs*.5,bs)-bs*.5,.075,fw.x)*step(g.y,ys+hs.x*.35); float xh=(abs(g.x)-hs.x*.5)/(hs.x*.5), sub=ys+hs.x*.62*(1.-pow(min(abs(xh),1.),1.8));
         m=max(m,lijn((g.y-sub)*.75,.075,fw.y)*step(ys-.1,g.y)); vec2 oc=vec2(g.x,g.y-ys-hs.x*.80); m=max(m,lijn(length(oc)-hs.x*.30,.065,px)); float ro=length(oc)/hs.x; if(ro<.3) m=max(m,lijn(sin(atan(oc.x,oc.y)*2.)*ro*hs.x,.05,px)*.9); raamhout=max(m,lijn(mod(g.y+hs.y,1.25)-.62,.022,fw.y)*.8); kozijn=C(196.,188.,170.); }
       // glas: spiegelt de lucht, en daarachter een kamer, etalage of een geschilderd raam
-      vec3 r=reflect(V,n); r=normalize(r+(vec3(h1(cz*91.),h1(cz*47.),h1(cz*33.))-.5)*.05); float fr=.05+.95*pow(1.-max(-dot(V,n),0.),4.5);
-      vec3 spiegel=hemelBasis(vec3(r.x,abs(r.y)+.02,r.z)); vec3 vv=volume(p+n*2.); spiegel*=mix(.35,1.,clamp(vv.x*1.7-.1,0.,1.)); spiegel+=uGloed*pow(max(dot(r,uZon),0.),180.)*7.*zonlicht(pz,n,.05);
+      vec3 r=reflect(V,n); { vec2 rk=floor(g/vec2(hs.x*.5,hs.y*.34)+20.); float rz=h2(rk+cz*31.); r=normalize(r+(vec3(h1(cz*91.),h1(cz*47.),h1(cz*33.))-.5)*.05+(vec3(h1(rz*17.),h1(rz*29.),h1(rz*41.))-.5)*.045*zicht+(vec3(ruis(g*5.+cz*30.),ruis(g*4.+cz*50.),.5)-.5)*.03*zicht); } // oud glas hangt per ruitje net iets anders en golft een beetje
+      float fr=.05+.95*pow(1.-max(-dot(V,n),0.),4.5);
+      vec3 vv=volume(p+n*2.), spiegel=inRuit(p,r,clamp(log2(px*40.),1.2,4.)); spiegel+=uGloed*pow(max(dot(r,uZon),0.),240.)*9.*zs;
       vec3 glasK; float aan=brandt*(winkel>.5?1.:smoothstep(1.-uLampen*1.1,1.-uLampen*1.1+.12,cz*1.05));
       if(glasin>.5){ vec2 gu=vec2(.5+g.x/(hs.x*2.),.5-g.y/(hs.y*2.)); glasK=plaatFijn(gu,12.+floor(cz*1.999),px/(hs.x*2.))*(.10+2.3*uLampen); fr*=.5; }
-      else { vec2 in_=g+kijk*(winkel>.5?.55:.8); vec2 gu=clamp(vec2(.5+in_.x/(hg.x*2.9),.5-in_.y/(hg.y*2.7)),.02,.98); float pf=px/(hg.x*2.9);
-        if(winkel>.5) glasK=plaatFijn(gu,5.+floor((fract(jaar)-.26)/.08),pf)*(.40+2.6*uLampen)*mix(.12,1.,aan); else { float kn=floor(h1(cz*61.)*3.99); glasK=plaatFijn((vec2(mod(kn,2.),floor(kn*.5))+gu)*.5,11.,pf*.5)*mix(.14,.55+2.6*uLampen,aan); }
-        glasK*=mix(vec3(1.),vec3(1.12,.94,.74),.6*aan); float gordijn=deur>.5||winkel>.5?0.:smoothstep(.50,.62,abs(g.x)/hg.x+.05*sin(g.x*46.))*step(.45,h1(cz*21.)); glasK=mix(glasK,C(214.,206.,192.)*(.10+.20*aan)*(.8+.2*sin(g.x*46.)),gordijn*.85);
+      else { vec2 gu=inKamer(g,kijk,hg,winkel>.5?.5:1.7); if(winkel<.5&&h1(cz*83.)<.5) gu.x=1.-gu.x; float pf=px/(max(hg.x,hg.y)*2.44);
+        if(winkel>.5) glasK=plaatFijn(gu,5.+floor((fract(jaar)-.26)/.08),pf)*(.40+2.6*uLampen)*mix(.12,1.,aan); else { float kn=floor(h1(cz*61.)*3.99); glasK=plaatFijn(gu,kn,pf)*mix(.14,.55+2.6*uLampen,aan); }
+        glasK*=mix(vec3(1.),vec3(1.12,.94,.74),.6*aan); if(deur<.5&&winkel<.5){ // gordijnen: opzij geschoven, dunne vitrage, of een rolgordijn half omlaag
+          float gt=h1(cz*21.), gp=.5+.5*sin(g.x*46.+sin(g.x*13.+cz*9.)*2.), dek=gt<.30?0.:gt<.58?smoothstep(.50,.64,abs(g.x)/hg.x+.05*gp):gt<.82?.50+.22*gp:smoothstep(.0,.012,g.y-hg.y*(h1(cz*77.)*1.3-.55));
+          vec3 stf=gt<.58?mix(C(206.,196.,178.),C(150.,96.,72.),step(.5,h1(cz*37.))):C(226.,222.,212.); glasK=mix(glasK,stf*((.13+.42*aan)*vec3(1.,.90,.78)+vv.x*.10*uHemelS)*(.72+.36*gp),dek*(gt<.58?.92:gt<.82?1.:.95)); }
         if(winkel<.5&&deur<.5&&(iRuit==5&&g.y>hg.y*.42||iRuit==3&&g.y>hg.y*.2)){ vec2 lr=iRuit==5?vec2(g.x/.17,g.y/.17):vec2(g.x+g.y,g.x-g.y)/.13; float ld=smoothstep(.38,.47,max(abs(fract(lr.x)-.5),abs(fract(lr.y)-.5)))*smoothstep(.06,.015,fw.x), kk=h2(floor(lr)+zaad); if(iRuit==5) glasK*=mix(vec3(1.),kk<.3?vec3(1.5,1.05,.35):kk<.5?vec3(.55,1.15,.6):kk<.6?vec3(1.5,.5,.4):vec3(1.15),.8); glasK*=1.-.75*ld; } } // glas in lood boven in het raam
       if(uSneeuw>.5&&deur<.5&&winkel<.5&&glasin<.5&&h1(cz*53.)<.4){ // kaarsenboog op de vensterbank
         float i=clamp(floor(g.x/.1+.5),-3.,3.); vec2 kq=vec2(g.x-i*.1,g.y+hg.y-.33-(3.-abs(i))*.065); float fl=max(.021,px*.6), vlam=smoothstep(1.,.1,length(kq/vec2(fl,fl*1.8)))*min(1.,.0009/(fl*fl)); float by=g.y+hg.y-.17-.195*(1.-g.x*g.x/.12);
@@ -127,32 +134,37 @@ void main(){
       if(uSneeuw>.5&&deur>.5&&h1(zaad*7.7)<.85){ // krans op de deur
         vec2 kr=g-vec2(0.,hg.y*.14); float r=length(kr), a=atan(kr.y,kr.x), ring=1.-smoothstep(-px,px,abs(r-.19)-.055-.016*sin(a*11.)-.010*sin(a*23.+1.)), strik=max(vak(vec2(abs(kr.x)-.055,kr.y+.2),vec2(.05,.032),fw),vak(vec2(abs(kr.x)-.035,kr.y+.28),vec2(.02,.07),fw));
         hout=mix(hout,C(46.,92.,56.)*(.6+.7*ruis(kr*70.)),ring); hout=mix(hout,C(186.,36.,38.),strik); dl=max(dl,max(ring,strik)); float lr=max(.013,px*.6); feest=C(255.,204.,124.)*(.3+5.*uLampen)*smoothstep(lr,lr*.3,length(vec2((fract(a*1.2732)-.5)*.149,r-.19)))*min(1.,.0004/(lr*lr)); }
-      float zd=zonlicht(pz,n,.05)*smoothstep(-.05,.25,hs.y-g.y-diepte*uZon.y/max(dot(n,uZon),.25)*1.); // het kozijn vangt schaduw van de rand
+      float zd=zs*smoothstep(-.05,.25,hs.y-g.y-diepte*uZon.y/max(dot(n,uZon),.25)*1.); // het kozijn vangt schaduw van de rand
       vec3 lichtR=schijn(n,p,vv,zd)*(.72+.28*smoothstep(.0,.35,min(hs.x-abs(g.x),hs.y-g.y)));
       vec3 binnenK=mix(glas,hout*lichtR,clamp(dl,0.,1.))+feest;
       // dagkant: de zijkant van het gat in de muur
-      vec2 over=abs(gb)-hg; vec3 dn=glasin>.5?(abs(g.x)>hs.x?-sign(g.x)*T:g.y<-hs.y?vec3(0.,1.,0.):normalize(vec3(0.,-.6,0.)-sign(g.x)*T*.8)):over.x>over.y?-sign(g.x)*T:vec3(0.,g.y>0.?-1.:1.,0.); vec3 dagK=dag*schijn(dn,p,vv,zonlicht(pz,n,.05)*.8);
-      vec3 vol=mix(dagK,binnenK,bin); vec3 muurK=klei(basis)*ao*schijn(n,p,vv,zonlicht(pz,n,.05))+gloed; vec3 uitK=mix(muurK,vol,inR);
+      vec2 over=abs(gb)-hg; vec3 dn=glasin>.5?(abs(g.x)>hs.x?-sign(g.x)*T:g.y<-hs.y?vec3(0.,1.,0.):normalize(vec3(0.,-.6,0.)-sign(g.x)*T*.8)):over.x>over.y?-sign(g.x)*T:vec3(0.,g.y>0.?-1.:1.,0.); vec3 dagK=dag*schijn(dn,p,vv,zs*.8);
+      vec3 vol=mix(dagK,binnenK,bin); vec3 muurK=klei(basis)*ao*schijn(normalize(nl+T*rel.x+vec3(0.,rel.y,0.)),p,vv,zs)+gloed; vec3 uitK=mix(muurK,vol,inR);
+      if(uSneeuw>.5&&deur<.5&&glasin<.5&&winkel<.5){ float dik=.035+.045*ruis(vec2(u*5.+zaad*9.,cel.y)), kap=smoothstep(dik+fw.y,dik-.012,q.y+hs.y)*step(-hs.y,q.y)*(1.-uEffen); uitK=mix(uitK,C(238.,243.,252.)*schijn(normalize(n+vec3(0.,1.2,0.)),p,vv,zs),kap); } // een randje sneeuw op de vensterbank
       gl_FragColor=af(mist(uitK,p),p); return; }
-    basis=mix(basis,C(248.,250.,255.),smoothstep(.35,.0,p.y)*.8*uSneeuw);
+    if(uSneeuw>.5){ float hv=.04+.42*pow(wolk(vec2(u*.8,zaad*3.)),1.5), op_=max(smoothstep(hv,hv-.05,p.y+(sh-.5)*.06),smoothstep(hv+.55,hv-.1,p.y)*.20*smoothstep(.35,.75,sh)); if(uEffen<.5) op_=max(op_,smoothstep(.70,.86,wolk(vec2(u*1.1+zaad*3.,p.y*1.3))+sg.y*.25)*.22); basis=mix(basis,C(240.,244.,252.),op_); rel*=1.-op_*.7; } // opgewaaid tegen de plint
     ao*=.72+.28*smoothstep(.0,.9,p.y);
     if(soort>2.5){ // kademuur: baksteen met een hardstenen rand, onderaan nat en groen van de alg
       float alg=wolk(vec2(p.x+p.z,p.y*2.)*1.3); basis=mix(C(134.,104.,90.)*tx,C(156.,150.,138.)*(.7+.3*txl),step(-.16,p.y))*(.75+.4*alg); basis=mix(basis,C(74.,92.,42.),smoothstep(-.45,-1.0,p.y+alg*.5-.25)*.75); basis*=mix(.40,1.,smoothstep(-1.12,-.85,p.y)); ao=1.; }
-    nl=normalize(nl+T*(txl-1.)*.16*dicht+vec3(0.,(txl-1.)*.10*dicht,0.)); // steen vangt strijklicht
+    nl=normalize(nl+T*rel.x+vec3(0.,rel.y,0.)); // steen vangt strijklicht
+    vec3 v0=volume(p+n*1.9); basis=klei(basis); gl_FragColor=af(mist(basis*ao*schijn(nl,p,v0,zs)+gloed,p),p); return;
   } else { // ---- dak
     vec2 fw=max(fwidth(dq),vec2(.004)); float dicht=smoothstep(.13,.03,max(fw.x,fw.y)); zonBias=.22;
-    if(plat){ basis=mix(C(118.,116.,114.),C(158.,150.,140.),wolk(dq*.4+zaad))*mix(vec3(1.),tx,.9); basis*=.86+.28*wolk(dq*1.7+zaad*3.); }
+    if(plat){ // plat dak: donker dakleer of grind, met waterkringen, mos en een lichtere rand waar het leer omhoog loopt
+      float grind=step(.45,h1(zaad*2.9)), kr=wolk(dq*.16+zaad*3.), kring=smoothstep(.05,.0,abs(kr-.52))*.5+smoothstep(.50,.62,kr), korrel=ruis(dq*19.)*.6+ruis(dq*41.)*.4;
+      basis=mix(mix(C(84.,84.,86.),C(110.,108.,106.),h1(zaad*7.)),mix(C(146.,136.,122.),C(172.,160.,142.),h1(zaad*7.)),grind)*(.86+.28*wolk(dq*1.7+zaad*3.)); basis*=mix(1.,.62+.76*korrel,(.35+.65*grind)*smoothstep(.10,.025,max(fw.x,fw.y)));
+      basis*=1.-.30*kring; basis=mix(basis,C(104.,112.,66.),smoothstep(.60,.74,wolk(dq*.5+zaad*8.))*.45); nl=normalize(n+vec3(ruis(dq*17.)-.5,0.,ruis(dq*17.+7.)-.5)*.5*dicht+vec3(sg.x,0.,-sg.y)*.4); }
     else {
-      basis=lei?mix(C(88.,98.,110.),C(116.,120.,122.),h1(zaad)):iDak==1?mix(C(70.,74.,82.),C(98.,98.,100.),h1(zaad)):iDak==2?mix(C(116.,74.,58.),C(134.,92.,74.),h1(zaad)):mix(C(156.,74.,50.),C(178.,92.,62.),h1(zaad)); if(kerk) basis=C(112.,124.,134.); if(icoon) basis=ik<.5?C(96.,102.,112.):ik<1.5?C(190.,92.,58.):ik<2.5?C(104.,112.,120.):ik<3.5?C(122.,82.,68.):ik<4.5?C(170.,84.,56.):C(84.,88.,94.);
-      if(lei){ basis*=tx; nl=normalize(n+(b+t*.5)*(txl-1.)*.18*dicht); glans=.35; basis*=.84+.3*wolk(dq*.35+zaad*2.); if(kerk){ float st=ruis(vec2(dq.x*2.3,dq.y*.10)), lood=smoothstep(.62,.86,st)*.5; basis=mix(basis,C(196.,202.,204.),lood*.55); } }
-      else { vec2 tg=vec2(dq.x/.22,dq.y/.32), tf=fract(tg); float tt=h2(floor(tg)+zaad), gol=cos(tf.x*6.2831853); basis*=mix(1.,.80+.40*tt,dicht*.9); basis*=.84+.3*wolk(dq*.35+zaad*2.); basis*=mix(vec3(1.),tx,.6);
-        nl=normalize(n+t*sin(tf.x*6.2831853)*.42*dicht-b*(smoothstep(.75,1.,1.-tf.y))*.5*dicht); basis*=1.-.42*dicht*smoothstep(.80,1.,1.-tf.y); basis*=mix(1.,.86+.14*gol,dicht); glans=.12; }
+      basis=lei?mix(C(98.,102.,108.),C(122.,123.,122.),h1(zaad)):iDak==1?mix(C(82.,82.,84.),C(104.,102.,100.),h1(zaad)):iDak==2?mix(C(116.,74.,58.),C(134.,92.,74.),h1(zaad)):mix(C(156.,74.,50.),C(178.,92.,62.),h1(zaad)); if(kerk) basis=C(118.,125.,130.); if(icoon) basis=ik<.5?C(96.,102.,112.):ik<1.5?C(190.,92.,58.):ik<2.5?C(104.,112.,120.):ik<3.5?C(122.,82.,68.):ik<4.5?C(170.,84.,56.):C(84.,88.,94.);
+      nl=normalize(n+(t*sg.x+b*sg.y)*(lei?.55:.34));
+      if(lei){ basis*=tx*mix(.7,1.,smoothstep(.1,.5,sh)); glans=.38; basis*=.84+.3*wolk(dq*.35+zaad*2.); if(kerk){ float st=ruis(vec2(dq.x*3.7,dq.y*.13))*.6+ruis(vec2(dq.x*11.,dq.y*.3))*.4; basis*=.86+.34*st; } }
+      else { basis*=tx*mix(.55,1.,smoothstep(.05,.55,sh)); basis*=.80+.36*wolk(dq*.35+zaad*2.); glans=iDak==1?.40:.16; }
       float mos=smoothstep(.56,.82,wolk(dq*vec2(.7,.5)+zaad*5.))*smoothstep(.3,-.6,dot(n,uZon)); basis=mix(basis,C(112.,120.,74.),mos*.5); }
-    float sn=uSneeuw*smoothstep(.25,.6,n.y+.18*wolk(dq*.8)); basis=mix(basis,C(250.,252.,255.),sn); nl=normalize(mix(nl,n,sn));
+    if(uSneeuw>.5){ float dik=uEffen>.5?1.:smoothstep(.10,.36,.58+(wolk(vec2(dq.x*.85+wolk(dq*.55+zaad)*1.1,dq.y*.15)+zaad*4.)-.5)*1.25-sh*.32+(plat?.4:0.)), sn=smoothstep(.25,.6,n.y+.18*wolk(dq*.8))*dik; basis=mix(basis,C(240.,244.,252.)*(.92+.12*wolk(dq*2.1)),sn); nl=normalize(mix(nl,normalize(n+(nl-n)*.35),sn)); glans*=1.-sn; } // de sneeuw glijdt in banen langs de helling omlaag, en de toppen van de pannen komen er het eerst door
   }
   basis=klei(basis);
-  vec3 v=volume(p+n*1.3); float z=zonlicht(muur?pz:p,n,zonBias); vec3 k=basis*ao*schijn(nl,p,v,z);
-  k+=uZonK*z*glans*pow(max(dot(reflect(V,nl),uZon),0.),24.)*.5+glans*.25*hemelBasis(reflect(V,nl))*pow(1.-max(-dot(V,nl),0.),3.);
+  vec3 v=max(volume(p+n*1.6),volume(p+n*3.6)*.85); float z=zonlicht(p,n,zonBias)*smoothstep(-.03,.15,dot(n,uZon)); vec3 k=basis*ao*schijn(nl,p,v,z);
+  vec3 rd=reflect(V,nl); k+=uZonK*z*glans*pow(max(dot(rd,uZon),0.),24.)*.5+glans*.3*hemelBasis(rd)*pow(1.-max(-dot(V,nl),0.),3.);
   gl_FragColor=af(mist(k+gloed,p),p);
 }`,
 };
