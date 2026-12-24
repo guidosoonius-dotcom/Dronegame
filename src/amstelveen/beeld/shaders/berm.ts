@@ -13,9 +13,9 @@ export const riet = {
 void main(){ float lot=aRiet.w, a=lot*3.14159+position.z*1.5, m=aRiet.z*step(uEffen,.5), h=uv.y, hoog=2.05*m, w=uTijd*1.25+aRiet.x*.31-aRiet.y*.22, vlaag=sin(w)+.45*sin(w*2.3+lot*6.)+.22*sin(w*5.1+position.x*4.+lot*9.);
   vec3 p=vec3(aRiet.x,-1.18,-aRiet.y)+vec3(cos(a),0.,sin(a))*position.x*2.42*m+vec3(0.,h*hoog,0.); p.xz+=vec2(.83,-.55)*(.09+.06*vlaag)*h*h*hoog; vP=p; vLot=lot; vK=vec2(fract(lot*7.)>.5?uv.x:1.-uv.x,1.-h); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
   fragmentShader: gedeeld + bermOp + belicht + /* glsl */ `varying vec3 vP; varying vec2 vK; flat varying float vLot;
-void main(){ vec3 p=vP, V=normalize(p-uCam), vlak=normalize(cross(dFdx(p),dFdy(p))); vec4 t=bermOp(vK,0.,.42); t.a*=smoothstep(.06,.30,abs(dot(vlak,V))); if(t.a<.03) discard; float hoog=1.-vK.y;
+void main(){ vec3 p=vP, V=normalize(p-uCam), vlak=normalize(cross(dFdx(p),dFdy(p))); vec4 t=bermOp(vK,0.,.42); t.a*=smoothstep(.06,.30,abs(dot(vlak,V))); if(t.a<.03) discard; else { float hoog=1.-vK.y; // tussen de halmen door hoeft er niets uitgerekend te worden
   vec3 b=uitFoto(t.rgb)*mix(vec3(1.10,.98,.70),vec3(.74,1.,.62),smoothstep(.45,.95,h1(vLot*31.))*(1.-smoothstep(.55,.85,hoog)))*(.82+.34*h1(vLot*17.)); if(uSneeuw>.5) b=mix(mix(vec3(dot(b,vec3(.33))),b,.6)*1.1,vec3(.86,.89,.96),smoothstep(.55,.95,hoog+(t.g-.5)*.5)*.75);
-  gl_FragColor=vec4(af(mist(halm(b,p,V,smoothstep(.0,.62,hoog),vLot),p),p).rgb,uHard>.5?1.:t.a); }`,
+  gl_FragColor=vec4(af(mist(halm(b,p,V,smoothstep(.0,.62,hoog),vLot),p),p).rgb,uHard>.5?1.:t.a); } }`,
 };
 
 /** De pollen gras lopen met de camera mee. Elke pol zoekt zelf op of er op zijn plek gras ligt, hoe hoog de grond daar is, en of het gemaaid is of ruig. */
@@ -29,7 +29,7 @@ void main(){ vec2 c=floor(uVeld/${VELD.stap.toFixed(2)})+aCel, lot=vec2(h2(c),h2
   float maat=(.12+.36*ruig)*(.55+.80*lot.x*lot.x)*kan*smoothstep(${VER.toFixed(1)},${(VER * 0.6).toFixed(1)},distance(e,uVeld))*smoothstep(.55,1.5,distance(vec3(e.x,h,e.y),uCam)), a=lot.y*6.2832+position.z*1.5, w=uTijd*1.7+e.x*.6+e.y*.4;
   vec3 p=vec3(e.x,max(h,0.)-.015,e.y)+vec3(cos(a),0.,sin(a))*position.x*maat*1.55+vec3(0.,uv.y*maat,0.); p.xz+=vec2(.83,-.55)*(.10+.10*sin(w)+.05*sin(w*2.7+lot.x*9.))*uv.y*uv.y*maat; vP=p; vK=vec2(lot.x>.5?uv.x:1.-uv.x,1.-uv.y); vPol=vec4(lot,ruig,maat); gl_Position=maat<.02?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(p,1.); }`,
   fragmentShader: gedeeld + bermOp + belicht + /* glsl */ `varying vec3 vP; varying vec2 vK; flat varying vec4 vPol;
-void main(){ vec3 p=vP, V=normalize(p-uCam); vec4 t=bermOp(vK,1.,.24); if(t.a<.03) discard; float hoog=1.-vK.y; vec2 e=vec2(p.x,-p.z); float w=wolk(e*.09), wf=wolk(e*.7);
+void main(){ vec3 p=vP, V=normalize(p-uCam); vec4 t=bermOp(vK,1.,.24); if(t.a<.03) discard; else { float hoog=1.-vK.y; vec2 e=vec2(p.x,-p.z); float w=wolk(e*.09), wf=wolk(e*.7);
   vec3 grond=mix(C(88.,108.,44.),C(126.,126.,60.),smoothstep(.35,.7,wf*.6+w*.4))*(.80+.4*w), b=uitFoto(t.rgb), eigen=mix(b*vec3(.46,.52,.24)*(.7+.6*vPol.x),b*vec3(.95,.72,.34),step(.66,vPol.y)*vPol.z); b=mix(grond*(.45+1.5*dot(b,vec3(.3,.6,.1))),eigen,.7*vPol.z*smoothstep(.06,.5,hoog)); if(uSneeuw>.5) b=mix(b*vec3(1.2,1.,.9),vec3(.86,.89,.96),smoothstep(.2,.8,hoog)*.7);
-  gl_FragColor=vec4(af(mist(halm(b,p,V,smoothstep(-.35,.7,hoog),vPol.x),p),p).rgb,uHard>.5?1.:t.a); }`,
+  gl_FragColor=vec4(af(mist(halm(b,p,V,smoothstep(-.35,.7,hoog),vPol.x),p),p).rgb,uHard>.5?1.:t.a); } }`,
 };

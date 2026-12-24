@@ -32,7 +32,7 @@ void main(){ vec3 p=vP, naar=p-uCam; float a=length(naar); vec3 V=naar/a;
   if(vSoort.x>3.5){ float r=length(vK); if(r>1.) discard; vec4 u=af(mist(mix(C(255.,232.,180.),C(255.,186.,96.),smoothstep(.2,1.,r))*(.45+4.5*uLampen)*(.8+.2*sin(uTijd*(1.+vZaad*2.)+vZaad*40.)),p),p); gl_FragColor=vec4(u.rgb,1.); return; }
   if(vSoort.x<1.5){ vec3 n=normalize(vN), t=normalize(vec3(-n.z,0.,n.x)+vec3(1e-4)), op=cross(n,t); float ho; vec2 go; vec3 b=C(134.,116.,98.)*stof(vec2(vK.x*.9+vSoort.y*3.,-vK.y),8,ho,go); n=normalize(n+(t*go.x+op*go.y)*.75); b*=mix(.45,1.,ho); b=mix(b,C(96.,112.,72.)*.9,smoothstep(.45,.75,wolk(p.xz*2.+p.y*.7))*.35*(1.-uSneeuw));
     b=mix(b,C(240.,244.,252.),uSneeuw*smoothstep(.15,.6,normalize(vN).y+go.y*.25+(ho-.5)*.4)); vec3 v=volume(p+n*.8+vec3(0.,.4,0.)); vec4 u=af(mist(b*schijn(n,p,v,zonlicht(p,normalize(vN),.2))*(vK.y>3.?.62:1.),p),p); gl_FragColor=vec4(u.rgb,1.); return; }
-  vec4 g=tak(vK,vZaad); vec3 b=uitFoto(g.rgb), rond=normalize(vN), vlak=normalize(cross(dFdx(p),dFdy(p))); if(dot(vlak,V)>0.) vlak=-vlak; g.a*=smoothstep(.10,.38,-dot(vlak,V)); if(g.a<.03) discard; // een vlak dat je van opzij ziet verdwijnt, anders wordt het een streep
+  vec4 g=tak(vK,vZaad); vec3 b=uitFoto(g.rgb), rond=normalize(vN), vlak=normalize(cross(dFdx(p),dFdy(p))); if(dot(vlak,V)>0.) vlak=-vlak; g.a*=smoothstep(.10,.38,-dot(vlak,V)); if(g.a<.03) discard; else { // een vlak dat je van opzij ziet verdwijnt, anders wordt het een streep. Tussen de blaadjes door hoeft er niets uitgerekend te worden
   if(vSoort.x>2.5){ vec3 n=normalize(rond*.6+vlak*.4+vec3(0.,.35,0.)), v=volume(p+rond*.8); float wit=smoothstep(.07,.34,b.g+(rond.y*.5+.1)*.10); b=mix(mix(vec3(dot(b,vec3(.33))),b,.7)*1.25,vec3(.86,.89,.96),wit*.92); vec4 u=af(mist(b*schijn(n,p,v,zonOp(p+uZon*.25,vec3(0.),p+uZon*.8,.2))*mix(.72,1.,vDiep),p),p); gl_FragColor=vec4(u.rgb,uHard>.5?1.:g.a); return; }
   // kleur: de meeste lindes worden geel, een enkele boom oranje, roest of nog groen; binnen een boom verschilt het per tak
   float k=fract(vSoort.z), wat=floor(vSoort.z), eigen=h1(vZaad*3.7); vec3 tint=k<.46?vec3(1.18,1.12,.95):k<.66?vec3(1.12,.80,.62):k<.76?vec3(1.02,.62,.40):vec3(.80,1.06,1.05); if(wat>.5) tint=mod(wat,2.)>.5?vec3(.46,.25,.40):wat<3.?vec3(.34,.74,1.15):vec3(.86,.44,.62); tint=mix(tint,vec3(.92,.95,.9),.25*eigen)*(.86+.28*h1(vZaad*9.1+k)); b*=tint*.80; b=max(mix(vec3(dot(b,vec3(.3,.6,.1))),b,1.10),0.)*mix(vec3(.66,.98,.80),vec3(1.),smoothstep(.15,.85,vDiep)); // binnenin is het blad nog groener
@@ -40,7 +40,7 @@ void main(){ vec3 p=vP, naar=p-uCam; float a=length(naar); vec3 V=naar/a;
   float licht=dot(b,vec3(.3,.6,.1)), tegen=max(dot(V,uZon),0.), kant=dot(rond,uZon); vec3 n=normalize(rond*.62+vlak*.5+(g.rgb-.5).gbr*.35), v=volume(p+rond*1.5+vec3(0.,.5,0.)); float zon=zonOp(p+uZon*.30,vec3(0.),p+uZon*1.1,.2), diep=mix(.30,1.,vDiep);
   vec3 L=b*(uZonK*zon*(max(dot(n,uZon),0.)*.72+.28*smoothstep(-.3,.7,kant))*mix(.55,1.,vDiep)+omgeving(n)*v.x*diep*(.9+.1*n.y)+uKaats*v.y*.6*diep+uKaars*v.z*.5+lampOp(n,p)*1.3);
   vec3 door=b*mix(vec3(1.),b/max(licht,.02),.55)*vec3(1.15,1.02,.72); L+=door*uZonK*zon*(.14+.85*tegen*tegen*tegen)*smoothstep(.75,-.6,kant)*mix(.5,1.,vDiep); // blad laat licht door en gloeit als de zon erachter staat
-  vec4 u=af(mist(L,p),p); gl_FragColor=vec4(u.rgb,uHard>.5?1.:g.a); }`,
+  vec4 u=af(mist(L,p),p); gl_FragColor=vec4(u.rgb,uHard>.5?1.:g.a); } }`,
 };
 
 /** Dezelfde boom voor de zonneschaduw: alleen de vorm en de gaten tussen het blad. */

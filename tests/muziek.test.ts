@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { bandOp, lus, meng, totTel, type Moment } from '../src/muziek';
+import { PARTITUUR } from '../src/partituur';
 import { tuning } from '../src/tuning';
+import { keur } from './klanken';
 
 const { kruis, top } = tuning.vlucht;
 
@@ -34,4 +36,9 @@ describe('waar de band is', () => {
   });
   it('vindt de volgende tel', () => { expect(totTel(4, maten)).toBeCloseTo(0); expect(totTel(4.1, maten)).toBeCloseTo(0.4); expect(totTel(20.45, maten)).toBeCloseTo(0.05); expect(totTel(1.3, maten)).toBeCloseTo(0.2); for (let p = 0; p < 36; p += 0.137) expect(totTel(p, maten)).toBeLessThanOrEqual(0.5); });
   it('volgt muzikanten die iets versnellen', () => { const m = [1, 3, 4.96, 6.88]; expect(totTel(3.1, m)).toBeCloseTo(0.39); expect(totTel(4.96, m)).toBeCloseTo(0); expect(totTel(5.1, m)).toBeCloseTo(0.34); expect(totTel(4.95, m)).toBeCloseTo(0.01); });
+});
+
+describe('de nummers van Gouda', () => {
+  it('heeft er een voor het gouden uur en een voor de winter', () => { expect(Object.keys(PARTITUUR).sort()).toEqual(['goud', 'pijpaarde']); });
+  it.each(Object.entries(PARTITUUR))('%s past bij elkaar en loopt rond', (_, n) => keur(n));
 });

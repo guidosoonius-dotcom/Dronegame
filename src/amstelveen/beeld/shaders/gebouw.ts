@@ -12,14 +12,14 @@ void main(){ vP=position; vN=normal; vU=aMuur.x; vMaat=aMuur.yzw; vPand=aPand; g
   fragmentShader: gedeeld + /* glsl */ `
 ${K}
 varying vec3 vP, vN; varying float vU; flat varying vec3 vMaat; flat varying vec2 vPand; uniform sampler2D uTak;
-/** Bodembedekkers van echt blad: vijf lagen takken over elkaar, elk met een eigen draai. De kleur loopt in banen van groen via goud naar rood. Alfa is hoe hoog het blad ligt; 0 is aarde. */
+/** Bodembedekkers van echt blad: vijf lagen takken over elkaar, elk met een eigen draai. Van boven naar beneden: waar het dicht is, hoeft de rest niet meer. De kleur loopt in banen van groen via goud naar rood. Alfa is hoe hoog het blad ligt; 0 is aarde. */
 vec4 loof(vec2 e, vec2 dx, vec2 dy, out vec2 helt){
-  vec4 uit=vec4(C(66.,66.,42.),.16); helt=vec2(0.); vec2 w=(e+vec2(sin(e.y*.31+2.)*1.7,sin(e.x*.27)*1.7))*mat2(.8,.6,-.6,.8)*2.1, wi=floor(w), wf=w-wi; float baan=textureLod(uRuis,(wi+wf*wf*(3.-2.*wf)+.5)/1024.,0.).r;
-  for(int i=0;i<5;i++){ float f=float(i); vec2 g=e/1.15+vec2(.37,.61)*f, c=floor(g), q=fract(g)-.5; float a=h2(c+f*17.3)*6.2832, l1=h2(c*1.3+f*5.1+3.), l2=fract(l1*7.); mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a)); q=m*q*.98; float zoom=max(abs(q.x),abs(q.y)); if(zoom>.495) continue;
-    vec4 t=textureGrad(uTak,(q+.5+vec2(step(.5,l1),step(uSneeuw>.5?.25:.5,l2)))*.5,m*dx/2.3,m*dy/2.3); float dek=smoothstep(.22,.62,t.a*smoothstep(.5,.43,zoom)); if(dek<.01) continue;
+  vec4 uit=vec4(0.); helt=vec2(0.); float open_=1.; vec2 w=(e+vec2(sin(e.y*.31+2.)*1.7,sin(e.x*.27)*1.7))*mat2(.8,.6,-.6,.8)*2.1, wi=floor(w), wf=w-wi; float baan=textureLod(uRuis,(wi+wf*wf*(3.-2.*wf)+.5)/1024.,0.).r;
+  for(int i=4;i>=0;i--){ float f=float(i); vec2 g=e/1.15+vec2(.37,.61)*f, c=floor(g), q=fract(g)-.5; float a=h2(c+f*17.3)*6.2832, l1=h2(c*1.3+f*5.1+3.), l2=fract(l1*7.); mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a)); q=m*q*.98; float zoom=max(abs(q.x),abs(q.y)); if(zoom>.495) continue;
+    vec4 t=textureGrad(uTak,(q+.5+vec2(step(.5,l1),step(uSneeuw>.5?.25:.5,l2)))*.5,m*dx/2.3,m*dy/2.3); float dek=open_*smoothstep(.22,.62,t.a*smoothstep(.5,.43,zoom)); if(dek<.01) continue;
     float s=baan+(l1-.5)*.12; vec3 k=uitFoto(t.rgb), toon=mix(mix(C(92.,112.,50.),C(186.,136.,54.),smoothstep(.46,.52,s)),C(168.,62.,44.),smoothstep(.56,.62,s)); if(uSneeuw>.5) toon=mix(C(70.,86.,54.),C(116.,92.,66.),smoothstep(.5,.6,s));
-    uit=mix(uit,vec4(toon*(.35+2.5*dot(k,vec3(.3,.6,.1)))*(.86+.3*l2),.4+.12*(f+1.)),dek); helt=mix(helt,(vec2(l2,fract(l1*13.))-.5)*.8+q*.5*m,dek); }
-  return uit; }
+    uit+=vec4(toon*(.35+2.5*dot(k,vec3(.3,.6,.1)))*(.86+.3*l2),.4+.12*(f+1.))*dek; helt+=((vec2(l2,fract(l1*13.))-.5)*.8+q*.5*m)*dek; open_-=dek; if(open_<.02) break; }
+  return uit+vec4(C(66.,66.,42.),.16)*open_; }
 float vak(vec2 p, vec2 h, vec2 w){ vec2 d=abs(p)-h; return (1.-smoothstep(-w.x,w.x,d.x))*(1.-smoothstep(-w.y,w.y,d.y)); }
 float lijn(float a, float dik, float w){ return (1.-smoothstep(dik-w,dik+w,abs(a)))*min(1.,dik/max(w,1e-4)*1.6); } // wat smaller is dan een beeldpunt vervaagt, anders gaat het kruipen
 float raster(float u, float maat, float dik, float w){ return lijn((fract(u/maat+.5)-.5)*maat,dik,w); }

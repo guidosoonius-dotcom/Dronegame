@@ -11,7 +11,7 @@ export const PAGINA: [oud: string, nieuw: string][] = [
   ['aria-label="Gouda laden"', 'aria-label="Amstelveen laden"'],
   ['<h2 id="weetkop">Gouda</h2>', '<h2 id="weetkop">Amstelveen</h2>'],
   ['Water, bruggen en bomen: BGT via PDOK.</p></div>', 'Wegen, water en bomen: BGT, NWB en AHN via PDOK. Geen product van KPMG.</p></div>'],
-  ['Water, bruggen en bomen: BGT via PDOK. Straatnamen: NWB. Inspiratie: @into.thewildt.</p>', `Wegen, water en bomen: BGT via PDOK. Hoogtes: AHN. Straatnamen: NWB. Inspiratie: @into.thewildt.</p>\n    <p class="bron">${GEEN_KPMG}</p>`],
+  ['Water, bruggen en bomen: BGT via PDOK. Straatnamen: NWB. Inspiratie: @into.thewildt. Muziek gemaakt met Suno.</p>', `Wegen, water en bomen: BGT via PDOK. Hoogtes: AHN. Straatnamen: NWB. Inspiratie: @into.thewildt. Muziek gemaakt met Suno.</p>\n    <p class="bron">${GEEN_KPMG}</p>`],
 ];
 export const PAREN: [nl: string, en: string][] = [
   ...gewoon,
@@ -19,6 +19,6 @@ export const PAREN: [nl: string, en: string][] = [
   ['Vlieg een drone rond Langerhuize in Amstelveen, in één take.', 'Fly a drone around Langerhuize in Amstelveen, in a single take.'],
   ['Amstelveen laden', 'Loading Amstelveen'],
   ['Gebouwen: © 3DBAG by tudelft3d and 3DGI, bewerkt. Wegen, water en bomen: BGT, NWB en AHN via PDOK. Geen product van KPMG.', 'Buildings: © 3DBAG by tudelft3d and 3DGI, edited. Roads, water and trees: BGT, NWB and AHN via PDOK. Not a KPMG product.'],
-  [', bewerkt. Wegen, water en bomen: BGT via PDOK. Hoogtes: AHN. Straatnamen: NWB. Inspiratie: @into.thewildt.', ', edited. Roads, water and trees: BGT via PDOK. Elevation: AHN. Street names: NWB. Inspiration: @into.thewildt.'],
+  [', bewerkt. Wegen, water en bomen: BGT via PDOK. Hoogtes: AHN. Straatnamen: NWB. Inspiratie: @into.thewildt. Muziek gemaakt met Suno.', ', edited. Roads, water and trees: BGT via PDOK. Elevation: AHN. Street names: NWB. Inspiration: @into.thewildt. Music made with Suno.'],
   [GEEN_KPMG, 'This game is a hobby project. It is not a KPMG product and has no connection with KPMG.'],
 ];
