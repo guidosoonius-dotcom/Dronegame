@@ -1,4 +1,4 @@
-# Legt de lichte modellen in één tekstbestand (ingepakt, voor het net) en hun plaatjes in één webp. src/amstelveen/beeld/vormen.ts pakt ze weer uit.
+# Legt de lichte modellen in één tekstbestand (ingepakt, voor het net) en hun plaatjes in één webp. src/beeld/vormen.ts pakt ze weer uit.
 import base64, json, os, struct, zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -69,12 +69,12 @@ def vorm(V, N, UV, F, botten=None):
     return [len(V), F.size, *lo.round(4).tolist(), round(s, 4)], uit
 
 
-def schrijf(naam, kop, delen):
-    k = json.dumps(kop, separators=(',', ':')).encode(); rauw = struct.pack('<I', len(k)) + k + b''.join(delen); z = zlib.compressobj(9, zlib.DEFLATED, -15, 9); t = base64.b64encode(z.compress(rauw) + z.flush()); open(f'{DATA}/{naam}.txt', 'wb').write(t); print(f'{naam}.txt', len(rauw), '->', len(t))
+def schrijf(naam, kop, delen, waar=DATA):
+    k = json.dumps(kop, separators=(',', ':')).encode(); rauw = struct.pack('<I', len(k)) + k + b''.join(delen); z = zlib.compressobj(9, zlib.DEFLATED, -15, 9); t = base64.b64encode(z.compress(rauw) + z.flush()); open(f'{waar}/{naam}.txt', 'wb').write(t); print(f'{naam}.txt', len(rauw), '->', len(t))
 
 
-def plaatje(naam, v, q):
-    p = f'{DATA}/{naam}.webp'; Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).save(p, quality=q, method=6); print(f'{naam}.webp', v.shape[1::-1], os.path.getsize(p))
+def plaatje(naam, v, q, waar=DATA):
+    p = f'{waar}/{naam}.webp'; Image.fromarray((np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)).save(p, quality=q, method=6); print(f'{naam}.webp', v.shape[1::-1], os.path.getsize(p))
 
 
 # --- voertuigen ---
@@ -96,21 +96,24 @@ def tekst(w, h, s, kleur, achter, maat, blauw=False, vast=False):
 
 
 
-def mensen(rig, tussen):
-    """Twaalf mensen in drie vormen, hun plaatjes, en de bewegingen die ze delen: per gewricht vier getallen per beeld, en waar de heup zit."""
+def mensen(rig, tussen, namen=None, klips=None, los=None, waar=DATA, q=84, meer={}):
+    """Alle mensen in drie vormen, hun plaatjes, en de bewegingen die ze delen: per gewricht vier getallen per beeld, en waar de heup zit. `los`: wat ze in hun handen hebben (plaatje van 256, en per ding naam, wie, tot waar je het ziet en de vorm). `meer`: wat er per figuur nog in de kop komt."""
     from mensen import NAMEN, kleding
     from bewegingen import alle
-    T, K = 512, 256; n = len(NAMEN); lagen = n + -(-n // 4); cel = lagen + -(-lagen // 4); blad = np.zeros((-(-cel // 4) * T, T * 4, 3), np.float32); kop, delen = [], []; half = lambda a: a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2).mean((1, 3))
+    namen = namen or NAMEN; klips = klips or [(*k, None) for k in alle(rig)]; T, K = 512, 256; n = len(namen); lagen = n + -(-(n + bool(los)) // 4); cel = lagen + -(-lagen // 4); blad = np.zeros((-(-cel // 4) * T, T * 4, 3), np.float32); kop, delen = [], []; half = lambda a: a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2).mean((1, 3))
     def leg(c, a, x=0, y=0): r, k = divmod(c, 4); blad[r * T + y:r * T + y + a.shape[0], k * T + x:k * T + x + a.shape[1]] = a if a.ndim == 3 else a[..., None]
     def masker(laag, a, x=0, y=0): q = laag % 4; leg(lagen + laag // 4, a, q % 2 * K + x, q // 2 * K + y)
-    for i, naam in enumerate(NAMEN):
+    for i, naam in enumerate(namen):
         z = np.load(f'{tussen}/{naam}.npz'); w = json.load(open(f'{tussen}/{naam}.json')); l, vx, vy = n + i // 4, i % 2, i % 4 // 2; g0, stof = kleding(w, z['k0'], [0]); g1, _ = kleding(w, z['k1'], [1, 2]); leg(i, z['k0']); masker(i, half(g0)); leg(l, z['k1'], vx * K, vy * K); masker(l, half(g1), vx * K // 2, vy * K // 2); lod = []
         for j, (P, N, b, x) in enumerate(w['lod']):
             vm, ix, uv = (w['uv512'] + w['uv256'])[j]; uv = np.array(uv) if j == 0 else np.array(uv) * .5 + [vx * .5, vy * .5]; m, d = vorm(np.array(P)[vm], np.array(N)[vm], uv, np.array(ix), (np.array(b)[vm], np.array(x)[vm])); lod.append([i if j == 0 else l, *m]); delen.append(d)
-        kop.append(dict(naam=naam, hoog=round(w['hoog'], 3), rust=[[round(q, 4) for q in r] for r in w['rust']], stof=stof, lod=lod))
-    klips = []
-    for naam, q, h, duur, gang, hoog in alle(rig): q = np.round(q * 4000).astype(int); h = np.round(h * 4000).astype(int); klips.append(dict(naam=naam, n=len(q), duur=round(float(duur), 3), gang=round(float(gang), 3), heup=round(float(hoog), 4))); delen.append(b''.join(twee(q[:, j, c]) for j in range(q.shape[1]) for c in range(4)) + b''.join(twee(h[:, c]) for c in range(3)))
-    schrijf('mensen', dict(wie=kop, klips=klips, lagen=lagen), delen); plaatje('mensen', blad, 84)
+        kop.append(dict(naam=naam, hoog=round(w['hoog'], 3), rust=[[round(q, 4) for q in r] for r in w['rust']], stof=stof, lod=lod) | meer.get(naam, {}))
+    dans, bij = [], []
+    for naam, r, h, duur, gang, hoog, voet in klips: r = np.round(r * 4000).astype(int); h = np.round(h * 4000).astype(int); dans.append(dict(naam=naam, n=len(r), duur=round(float(duur), 3), gang=round(float(gang), 3), heup=round(float(hoog), 4)) | (dict(voet=voet) if voet else {})); delen.append(b''.join(twee(r[:, j, c]) for j in range(r.shape[1]) for c in range(4)) + b''.join(twee(h[:, c]) for c in range(3)))
+    if los:
+        l, vx, vy = n + n // 4, n % 2, n % 4 // 2; leg(l, los[0], vx * K, vy * K)
+        for naam, wie, ver, (V, F, U, B, W) in los[1]: m, d = vorm(V, V * 0, U * .5 + [vx * .5, vy * .5], F, (B, W)); bij.append(dict(naam=naam, wie=wie, ver=ver, vorm=[l, *m])); delen.append(d)
+    schrijf('mensen', dict(wie=kop, klips=dans, lagen=lagen) | (dict(los=bij) if los else {}), delen, waar); plaatje('mensen', blad, q, waar)
 
 
 def wagens(tussen):

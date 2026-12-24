@@ -4,10 +4,10 @@ import type { Blik } from '../../beeld/keuze';
 import type { Podium } from '../../beeld/levend';
 import { LAAG } from '../../beeld/spiegel';
 import type { Wagen } from '../stad/verkeer';
-import type { Gloed } from './gloed';
+import type { Gloed } from '../../beeld/gloed';
 import { wagen, wagenSchaduw } from './shaders/wagen';
-import { PLAT, Rij, STEMPEL } from './rijen';
-import type { Pakket, Vorm } from './vormen';
+import { PLAT, Rij, STEMPEL } from '../../beeld/rijen';
+import type { Pakket, Vorm } from '../../beeld/vormen';
 
 interface Soort { naam: string; half: number; assen: [z: number, straal: number, spoor: number, velg: number][]; plaat: ([x: number, h: number, halfB: number, halfH: number] | null)[]; breed: number; hoog: number; lang: number; lamp: ([x: number, h: number, z: number] | null)[]; lod: number[][] }
 export type WagenKop = Soort[];

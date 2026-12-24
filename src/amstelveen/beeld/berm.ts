@@ -4,7 +4,7 @@ import type { Blik } from '../../beeld/keuze';
 import type { Podium } from '../../beeld/levend';
 import { LAAG } from '../../beeld/spiegel';
 import type { Vlakvuller } from '../../beeld/vlakvuller';
-import { Rij } from './rijen';
+import { Rij } from '../../beeld/rijen';
 import { gras, riet, VELD } from './shaders/berm';
 
 const VER = 170, HOOG = 13;

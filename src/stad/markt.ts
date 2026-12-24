@@ -1,9 +1,9 @@
 // De strook tussen de route en het Stadhuis: weekmarkt met kaas in het gouden uur, ijsbaan met kersthuisjes in pijpaarde.
 // Alles staat in één eigen stelsel: `a` loopt langs de strook naar het noorden, `b` naar het Stadhuis toe.
 import { Matrix4 } from 'three';
-import type { Groep } from './aankleding';
+import { LEEG, type Groep } from './aankleding';
 import { Bouwer, MAT, type Kleur } from './bouwer';
-import { mens, POSE } from './mensen';
+import { POSE } from './mensen';
 import type { Kist } from './modellen';
 import { lampje, vlam } from './lichtjes';
 import { gekapt } from './spar';
@@ -30,6 +30,8 @@ export const KERSTBOOM = { x: 31, y: -19, maat: 1.6 }, BAAN = { a: 4, b: -3.6, l
 
 /** De boompjes in het rek vervangen we door echte takken. */
 const GROEN = new Set(['516833', 'e9f2fc', '644024']), VUUR = [[-11.6, 1.6], [7.8, 1.6], [-12.9, -5.6]] as const;
+/** De vuurkorf die in de winter binnen `ver` meter van deze plek op de kaart staat, als die er is. */
+export const vuurBij = (x: number, y: number, ver: number) => VUUR.map(([a, b]) => opMarkt(a, b)).find(v => Math.hypot(v[0] - x, v[1] - y) < ver);
 /** Wat er in de winter op de Markt nog meer licht geeft: de vuurkorven en de huisjes. */
 export const WINTERLICHT = [...VUUR, ...[-5.5, -0.7, 4.1, 8.9, 13.7].map(a => [a, 3.9] as const)].map(([a, b]) => opMarkt(a, b));
 
@@ -107,7 +109,7 @@ function ijsbaan(k: Kist): Plein {
 /** Schaatsers die rondjes rijden over de baan. */
 function schaatsers(): Groep {
   const n = 8, JAS: Kleur[] = [[196, 60, 54], [52, 92, 140], [226, 176, 70], [64, 112, 92], [150, 70, 110], [232, 226, 214], [70, 74, 96], [208, 110, 60]], [x, y] = opMarkt(BAAN.a, BAAN.b);
-  return { vorm: mens('winter'), schim: mens('winter', { fijn: 'grof' }), stijl: 'pijpaarde', ver: 150, plek: new Float32Array(n * 4), tint: Float32Array.from(JAS.flatMap((k, i) => [...k.map(v => v / 255), 0.86 + 0.028 * i + POSE.staat])),
+  return { vorm: LEEG, volk: JAS.map(() => ({ v: 'winter', doet: 'schaatst' })), stijl: 'pijpaarde', plek: new Float32Array(n * 4), tint: Float32Array.from(JAS.flatMap((k, i) => [...k.map(v => v / 255), 0.86 + 0.028 * i + POSE.staat])),
     rond: Float32Array.from(JAS.flatMap((_, i) => [x, -y, 5.2 + 0.72 * i, 0.9 + 0.29 * i, M.hoek, 2.4 + 0.42 * ((i * 5) % 8), i * 2.4])) };
 }
 

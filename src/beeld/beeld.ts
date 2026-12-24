@@ -1,6 +1,7 @@
 import * as THREE from 'three';
-import { bouwPiloot, loop, rijd, zetStijl, type Groep } from '../stad/aankleding';
+import { loop, rijd, zetStijl, type Groep } from '../stad/aankleding';
 import { rijdRit } from '../stad/leven';
+import { bouwPiloot } from '../stad/piloot';
 import type { Dieren, Wie } from '../stad/dieren';
 import { bouwDrone } from '../stad/drone';
 import type { Gids } from '../spel/gids';
@@ -59,7 +60,7 @@ export class Beeld {
   private readonly poortVorm = new THREE.InstancedBufferGeometry();
   private readonly poortBeeld: THREE.Mesh;
   private readonly spoorVorm = new THREE.BufferGeometry(); private readonly spoorBeeld: THREE.Mesh;
-  private readonly losse: { g: Groep; plek: THREE.InstancedBufferAttribute; tint: THREE.InstancedBufferAttribute; vormen: THREE.InstancedBufferGeometry[]; beelden: THREE.Mesh[] }[] = [];
+  private readonly losse: { g: Groep; plek?: THREE.InstancedBufferAttribute; tint?: THREE.InstancedBufferAttribute; vormen: THREE.InstancedBufferGeometry[]; beelden: THREE.Mesh[] }[] = [];
   private readonly dieren: Dieren; private wie: Wie | null = null; // wie de dieren laat schrikken; zonder drone in beeld is dat de camera
   /** Hoeveel vogels er in dit beeld opvlogen. */
   opgevlogen = 0;
@@ -105,7 +106,7 @@ export class Beeld {
     for (const t of huizen) ookInWater(new THREE.Mesh(t, steen));
     const detail = this.mat(model, { side: THREE.DoubleSide }), plant = this.mat(model, { side: THREE.DoubleSide, defines: { GAT: 1 } });
     for (const [lijst, m] of [[onderdelen, detail], [planten, plant]] as const) for (const t of lijst) { const x = new THREE.Mesh(t, m); this.fijn.add(x); ookInWater(x); }
-    this.groepen(g.stad.groepen, true); this.groepen([bouwPiloot()]);
+    this.groepen(g.stad.groepen, true); this.groepen(bouwPiloot());
     const los = this.mat(model, { side: THREE.DoubleSide, defines: { LOS: 1 } }); // eigen toestel, je vorige zelf en de rivaal
     this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; this.drones.push(m); }
     const ring = new THREE.TorusGeometry(1, 0.045, 8, 48); for (const n of ['position', 'normal']) this.poortVorm.setAttribute(n, ring.attributes[n]); this.poortVorm.setIndex(ring.index);
@@ -146,18 +147,17 @@ export class Beeld {
     this.levend = bouwLevend(this, g.stad); this.zetSfeer(g.bronnen.stijl, 0);
   }
 
-  /** Mensen, lantaarns en fietsen: elk soort is één tekenopdracht, plus één voor hun lange schaduwen op straat. */
-  private groepen(lijst: Groep[], kies = false): THREE.InstancedBufferAttribute[] {
+  /** Lantaarns, kramen en dieren: elk soort is één tekenopdracht, plus één voor hun lange schaduwen op straat. Van mensen houden we hier alleen bij waar ze zijn; src/beeld/volk.ts tekent ze. */
+  private groepen(lijst: Groep[], kies = false) {
     const vol = this.mat(model, { side: THREE.DoubleSide, defines: { INSTANTIE: 1 } }), gat = this.mat(model, { side: THREE.DoubleSide, defines: { INSTANTIE: 1, GAT: 1 }, alphaToCoverage: true }), uitgeknipt = (k: THREE.BufferAttribute) => { for (let i = 0; i < k.count; i++) { const c = codeVan(k, i); if (c === MAT.plant || c >= MAT.tak) return true; } return false; };
     const s = this.mat(plak, { side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilZPass: THREE.IncrementStencilOp });
-    return lijst.map(g => {
-      const v = new THREE.InstancedBufferGeometry(); for (const n in g.vorm.attributes) v.setAttribute(n, g.vorm.attributes[n]);
+    for (const g of lijst) {
+      if (g.volk) { this.losse.push({ g, vormen: [], beelden: [] }); continue; } const v = new THREE.InstancedBufferGeometry(); for (const n in g.vorm.attributes) v.setAttribute(n, g.vorm.attributes[n]);
       const plek = new THREE.InstancedBufferAttribute(kies ? g.plek.slice() : g.plek, 4), tint = new THREE.InstancedBufferAttribute(kies ? g.tint.slice() : g.tint, 4); v.setAttribute('aPlek', plek); v.setAttribute('aTint', tint); v.instanceCount = g.plek.length / 4;
       const los = { g, plek, tint, vormen: [v], beelden: g.enkelSchim ? [] : [this.zet(new THREE.Mesh(v, uitgeknipt(g.vorm.attributes.aKleur as THREE.BufferAttribute) ? gat : vol), 1)] }; if (g.schim === null || !g.schim || (g.ver ?? 280) >= 170) los.beelden[0]?.layers.enable(LAAG); if (g.spiegel) los.beelden[0]?.layers.set(g.spiegel === 'alleen' ? LAAG : 0); if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
-      if (g.schim === null) return plek; // sloepen liggen in het water
+      if (g.schim === null) continue; // sloepen liggen in het water
       const w = g.schim ? v.clone() : v; if (g.schim) { for (const n in g.schim.attributes) w.setAttribute(n, g.schim.attributes[n]); w.setAttribute('aPlek', plek); w.setAttribute('aTint', tint); w.instanceCount = v.instanceCount; los.vormen.push(w); } los.beelden.push(this.zet(new THREE.Mesh(w, s), 3));
-      return plek;
-    });
+    }
   }
 
   // doorzichtige dingen laten de afstand in de alfa met rust
@@ -279,7 +279,7 @@ export class Beeld {
     for (const { g } of this.losse) { if (g.stijl && g.stijl !== this.stijl) continue; if (g.loopt) loop(g, tijd); else if (g.rond) rijd(g, tijd); if (g.rit) rijdRit(g, tijd); }
     this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.levend?.stap(tijd, b, this.wie ?? this.cam.position); this.wie = null;
     for (const o of this.losse) {
-      const n = o.g.stijl && o.g.stijl !== this.stijl ? 0 : kiesZichtbaar(o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal, o.g.vanaf);
+      if (!o.plek || !o.tint) continue; const n = o.g.stijl && o.g.stijl !== this.stijl ? 0 : kiesZichtbaar(o.g.beeld ?? o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal, o.g.vanaf);
       if (n) o.plek.needsUpdate = o.tint.needsUpdate = true; for (const v of o.vormen) v.instanceCount = n; for (const x of o.beelden) x.visible = n > 0;
     }
   }
@@ -305,5 +305,7 @@ export class Beeld {
 
   /** Hoe hard je een vliegtuig hoort, van 0 tot 1. */
   get gerommel() { return this.levend?.gerommel ?? 0; }
+  /** Of de mensen er al zijn: tot die tijd kun je ook niemand raken. */
+  get bewoond() { return this.levend?.bewoond ?? true; }
   get cijfers() { return { ...this.telling, px: this.px, mooi: this.mooi }; }
 }

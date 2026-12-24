@@ -1,7 +1,7 @@
 // Verzamelt elk beeld alle brandende lampen en tekent ze in één keer.
 import * as THREE from 'three';
-import type { Podium } from '../../beeld/levend';
-import { gloed } from './shaders/wagen';
+import type { Podium } from './levend';
+import { gloed } from './shaders/gloed';
 
 const MAX = 1200;
 export class Gloed {

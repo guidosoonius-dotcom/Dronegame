@@ -1,16 +1,10 @@
-// Wie er in Amstelveen rondloopt, staat te praten, oversteekt en fietst. Zuivere rekenkunde, los van three.js; src/amstelveen/beeld/volk.ts tekent ze.
+// Wie er in Amstelveen rondloopt, staat te praten, oversteekt en fietst. Zuivere rekenkunde, los van three.js; src/beeld/volk.ts tekent ze.
 import leven from './data/leven.json';
 import { licht, OVERSTEKEN, type P2 } from './kruisen';
+import { KLIP, TRAP, type Kijker, type Mens, type Stof } from '../../stad/mens';
 
+export { KLIP, type Mens };
 export const WIE = { pak: 0, blazer: 1, rugzak: 2, jas: 3, grijs: 4, hijab: 5, puffer: 6, jogger: 7, wegwerker: 8, zorg: 9, vest: 10, trui: 11 } as const;
-export const KLIP = { wandel: 0, slenter: 1, loop: 2, app: 3, ren: 4, praat: 5, klets: 6, bel: 7, kijk: 8, zwaai: 9, dans: 10, zit: 11, fiets: 12, wacht: 13 } as const;
-/** De kleur (in licht) die het bovenstuk krijgt; null is zoals hij gemaakt is. */
-export type Stof = readonly [number, number, number] | null;
-/** Iemand. `klok` is hoe ver hij in zijn beweging is: meters bij wie loopt, seconden bij wie staat. `mix`: hoeveel van de tweede beweging. `trap`: hoe ver iemand gefietst heeft, of -1 zonder fiets. */
-export interface Mens { wie: number; stof: Stof; maat: number; x: number; h: number; z: number; w: number; klip: number; klok: number; klip2: number; klok2: number; mix: number; trap: number; lak: number }
-/** Waar de drone hangt: daar kijken mensen naar op. */
-export interface Kijker { x: number; y: number; z: number }
-
 const kans = (n: number, k: number) => { const v = Math.sin(n * 91.7 + k * 217.3) * 43758.5453; return v - Math.floor(v); }, kwart = Math.PI / 2, kort = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const NET: Stof[] = [null, null, null, [0.012, 0.016, 0.03], [0.022, 0.022, 0.025], [0.07, 0.07, 0.075], [0.014, 0.028, 0.02], [0.05, 0.03, 0.018], [0.16, 0.15, 0.14]], VRIJ: Stof[] = [null, null, [0.34, 0.19, 0.03], [0.26, 0.035, 0.025], [0.02, 0.1, 0.13], [0.03, 0.075, 0.03], [0.5, 0.45, 0.36], [0.016, 0.017, 0.02], [0.13, 0.22, 0.34], [0.2, 0.13, 0.26], [0.34, 0.1, 0.09]];
 const VAST = new Set<number>([WIE.hijab, WIE.wegwerker, WIE.zorg, WIE.vest]), NETJES = new Set<number>([WIE.pak, WIE.blazer, WIE.grijs]);
@@ -101,7 +95,7 @@ export class Volk {
       if (s.groet > 0) { s.groet -= dt; m.klok2 += dt; if (s.groet <= 0) { s.groet = 0; s.klaar = 20 + 30 * s.schuw; } } m.mix = klem(m.mix + (s.groet > 0.5 ? dt : -dt) * 2.2, 0, 1); m.w += kort((s.groet > 0.5 ? Math.atan2(dx, dz) : s.w) - m.w) * (1 - Math.exp(-dt * 3)); }
     for (const f of this.fietsers) { const { lijn: l, m } = f; let doel = f.hard; for (const o of this.fietsers) { if (o === f || o.lijn !== l) continue; const g = (((o.s - f.s) % l.lang) + l.lang) % l.lang; if (g < 14) doel = Math.min(doel, Math.max(0, (g - 2.2) * 0.8 + o.v * 0.3)); }
       for (const h of f.halte) { const d = (((h.s - f.s) % l.lang) + l.lang) % l.lang; if (d > 16 || d < 0.05) continue; const q = licht(h.kruis, h.fase, klok); if (q.kleur !== 2 && d > (f.v * f.v) / 7 - 0.6) doel = Math.min(doel, Math.sqrt(Math.max(0, d - 0.15) * 3.2)); }
-      const bocht = Math.abs(kort(Math.atan2(op(l, l.x, f.s + 5) - op(l, l.x, f.s + 3), op(l, l.y, f.s + 5) - op(l, l.y, f.s + 3)) - Math.atan2(op(l, l.x, f.s + 1) - op(l, l.x, f.s - 1), op(l, l.y, f.s + 1) - op(l, l.y, f.s - 1)))); doel = Math.min(doel, f.hard / (1 + bocht * 0.9)); f.v = Math.max(0, f.v + klem(doel - f.v, -3.6 * dt, 1.1 * dt)); f.s += f.v * dt; m.trap = f.s; m.klok = f.s; m.klok2 = 0; m.mix = klem(1 - f.v / 0.9, 0, 1);
+      const bocht = Math.abs(kort(Math.atan2(op(l, l.x, f.s + 5) - op(l, l.x, f.s + 3), op(l, l.y, f.s + 5) - op(l, l.y, f.s + 3)) - Math.atan2(op(l, l.x, f.s + 1) - op(l, l.x, f.s - 1), op(l, l.y, f.s + 1) - op(l, l.y, f.s - 1)))); doel = Math.min(doel, f.hard / (1 + bocht * 0.9)); f.v = Math.max(0, f.v + klem(doel - f.v, -3.6 * dt, 1.1 * dt)); f.s += f.v * dt; m.trap = f.s; m.klok = f.s / TRAP; m.klok2 = 0; m.mix = klem(1 - f.v / 0.9, 0, 1);
       const x0 = op(l, l.x, f.s - 0.54), y0 = op(l, l.y, f.s - 0.54), x1 = op(l, l.x, f.s + 0.54), y1 = op(l, l.y, f.s + 0.54); m.x = (x0 + x1) / 2; const y = (y0 + y1) / 2; m.z = -y; m.h = f.hoog ? f.hoog[Math.floor(((((f.s % l.lang) + l.lang) % l.lang) * l.n) / l.lang) % l.n] : 0; m.w = Math.atan2(x1 - x0, -(y1 - y0)); }
   }
 

@@ -1,9 +1,13 @@
 // Het leven in Amstelveen: het verkeer met zijn lampen, de verkeerslichten, en de mensen. De modellen komen pas binnen als het menu er al staat; tot die tijd zijn de straten even leeg.
 import * as THREE from 'three';
+import { Gloed } from '../../beeld/gloed';
 import type { Blik } from '../../beeld/keuze';
 import type { Levend, Podium } from '../../beeld/levend';
 import type { Stijl } from '../../beeld/sfeer';
+import { adem, stapel, warm } from '../../beeld/stapel';
 import { Vlakvuller } from '../../beeld/vlakvuller';
+import { Volkbeeld, type MensKop } from '../../beeld/volk';
+import { Pakket } from '../../beeld/vormen';
 import { beeldVan, pakUit } from '../../stad/halen';
 import type { Wie } from '../../stad/dieren';
 import type { Stad } from '../../stad/uitpakken';
@@ -23,23 +27,12 @@ import wagensFoto from './data/wagens.webp?url';
 import wagensUrl from './data/wagens.txt?url';
 import { Beelden, type BeeldKop } from './beelden';
 import { Berm } from './berm';
-import { Gloed } from './gloed';
-import { Volkbeeld, type MensKop } from './volk';
-import { Pakket } from './vormen';
 import { Wagenpark, type WagenKop } from './wagenpark';
 
 /** Wat src/amstelveen/stad/inrichting.ts meegeeft. */
 export interface Inwoners { verkeer: Verkeer; volk: Volk; eenden: Float32Array }
 
-const LAMP = [[9, 0.45, 0.2], [9, 4, 0.25], [0.4, 7, 3]] as const, adem = () => new Promise<void>(r => setTimeout(r));
-
-/** De tegels met kleur en hun maskers liggen in één beeld; hier worden het lagen, met het masker in de alfa. */
-export function stapel(vul: Vlakvuller, b: HTMLImageElement, lagen: number, vak: number, masker: (laag: number) => [x: number, y: number]) {
-  const t = new THREE.Texture(b); t.needsUpdate = true; t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
-  const doel = new THREE.WebGLArrayRenderTarget(vak, vak, lagen, { depthBuffer: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: true, anisotropy: 4 }), u = { uBron: { value: t }, uVak: { value: new THREE.Vector4() }, uMaat: { value: new THREE.Vector2(b.naturalWidth, b.naturalHeight) } }, kol = b.naturalWidth / vak;
-  const m = vul.materiaal(`uniform sampler2D uBron; uniform vec4 uVak; uniform vec2 uMaat; varying vec2 vUv; void main(){ gl_FragColor=vec4(texture(uBron,(uVak.xy+vUv*${vak}.)/uMaat).rgb,texture(uBron,(uVak.zw+clamp(vUv*${vak / 2}.,.5,${vak / 2 - 0.5}))/uMaat).g); }`, u);
-  for (let i = 0; i < lagen; i++) { u.uVak.value.set((i % kol) * vak, Math.floor(i / kol) * vak, ...masker(i)); vul.teken(m, doel, i); } m.dispose(); t.dispose(); return doel.texture;
-}
+const LAMP = [[9, 0.45, 0.2], [9, 4, 0.25], [0.4, 7, 3]] as const;
 
 class Straatleven implements Levend {
   private readonly p: Podium; private readonly i: Inwoners; private readonly gloed: Gloed; private park: Wagenpark | null = null; private volk: Volkbeeld | null = null; private berm: Berm | null = null; private beelden: Beelden | null = null; private readonly bus: Wagen | undefined; private readonly blad = { value: null as THREE.Texture | null };
@@ -47,17 +40,14 @@ class Straatleven implements Levend {
   constructor(p: Podium, i: Inwoners) { this.p = p; this.i = i; this.gloed = new Gloed(p); p.u.uBeelden = this.blad; this.bus = i.verkeer.wagens.find(w => w.soort === SOORT.lijnbus && w.plaat < 8); void this.haal().catch(e => console.warn('Het verkeer bleef weg:', e)); }
 
   private async haal() {
-    const vul = new Vlakvuller(this.p.gl), [plek, groen] = await Promise.all([pakUit(rietUrl), beeldVan(bermFoto)]), berm = new Berm(this.p, vul, new Int16Array(plek), groen); await this.klaar(berm.beelden); berm.toon(); this.berm = berm;
+    const vul = new Vlakvuller(this.p.gl), [plek, groen] = await Promise.all([pakUit(rietUrl), beeldVan(bermFoto)]), berm = new Berm(this.p, vul, new Int16Array(plek), groen); await warm(this.p, berm.beelden); berm.toon(); this.berm = berm;
     const [rauw, foto] = await Promise.all([pakUit(wagensUrl), beeldVan(wagensFoto)]); await adem();
     const lagen = stapel(vul, foto, 14, 512, i => (i < 8 ? [1024 + (i % 4) * 256, 1536 + (i >> 2) * 256] : [(i - 8) * 256, 2048])); await adem();
-    const park = new Wagenpark(this.p, new Pakket<WagenKop>(rauw), lagen, this.i.verkeer.wagens); await this.klaar(park.beelden); this.park = park;
-    const [vormen, blad] = await Promise.all([pakUit(beeldenUrl), beeldVan(beeldenFoto)]), t = new THREE.Texture(blad); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; this.blad.value = t; const beelden = new Beelden(this.p, new Pakket<BeeldKop>(vormen), this.i.eenden); await this.klaar(beelden.beelden); beelden.toon(); this.beelden = beelden; await adem();
+    const park = new Wagenpark(this.p, new Pakket<WagenKop>(rauw), lagen, this.i.verkeer.wagens); await warm(this.p, park.beelden); this.park = park;
+    const [vormen, blad] = await Promise.all([pakUit(beeldenUrl), beeldVan(beeldenFoto)]), t = new THREE.Texture(blad); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; this.blad.value = t; const beelden = new Beelden(this.p, new Pakket<BeeldKop>(vormen), this.i.eenden); await warm(this.p, beelden.beelden); beelden.toon(); this.beelden = beelden; await adem();
     const [lijven, huid] = await Promise.all([pakUit(mensenUrl), beeldVan(mensenFoto)]); await adem(); const pak = new Pakket<MensKop>(lijven), n = pak.kop.lagen, vellen = stapel(vul, huid, n, 512, i => [((n + (i >> 2)) % 4) * 512 + (i % 2) * 256, ((n + (i >> 2)) >> 2) * 512 + ((i % 4) >> 1) * 256]); await adem();
-    const volk = new Volkbeeld(this.p, pak, vellen, this.i.volk.mensen); await this.klaar(volk.beelden); this.volk = volk;
+    const volk = new Volkbeeld(this.p, pak, vellen, this.i.volk.mensen); await warm(this.p, volk.beelden); this.volk = volk;
   }
-
-  /** Maakt de shaders vast klaar terwijl het spel doorloopt. */
-  private async klaar(beelden: THREE.Mesh[]) { const s = new THREE.Scene(); for (const m of beelden) { const x = new THREE.Mesh(m.geometry, m.material); x.frustumCulled = false; s.add(x); } await this.p.gl.compileAsync(s, this.p.cam); }
 
   stap(tijd: number, b: Blik, wie: Wie) {
     const { verkeer } = this.i, g = this.gloed, cam = this.p.cam.position, donker = this.p.u.uLampen.value as number; verkeer.stap(tijd); const klok = verkeer.lichtklok;

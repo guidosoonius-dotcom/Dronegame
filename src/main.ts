@@ -225,7 +225,7 @@ function bewaarVorige() { vorige.pos.copy(t.pos); vorige.yaw = t.yaw; vorige.rol
 
 /** Afstand over de grond tot de dichtstbijzijnde voorbijganger. */
 /** Hoe ver de dichtstbijzijnde voorbijganger is. Fietsers en schippers rijden zelf onder je door en tellen daarvoor niet mee, maar het toestel tilt zich ook over hen heen (`raakt`). */
-function mensBij() { let d = 1e9, raakt = false; for (const { plek: m, stijl, telt, mens } of mensen) if (!stijl || stijl === bewaard.stijl) for (let i = 0, n = mens ? 0 : (telt ?? m.length) * 4; i < m.length; i += 4) { const a = (m[i] - t.pos.x) ** 2 + (m[i + 2] - t.pos.z) ** 2; if (i < n) d = Math.min(d, a); if (a < 1.44 && t.pos.y < m[i + 1] + 2.4) raakt = true; } return { mens: Math.sqrt(d), raakt }; }
+function mensBij() { let d = 1e9, raakt = false; if (beeld.bewoond) for (const { plek: m, stijl, telt, mens } of mensen) if (!stijl || stijl === bewaard.stijl) for (let i = 0, n = mens ? 0 : (telt ?? m.length) * 4; i < m.length; i += 4) { const a = (m[i] - t.pos.x) ** 2 + (m[i + 2] - t.pos.z) ** 2; if (i < n) d = Math.min(d, a); if (a < 1.44 && t.pos.y < m[i + 1] + 2.4) raakt = true; } return { mens: Math.sqrt(d), raakt }; }
 
 function vlieg(dt: number) {
   if (samen) { const nu = raceNu(), achter = nu - race!.tijd - rest - dt; if (achter > 0.04) race!.tijd += achter; if (nu > 300) return stopSamen(); versneld = 1; } // de klok van de race loopt door, ook als dit toestel hapert of je even weg was

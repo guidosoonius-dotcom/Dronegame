@@ -1,19 +1,22 @@
 // Wat Gouda bewoond maakt: lantaarns, fietsen, sloepen, terrassen en mensen. Elk soort is één tekenopdracht.
 import { BufferGeometry } from 'three';
-import { BANEN } from '../route';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { omDeBoom } from './kerst';
 import type { Rit, Wie } from './leven';
-import { inMarkt, KLANTEN, opMarkt } from './markt';
-import { mens, POSE, VORMEN, type Vorm } from './mensen';
+import { inMarkt, KLANTEN, opMarkt, vuurBij } from './markt';
+import { POSE, VORMEN, type Vorm } from './mensen';
 import { FIETSENREK } from './stadhuis';
 
 export interface Plek { soort: number; x: number; y: number; hoek: number; extra: number }
 /** `schim` is de vorm van de slagschaduw; `null` is geen schaduw, en zonder keuze dezelfde vorm. Voorbij `ver` meter wordt niets getekend; over de laatste `zacht` meter krimpt het weg.
  *  `straal` is hoe ver één exemplaar om zijn plek heen reikt. `rond` laat iets rondjes rijden: midden x en z, halve lengte en breedte, draai, snelheid en begin. `wissel`: wie er per stijl op een andere plek staat.
- *  `rit`: wie er over een lijn rijdt, vaart of rent. `voor`: zoveel meter voor de wandelaar uit, zoals een kinderwagen. `telt`: alleen de eerste zoveel tellen mee voor het keurmerk. `mens`: iemand met iets in zijn handen, waar het toestel overheen tilt. `spiegel`: alleen in het water te zien, of juist niet. */
-export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; vanaf?: number; zacht?: number; stijl?: Stijl; straal?: number; enkelSchim?: boolean; rond?: Float32Array; wissel?: { i: number; plek: Record<Stijl, number[]> }[]; lamp?: boolean; rit?: Rit[]; voor?: number; telt?: number; mens?: boolean; spiegel?: 'alleen' | 'niet' }
+ *  `rit`: wie er over een lijn rijdt, vaart of rent. `voor`: zoveel meter voor de wandelaar uit, zoals een kinderwagen. `volk`: dit zijn mensen; hier staat alleen waar ze zijn, src/stad/volk.ts en src/beeld/volk.ts tekenen ze. `beeld` en `weg`: waar een wandelaar te zien is (plek en draai) en hoe hij loopt (meters, en hoe stil hij staat). `telt`: alleen de eerste zoveel tellen mee voor het keurmerk. `mens`: iemand met iets in zijn handen, waar het toestel overheen tilt. `spiegel`: alleen in het water te zien, of juist niet. */
+export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; vanaf?: number; zacht?: number; stijl?: Stijl; straal?: number; enkelSchim?: boolean; rond?: Float32Array; wissel?: { i: number; plek: Record<Stijl, number[]> }[]; lamp?: boolean; rit?: Rit[]; voor?: number; telt?: number; mens?: boolean; spiegel?: 'alleen' | 'niet'; volk?: Rol[]; beeld?: Float32Array; weg?: Float32Array }
 export type Stijl = 'goud' | 'pijpaarde';
+/** Wat iemand draagt, en wat hij doet als dat niet uit zijn houding blijkt. `nr`: de hoeveelste klant op de Markt. */
+export interface Rol { v: Vorm; doet?: 'klant' | 'terras' | 'bank' | 'boot' | 'roer' | 'bak' | 'zitje' | 'bakfiets' | 'praat' | 'luistert' | 'bal' | 'slee' | 'schaatst' | 'vist' | 'schildert' | 'speelt' | 'veegt' | 'schept' | 'zeemt'; nr?: number }
+/** Voor groepen waarvan alleen de plekken tellen. */
+export const LEEG = new BufferGeometry();
 
 // Twee lantaarns stonden midden in de Stoofsteeg; die staan nu tegen de muur, zodat je erlangs kunt vliegen. Aan de westkant van het Stadhuis gaan een lantaarn
 // en twee wandelaars opzij voor de luifel met fietsen. Per rij: oude plek, nieuwe plek en eventueel hoe ver iemand loopt.
@@ -44,7 +47,7 @@ function bloemenmand() {
   return b.bouw();
 }
 
-export function wiel(b: Bouwer, x: number, r: number, n = 14) {
+function wiel(b: Bouwer, x: number, r: number, n = 14) {
   const y = r + 0.02; for (let i = 0; i < n; i++) { const p = (i / n) * 6.2832, q = ((i + 1) / n) * 6.2832; b.verf([30, 30, 32]).staaf([x + Math.cos(p) * r, y + Math.sin(p) * r, 0], [x + Math.cos(q) * r, y + Math.sin(q) * r, 0], 0.018, 3); if (i % 2 === 0) b.verf([170, 172, 176], MAT.glans).staaf([x, y, 0], [x + Math.cos(p) * (r - 0.01), y + Math.sin(p) * (r - 0.01), 0], 0.004, 3); }
   return b;
 }
@@ -71,9 +74,6 @@ function terras() {
   return b.bouw();
 }
 
-/** Tot waar je gezichten ziet, tot waar iedereen zijn eigen kleren heeft, en vanaf waar niemand meer getekend wordt (meters). */
-export const MENS = { dichtbij: 22, midden: 50, ver: 170 };
-
 /** Een fiets als schaduw: platte ringen en een paar strepen. */
 function fietsschim() {
   const b = new Bouwer(), P = (x: number, y: number): [number, number, number] => [x, y, 0], n = 10; for (const x of [-0.53, 0.53]) for (let i = 0; i < n; i++) { const p = (i / n) * 6.2832, q = ((i + 1) / n) * 6.2832; b.vlak(P(x + Math.cos(p) * 0.31, 0.35 + Math.sin(p) * 0.31), P(x + Math.cos(p) * 0.355, 0.35 + Math.sin(p) * 0.355), P(x + Math.cos(q) * 0.355, 0.35 + Math.sin(q) * 0.355), P(x + Math.cos(q) * 0.31, 0.35 + Math.sin(q) * 0.31)); }
@@ -82,37 +82,26 @@ function fietsschim() {
 }
 export const FIETSSCHIM = fietsschim();
 
-/** `erbij`: wie er in de straten bij komt (src/stad/leven.ts). Zij staan achteraan, zodat iedereen die er al was dezelfde blijft. Voorbij `MENS.midden` is iedereen samen één menigte van twee vormen: broek of rok. */
+/** `erbij`: wie er in de straten bij komt (src/stad/leven.ts). Zij staan achteraan, zodat iedereen die er al was dezelfde blijft. */
 export function bouwAankleding(plekken: Plek[], erbij: Wie[] = []): Groep[] {
   let z = 11; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, van = (s: number) => plekken.filter(p => p.soort === s);
   // hoek is wiskundig (oost = 0); een vorm die langs x ligt, draait daar gewoon in mee
   const groep = (vorm: BufferGeometry, lijst: { x: number; y: number; z?: number; hoek: number; tint?: Kleur; maat?: number }[]): Groep => ({ vorm, plek: Float32Array.from(lijst.flatMap(p => [p.x, p.z ?? 0, -p.y, p.hoek])), tint: Float32Array.from(lijst.flatMap(p => [...(p.tint ?? VERF).map(v => v / 255), p.maat ?? 1])) });
   van(0).forEach(omDeBoom); const klanten = new Map<Plek, number>(), raakt = (p: Plek) => { for (let d = 0; d <= Math.max(p.extra, 0); d += 0.5) if (inMarkt(p.x + Math.cos(p.hoek) * d, p.y + Math.sin(p.hoek) * d, 0.6)) return true; return false; };
   for (const p of van(0)) if (raakt(p) && klanten.size < KLANTEN.length) { klanten.set(p, klanten.size); p.extra = 0; } // wie over de markt liep, blijft daar nu staan kijken
-  const lijn: (Plek & { v: Vorm; tint: Kleur; maat: number; klant?: number; nieuw?: Wie })[] = van(0).map(p => { const v: Vorm = rnd() < 0.12 ? 'kind' : VORMEN[Math.floor(rnd() * 7)], jassen = v === 'kind' ? REGENJAS : JASSEN; return { ...p, v, klant: klanten.get(p), hoek: p.hoek + Math.PI / 2, tint: jassen[Math.floor(rnd() * jassen.length)], maat: (v === 'kind' ? 0.62 + 0.14 * rnd() : v === 'rok' || v === 'jas' ? 0.92 + 0.1 * rnd() : 0.97 + 0.12 * rnd()) + (p.extra < 3 ? POSE.staat : POSE.loopt) }; });
+  const lijn: (Plek & { v: Vorm; tint: Kleur; maat: number; klant?: number; nieuw?: Wie; doet?: Rol['doet'] })[] = van(0).map(p => { const v: Vorm = rnd() < 0.12 ? 'kind' : VORMEN[Math.floor(rnd() * 7)], jassen = v === 'kind' ? REGENJAS : JASSEN; return { ...p, v, klant: klanten.get(p), hoek: p.hoek + Math.PI / 2, tint: jassen[Math.floor(rnd() * jassen.length)], maat: (v === 'kind' ? 0.62 + 0.14 * rnd() : v === 'rok' || v === 'jas' ? 0.92 + 0.1 * rnd() : 0.97 + 0.12 * rnd()) + (p.extra < 3 ? POSE.staat : POSE.loopt) }; });
   for (const p of van(4)) for (const s of [-1, 1]) for (const t of [-1, 1]) { if (rnd() > 0.52) continue; // gasten op het terras
-    const lx = s * 0.95, lz = 0.25 + t * 0.62, c = Math.cos(p.hoek), d = Math.sin(p.hoek); lijn.push({ soort: 0, x: p.x + c * lx + d * lz, y: p.y + d * lx - c * lz, extra: 0, v: (['jack', 'trui', 'colbert', 'pet'] as const)[Math.floor(rnd() * 4)], hoek: p.hoek + (t > 0 ? Math.PI : 0), tint: JASSEN[Math.floor(rnd() * JASSEN.length)], maat: 0.95 + 0.1 * rnd() + POSE.zit }); }
+    const lx = s * 0.95, lz = 0.25 + t * 0.62, c = Math.cos(p.hoek), d = Math.sin(p.hoek); lijn.push({ soort: 0, x: p.x + c * lx + d * lz, y: p.y + d * lx - c * lz, extra: 0, v: (['jack', 'trui', 'colbert', 'pet'] as const)[Math.floor(rnd() * 4)], hoek: p.hoek + (t > 0 ? Math.PI : 0), tint: JASSEN[Math.floor(rnd() * JASSEN.length)], maat: 0.95 + 0.1 * rnd() + POSE.zit, doet: 'terras' }); }
   for (let i = klanten.size; i < KLANTEN.length; i++) lijn.push({ soort: 0, x: 0, y: 0, extra: 0, klant: i, v: VORMEN[(i * 3) % 7], hoek: 0, tint: JASSEN[(i * 7) % JASSEN.length], maat: 0.95 + 0.013 * (i % 9) + POSE.staat });
-  for (const n of erbij.filter(n => !n.stip).sort((a, b) => Number(!!a.rit) - Number(!!b.rit))) lijn.push({ soort: 0, x: n.x, y: n.y, hoek: n.w, extra: n.lang ?? 0, v: n.v, tint: n.tint, maat: n.maat, nieuw: n });
-  const mensen = VORMEN.map(v => { const wie = lijn.filter(p => p.v === v), g = groep(mens(v), wie); g.schim = mens(v, { fijn: 'grof' }); g.ver = MENS.dichtbij;
+  for (const n of [...erbij].sort((a, b) => Number(!!a.rit) - Number(!!b.rit))) lijn.push({ soort: 0, x: n.x, y: n.y, hoek: n.w, extra: n.lang ?? 0, v: n.v, tint: n.tint, maat: n.maat, nieuw: n, doet: n.doet });
+  const mensen = VORMEN.map(v => { const wie = lijn.filter(p => p.v === v), g = groep(LEEG, wie); g.volk = wie.map(p => ({ v, doet: p.klant === undefined ? p.doet : 'klant', nr: p.klant }));
     g.loopt = Float32Array.from(wie.filter(p => !p.nieuw?.rit).flatMap(p => [p.x, -p.y, Math.cos(p.hoek - Math.PI / 2), -Math.sin(p.hoek - Math.PI / 2), p.extra, ...(p.nieuw ? [p.nieuw.vaart ?? 1, p.nieuw.begin ?? 0] : p.x || p.y ? [(0.8 + 0.6 * rnd()) * (v === 'kind' ? 0.8 : 1), rnd() * 60] : [1, 0])]));
     g.telt = g.loopt.length / 7; g.rit = wie.flatMap((p, i) => (p.nieuw?.rit ? [{ ...p.nieuw.rit, i }] : []));
-    const staat = ([a, b, kijkt]: readonly number[]) => { const [x, y] = opMarkt(a, b); return [x, 0, -y, kijkt + Math.PI / 2]; }; g.wissel = wie.flatMap((p, i) => { const nr = p.klant; return nr === undefined ? [] : [{ i, plek: { goud: staat(KLANTEN[nr].goud), pijpaarde: staat(KLANTEN[nr].pijpaarde) } }]; }); zetStijl(g, 'goud'); return g; });
-  // alle plekken staan in één rij, en elke groep leest daar zijn eigen stuk van: zo loopt de menigte vanzelf mee
-  const rok = (i: number) => VORMEN[i] === 'jas' || VORMEN[i] === 'rok', los = groep(new BufferGeometry(), erbij.filter(n => n.stip).map(n => ({ x: n.x, y: n.y, z: n.hoogte, hoek: n.w, tint: n.tint, maat: n.maat }))), rij = [...mensen.filter((_, i) => !rok(i)), los, ...mensen.filter((_, i) => rok(i))], lang = rij.reduce((s, g) => s + g.plek.length, 0), plek = new Float32Array(lang), tint = new Float32Array(lang); let af = 0, knip = 0;
-  for (const g of rij) { const n = g.plek.length; plek.set(g.plek, af); tint.set(g.tint, af); g.plek = plek.subarray(af, af + n); g.tint = tint.subarray(af, af + n); af += n; if (g === los) knip = af; }
-  const verderop = mensen.map((g, i): Groep => ({ vorm: mens(VORMEN[i], { fijn: 'ver' }), schim: g.schim, plek: g.plek, tint: g.tint, vanaf: MENS.dichtbij, ver: MENS.midden })); // dezelfde mensen, op afstand in minder vlakken
-  const menigte = [[0, knip, 'jack'], [knip, lang, 'rok']].flatMap(([a, b, v]): Groep[] => { const vorm = mens(v as Vorm, { fijn: 'grof' }), wie = { vorm, plek: plek.subarray(a as number, b as number), tint: tint.subarray(a as number, b as number) }; return [{ ...wie, schim: mensschim(v === 'rok'), vanaf: MENS.midden, ver: MENS.ver, spiegel: 'niet' }, { ...wie, schim: null, ver: 110, spiegel: 'alleen' }]; });
-  return [...mensen, ...verderop, ...menigte, { ...groep(lantaarn(), van(1)), lamp: true }, { stijl: 'goud', ver: 130, zacht: 15, ...groep(bloemenmand(), van(1).filter(opDeMarkt)) }, // in de winter hangen daar kransen
+    const staat = ([a, b, kijkt]: readonly number[]) => { const [x, y] = opMarkt(a, b); return [x, 0, -y, kijkt + Math.PI / 2]; }; g.wissel = wie.flatMap((p, i) => { const nr = p.klant; return nr === undefined ? [] : [{ i, plek: { goud: staat(KLANTEN[nr].goud), pijpaarde: staat(KLANTEN[nr].pijpaarde) } }]; }); zetStijl(g, 'goud'); zacht(g); return g; });
+  return [...mensen, { ...groep(lantaarn(), van(1)), lamp: true }, { stijl: 'goud', ver: 130, zacht: 15, ...groep(bloemenmand(), van(1).filter(opDeMarkt)) }, // in de winter hangen daar kransen
     { ver: 105, zacht: 20, schim: FIETSSCHIM, ...groep(fiets(), [...van(2), ...FIETSENREK].flatMap(p => Array.from({ length: p.extra }, (_, i) => ({ x: p.x + Math.cos(p.hoek) * i * 0.62, y: p.y + Math.sin(p.hoek) * i * 0.62, hoek: p.hoek + 1.05 + rnd() * 0.16, tint: FIETS[Math.floor(rnd() * FIETS.length)] })))) },
     { schim: null, ...groep(sloep().bouw(), van(3).map(p => ({ ...p, z: -1.08, tint: ([[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]] as Kleur[])[Math.floor(rnd() * 4)] }))) },
-    groep(terras(), van(4).map(p => ({ ...p, tint: ([[196, 62, 50], [46, 92, 78], [222, 164, 66]] as Kleur[])[Math.floor(rnd() * 3)] })))];
-}
-
-/** De schaduw van iemand in de verte: twee benen, een lijf en een hoofd. */
-function mensschim(rok: boolean) {
-  const b = new Bouwer(); for (const s of [-1, 1]) b.verf(VERF, s < 0 ? MAT.beenL : MAT.beenR).ring(s * 0.087, 0, 0.05, 0.075, 0, 0.88, 3); b.verf(VERF, MAT.lijf); if (rok) b.ring(0, 0, 0.22, 0.16, 0.44, 0.92, 4);
-  b.ring(0, 0, 0.17, 0.24, 0.8, 1.4, 4).ring(0, 0, 0.24, 0.06, 1.4, 1.48, 4).ring(0, 0, 0.09, 0.1, 1.5, 1.68, 4).ring(0, 0, 0.1, 0.02, 1.68, 1.8, 4); return b.bouw();
+    ...(stel => [false, true].map(vuur => ({ ...(vuur && { stijl: 'goud' as const }), ...groep(terras(), stel.filter(p => vuur === !!vuurBij(p.x, p.y, 1.5))) })))(van(4).map(p => ({ ...p, tint: ([[196, 62, 50], [46, 92, 78], [222, 164, 66]] as Kleur[])[Math.floor(rnd() * 3)] })))]; // waar 's winters een vuurkorf brandt staat dan geen terras
 }
 
 /** Zet de mensen op de Markt bij de kramen of bij de ijsbaan. */
@@ -123,19 +112,19 @@ export function rijd(g: Groep, tijd: number) {
   const r = g.rond!; for (let i = 0, j = 0; j < r.length; i += 4, j += 7) { const [x, z, lang, breed, draai, vaart, begin] = r.subarray(j, j + 7), a = begin + (tijd * vaart) / ((lang + breed) / 2), c = Math.cos(draai), s = Math.sin(draai), p = Math.cos(a) * lang, q = Math.sin(a) * breed, dp = -Math.sin(a) * lang, dq = Math.cos(a) * breed; g.plek.set([x + p * c - q * s, 0.05, z - p * s - q * c, Math.atan2(dp * c - dq * s, -dp * s - dq * c)], i); }
 }
 
-/** De piloot met zijn bril en zender: bij elke start staat er een. */
-export function bouwPiloot(): Groep {
-  const HUIDTOON: Kleur = [3, 204, 255], arm = (b: Bouwer) => { for (const s of [-1, 1]) { b.verf(VERF, MAT.lijf).staaf([s * 0.19, 1.38, 0], [s * 0.25, 1.12, 0.06], 0.056, 6).staaf([s * 0.25, 1.13, 0.05], [s * 0.12, 1.1, 0.27], 0.046, 6).verf(HUIDTOON, MAT.lijf).staaf([s * 0.13, 1.1, 0.25], [s * 0.1, 1.1, 0.32], 0.036, 6); } };
-  const piloot = mens('jack', { armen: false, extra: b => { arm(b); b.verf([24, 24, 28], MAT.glans).blok(-0.092, 1.612, 0.06, 0.092, 1.692, 0.17).verf([255, 170, 60], MAT.lamp).blok(-0.066, 1.632, 0.17, 0.066, 1.668, 0.174).verf([40, 42, 48]).blok(-0.13, 1.07, 0.27, 0.13, 1.13, 0.4).staaf([-0.09, 1.13, 0.36], [-0.12, 1.27, 0.4], 0.007).staaf([0.09, 1.13, 0.36], [0.12, 1.27, 0.4], 0.007); } });
-  return { vorm: piloot, plek: Float32Array.from(BANEN.flatMap(({ piloot: p }) => [p.x, 0, -p.y, p.kijkt + Math.PI / 2])), tint: Float32Array.from(BANEN.flatMap(() => [0.94, 0.5, 0.16, 1.02 + POSE.staat])), schim: mens('jack', { fijn: 'grof' }) };
-}
+/** Zoveel meter voor het eind van zijn stukje straat houdt iemand in om zich om te draaien. */
+const OM = 0.75;
+/** Bereidt een groep wandelaars voor op zacht omdraaien. */
+export function zacht(g: Groep): Groep { if (g.loopt?.length) { g.beeld = g.plek.slice(); g.weg = new Float32Array((g.loopt.length / 7) * 2); } return g; }
 
-/** Laat de mensen heen en weer lopen over hun eigen stukje straat. */
+/** Laat de mensen heen en weer lopen over hun eigen stukje straat. `plek` keert aan het eind meteen om, en daar rekent het spel mee; te zien is `beeld`, dat inhoudt, draait en terugloopt. */
 export function loop(g: Groep, tijd: number) {
-  const l = g.loopt!, p = g.plek;
+  const l = g.loopt!, p = g.plek, q = g.beeld, w = g.weg;
   for (let i = 0, j = 0; j < l.length; i += 4, j += 7) {
-    const lengte = l[j + 4]; if (lengte < 3) continue;
-    const s = (tijd * l[j + 5] + l[j + 6]) % (2 * lengte), heen = s < lengte, d = (heen ? s : 2 * lengte - s) + (g.voor ? (heen ? g.voor : -g.voor) : 0), h = Math.atan2(l[j + 2], l[j + 3]);
-    p[i] = l[j] + l[j + 2] * d; p[i + 2] = l[j + 1] + l[j + 3] * d; p[i + 3] = heen ? h : h + Math.PI;
+    const lengte = l[j + 4]; if (lengte < 3) { if (q) for (let k = 0; k < 4; k++) q[i + k] = p[i + k]; continue; }
+    const al = tijd * l[j + 5] + l[j + 6], s = al % (2 * lengte), heen = s < lengte, d = (heen ? s : 2 * lengte - s) + (g.voor ? (heen ? g.voor : -g.voor) : 0), h = Math.atan2(l[j + 2], l[j + 3]);
+    p[i] = l[j] + l[j + 2] * d; p[i + 2] = l[j + 1] + l[j + 3] * d; p[i + 3] = heen ? h : h + Math.PI; if (!q || !w) continue;
+    const k = Math.round(al / lengte), u = al - k * lengte, v = Math.abs(u), rem = v < OM, bij = rem ? (v * v) / (2 * OM) + OM / 2 : v, t = Math.min(1, Math.max(0, (u + OM) / (2 * OM))), e = k % 2 ? lengte - bij : bij, a = h + ((k % 2 ? 0 : 1) + t * t * (3 - 2 * t)) * Math.PI * (Math.floor(l[j + 6] * 7) % 2 ? 1 : -1), voor = g.voor ?? 0;
+    q[i] = l[j] + l[j + 2] * e + Math.sin(a) * voor; q[i + 1] = p[i + 1]; q[i + 2] = l[j + 1] + l[j + 3] * e + Math.cos(a) * voor; q[i + 3] = a; w[(i / 4) * 2] = k * (lengte - OM) + Math.sign(u) * (rem ? (v * v) / (2 * OM) : v - OM / 2); w[(i / 4) * 2 + 1] = rem ? 1 - v / OM : 0;
   }
 }

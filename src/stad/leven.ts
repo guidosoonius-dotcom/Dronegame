@@ -1,11 +1,11 @@
 // Leven in de straten langs alle drie de routes: fietsers, bakfietsen, varende sloepen, groepjes, spelende kinderen, een muzikant, een hengelaar.
 // De plekken komen uit tools/stad/leven.py. Alles is alleen om naar te kijken: niets hiervan verandert waar je tegenaan vliegt.
 import { Matrix4 } from 'three';
-import { fiets, FIETSSCHIM, JASSEN, MENS, REGENJAS, sloep, wiel, type Groep, type Plek } from './aankleding';
+import { JASSEN, LEEG, REGENJAS, sloep, zacht, type Groep, type Plek, type Rol } from './aankleding';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { kans } from './gevels';
 import { lampje } from './lichtjes';
-import { mens, POSE, VORMEN, type Vorm } from './mensen';
+import { POSE, VORMEN, type Vorm } from './mensen';
 import type { Kist } from './modellen';
 import type { Ding } from './straat';
 
@@ -16,10 +16,10 @@ export const LEEF = { loper: 0, stel: 1, rek: 2, sloep: 3, wagen: 4, duif: 10, m
 export interface Lijn { p: Float32Array; stap: number; lang: number; h?: Float32Array }
 /** Nummer `i` van een groep rijdt over `lijn`. `voor`, `zij` en `y`: waar hij zit ten opzichte van dat punt; `neus`: over hoeveel meter hij de bocht neemt; `hop`: hoe hoog hij tussen begin en keerpunt opspringt. */
 export interface Rit { i: number; lijn: Lijn; start: number; snel: number; voor: number; zij: number; y: number; draai: number; neus: number; hop: number; deint: number }
-/** Iemand die er in de straten bij komt. `w` is de draai in het model: 0 kijkt naar +z. `stip`: alleen in de verte, want dichtbij heeft hij een eigen vorm. */
-export interface Wie { x: number; y: number; w: number; v: Vorm; tint: Kleur; maat: number; lang?: number; vaart?: number; begin?: number; hoogte?: number; rit?: Rit; stip?: boolean }
+/** Iemand die er in de straten bij komt. `w` is de draai in het model: 0 kijkt naar +z. */
+export interface Wie { x: number; y: number; w: number; v: Vorm; tint: Kleur; maat: number; lang?: number; vaart?: number; begin?: number; rit?: Rit; doet?: Rol['doet'] }
 
-const kwart = Math.PI / 2, WIT: Kleur = [255, 255, 255], HOUT: Kleur = [150, 104, 66], STAAL: Kleur = [58, 62, 68], HUID: Kleur = [3, 204, 255];
+const kwart = Math.PI / 2, WIT: Kleur = [255, 255, 255], HOUT: Kleur = [150, 104, 66], STAAL: Kleur = [58, 62, 68];
 const FIETS: Kleur[] = [[30, 32, 36], [120, 34, 38], [36, 74, 108], [54, 94, 74], [206, 200, 184], [214, 158, 52], [92, 60, 96]], BOOT: Kleur[] = [[56, 104, 142], [58, 112, 84], [176, 66, 54], [214, 158, 62]], ROMP: Kleur[] = [[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]], VACHT: Kleur[] = [[206, 134, 74], [92, 84, 80], [58, 52, 50], [214, 196, 170]], BLOEI: Kleur[] = [[214, 74, 104], [244, 236, 226], [236, 172, 74], [168, 44, 72], [232, 140, 156]];
 
 export function maakLijn(punten: [number, number][], stap = 0.5): Lijn {
@@ -48,17 +48,11 @@ function groep(vorm: Groep['vorm'], lijst: Exemplaar[], meer: Partial<Groep> = {
 }
 
 // --- vormen ---
-/** Een bakfiets: `leeg` zonder lading. Rijdt net als een gewone fiets naar +x. */
-function bakfiets() {
-  const b = wiel(wiel(new Bouwer(), -0.53, 0.33), 1.52, 0.25); b.verf(WIT, MAT.glans); for (const [p, q] of [[[-0.53, 0.35], [-0.12, 0.3]], [[-0.12, 0.3], [-0.2, 0.86]], [[-0.53, 0.35], [-0.2, 0.8]], [[-0.12, 0.3], [0.34, 0.86]], [[-0.12, 0.26], [1.5, 0.27]], [[0.34, 0.5], [0.3, 1.0]]] as const) b.staaf([p[0], p[1], 0], [q[0], q[1], 0], 0.024, 4);
-  b.verf([44, 34, 28]).blok(-0.34, 0.88, -0.07, -0.08, 0.95, 0.07).staaf([0.3, 1.02, -0.27], [0.3, 1.02, 0.27], 0.016, 4);
-  const x0 = 0.42, x1 = 1.36, r = 0.34; b.verf([168, 122, 78]).vlak([x0, 0.3, r], [x1, 0.36, r * 0.8], [x1 + 0.08, 0.82, r * 0.86], [x0 - 0.04, 0.78, r]).vlak([x1, 0.36, -r * 0.8], [x0, 0.3, -r], [x0 - 0.04, 0.78, -r], [x1 + 0.08, 0.82, -r * 0.86]).vlak([x1, 0.36, r * 0.8], [x1, 0.36, -r * 0.8], [x1 + 0.08, 0.82, -r * 0.86], [x1 + 0.08, 0.82, r * 0.86]).vlak([x0, 0.3, -r], [x0, 0.3, r], [x0 - 0.04, 0.78, r], [x0 - 0.04, 0.78, -r]).verf([120, 84, 54]).vlak([x0, 0.4, r * 0.97], [x1, 0.42, r * 0.8], [x1, 0.42, -r * 0.8], [x0, 0.4, -r * 0.97]).verf([255, 226, 160], MAT.lamp).blok(1.44, 0.68, -0.04, 1.49, 0.75, 0.04);
-  return b.bouw();
-}
+/** Acht kazen voor in de kist van een bakfiets (src/beeld/volk.ts); die rijdt hier naar +x. */
 function kazen() { const b = new Bouwer(), K: Kleur[] = [[250, 192, 62], [244, 178, 46], [252, 204, 92], [206, 60, 44]]; for (let i = 0; i < 8; i++) { const x = 0.62 + (i % 2) * 0.36, z = Math.floor(i / 2) % 2 ? 0.125 : -0.125, y = 0.5 + Math.floor(i / 4) * 0.16; b.verf(K[(i * 5) % 4]).ring(x, z, 0.115, 0.135, y, y + 0.04, 9).ring(x, z, 0.135, 0.115, y + 0.04, y + 0.15, 9, 0.5, true).schijf(x, y + 0.15, z, 0.115, 9); } return b.bouw(); }
 function wagen() {
   const b = new Bouwer(); for (const [x, z] of [[-0.26, -0.3], [0.26, -0.3], [-0.22, 0.34], [0.22, 0.34]]) { b.verf([32, 32, 34]); for (let i = 0; i < 9; i++) { const p = (i / 9) * 6.2832, q = ((i + 1) / 9) * 6.2832; b.staaf([x, 0.14 + Math.cos(p) * 0.13, z + Math.sin(p) * 0.13], [x, 0.14 + Math.cos(q) * 0.13, z + Math.sin(q) * 0.13], 0.02, 3); } }
-  b.verf([150, 152, 156], MAT.glans); for (const s of [-1, 1]) b.staaf([s * 0.24, 0.14, 0.34], [s * 0.25, 0.98, -0.5], 0.014, 4).staaf([s * 0.26, 0.14, -0.3], [s * 0.24, 0.62, 0.22], 0.014, 4); b.verf([48, 38, 34]).staaf([-0.27, 0.99, -0.51], [0.27, 0.99, -0.51], 0.022, 5);
+  b.verf([150, 152, 156], MAT.glans); for (const s of [-1, 1]) b.staaf([s * 0.24, 0.14, 0.34], [s * 0.25, 1.05, -0.5], 0.014, 4).staaf([s * 0.26, 0.14, -0.3], [s * 0.24, 0.62, 0.22], 0.014, 4); b.verf([48, 38, 34]).staaf([-0.27, 1.06, -0.51], [0.27, 1.06, -0.51], 0.022, 5);
   b.verf(WIT).net([[0.46, 0.14, 0.26, 0.04], [0.52, 0.21, 0.36, 0.04], [0.66, 0.24, 0.42, 0.04], [0.74, 0.245, 0.43, 0.04]], Array.from({ length: 10 }, (_, i) => -Math.PI + ((i + 0.5) / 10) * Math.PI * 2)).verf([240, 234, 220]).schijf(0, 0.72, 0.04, 0.24, 10);
   const m = 6; b.verf(WIT); for (let i = 0; i < m; i++) { const p = (i / m) * 1.75, q = ((i + 1) / m) * 1.75, P = (a: number, x: number): [number, number, number] => [x, 0.73 + Math.sin(a) * 0.36, 0.42 - Math.cos(a) * -0.04 - 0.36 + Math.cos(a) * 0.36]; b.vlak(P(p, 0.24), P(q, 0.23), P(q, -0.23), P(p, -0.24)); }
   return b.bouw();
@@ -79,13 +73,10 @@ function bloempot(b: Bouwer, soort: number, bloei: Kleur) {
   }
 }
 
-/** Armen in een vaste houding: per kant de elleboog en de hand. `mat` beslist of ze meezwaaien. */
-function armen(b: Bouwer, L: [number, number, number][], R: [number, number, number][], mat: number = MAT.armR) { for (const [s, [e, h]] of [[-1, L], [1, R]] as const) { const d = Math.hypot(h[0] - e[0], h[1] - e[1], h[2] - e[2]), v = [0, 1, 2].map(i => h[i] + ((h[i] - e[i]) / d) * 0.06) as [number, number, number]; b.verf(WIT, mat).staaf([s * 0.19, 1.39, 0], e, 0.056, 6).staaf(e, h, 0.046, 6).verf(HUID, mat).staaf(h, v, 0.034, 6); } }
-
-/** Iemand met iets in zijn handen: dichtbij fijn, verderop in weinig vlakken. */
-function vakman(v: Vorm, wie: Exemplaar[], extra: (b: Bouwer) => void, meer: Partial<Groep> = {}): Groep[] {
-  const schim = new Bouwer(); extra(schim); const g = groep(mens(v, { armen: false, extra }), wie, { ver: MENS.dichtbij, straal: 1.5, mens: true, ...meer }), kaal = mens(v, { fijn: 'grof' }); g.schim = kaal;
-  return [g, { vorm: mens(v, { fijn: 'ver', armen: false, extra }), schim: kaal, plek: g.plek, tint: g.tint, vanaf: MENS.dichtbij, ver: MENS.midden, straal: 1.5, stijl: g.stijl }];
+/** Iemand met iets in zijn handen. Wat er los omheen staat (`erbij`) is een eigen vorm. */
+function vakman(v: Vorm, doet: Rol['doet'], wie: Exemplaar[], erbij?: (b: Bouwer) => void, meer: Partial<Groep> = {}): Groep[] {
+  const g = groep(LEEG, wie, { mens: true, ...meer }); g.volk = wie.map(() => ({ v, doet })); if (!erbij) return [g];
+  const b = new Bouwer(); erbij(b); return [g, groep(b.bouw(), wie.map(e => ({ ...e, tint: WIT, maat: e.maat! % 2 })), { ver: 75, zacht: 10, straal: 3.5, ...meer })]; // de houding zit in de hele tweetallen van de maat
 }
 
 export interface Leven { wie: Wie[]; plekken: Plek[]; dieren: Ding[]; groepen: Groep[] }
@@ -104,47 +95,44 @@ export function bouwLeven(k: Kist, leven: Ding[]): Leven {
   for (const d of van(LEEF.loper)) iemand({ x: d.x, y: d.y, w: d.hoek + kwart, lang: d.a, vaart: 0.85 + 0.55 * kans(nr, 7), begin: kans(nr, 8) * 60, pose: d.a < 3 ? POSE.staat : POSE.loopt });
   for (const d of van(LEEF.stel)) { const w = d.hoek + kwart, vaart = 0.8 + 0.25 * d.b, begin = d.b * 60, kind = kans(nr, 9) < 0.35; for (const s of [-1, 1]) iemand({ ...naast(d, w, 0, s * 0.31), lang: d.a, vaart, begin, kind: kind && s > 0, pose: POSE.loopt }); }
   const duwers = van(LEEF.wagen).map(d => ({ d, loopt: [d.x, -d.y, Math.cos(d.hoek), -Math.sin(d.hoek), d.a, 0.95, d.b * 60] })); for (const { d } of duwers) iemand({ x: d.x, y: d.y, w: d.hoek + kwart, lang: d.a, vaart: 0.95, begin: d.b * 60, kort: true, pose: POSE.duwt });
-  const mee = (vorm: Groep['vorm'], voor: number, tint: (i: number) => Kleur, maat: number, meer: Partial<Groep>): Groep => ({ ...groep(vorm, duwers.map(({ d }, i) => ({ x: d.x, y: d.y, w: d.hoek + kwart, tint: tint(i), maat })), { ver: 90, zacht: 10, ...meer }), loopt: Float32Array.from(duwers.flatMap(p => p.loopt)), voor });
-  groepen.push(mee(wagen(), 0.78, i => ([[44, 62, 84], [150, 60, 58], [96, 116, 92]] as Kleur[])[i % 3], 1, { stijl: 'goud' }), mee(sleetje(), -1.5, () => WIT, 1, { stijl: 'pijpaarde' }), { ...mee(mens('kind'), -1.6, i => REGENJAS[i % 4], 0.6 + POSE.zit, { stijl: 'pijpaarde', ver: 60 }), schim: mens('kind', { fijn: 'grof' }) }); // in de sneeuw gaat het kind op de slee
+  const mee = (vorm: Groep['vorm'], voor: number, tint: (i: number) => Kleur, maat: number, meer: Partial<Groep>): Groep => zacht({ ...groep(vorm, duwers.map(({ d }, i) => ({ x: d.x, y: d.y, w: d.hoek + kwart, tint: tint(i), maat })), { ver: 90, zacht: 10, ...meer }), loopt: Float32Array.from(duwers.flatMap(p => p.loopt)), voor });
+  groepen.push(mee(wagen(), 0.78, i => ([[44, 62, 84], [150, 60, 58], [96, 116, 92]] as Kleur[])[i % 3], 1, { stijl: 'goud' }), mee(sleetje(), -1.5, () => WIT, 1, { stijl: 'pijpaarde' }), mee(LEEG, -1.6, i => REGENJAS[i % 4], 0.6 + POSE.zit, { stijl: 'pijpaarde', volk: duwers.map(() => ({ v: 'kind', doet: 'slee' })) })); // in de sneeuw gaat het kind op de slee
 
   // --- wie staat ---
-  for (const d of van(LEEF.praat)) { const n = Math.round(d.a), r = n > 2 ? 0.62 : 0.48; for (let j = 0; j < n; j++) { const a = d.hoek + (j / n) * 2 * Math.PI + 0.3 * (kans(nr, 10) - 0.5); iemand({ x: d.x + Math.cos(a) * r, y: d.y + Math.sin(a) * r, w: a - kwart, pose: POSE.staat }); } }
-  const banken = van(LEEF.bank); for (const d of banken) for (let j = 0; j < d.a; j++) iemand({ ...naast(d, d.hoek, -0.02, d.a > 1 ? (j ? 0.42 : -0.38) : 0.3 * (kans(nr, 11) - 0.5)), pose: POSE.zit });
-  for (const d of van(LEEF.muzikant)) for (let j = 0; j < 4; j++) { const a = d.hoek + (j - 1.5) * 0.5, r = 2 + 0.3 * kans(nr, 12); iemand({ x: d.x + Math.cos(a) * r, y: d.y + Math.sin(a) * r, w: a - kwart, kind: j === 1, pose: POSE.staat }); }
+  for (const d of van(LEEF.praat)) { const n = Math.round(d.a), r = n > 2 ? 0.62 : 0.48; for (let j = 0; j < n; j++) { const a = d.hoek + (j / n) * 2 * Math.PI + 0.3 * (kans(nr, 10) - 0.5); iemand({ x: d.x + Math.cos(a) * r, y: d.y + Math.sin(a) * r, w: a - kwart, pose: POSE.staat, doet: 'praat' }); } }
+  const banken = van(LEEF.bank); for (const d of banken) for (let j = 0; j < d.a; j++) iemand({ ...naast(d, d.hoek, -0.02, d.a > 1 ? (j ? 0.42 : -0.38) : 0.3 * (kans(nr, 11) - 0.5)), pose: POSE.zit, doet: 'bank' });
+  for (const d of van(LEEF.muzikant)) for (let j = 0; j < 4; j++) { const a = d.hoek + (j - 1.5) * 0.5, r = 2 + 0.3 * kans(nr, 12); iemand({ x: d.x + Math.cos(a) * r, y: d.y + Math.sin(a) * r, w: a - kwart, kind: j === 1, pose: POSE.staat, doet: 'luistert' }); }
 
   // --- kinderen: tikkertje, of een bal; in de winter staat daar een sneeuwpop ---
   const ballen: Exemplaar[] = [], poppen: Exemplaar[] = [], jeugd = { ...BASIS, neus: 0.35 };
   for (const d of van(LEEF.kinderen)) {
-    if (d.a) { const c = Math.cos(d.hoek) * 1.7, s = Math.sin(d.hoek) * 1.7; for (const j of [-1, 1]) iemand({ x: d.x + c * j, y: d.y + s * j, w: d.hoek + (j < 0 ? kwart : -kwart), kind: true, pose: POSE.staat }); ballen.push({ rit: { ...BASIS, lijn: maakLijn([[d.x - c * 0.82, -d.y + s * 0.82], [d.x + c * 0.82, -d.y - s * 0.82]], 0.2), start: 0, snel: 3.1, y: 0.14, hop: 0.95 } }); poppen.push({ x: d.x, y: d.y, w: d.hoek, maat: 1.15 }); }
+    if (d.a) { const c = Math.cos(d.hoek) * 1.7, s = Math.sin(d.hoek) * 1.7; for (const j of [-1, 1]) iemand({ x: d.x + c * j, y: d.y + s * j, w: d.hoek + (j < 0 ? kwart : -kwart), kind: true, pose: POSE.staat, doet: 'bal' }); ballen.push({ rit: { ...BASIS, lijn: maakLijn([[d.x - c * 0.82, -d.y + s * 0.82], [d.x + c * 0.82, -d.y - s * 0.82]], 0.2), start: 0, snel: 3.1, y: 0.14, hop: 0.95 } }); poppen.push({ x: d.x, y: d.y, w: d.hoek, maat: 1.15 }); }
     else { const lijn = maakLijn(Array.from({ length: 40 }, (_, i) => { const a = (i / 40) * 2 * Math.PI, r = 1.65 + 0.4 * Math.sin(a * 3 + d.x); return [d.x + Math.cos(a) * r, -d.y + Math.sin(a) * r]; }), 0.2); for (const start of [0, 1.7, 5.6]) iemand({ kind: true, pose: POSE.rent, rit: { ...jeugd, i: 0, lijn, start, snel: 2.3 } }); }
   }
   groepen.push(groep(bal(), ballen, { stijl: 'goud', ver: 60 }));
 
   // --- wat rijdt en vaart ---
   const wegen = new Map<number, Ding[]>(); for (const d of van(LEEF.pad)) wegen.set(d.a, [...(wegen.get(d.a) ?? []), d]);
-  const fietsen: Exemplaar[] = [], bakken: Exemplaar[] = [], lading: Exemplaar[] = [], boten: Exemplaar[] = []; let n = 0;
+  const lading: Exemplaar[] = [], boten: Exemplaar[] = []; let n = 0;
   for (const punten of wegen.values()) {
     const lijn = maakLijn(punten.map(d => [d.x, -d.y])), water = punten[0].b > 0, hoeveel = Math.max(1, Math.round(lijn.lang / (water ? 150 : 58))), snel = water ? 1.5 : 3.3 + 0.6 * kans(punten.length, 13);
     for (let j = 0; j < hoeveel; j++, n++) {
       const rit = { ...BASIS, lijn, start: ((j + 0.5 * kans(n, 14)) / hoeveel) * lijn.lang, snel }, kort = { kort: true, kind: false };
-      if (water) { const b = { ...rit, neus: 2.6, y: -1.08, deint: 0.025 }; boten.push({ tint: ROMP[n % 4], rit: { ...b, draai: -kwart } }); for (const [voor, zij, kind] of [[-1.62, 0.12, 0], [0.02, -0.38, 0], [0.02, 0.36, 0], [1.05, 0, 1]] as const) if (!kind || kans(n, 15) < 0.7) iemand({ ...(kind ? { kind: true } : { ...kort, kort: voor < 0 }), pose: POSE.zit, rit: { ...b, i: 0, voor, zij, y: -1.12 + (kind ? 0.12 : 0) } }); continue; }
-      iemand({ ...kort, pose: POSE.fietst, rit: { ...rit, i: 0 } }); const draai = { ...rit, draai: -kwart };
-      if (n % 6 === 2) { bakken.push({ tint: kies(FIETS, n, 16), rit: draai }); if (n % 12 === 2) for (const voor of [0.62, 1.02]) iemand({ kind: true, maat: 0.6, pose: POSE.zit, rit: { ...rit, i: 0, voor, y: 0.4 } }); else lading.push({ rit: draai }); }
-      else { fietsen.push({ tint: kies(FIETS, n, 16), rit: draai }); if (n % 5 === 1) iemand({ kind: true, maat: 0.52, pose: POSE.zit, rit: { ...rit, i: 0, voor: -0.62, y: 0.5 } }); }
+      if (water) { const b = { ...rit, neus: 2.6, y: -1.08, deint: 0.025 }; boten.push({ tint: ROMP[n % 4], rit: { ...b, draai: -kwart } }); for (const [voor, zij, kind] of [[-1.62, 0.12, 0], [0.02, -0.38, 0], [0.02, 0.36, 0], [1.05, 0, 1]] as const) if (!kind || kans(n, 15) < 0.7) iemand({ ...(kind ? { kind: true } : { ...kort, kort: voor < 0 }), pose: POSE.zit, doet: voor < 0 ? 'roer' : 'boot', rit: { ...b, i: 0, voor, zij, y: -1.12 + (kind ? 0.12 : 0) } }); continue; }
+      const bak = n % 6 === 2; iemand({ ...kort, pose: POSE.fietst, ...(bak && { doet: 'bakfiets' as const }), rit: { ...rit, i: 0 } });
+      if (n % 12 === 2) for (const voor of [0.62, 1.02]) iemand({ kind: true, maat: 0.6, pose: POSE.zit, doet: 'bak', rit: { ...rit, i: 0, voor, y: 0.4 } }); else if (bak) lading.push({ rit: { ...rit, draai: -kwart } }); else if (n % 5 === 1) iemand({ kind: true, maat: 0.52, pose: POSE.zit, doet: 'zitje', rit: { ...rit, i: 0, voor: -0.62, y: 0.5 } });
     }
   }
   const boom = new Bouwer(); k.giet('boompje', boom, { x: 0.86, y: 0.42, maat: 0.95 }); const kaasbak = kazen();
-  groepen.push(groep(fiets(true), fietsen, { ver: 120, zacht: 15, schim: FIETSSCHIM }), groep(bakfiets(), bakken, { ver: 120, zacht: 15, schim: bakschim() }), groep(kaasbak, lading, { stijl: 'goud', ver: 90, zacht: 10, schim: null }), groep(boom.bouw(), lading, { stijl: 'pijpaarde', ver: 90, zacht: 10, schim: null }), groep(vaarboot(), boten, { schim: null, ver: 260 }), groep(snoer(), boten, { schim: null, ver: 160, stijl: 'pijpaarde' }));
+  groepen.push(groep(kaasbak, lading, { stijl: 'goud', ver: 90, zacht: 10, schim: null }), groep(boom.bouw(), lading, { stijl: 'pijpaarde', ver: 90, zacht: 10, schim: null }), groep(vaarboot(), boten, { schim: null, ver: 260 }), groep(snoer(), boten, { schim: null, ver: 160, stijl: 'pijpaarde' }));
 
   // --- wie iets doet ---
-  const doet = (soort: number, draai: number, pose: number, h = 0, voor = 0) => van(soort).map((d): Exemplaar => { const w = d.hoek + kwart + draai, p = naast(d, w, voor, 0); return { x: p.x, y: p.y, w, h, tint: kies(JASSEN, nr++, 6), maat: 1 + 0.06 * kans(nr, 5) + pose }; }).map(e => { wie.push({ x: e.x!, y: e.y!, w: e.w!, v: 'jack', tint: e.tint!, maat: 1 + (pose === POSE.zit ? pose : POSE.staat), hoogte: h, stip: true }); return e; });
-  groepen.push(...vakman('colbert', doet(LEEF.hengelaar, 0, POSE.zit), b => { armen(b, [[-0.25, 1.12, 0.06], [-0.05, 1.12, 0.3]], [[0.25, 1.12, 0.06], [0.08, 1.08, 0.24]], MAT.lijf); b.verf([70, 54, 40]).staaf([0.08, 0.62, 0.05], [0.02, 1.02, 1.0], 0.014, 4).staaf([0.02, 1.02, 1.0], [0, 1.72, 3.1], 0.007, 3).verf([220, 220, 216]).staaf([0, 1.72, 3.1], [0, -1.1, 3.25], 0.0035, 3).verf([214, 62, 48]).ring(0, 3.25, 0.03, 0.03, -1.12, -1.03, 5); kruk(b); b.verf([62, 104, 128]).ring(0.5, 0.05, 0.12, 0.15, 0, 0.27, 9).verf([40, 58, 64]).schijf(0.5, 0.22, 0.05, 0.145, 9); }));
-  groepen.push(...vakman('trui', doet(LEEF.schilder, 0, POSE.staat), b => { armen(b, [[-0.26, 1.1, 0.05], [-0.16, 1.06, 0.26]], [[0.26, 1.14, 0.1], [0.14, 1.24, 0.38]], MAT.lijf); b.verf([176, 128, 82]).blok(-0.3, 1.05, 0.24, -0.06, 1.066, 0.42).staaf([0.14, 1.25, 0.4], [0.1, 1.3, 0.62], 0.007, 4); for (const [i, c] of ([[200, 60, 48], [236, 180, 62], [52, 96, 140], [240, 238, 230]] as Kleur[]).entries()) b.verf(c).schijf(-0.24 + 0.05 * i, 1.07, 0.33 + 0.03 * (i % 2), 0.02, 6); ezel(b); }));
-  groepen.push(...vakman('pet', doet(LEEF.muzikant, 0, POSE.doet), b => { armen(b, [[-0.34, 1.16, 0.04], [-0.27, 1.16, 0.24]], [[0.34, 1.16, 0.04], [0.27, 1.16, 0.24]]); const A = MAT.armR; for (const s of [-1, 1]) b.verf([150, 34, 38], A).blok(Math.min(s * 0.17, s * 0.26), 0.98, 0.15, Math.max(s * 0.17, s * 0.26), 1.36, 0.34).verf([240, 236, 226], A).blok(Math.min(s * 0.2, s * 0.25), 1.0, 0.34, Math.max(s * 0.2, s * 0.25), 1.34, 0.36); for (let i = 0; i < 6; i++) b.verf(i % 2 ? [34, 30, 32] : [196, 160, 92], A).blok(-0.17 + i * 0.057, 1.0 - 0.012 * (i % 2), 0.16 - 0.01 * (i % 2), -0.115 + i * 0.057, 1.34 + 0.012 * (i % 2), 0.33 + 0.01 * (i % 2)); b.verf([52, 44, 42]).ring(0.35, 0.85, 0.2, 0.21, 0, 0.025, 10).ring(0.35, 0.85, 0.12, 0.13, 0.02, 0.12, 10).verf([222, 182, 84]).schijf(0.35, 0.06, 0.85, 0.12, 8); }));
-  const langs = doet(LEEF.veger, 0, POSE.doet), greep: [[number, number, number], [number, number, number]][] = [[[-0.24, 1.12, 0.12], [-0.02, 1.02, 0.36]], [[0.27, 1.16, 0.06], [0.1, 1.24, 0.27]]];
-  groepen.push(...vakman('trui', langs, b => { armen(b, greep[0], greep[1]); b.verf(HOUT, MAT.armR).staaf([0.12, 1.42, 0.2], [-0.12, 0.12, 0.74], 0.014, 5).verf([186, 146, 82], MAT.armR).net([[0.02, 0.2, 0.035, 0.78, -0.13], [0.14, 0.13, 0.03, 0.74, -0.12]], [-3, -2, -1, 0, 1, 2]); }, { stijl: 'goud' }));
-  groepen.push(...vakman('winter', langs, b => { armen(b, greep[0], greep[1]); b.verf(HOUT, MAT.armR).staaf([0.12, 1.42, 0.2], [-0.12, 0.2, 0.7], 0.016, 5).verf([186, 58, 48], MAT.armR).blok(-0.36, 0.02, 0.7, 0.12, 0.3, 0.73).blok(-0.36, 0.02, 0.73, 0.12, 0.04, 0.96); }, { stijl: 'pijpaarde' }));
-  groepen.push(...vakman('trui', doet(LEEF.ladder, Math.PI, POSE.doet, 1.86, 0.1), b => { armen(b, [[-0.28, 1.2, 0.12], [-0.17, 1.3, 0.34]], [[0.3, 1.5, 0.16], [0.18, 1.78, 0.36]]); b.verf([236, 214, 96], MAT.armR).blok(0.1, 1.82, 0.38, 0.28, 1.9, 0.44); b.verf([176, 180, 186], MAT.glans); const P = (t: number, x: number): [number, number, number] => [x, -1.86 + 4.7 * t, -0.16 + 0.84 * t]; for (const s of [-1, 1]) b.staaf(P(0, s * 0.21), P(1, s * 0.19), 0.024, 4); for (let i = 1; i < 17; i++) b.staaf(P(i / 17, -0.2), P(i / 17, 0.2), 0.014, 4); b.verf([52, 96, 150]).ring(0.34, 0.24, 0.1, 0.13, 0.95, 1.18, 8).verf(STAAL).staaf([0.22, 1.24, 0.38], [0.34, 1.18, 0.24], 0.008, 3); }));
+  const doet = (soort: number, draai: number, pose: number, h = 0, voor = 0) => van(soort).map((d): Exemplaar => { const w = d.hoek + kwart + draai, p = naast(d, w, voor, 0); return { x: p.x, y: p.y, w, h, tint: kies(JASSEN, nr++, 6), maat: 1 + 0.06 * kans(nr, 5) + pose }; });
+  groepen.push(...vakman('colbert', 'vist', doet(LEEF.hengelaar, 0, POSE.zit), b => { b.verf([70, 54, 40]).staaf([-0.16, 0.72, -0.05], [0.18, 0.99, 0.89], 0.014, 5).staaf([0.18, 0.99, 0.89], [0.89, 1.62, 2.86], 0.007, 3).verf([220, 220, 216]).staaf([0.89, 1.62, 2.86], [0.95, -1.1, 3.05], 0.0035, 3).verf([214, 62, 48]).ring(0.95, 3.05, 0.03, 0.03, -1.12, -1.03, 5); kruk(b, 0.51); b.verf([62, 104, 128]).ring(0.5, 0.05, 0.12, 0.15, 0, 0.27, 9).verf([40, 58, 64]).schijf(0.5, 0.22, 0.05, 0.145, 9); }));
+  groepen.push(...vakman('trui', 'schildert', doet(LEEF.schilder, 0, POSE.staat), b => ezel(b.zet(0, 0, -0.16))));
+  groepen.push(...vakman('pet', 'speelt', doet(LEEF.muzikant, 0, POSE.doet), b => b.verf([52, 44, 42]).ring(0.35, 0.85, 0.2, 0.21, 0, 0.025, 10).ring(0.35, 0.85, 0.12, 0.13, 0.02, 0.12, 10).verf([222, 182, 84]).schijf(0.35, 0.06, 0.85, 0.12, 8))); // zijn hoed, met wat munten erin
+  const langs = doet(LEEF.veger, 0, POSE.doet); groepen.push(...vakman('trui', 'veegt', langs, undefined, { stijl: 'goud' }), ...vakman('winter', 'schept', langs, undefined, { stijl: 'pijpaarde' }));
+  groepen.push(...vakman('trui', 'zeemt', doet(LEEF.ladder, Math.PI, POSE.doet, 1.86, 0.1), b => { b.verf([176, 180, 186], MAT.glans); const P = (t: number, x: number): [number, number, number] => [x, -1.86 + 4.7 * t, -0.16 + 0.84 * t]; for (const s of [-1, 1]) b.staaf(P(0, s * 0.21), P(1, s * 0.19), 0.024, 4); for (let i = 1; i < 17; i++) b.staaf(P(i / 17, -0.2), P(i / 17, 0.2), 0.014, 4); b.verf([52, 96, 150]).ring(0.34, 0.24, 0.1, 0.13, 0.95, 1.18, 8).verf(STAAL).staaf([0.22, 1.24, 0.38], [0.34, 1.18, 0.24], 0.008, 3); }));
 
   // --- roeiboten: dichtbij helemaal, verderop als eenvoudige sloep ---
   const roei = van(LEEF.roeiboot).map((d, i): Exemplaar => ({ x: d.x, y: d.y, h: -1.02, w: d.hoek + kwart, tint: kies(BOOT, i, 18) })), ver = groep(sloep().bouw(), roei.map(e => ({ ...e, h: -1.08, w: e.w! - kwart, maat: 0.74 })), { ver: 130, vanaf: 38, schim: null });
@@ -173,9 +161,7 @@ function buurten(k: Kist, leven: Ding[], vegers: Exemplaar[], poppen: Exemplaar[
 }
 /** Een hoopje bij elkaar geveegd blad, of een berg sneeuw. */
 function hoop(b: Bouwer, sneeuw: boolean) { b.verf(sneeuw ? [246, 248, 252] : [150, 96, 48]).romp(sneeuw ? [[0, 0.62, 0.5], [0.2, 0.44, 0.36], [0.4, 0.2, 0.18], [0.46, 0.02, 0.02]] : [[0, 0.36, 0.3], [0.08, 0.24, 0.2], [0.15, 0.03, 0.03]], 9); if (!sneeuw) for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 0.62 * Math.sqrt(kans(i, 17)), y = 0.02 + Math.max(0, 0.15 - r * 0.32), s = 0.05; b.verf(([[204, 132, 48], [172, 92, 44], [222, 170, 72]] as Kleur[])[i % 3]).drie([Math.cos(a) * r - s, y, Math.sin(a) * r], [Math.cos(a) * r + s * 0.6, y + 0.02, Math.sin(a) * r + s], [Math.cos(a) * r + s * 0.6, y + 0.015, Math.sin(a) * r - s]); } }
-function bakschim() { const b = new Bouwer(); b.blok(0.42, 0.32, -0.3, 1.42, 0.82, 0.3); for (const [x, r] of [[-0.53, 0.33], [1.52, 0.25]]) for (let i = 0; i < 8; i++) { const p = (i / 8) * 6.2832, q = ((i + 1) / 8) * 6.2832, P = (a: number, s: number): [number, number, number] => [x + Math.cos(a) * s, r + 0.02 + Math.sin(a) * s, 0]; b.vlak(P(p, r - 0.03), P(p, r + 0.02), P(q, r + 0.02), P(q, r - 0.03)); } return b.blok(-0.4, 0.3, -0.02, 0.36, 0.36, 0.02).blok(-0.2, 0.3, -0.02, -0.14, 0.92, 0.02).blok(0.28, 0.3, -0.02, 0.33, 1.02, 0.02).blok(0.28, 1.0, -0.27, 0.32, 1.04, 0.27).bouw(); }
-
-function kruk(b: Bouwer) { b.verf([64, 92, 74], MAT.doek).blok(-0.2, 0.42, -0.2, 0.2, 0.45, 0.16).verf(STAAL); for (const s of [-1, 1]) b.staaf([s * 0.18, 0, -0.18], [s * 0.18, 0.43, 0.14], 0.012, 4).staaf([s * 0.18, 0, 0.14], [s * 0.18, 0.43, -0.18], 0.012, 4); }
+function kruk(b: Bouwer, h: number) { b.verf([64, 92, 74], MAT.doek).blok(-0.2, h - 0.03, -0.2, 0.2, h, 0.16).verf(STAAL); for (const s of [-1, 1]) b.staaf([s * 0.18, 0, -0.18], [s * 0.18, h - 0.02, 0.14], 0.012, 4).staaf([s * 0.18, 0, 0.14], [s * 0.18, h - 0.02, -0.18], 0.012, 4); }
 /** Een ezel met een klein schilderij van een gracht erop, naar de schilder toe gekeerd. */
 function ezel(b: Bouwer) {
   b.verf([158, 112, 70]).staaf([-0.34, 0, 0.72], [-0.05, 1.75, 0.92], 0.017, 4).staaf([0.34, 0, 0.72], [0.05, 1.75, 0.92], 0.017, 4).staaf([0, 0, 1.45], [0, 1.6, 0.93], 0.016, 4).blok(-0.36, 0.86, 0.74, 0.36, 0.9, 0.84);

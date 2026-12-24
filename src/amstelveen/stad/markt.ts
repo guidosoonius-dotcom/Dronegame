@@ -5,3 +5,4 @@ export const WINTERLICHT: [oost: number, noord: number][] = [];
 export const KLANTEN: { goud: Plaats; pijpaarde: Plaats }[] = [];
 export const opMarkt = (a: number, b: number): [number, number] => [a, b];
 export const inMarkt = (_x: number, _y: number, _rand = 0) => false;
+export const vuurBij = (_x: number, _y: number, _ver: number): [number, number] | undefined => undefined;

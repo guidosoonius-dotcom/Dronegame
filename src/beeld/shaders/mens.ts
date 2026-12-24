@@ -1,12 +1,14 @@
-import { gedeeld } from '../../../beeld/shaders/gedeeld';
+import { gedeeld } from './gedeeld';
 
-/** Alle lijven staan in één beeld (uLijf: per hoekpunt vier getallen van 32 bits) en alle houdingen in een ander (uBot: per rij één moment van één beweging van één persoon, per bot een draai en een verschuiving).
+/** Alle lijven staan in één beeld (uLijf: per hoekpunt vier getallen van 32 bits) en alle houdingen in een ander (uBot: per rij één moment van één beweging van één persoon, per bot een draai en een verschuiving; na 2048 rijen begint er ernaast een nieuwe kolom).
+ *  Wat iemand vasthoudt staat er ook bij, als een eigen klein lijf dat met dezelfde botten meebeweegt.
  *  Zo gaan alle mensen samen in één opdracht naar de grafische chip. uVak: waar deze vorm begint, hoeveel hoekpunten elk lijf krijgt, en of het grof mag. aDans: twee rijen, hoeveel van de tweede, en hoe groot iemand is. aStof: de kleur, en wie het is (onder nul: zonder andere kleur). */
 const botten = /* glsl */ `
 uniform highp usampler2D uLijf; uniform highp sampler2D uBot; uniform vec3 uVak; attribute vec4 aPlek, aDans, aStof;
 vec3 om(vec4 q, vec3 v){ return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v); }
-void bot(uint b, float w, vec3 p0, vec3 n0, inout vec3 p, inout vec3 n){ int x=int(b)*2; ivec2 A=ivec2(x,int(aDans.x+.5)); vec4 r=texelFetch(uBot,A,0); vec3 t=texelFetch(uBot,A+ivec2(1,0),0).xyz;
-  if(uVak.z<.5){ ivec2 B=ivec2(x,int(aDans.y+.5)); vec4 s=texelFetch(uBot,B,0); r=normalize(mix(r,dot(r,s)<0.?-s:s,aDans.z)); t=mix(t,texelFetch(uBot,B+ivec2(1,0),0).xyz,aDans.z); } p+=w*(om(r,p0)+t); n+=w*om(r,n0); }
+ivec2 vak(uint b, float rij){ int r=int(rij+.5); return ivec2(int(b)*2+(r>>11)*44,r&2047); }
+void bot(uint b, float w, vec3 p0, vec3 n0, inout vec3 p, inout vec3 n){ ivec2 A=vak(b,aDans.x); vec4 r=texelFetch(uBot,A,0); vec3 t=texelFetch(uBot,A+ivec2(1,0),0).xyz;
+  if(uVak.z<.5){ ivec2 B=vak(b,aDans.y); vec4 s=texelFetch(uBot,B,0); r=normalize(mix(r,dot(r,s)<0.?-s:s,aDans.z)); t=mix(t,texelFetch(uBot,B+ivec2(1,0),0).xyz,aDans.z); } p+=w*(om(r,p0)+t); n+=w*om(r,n0); }
 void dans(out vec3 p, out vec3 n, out vec3 uv){ int i=int(uVak.x+(abs(aStof.w)-1.)*uVak.y+position.x+.5); uvec4 t=texelFetch(uLijf,ivec2(i&1023,i>>10),0); vec3 p0=vec3(t.r&65535u,t.r>>16,t.g&65535u)*(4./65535.)-1.5, n0=vec3(t.a&255u,(t.a>>8)&255u,(t.a>>16)&255u)/127.-1.;
   uv=vec3(float(t.g>>16)/4095.,float(t.b&4095u)/4095.,float(t.a>>24)); float w=float((t.b>>22)&255u)/255.; if(uVak.z>.5) w=step(.5,w); p=n=vec3(0.); if(w>.01) bot((t.b>>12)&31u,w,p0,n0,p,n); if(w<.99) bot((t.b>>17)&31u,1.-w,p0,n0,p,n);
   p*=aDans.w; float c=cos(aPlek.w), s=sin(aPlek.w); p.xz=vec2(c*p.x+s*p.z,c*p.z-s*p.x); n.xz=vec2(c*n.x+s*n.z,c*n.z-s*n.x); }`;
@@ -42,10 +44,10 @@ uniform vec3 uCam; varying vec2 vU; varying vec3 vP;
 void main(){ float d=dot(vU,vU); if(d>1.) discard; d=1.-d; gl_FragColor=vec4(vec3(1.-.58*d*d*smoothstep(75.,45.,distance(vP,uCam))),1.); }`,
 };
 
-/** Een fiets met draaiende wielen en trappers. aDeel: 0 frame, 1 achterwiel, 2 voorwiel, 3 trappers. aRit: hoe ver hij reed, de kleur van het frame. */
+/** Een fiets met draaiende wielen en trappers. aDeel: waar iets omheen draait (hoogte en diepte) en hoe ver per meter; nul staat stil. aRit: hoe ver hij reed, de kleur van het frame. */
 const rij = /* glsl */ `
-attribute vec4 aKleur, aPlek, aRit; attribute float aDeel;
-void trap(inout vec3 p, inout vec3 n){ if(aDeel>.5){ vec3 m=aDeel<1.5?vec3(0.,.34,-.54):aDeel<2.5?vec3(0.,.34,.54):vec3(0.,.30,-.12); float a=aDeel<2.5?mod(aRit.x/.34,6.2831853):mod(aRit.x/4.7,1.)*6.2831853, c=cos(a), s=sin(a); p-=m; p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z); n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z); p+=m; }
+attribute vec4 aKleur, aPlek, aRit; attribute vec3 aDeel;
+void trap(inout vec3 p, inout vec3 n){ if(aDeel.z>0.){ float a=mod(aRit.x*aDeel.z,6.2831853), c=cos(a), s=sin(a); p.yz-=aDeel.xy; p.yz=vec2(c*p.y-s*p.z,s*p.y+c*p.z)+aDeel.xy; n.yz=vec2(c*n.y-s*n.z,s*n.y+c*n.z); }
   float c=cos(aPlek.w), s=sin(aPlek.w); p.xz=vec2(c*p.x+s*p.z,c*p.z-s*p.x); n.xz=vec2(c*n.x+s*n.z,c*n.z-s*n.x); }`;
 export const fiets = {
   vertexShader: rij + /* glsl */ `

@@ -9,7 +9,8 @@ from skelet import Geraamte, naar_quat
 NAMEN = ['pak', 'blazer', 'rugzak', 'jas', 'grijs', 'hijab', 'puffer', 'jogger', 'wegwerker', 'zorg', 'vest', 'trui']
 VLAK = (2300, 680, 190); HOOFD = (2.8, 2.0, 1.6); T, K = 512, 256
 # Van wie het bovenstuk een andere kleur mag krijgen: hoe ver de tint, hoe donker en hoe licht het mag afwijken, en tussen welke hoogtes (deel van de lengte).
-VERFT = {'blazer': (.045, .5, 1.15, .3, .85), 'rugzak': (.07, .5, 1.3, .3, .86), 'jas': (.1, .5, 1.5, .25, .88), 'puffer': (.07, .4, 1.6, .4, .855), 'jogger': (.1, .5, 1.4, .4, .87), 'trui': (.09, .55, 1.3, .4, .88), 'pak': (.07, .4, 2.2, .0, .88), 'grijs': (.07, .4, 2.2, .37, .88)}
+VERFT = {'blazer': (.045, .5, 1.15, .3, .85), 'rugzak': (.07, .5, 1.3, .3, .86), 'jas': (.1, .5, 1.5, .25, .88), 'puffer': (.07, .4, 1.6, .4, .855), 'jogger': (.1, .5, 1.4, .4, .87), 'trui': (.09, .55, 1.3, .4, .88), 'pak': (.07, .4, 2.2, .0, .88), 'grijs': (.07, .4, 2.2, .37, .88),
+         'jongen': (.1, .45, 1.5, .4, .86), 'meisje': (.1, .5, 1.3, .3, .87), 'oma': (.07, .55, 1.4, .3, .86), 'muts': (.08, .45, 1.5, .325, .84), 'parka': (.07, .45, 1.6, .36, .845), 'wol': (.07, .5, 1.3, .29, .83)} # deze zes wonen in Gouda (tools/stad/volk.py)
 BOT = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']
 OUDER = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 3, 10, 11, 12, 0, 14, 15, 16, 0, 18, 19, 20]
 BOVEN = [BOT.index(b) for b in ('Spine02', 'Spine01', 'Spine', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'RightShoulder', 'RightArm', 'RightForeArm')]

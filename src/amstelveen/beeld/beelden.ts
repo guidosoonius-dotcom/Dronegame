@@ -6,10 +6,10 @@ import { LAAG } from '../../beeld/spiegel';
 import { EN } from '../../taal';
 import { PLEK } from '../spel/vondsten';
 import { VERSTOPT } from '../stad/verstopt';
-import type { Gloed } from './gloed';
-import { Rij } from './rijen';
+import type { Gloed } from '../../beeld/gloed';
+import { Rij } from '../../beeld/rijen';
 import { beeld, opschrift } from './shaders/beelden';
-import type { Pakket, Vorm } from './vormen';
+import type { Pakket, Vorm } from '../../beeld/vormen';
 
 export type BeeldKop = { naam: string; half: number; lod: number[][] }[];
 const BLAD = [1024, 768], WATER = -1.1, DIEP = 0.075, DICHTBIJ = 22, VER = 150; // het blad met plaatjes in beeldpunten, en hoe diep een eend in het water ligt

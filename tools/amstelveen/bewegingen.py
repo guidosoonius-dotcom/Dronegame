@@ -5,9 +5,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from skelet import Geraamte, draai, naar_quat
 from mensen import BOT, OUDER
 
-# naam: (van wie, beelden per seconde, eerste en laatste beeld van de lus op 30 per seconde, loopt)
+# naam: (van wie, beelden per seconde, eerste en laatste beeld van de lus op 30 per seconde of een lijst met beelden, loopt)
 KLIPS = dict(wandel=('blazer', 20, None, 1), slenter=('pak', 13, (22, 106), 1), loop=('puffer', 13, (0, 87), 1), app=('rugzak', 13, None, 1), ren=('jogger', 22, None, 1),
              praat=('jas', 10, None, 0), klets=('grijs', 9, None, 0), bel=('hijab', 8, None, 0), kijk=('wegwerker', 6, None, 0), zwaai=('zorg', 12, None, 0), dans=('vest', 14, None, 0), zit=('trui', 5, None, 0))
+ZITTEN = ('trui', 'ober') # van wie de beweging op een stoel is opgenomen
 Ry = lambda a: np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]]); Rx = lambda a: np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]])
 
 
@@ -19,14 +20,15 @@ def lus(Q, H, stuk=.18):
 
 
 def beweging(rig, wie, fps, stuk, loopt):
-    g = Geraamte(f'{rig}/{wie}.glb'); j = [g.namen.index(b) for b in BOT]; R, P = g.R[:, j], g.plek[:, j]; a, b = stuk or (0, g.n); duur = (b - a) / g.fps; n = int(round(duur * fps)); T = a + np.arange(n) / n * (b - a)
+    g = Geraamte(f'{rig}/{wie}.glb'); j = [g.namen.index(b) for b in BOT]; R, P = g.R[:, j], g.plek[:, j]; a, b = stuk if stuk and len(stuk) == 2 else (0, g.n); duur = (b - a) / g.fps; n = int(round(duur * fps)); T = a + np.arange(n) / n * (b - a)
+    if stuk and len(stuk) > 2: T = np.asarray(stuk, float); n = len(T); duur = n / fps
     Q = naar_quat(R)
     for i in range(1, len(Q)): Q[i] = np.where((Q[i] * Q[i - 1]).sum(-1, keepdims=True) < 0, -Q[i], Q[i])
     i0 = np.floor(T).astype(int); f = (T - i0)[:, None, None]; q = Q[i0 % g.n] * (1 - f) + Q[(i0 + 1) % g.n] * np.where((Q[i0 % g.n] * Q[(i0 + 1) % g.n]).sum(-1, keepdims=True) < 0, -1, 1) * f; q /= np.linalg.norm(q, axis=-1, keepdims=True); h = P[i0 % g.n, 0] * (1 - f[:, 0]) + P[(i0 + 1) % g.n, 0] * f[:, 0] - g.rust[j[0]]
     if loopt: h[:, [0, 2]] -= h[:, [0, 2]].mean(0)
     else: # wie stilstaat kijkt recht vooruit en staat op zijn plek
         v = (draai(q[:, BOT.index('Spine')]) @ [0, 0, 1]).mean(0); M = Ry(-np.arctan2(v[0], v[2])); q = naar_quat(M @ draai(q)); [q.__setitem__(i, np.where((q[i] * q[i - 1]).sum(-1, keepdims=True) < 0, -q[i], q[i])) for i in range(1, n)]
-        voet = P[:, [BOT.index('LeftFoot'), BOT.index('RightFoot')]].mean((0, 1)) if wie != 'trui' else P[:, 0].mean(0); h = (h + g.rust[j[0]] - [voet[0], 0, voet[2]]) @ M.T - g.rust[j[0]] * [0, 1, 0]
+        voet = P[:, [BOT.index('LeftFoot'), BOT.index('RightFoot')]].mean((0, 1)) if wie not in ZITTEN else P[:, 0].mean(0); h = (h + g.rust[j[0]] - [voet[0], 0, voet[2]]) @ M.T - g.rust[j[0]] * [0, 1, 0]
     gang = 0.
     if loopt: # hoeveel meter een rondje oplevert: zo hard als de voet op de grond naar achteren gaat
         v = np.array([np.where(P[:, BOT.index(k)][:, 1] < P[:, BOT.index(k)][:, 1].min() + .025, (np.roll(P[:, BOT.index(k)][:, 2], -1) - np.roll(P[:, BOT.index(k)][:, 2], 1)) * g.fps / 2, 9) for k in ('LeftToeBase', 'RightToeBase')]).min(0); gang = float(np.median(-v[v < 0])) * duur
@@ -39,7 +41,7 @@ def knik(A, B, l1, l2, heen):
     d = B - A; l = min(np.linalg.norm(d), (l1 + l2) * .999); u = d / np.linalg.norm(d); a = (l1 * l1 - l2 * l2 + l * l) / (2 * l); h = np.sqrt(max(l1 * l1 - a * a, 0)); p = heen - u * (heen @ u); return A + u * a + p / np.linalg.norm(p) * h, A + u * l
 
 
-ZADEL, STUUR, TRAP, KRUK = np.array([0, .97, -.215]), np.array([.255, 1.075, .235]), np.array([0, .30, -.12]), .165 # maten van de fiets in src/amstelveen/beeld/volk.ts
+ZADEL, STUUR, TRAP, KRUK = np.array([0, .97, -.215]), np.array([.255, 1.075, .235]), np.array([0, .30, -.12]), .165 # maten van de fiets in src/beeld/volk.ts
 def fietsen(rig, n=16, stil=False):
     """Rechtop op een stadsfiets. `stil`: naast het zadel, met beide voeten aan de grond."""
     g = Geraamte(f'{rig}/trui.glb'); r = g.rust[[g.namen.index(b) for b in BOT]]; I = BOT.index; Q, H = [], []; X = np.array([1., 0, 0])
