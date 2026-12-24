@@ -37,7 +37,7 @@ const VEREN: Kleur[] = [[150, 152, 162], [132, 134, 146], [176, 172, 172], [116,
 export class Dieren {
   readonly groepen: Groep[];
   private readonly vogels: Vogel[]; private readonly eenden: Eend[]; private laatst = -1;
-  private readonly duif: Groep; private readonly meeuw: Groep; private readonly vlucht: Groep; private readonly eend: Groep; private readonly hond: Groep; private readonly ballon: Groep;
+  private readonly duif: Groep; private readonly meeuw: Groep; private readonly vlucht: Groep; readonly eend: Groep; private readonly hond: Groep; private readonly ballon: Groep;
   private readonly bazen: { g: Groep; i: number }[] = [];
 
   constructor(k: Kist, dingen: Ding[], mensen: Groep[]) {

@@ -2,7 +2,7 @@
 export class Geluid {
   aan = true;
   private c: AudioContext | null = null;
-  private vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode;
+  private vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode; private dreun!: GainNode;
   private readonly motor: [OscillatorNode, number][] = [];
   private ruisB!: AudioBuffer; private galm!: ConvolverNode;
 
@@ -20,20 +20,21 @@ export class Geluid {
     this.ruisB = b; // een korte galm van stenen gevels, voor de klokken
     const g = c.createBuffer(2, c.sampleRate * 1.6, c.sampleRate); for (const k of [0, 1]) { const d = g.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3.2; }
     this.galm = c.createConvolver(); this.galm.buffer = g; const nat = c.createGain(); nat.gain.value = 0.32; this.galm.connect(nat).connect(c.destination);
-    const ruis = (hz: number) => {
-      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = hz; f.Q.value = 0.7; g.gain.value = 0;
+    const ruis = (hz: number, soort: BiquadFilterType = 'bandpass') => {
+      const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = soort; f.frequency.value = hz; f.Q.value = 0.7; g.gain.value = 0;
       s.connect(f).connect(g).connect(this.vol); s.start(); return g;
     };
-    this.wind = ruis(500); this.zoef = ruis(1900);
+    this.wind = ruis(500); this.zoef = ruis(1900); this.dreun = ruis(190, 'lowpass');
   }
 
   private zet(p: AudioParam, v: number, t = 0.08) { p.setTargetAtTime(v, this.c!.currentTime, t); }
 
-  volg(vliegt: boolean, vaart: number, bocht: number, nabij: number) {
+  /** `dreun`: hoe hard een vliegtuig overkomt, van 0 tot 1. */
+  volg(vliegt: boolean, vaart: number, bocht: number, nabij: number, dreun = 0) {
     if (!this.c) return;
     this.zet(this.vol.gain, vliegt && this.aan ? 0.5 : 0);
     const f = 88 + vaart * 7 + Math.abs(bocht) * 16; for (const [o, k] of this.motor) this.zet(o.frequency, f * k);
-    this.zet(this.filter.frequency, 500 + vaart * 70); this.zet(this.wind.gain, 0.02 + vaart * vaart * 0.0007); this.zet(this.zoef.gain, nabij * 0.22, 0.04);
+    this.zet(this.filter.frequency, 500 + vaart * 70); this.zet(this.wind.gain, 0.02 + vaart * vaart * 0.0007); this.zet(this.zoef.gain, nabij * 0.22, 0.04); this.zet(this.dreun.gain, dreun * 0.9, 0.4);
   }
 
   private toon(van: number, naar: number, sterk: number, duur: number, vorm: OscillatorType) {
@@ -55,6 +56,8 @@ export class Geluid {
   }
   /** Vijf klokken van de toren, als een landmark erop staat. */
   carillon() { [0, 4, 7, 12, 9].forEach((n, i) => this.klok(523.25 * 2 ** (n / 12), 0.075, i * 0.13)); }
+  /** Iets verstopts gevonden: vier noten, een voor elke letter. */
+  vondst() { [0, 5, 9, 12].forEach((n, i) => { this.klok(659.25 * 2 ** (n / 12), 0.06, i * 0.11); setTimeout(() => this.toon(659.25 * 2 ** (n / 12), 659.25 * 2 ** (n / 12) * 1.003, 0.05, 0.16, 'triangle'), i * 110); }); }
   /** Door een steeg of boomkruin. */
   zoefje() { this.blaas(500, 2600, 0.3, 0.5); }
   /** De flow gaat een trede omhoog. */

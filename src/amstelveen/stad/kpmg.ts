@@ -153,9 +153,9 @@ function sokkel(s: Schil) {
 
 function voorplein(s: Schil, b: Bouwer) {
   const O = PEIL.oprit, T = PEIL.tuin; // de oprit ligt boven de ingang van de parkeergarage
-  const zuid: P2[] = [[-96, 14.6], [-84, 17], [-66.5, 3.2], [-58, 1], [-42, -4], [-15, -11.6], [-3.4, -14.6]]; s.plat(OPRIT, O, S.asfalt); s.wand(zuid, -0.2, O + 0.75, S.beton);
+  const zuid: P2[] = [[-96, 14.6], [-84, 17], [-66.5, 3.2], [-58, 1], [-42, -4], [-15, -11.6], [-3.4, -14.6]]; s.plat(OPRIT, O, S.asfalt, [1, 0, 0]); s.wand(zuid, -0.2, O + 0.75, S.beton);
   // twee hellingen naar de weg
-  s.vlak([[-117, 8.6, 0], [-96, 14.6, O], [-99, 31, O], [-117, 26, 0]], S.asfalt); s.vlak([[-13.6, -31.6, 0], [-1.4, -35, 0], [1, -13.4, O], [-11.6, -12.6, O]], S.asfalt); s.vlak([[-117, 8.6, 0], [-96, 14.6, 0], [-96, 14.6, O + 0.75], [-117, 8.6, 0.6]], S.beton); s.vlak([[-1.4, -35, 0], [1, -13.4, 0], [1, -13.4, O + 0.4], [-1.4, -35, 0.4]], S.beton); s.vlak([[-11.6, -12.6, 0], [-13.6, -31.6, 0], [-13.6, -31.6, 0.4], [-11.6, -12.6, O + 0.4]], S.beton);
+  s.vlak([[-117, 8.6, 0], [-96, 14.6, O], [-99, 31, O], [-117, 26, 0]], S.asfalt, [1, 0, 0]); s.vlak([[-13.6, -31.6, 0], [-1.4, -35, 0], [1, -13.4, O], [-11.6, -12.6, O]], S.asfalt, [1, 0, 0]); s.vlak([[-117, 8.6, 0], [-96, 14.6, 0], [-96, 14.6, O + 0.75], [-117, 8.6, 0.6]], S.beton); s.vlak([[-1.4, -35, 0], [1, -13.4, 0], [1, -13.4, O + 0.4], [-1.4, -35, 0.4]], S.beton); s.vlak([[-11.6, -12.6, 0], [-13.6, -31.6, 0], [-13.6, -31.6, 0.4], [-11.6, -12.6, O + 0.4]], S.beton);
   // de beplanting in het midden
   s.blok(EILAND, O - 0.1, O + 0.55, S.beton, S.perk);
   // de donkere ingangen van de garage tussen schuine witte muren

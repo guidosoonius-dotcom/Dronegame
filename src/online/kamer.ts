@@ -5,6 +5,7 @@ import { supabaseBus, type Bus, type MaakBus } from './bus';
 import { nu as echteTijd, Verschil } from './klok';
 import { Links, type Sein } from './links';
 import { hex, netteNaam } from './server';
+import { heet } from '../taal';
 
 export const MAX = 8, VERSIE = 1, PLEK = 7; // PLEK: tijd, x, y, z, neus, helling, klim
 const LETTERS = 'BCDFGHJKLMNPQRSTVWXZ', AFTEL = 3600, LANGZAAM = 25000; // zonder klinkers staat er nooit een woord
@@ -20,7 +21,7 @@ export type Weigering = 'leeg' | 'vol' | 'versie' | 'verbinding';
 
 const isId = (x: unknown): x is string => typeof x === 'string' && /^[0-9a-f]{12}$/.test(x), isBaan = (x: unknown): x is BaanId => BANEN.some(b => b.id === x), getal = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const kleurVan = (x: unknown) => (getal(x) ? Math.min(MAX - 1, Math.max(0, Math.round(x))) : 0);
-function leesLid(x: unknown): Lid | null { const l = x as Partial<Lid> | null; return l && isId(l.id) && getal(l.nr) ? { id: l.id, nr: l.nr, naam: netteNaam(l.naam) || 'Piloot', kleur: kleurVan(l.kleur), klaar: !!l.klaar, bezig: !!l.bezig, baan: isBaan(l.baan) ? l.baan : BANEN[0].id, v: getal(l.v) ? l.v : 0 } : null; }
+function leesLid(x: unknown): Lid | null { const l = x as Partial<Lid> | null; return l && isId(l.id) && getal(l.nr) ? { id: l.id, nr: l.nr, naam: netteNaam(l.naam) || heet('Piloot'), kleur: kleurVan(l.kleur), klaar: !!l.klaar, bezig: !!l.bezig, baan: isBaan(l.baan) ? l.baan : BANEN[0].id, v: getal(l.v) ? l.v : 0 } : null; }
 const opVolgorde = (a: Lid, b: Lid) => a.nr - b.nr || (a.id < b.id ? -1 : 1);
 
 interface Bericht { van?: unknown; r?: unknown; [k: string]: unknown }
@@ -85,7 +86,7 @@ export class Kamer {
     else if (soort === 'pong') { if (van === this.leider.id && getal(d.t) && getal(d.u)) this.verschil.meet(d.t, d.u, hier); }
     else if (soort === 'start') {
       if (van !== this.leider.id || dezeRace || typeof d.r !== 'string' || d.r.length > 20 || !isBaan(d.baan) || !Array.isArray(d.wie) || (P && this.mijn?.e === null && !this.mijn.x)) return;
-      const wie = (d.wie as unknown[]).slice(0, MAX).map(x => x as Partial<Deelnemer>).filter(x => isId(x?.id)).map(x => ({ id: x.id!, naam: netteNaam(x.naam) || 'Piloot', kleur: kleurVan(x.kleur) })); if (!wie.some(w => w.id === this.ik.id)) return; this.neem({ r: d.r, baan: d.baan, wie, op: null });
+      const wie = (d.wie as unknown[]).slice(0, MAX).map(x => x as Partial<Deelnemer>).filter(x => isId(x?.id)).map(x => ({ id: x.id!, naam: netteNaam(x.naam) || heet('Piloot'), kleur: kleurVan(x.kleur) })); if (!wie.some(w => w.id === this.ik.id)) return; this.neem({ r: d.r, baan: d.baan, wie, op: null });
     } else if (soort === 'gereed') { if (mee) { this.gereedVan.add(van); this.oren.anders(); } }
     else if (soort === 'af') { if (mee && getal(d.op) && getal(d.u)) { this.verschil.hoor(d.u, hier); const op = d.op - this.verschil.ms; if (P.op === null || hier < P.op - 300) { const eerst = P.op === null; P.op = Math.min(op, hier + 15000); if (eerst) this.oren.anders(); } } }
     else if (soort === 'plek') { if (mee && Array.isArray(d.d) && d.d.length <= PLEK * 40 && d.d.every(getal)) this.oren.plek(van, d.d); }

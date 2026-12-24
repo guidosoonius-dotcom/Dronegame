@@ -5,6 +5,7 @@ import type { Stijl } from './beeld/sfeer';
 import type { Melding, Speler } from './online/bord';
 import { BANEN, type BaanId } from './route';
 import type { Ronde } from './spel/proef';
+import type { Taal } from './taal';
 import type { Gevoeligheid } from './tuning';
 
 /** Wat je op één route hebt bereikt: je beste take, je snelste race op die lijn (met zoveel punten) en welke opdrachten je haalde. */
@@ -20,7 +21,8 @@ export interface Bewaard {
   stijl: Stijl; beeld: 'auto' | 'mooi' | 'vlot'; slinger: boolean;
   besturing: Besturing | null; takes: number;
   baan: BaanId; banen: Partial<Record<BaanId, Baanstand>>;
-  kaartjes: string[];
+  kaartjes: string[]; vondsten: string[]; // panden die je filmde, en verstopte dingen die je vond
+  taal?: Taal; // alleen als je zelf een taal koos (src/taal.ts)
   scherm: { vast: boolean | null; tips: number; klapte: boolean }; // staandvergrendeling: gezien, hoe vaak gevraagd, en of het beeld laatst omklapte
   rondes: Partial<Record<Besturing, Ronde>>;
   speler: Speler; wacht: Melding[]; // wie je bent op het scorebord, en scores die nog op verbinding wachten
@@ -40,7 +42,7 @@ export function lees(): Bewaard {
   const begin: Bewaard = {
     comfort: { horizonVast: rustig, kleineHoek: rustig, geenSchok: rustig, rustigeRand: rustig },
     gevoeligheid: 'normaal', omgekeerd: false, geluid: true, meetpaneel: false, beste: { tijd: 0, lichtjes: 0 },
-    stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, baan: BANEN[0].id, banen: {}, kaartjes: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {}, speler: { sleutel: '', naam: '' }, wacht: [],
+    stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, baan: BANEN[0].id, banen: {}, kaartjes: [], vondsten: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {}, speler: { sleutel: '', naam: '' }, wacht: [],
   };
   try { const oud = haalOver(JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Record<string, unknown>); return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }
 }

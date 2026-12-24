@@ -70,7 +70,7 @@ for cx, cy, r, n in drukte:
         if (best[0] < 9 and random.random() < .8) or any(np.hypot(x-a, y-b) < 3 for a, b, _, _ in wie): continue
         wie.append([x, y, best[1], best[0] if best[0] >= 9 else 0]); n -= 1
 wegver = nd.distance_transform_edt(~weg)/PX; wie = [w for w in wie if w[3] or wegver[vak(w[0], w[1])] > 1.2] # niemand staat stil op een streep tussen twee rijbanen
-# vangrails en masten langs de snelweg, op de rand van het asfalt
+# vangrails en masten langs de snelweg, op de rand van het asfalt; op het viaduct staat al een betonnen rand
 rail, mast = [], []; A9 = lijnen[0]; best = []
 for kant in (1, -1):
     stuk = []
@@ -81,8 +81,8 @@ for kant in (1, -1):
                 x, y = p+n*o
                 if not in_(x, y, 2): break
                 if not weg[vak(x, y)] and not weg[vak(*(p+n*(o+1.2)))]: q = p+n*(o+.7); break
-        if q is not None and (dijk | brug)[vak(*q)] and (not stuk or np.hypot(*(q-stuk[-1])) < 11): stuk.append(q); (mast.append([*(q+n*1.1), np.arctan2(n[1], n[0])]) if kant > 0 and i % 8 == 0 and t[0] > 0 else 0)
-        else: (rail.append(stuk) if len(stuk) > 3 else 0); stuk = [q] if q is not None and (dijk | brug)[vak(*q)] else []
+        if q is not None and dijk[vak(*q)] and not brug[vak(*q)] and (not stuk or np.hypot(*(q-stuk[-1])) < 11): stuk.append(q); (mast.append([*(q+n*1.1), np.arctan2(n[1], n[0])]) if kant > 0 and i % 8 == 0 and t[0] > 0 else 0)
+        else: (rail.append(stuk) if len(stuk) > 3 else 0); stuk = [q] if q is not None and dijk[vak(*q)] and not brug[vak(*q)] else []
     if len(stuk) > 3: rail.append(stuk)
 # eenden: alleen waar hun rondje helemaal in het water past
 water = nd.distance_transform_edt(nat)/PX; eend = []

@@ -294,5 +294,7 @@ export class Beeld {
     this.telling = { oproepen: this.gl.info.render.calls, driehoeken: this.gl.info.render.triangles };
   }
 
+  /** Hoe hard je een vliegtuig hoort, van 0 tot 1. */
+  get gerommel() { return this.levend?.gerommel ?? 0; }
   get cijfers() { return { ...this.telling, px: this.px, mooi: this.mooi }; }
 }

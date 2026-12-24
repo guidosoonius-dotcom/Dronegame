@@ -4,7 +4,7 @@ import type { Opdracht } from './spel/opdrachten';
 
 type Punt = [number, number, number];
 export interface Baan<Id extends string = string> {
-  id: Id; naam: string; wat: string; zwaar: 'Rustig' | 'Pittig' | 'Lastig' | 'Snel' | 'Hoog';
+  id: Id; naam: string; wat: string; zwaar: string;
   piloot: { x: number; y: number; kijkt: number }; // vlak achter de startplek
   lijn: CatmullRomCurve3; lengte: number; terug: Vector3[]; // na de lijn vliegt de ronde langs `terug` weer naar de start
   start: { pos: Vector3; yaw: number };

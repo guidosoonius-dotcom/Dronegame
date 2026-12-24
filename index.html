@@ -128,10 +128,11 @@
     <div class="lucht"></div>
     <svg class="duif" viewBox="0 0 40 20" hidden><path d="M20 11Q13 1 1 4Q12 8 18 14L20 18L22 14Q28 8 39 4Q27 1 20 11Z"/></svg>
   </div>
+  <div id="talen" class="pilrij" role="group" aria-label="Taal"><button data-v="nl" lang="nl" aria-label="Nederlands">NL</button><button data-v="en" lang="en" aria-label="English">EN</button></div>
   <div class="blad">
     <header><h1>Rakelings</h1><p id="intro">Vlieg een drone door Gouda, in één take.</p><p id="tip"></p></header>
-    <p id="beste" hidden></p>
-    <div id="laad"><progress class="stem" id="laadbalk" max="1" value="0" aria-label="Gouda laden"></progress><div id="weet"><h2 id="weetkop">Gouda</h2><p id="laadtekst">Een ogenblik, de stad wordt gebouwd.</p></div>
+    <p id="beste" hidden></p><button id="vondstknop" hidden></button>
+    <div id="laad"><progress class="stem" id="laadbalk" max="1" value="0" aria-label="Gouda laden"></progress><p id="laadt"><span>Aan het laden</span><i></i><i></i><i></i></p><div id="weet"><h2 id="weetkop">Gouda</h2><p id="laadtekst">Een ogenblik, de stad wordt gebouwd.</p></div>
       <p class="bron">Gebouwen: © 3DBAG by tudelft3d and 3DGI, bewerkt. Water, bruggen en bomen: BGT via PDOK.</p></div>
     <nav id="start" aria-label="Menu" hidden>
       <button class="halte groot" id="vliegknop"><span>Vliegen <small>in je eentje</small></span><svg class="punt" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5"/><path d="M16 12.5L28 20L16 27.5Z"/></svg></button>
@@ -166,6 +167,12 @@
     <p id="naamfout" role="alert"></p>
     <p id="naamtip">Iedereen kan het scorebord lezen. Kies dus een bijnaam of alleen je voornaam.</p>
   </form>
+</dialog>
+
+<dialog id="vondstvel" class="vel" aria-labelledby="vondstkop">
+  <form method="dialog" class="kop"><h2 id="vondstkop">Verstopt</h2><button class="knop">Terug</button></form>
+  <p>Goed gekeken. Dit heb je al gevonden:</p>
+  <ul id="vondsten"></ul>
 </dialog>
 
 <dialog id="proef" class="vel" aria-labelledby="proefkop">

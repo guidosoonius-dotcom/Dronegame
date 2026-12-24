@@ -35,14 +35,17 @@ import { hoogtepunten, punten } from './spel/kaart';
 import { knopTip, merken, SOORTNAAM, type Merk } from './spel/opdrachten';
 import { Regie } from './spel/regie';
 import { LANDMARKS, Take, type Gebeurtenis, type Reden } from './spel/take';
+import { VONDSTEN, type Vondst } from './spel/vondsten';
 import { naam, toonRace, toonSamen, toonTake } from './scherm/uitslag';
 import { VERDER } from './scherm/lijn';
+import { toonVondsten } from './scherm/vondsten';
 import { voorfilm } from './scherm/voorfilm';
 import type { Groep } from './stad/aankleding';
 import { PLAATS } from './plaats';
 import { laadStad } from './stad/laden';
 import { Straatnaam } from './stad/straten';
 import { boomMaat } from './stad/tuin';
+import { EN, heet, rang, zeg } from './taal';
 import { tuning } from './tuning';
 
 type Fase = 'menu' | 'routes' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'leeg' | 'uitslag' | 'pauze' | 'klaar' | 'kamer' | 'bord' | 'start';
@@ -99,7 +102,7 @@ function leesInvoer() {
 }
 function zetNul() {
   if (besturing !== 'kantelen' || !kantel.u || fase !== 'vliegt') return;
-  nul = maakNulstand(kantel.u, draai.stand); hud.meld('Nulstand gezet', 1.2);
+  nul = maakNulstand(kantel.u, draai.stand); hud.meld(zeg('Nulstand gezet', 'Recentred'), 1.2);
 }
 
 // ---- verloop
@@ -109,7 +112,7 @@ async function blijfWakker() { try { wakker = (await navigator.wakeLock?.request
 /** Geluid, sensor en scherm aan. Dat mag alleen vanuit een tik. Geeft terug waarmee je stuurt: duimen als kantelen niet kan. */
 async function klaarzetten(b: Besturing): Promise<Besturing> {
   geluid.aan = bewaard.geluid; geluid.start(); zonderKantel = '';
-  if (b === 'kantelen') { const toegang = await kantel.vraag(); if (toegang !== 'ja') { zonderKantel = toegang === 'geweigerd' ? 'Kantelen is niet toegestaan. Sluit deze pagina, open hem opnieuw en kies Sta toe.' : 'Dit toestel geeft geen beweging door aan de browser.'; b = 'duimen'; } } else kantel.stop();
+  if (b === 'kantelen') { const toegang = await kantel.vraag(); if (toegang !== 'ja') { zonderKantel = toegang === 'geweigerd' ? zeg('Kantelen is niet toegestaan. Sluit deze pagina, open hem opnieuw en kies Sta toe.', 'Tilting isn\'t allowed. Close this page, open it again and choose Allow.') : zeg('Dit toestel geeft geen beweging door aan de browser.', 'This device doesn\'t share its motion with the browser.'); b = 'duimen'; } } else kantel.stop();
   void blijfWakker(); return b;
 }
 async function begin(b: Besturing, s: Soort, r: Ronde | null = null) {
@@ -153,28 +156,28 @@ function aanloop(dt: number) {
   let klaar = faseTijd > (hervat ? tuning.ritme.stil : tuning.ritme.aanloop);
   if (besturing === 'duimen' && grof && !uitlegAf && !hervat) { // eerst de telefoon draaien, dan pas vliegen
     klaar = faseTijd > 0.3 && (duimen.raakt || toetsen.bezig);
-    hud.aanloop(`${zonderKantel ? 'Kantelen lukt niet. ' : ''}${draai.rot ? 'Draai je telefoon en zet je duimen neer' : 'Zet je duimen neer'}`, 0, klaar ? 1 : 0);
+    hud.aanloop(`${zonderKantel ? zeg('Kantelen lukt niet. ', 'Tilting doesn\'t work. ') : ''}${draai.rot ? zeg('Draai je telefoon en zet je duimen neer', 'Turn your phone and put your thumbs down') : zeg('Zet je duimen neer', 'Put your thumbs down')}`, 0, klaar ? 1 : 0);
   } else if (besturing === 'kantelen' && kantel.u && !nul) {
     const u = kantel.u, ligt = standUitZwaartekracht(u); draai.legUit(true);
     const goed = ligt === draai.stand || ligt === null, h = uitslag(u, draai.stand, { neiging: 0, rechts: 0, schaal: 1 });
     if (!goed || Math.hypot(...u.map((x, i) => x - rustPunt[i])) > 0.07) { rustPunt = u; stilTijd = 0; } else stilTijd += dt;
     klaar = stilTijd > tuning.ritme.stil && faseTijd > tuning.ritme.aanloop;
-    hud.aanloop(ligt === 0 || ligt === 180 ? 'Draai je telefoon op zijn kant' : 'Houd hem vast als een stuur', goed ? h.helling : 90, goed ? Math.min(1, stilTijd / tuning.ritme.stil) : 0);
+    hud.aanloop(ligt === 0 || ligt === 180 ? zeg('Draai je telefoon op zijn kant', 'Turn your phone on its side') : zeg('Houd hem vast als een stuur', 'Hold it like a steering wheel'), goed ? h.helling : 90, goed ? Math.min(1, stilTijd / tuning.ritme.stil) : 0);
     if (stilTijd > 0.35 && draai.vast !== null) { const S = bewaard.scherm; if (S.vast !== draai.vast) { S.vast = draai.vast; bewaar(bewaard); } if (!S.vast && !hervat && S.tips < 3 && (S.tips === 0 || S.klapte)) return vraagSlot(); }
     if (klaar) nul = maakNulstand(u, draai.stand);
   }
   if (!klaar) return;
   hud.aanloop(null); if (samen) { kamer()?.gereed(); naarFase('start'); return; }
   naarFase('vliegt');
-  if (take && baan.gas) hud.meld('Geef gas, dan haal je de ronde op één accu', 3.4); else if (race) hud.meld(`Versla ${naam(rivaal!.naam)}`, 2.5); else if (take && bewaard.takes > 1) hud.meld(`Take ${bewaard.takes + 1}`, 1.4); else if (!uitlegAf) hud.meld(gids ? (take ? 'Volg het lichtspoor en scheer langs de gevels' : 'Volg het lichtspoor') : 'Scheer langs de gevels', 3);
+  if (take && baan.gas) hud.meld(zeg('Geef gas, dan haal je de ronde op één accu', 'Hit the gas and one battery lasts the whole lap'), 3.4); else if (race) hud.meld(`${zeg('Versla', 'Beat')} ${naam(rivaal!.naam)}`, 2.5); else if (take && bewaard.takes > 1) hud.meld(`Take ${bewaard.takes + 1}`, 1.4); else if (!uitlegAf) hud.meld(gids ? (take ? zeg('Volg het lichtspoor en scheer langs de gevels', 'Follow the lights and skim the walls') : zeg('Volg het lichtspoor', 'Follow the lights')) : zeg('Scheer langs de gevels', 'Skim the walls'), 3);
 }
 
 /** Je hangt klaar op je plek. Is iedereen zover, dan tellen alle toestellen op hetzelfde moment af. */
 function aftellen(dt: number) {
   zweef(t, acties, dt); const P = kamer()?.plan; if (!P) return naarKamer();
-  if (P.op === null) { const w = kamer()!.nogNiet.filter(x => x.id !== samen!.ik.id); hud.aftel('', w.length ? `Wachten op ${w.length > 2 ? `${w.length} anderen` : w.map(x => x.naam).join(' en ')}` : 'Bijna'); return; }
-  const over = (P.op - wandklok()) / 1000, n = Math.ceil(over); if (over <= 0) { hud.aftel(null); geluid.carillon(); naarFase('vliegt'); rest = 0; hud.meld('Vlieg!', 1); return; }
-  hud.aftel(n <= 3 ? String(n) : '', n <= 3 ? '' : 'Daar gaan we'); if (n <= 3 && n !== geteld) { geteld = n; geluid.piep(1); }
+  if (P.op === null) { const w = kamer()!.nogNiet.filter(x => x.id !== samen!.ik.id); hud.aftel('', w.length ? `${zeg('Wachten op', 'Waiting for')} ${w.length > 2 ? `${w.length} ${zeg('anderen', 'others')}` : w.map(x => x.naam).join(zeg(' en ', ' and '))}` : zeg('Bijna', 'Almost')); return; }
+  const over = (P.op - wandklok()) / 1000, n = Math.ceil(over); if (over <= 0) { hud.aftel(null); geluid.carillon(); naarFase('vliegt'); rest = 0; hud.meld(zeg('Vlieg!', 'Fly!'), 1); return; }
+  hud.aftel(n <= 3 ? String(n) : '', n <= 3 ? '' : zeg('Daar gaan we', 'Here we go')); if (n <= 3 && n !== geteld) { geteld = n; geluid.piep(1); }
 }
 const raceNu = () => { const op = kamer()?.plan?.op; return op == null ? -1 : (wandklok() - op) / 1000; };
 const bordjes: { tekst: string; kleur: string; x: number; y: number; helder: number; ver: number }[] = [];
@@ -193,9 +196,9 @@ function tekenAnderen(dt: number) {
 /** Het scherm draait nog mee. Eén keer vragen we om de vergrendeling, en later alleen nog als het beeld echt omklapte. */
 function vraagSlot() {
   const S = bewaard.scherm, appel = /iPhone|iPad|Macintosh/.test(navigator.userAgent), tablet = Math.min(screen.width, screen.height) >= 700; naarFase('slot'); hud.leeg(); hud.toon(null); hud.flow(null); stilTijd = 0;
-  $('slotwaarom').textContent = S.klapte ? 'In je vorige vlucht klapte het beeld om. Met het scherm op slot gebeurt dat niet meer.' : `Je ${tablet ? 'tablet' : 'telefoon'} draait het beeld mee als je kantelt. In een scherpe bocht kan het dan omklappen.`;
-  $('slotstappen').replaceChildren(...(appel ? ['Veeg vanuit de hoek rechtsboven omlaag.', `Tik op het slotje met de pijl.${tablet ? '' : ' Het spel gaat dan vanzelf verder.'}`] : ['Open de snelle instellingen.', 'Zet automatisch draaien uit.']).map(x => { const li = document.createElement('li'); li.textContent = x; return li; }));
-  $('slotverder').textContent = appel && !tablet ? 'Zonder slot vliegen' : 'Verder'; // een tablet kan ook liggend op slot, dat is niet te zien
+  $('slotwaarom').textContent = S.klapte ? zeg('In je vorige vlucht klapte het beeld om. Met het scherm op slot gebeurt dat niet meer.', 'The picture flipped during your last flight. With the screen locked, that won\'t happen again.') : zeg(`Je ${tablet ? 'tablet' : 'telefoon'} draait het beeld mee als je kantelt. In een scherpe bocht kan het dan omklappen.`, `Your ${tablet ? 'tablet' : 'phone'} rotates the picture when you tilt it. In a sharp turn it can flip over.`);
+  $('slotstappen').replaceChildren(...(appel ? [zeg('Veeg vanuit de hoek rechtsboven omlaag.', 'Swipe down from the top right corner.'), `${zeg('Tik op het slotje met de pijl.', 'Tap the lock with the arrow.')}${tablet ? '' : zeg(' Het spel gaat dan vanzelf verder.', ' The game then carries on by itself.')}`] : [zeg('Open de snelle instellingen.', 'Open quick settings.'), zeg('Zet automatisch draaien uit.', 'Turn off auto-rotate.')]).map(x => { const li = document.createElement('li'); li.textContent = x; return li; }));
+  $('slotverder').textContent = appel && !tablet ? zeg('Zonder slot vliegen', 'Fly without the lock') : zeg('Verder', 'Continue'); // een tablet kan ook liggend op slot, dat is niet te zien
   S.tips++; S.klapte = false; bewaar(bewaard); $('slot').hidden = false;
 }
 function slotKlaar(vast: boolean) { if (vast) { bewaard.scherm.vast = true; bewaar(bewaard); } $('slot').hidden = true; hud.toon(besturing, !uitlegAf); hud.flow(take ? 1 : null); nul = null; stilTijd = 0; geluid.start(); draai.legUit(true); naarFase('aanloop'); }
@@ -204,13 +207,13 @@ function slotKlaar(vast: boolean) { if (vast) { bewaard.scherm.vast = true; bewa
 const verderop = new Vector3();
 function wijsWeg(dt: number) {
   const bezig = fase === 'vliegt' || fase === 'terug' || fase === 'aanloop' || fase === 'start'; beeld.zetSpoor(bezig ? gids : null); if (!gids || fase !== 'vliegt') { hud.wijzer(null); if (!bezig) hud.doel(null); return; }
-  gids.volg(t.pos); hud.doel(race ? null : gids.volgende);
+  gids.volg(t.pos); const v = race ? null : gids.volgende; hud.doel(v && { naam: heet(v.naam), ver: v.ver });
   gids.op(gids.s + 14 + Math.min(20, gids.naast * 0.5), verderop).applyMatrix4(beeld.cam.matrixWorldInverse); const w = wijs(verderop, gids.naast, wijst); kwijt = w ? kwijt + dt : 0; wijst = !!w && kwijt > 0.6; hud.wijzer(wijst ? w : null);
   if (gids.ronden > topRonden) { topRonden = gids.ronden; if (!race) rondeRond(); }
 }
 /** Terug bij de piloot: de lichtjes gaan weer aan en je kunt meteen door. */
 function rondeRond() {
-  if (soort === 'oefen') { onthoud(); hud.meld(`Ronde klaar, ${lampjes(teller.gepakt)}`, 3); teller.opnieuw(); } else { hud.meld('Ronde klaar. Nog een, of zoek je eindshot', 2.4); teller.aan.fill(true); }
+  if (soort === 'oefen') { onthoud(); hud.meld(`${zeg('Ronde klaar', 'Lap complete')}, ${lampjes(teller.gepakt)}`, 3); teller.opnieuw(); } else { hud.meld(zeg('Ronde klaar. Nog een, of zoek je eindshot', 'Lap complete. Go again, or find your final shot'), 2.4); teller.aan.fill(true); }
   beeld.zetLichtjes(teller.aan, metLichtjes());
 }
 
@@ -228,7 +231,7 @@ function vlieg(dt: number) {
     const klap = stap(t, acties, omgeving, DT);
     if (raakt && t.pos.y < 2.4) { t.vel.y = Math.max(t.vel.y, 3.2); if (take) take.s.flow = Math.max(1, take.s.flow - DT * 2); } // het toestel tilt zichzelf over mensen heen
     if (race) {
-      if (klap) { race.botsing(t); bewaarVorige(); geluid.klap(); hud.meld(`Botsing, plus ${tuning.race.botsing} seconde`, 1.2); }
+      if (klap) { race.botsing(t); bewaarVorige(); geluid.klap(); hud.meld(zeg(`Botsing, plus ${tuning.race.botsing} seconde`, `Crash, plus ${tuning.race.botsing} second`), 1.2); }
       const w = race.stap(t, DT); if (w) poortje(w); if (w === 'klaar') return eindRace(); continue;
     }
     if (klap) return crash();
@@ -239,33 +242,46 @@ function vlieg(dt: number) {
   if (n > tuning.ritme.maxStappen) rest = 0;
   if (samen) kamer()?.plek([race!.tijd, t.pos.x, t.pos.y, t.pos.z, t.yaw, t.rol, t.klim]);
   if (take) beeld.zetSfeer(bewaard.stijl, avondNu());
+  if (!race && !ronde) speur(dt);
   if (soort === 'oefen') {
-    if (tijd >= tuning.proef.doel && tijd - dt < tuning.proef.doel) hud.meld('20 seconden gehaald');
+    if (tijd >= tuning.proef.doel && tijd - dt < tuning.proef.doel) hud.meld(zeg('20 seconden gehaald', 'You made it to 20 seconds'));
   }
   if (!uitlegAf) { if (faseTijd > 7) uitlegAf = true; if (uitlegAf || duimen.gebruikt.links) hud.stuurt(); }
 }
 
+/** Vlieg je langs iets wat verstopt zit en kijk je er even naar, dan heb je het gevonden. Voor punten maakt het niet uit, en in een race leidt het niet af. */
+let ziet: Vondst | null = null, zietTijd = 0; const vondstPlek = new Vector3();
+function speur(dt: number) {
+  const v = VONDSTEN.find(v => {
+    if (bewaard.vondsten.includes(v.id) || (v.stijl && v.stijl !== bewaard.stijl)) return false; const d = vondstPlek.set(...v.pos).distanceTo(t.pos); if (d > v.straal) return false;
+    scherm.copy(vondstPlek).project(beeld.cam); if (scherm.z > 1 || Math.abs(scherm.x) > 0.8 || Math.abs(scherm.y) > 0.86) return false; return omgeving.kijk(t.pos, vondstPlek.sub(t.pos).divideScalar(d), d) > d - 2.5;
+  }) ?? null;
+  if (v !== ziet) { ziet = v; zietTijd = 0; } if (!v || (zietTijd += dt) < 0.3) return; ziet = null;
+  bewaard.vondsten.push(v.id); bewaar(bewaard); geluid.vondst(); hud.kaartje(v.kop, v.tekst, 6.5); hud.meld(zeg(`Gevonden: ${bewaard.vondsten.length} van ${VONDSTEN.length}`, `Found: ${bewaard.vondsten.length} of ${VONDSTEN.length}`), 2.6);
+}
+
 function gebeurt(g: Gebeurtenis) {
-  if (g.soort === 'opdracht') { verseBorden(); if (g.klaar) { geluid.carillon(); hud.meld(`Opdracht gehaald: ${SOORTNAAM[baan.opdrachten[g.nummer].soort].toLowerCase()}, plus ${tuning.take.opdracht}`, 2.6); } else hud.meld(g.tekst, 1.6); }
-  else if (g.soort === 'kader') { verseBorden(); geluid.carillon(); hud.kaartje(g.landmark.naam, g.landmark.feit); if (!bewaard.kaartjes.includes(g.landmark.naam)) { bewaard.kaartjes.push(g.landmark.naam); bewaar(bewaard); } }
-  else if (g.soort === 'doorgang') { geluid.zoefje(); hud.meld(`${g.naam}, plus ${nl(g.punten)}`, 1.3); }
+  if (g.soort === 'opdracht') { verseBorden(); if (g.klaar) { geluid.carillon(); hud.meld(`${zeg('Opdracht gehaald', 'Mission complete')}: ${SOORTNAAM[baan.opdrachten[g.nummer].soort].toLowerCase()}, plus ${nl(tuning.take.opdracht)}`, 2.6); } else hud.meld(g.tekst, 1.6); }
+  else if (g.soort === 'kader') { verseBorden(); geluid.carillon(); hud.kaartje(heet(g.landmark.naam), g.landmark.feit); if (!bewaard.kaartjes.includes(g.landmark.naam)) { bewaard.kaartjes.push(g.landmark.naam); bewaar(bewaard); } }
+  else if (g.soort === 'doorgang') { geluid.zoefje(); hud.meld(`${heet(g.naam)}, plus ${nl(g.punten)}`, 1.3); }
   else if (g.soort === 'flow') geluid.trede(g.stap);
-  else { geluid.piep(g.deel > 0.2 ? 1 : g.deel > 0.08 ? 2 : 3); if (g.deel < 0.2 && g.deel > 0.08) hud.meld('De accu is bijna leeg. Zoek je eindshot', 2.4); }
+  else { geluid.piep(g.deel > 0.2 ? 1 : g.deel > 0.08 ? 2 : 3); if (g.deel < 0.2 && g.deel > 0.08) hud.meld(zeg('De accu is bijna leeg. Zoek je eindshot', 'The battery is almost empty. Find your final shot'), 2.4); }
 }
 function poortje(w: 'door' | 'mis' | 'klaar') {
   if (samen) {
     if (samen.poort(race!.bij, race!.eind) && w !== 'klaar') kamer()?.stand(samen.splits, null); beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(`Poort gemist, plus ${tuning.race.straf} seconden`, 1.4); return; }
-    geluid.bel(race!.bij); const v = samen.verschil(); if (w === 'door' && samen.anderen.size) hud.meld(v ? `${v.sec >= 0 ? '+' : '−'}${nl(Math.abs(v.sec), 1)} s op ${v.naam}` : 'Je ligt voorop', 1.4); return;
+    geluid.bel(race!.bij); const v = samen.verschil(); if (w === 'door' && samen.anderen.size) hud.meld(v ? `${v.sec >= 0 ? '+' : '−'}${nl(Math.abs(v.sec), 1)} s ${zeg('op', 'on')} ${v.naam}` : zeg('Je ligt voorop', 'You are in the lead'), 1.4); return;
   }
   beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(`Poort gemist, plus ${tuning.race.straf} seconden`, 1.4); return; }
-  geluid.bel(race!.bij); const p = race!.poorten[race!.bij - 1], v = race!.eind - p.tijd * rivaal!.deel; if (w === 'door') hud.meld(`${v > 0 ? '+' : '−'}${nl(Math.abs(v), 1)} s op ${naam(rivaal!.naam)}`, 1.4);
+  geluid.bel(race!.bij); const p = race!.poorten[race!.bij - 1], v = race!.eind - p.tijd * rivaal!.deel; if (w === 'door') hud.meld(`${v > 0 ? '+' : '−'}${nl(Math.abs(v), 1)} s ${zeg('op', 'on')} ${naam(rivaal!.naam)}`, 1.4);
 }
 
+const poortNu = (r: Race) => `${zeg('poort', 'gate')} ${Math.min(r.bij + 1, r.poorten.length)} ${zeg('van', 'of')} ${r.poorten.length}`;
 /** De regels boven in beeld; per soort vlucht een andere klok. */
 function klokStand() {
-  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} punten`); hud.doelen(take.s.opdrachten); hud.flow(take.s.flow); }
-  else if (samen && race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), `${samen.anderen.size ? `${samen.plaats}e van ${samen.anderen.size + 1}, ` : ''}poort ${Math.min(race.bij + 1, race.poorten.length)} van ${race.poorten.length}`, race.bij / race.poorten.length);
-  else if (race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), `poort ${Math.min(race.bij + 1, race.poorten.length)} van ${race.poorten.length}`, race.bij / race.poorten.length);
+  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} ${zeg('punten', 'points')}`); hud.doelen(take.s.opdrachten); hud.flow(take.s.flow); }
+  else if (samen && race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), `${samen.anderen.size ? `${rang(samen.plaats)} ${zeg('van', 'of')} ${samen.anderen.size + 1}, ` : ''}${poortNu(race)}`, race.bij / race.poorten.length);
+  else if (race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), poortNu(race), race.bij / race.poorten.length);
   else hud.klok(nl(Math.floor(tijd * 10) / 10, 1), lampjes(teller.gepakt), tijd / tuning.proef.doel);
 }
 const scherm = new Vector3();
@@ -289,7 +305,7 @@ function kaderStand() {
 function eindTake(reden: Reden) {
   const T = take!, S = baanStand(bewaard, baan.id); laatsteUitslag = T.klaar(t, reden); laatsteUitslag.opdrachten.forEach((aan, i) => { if (aan) S.gehaald[i] = true; }); laatste = T.lijn; uitlegAf = true; bewaard.takes++; duimen.laatLos(); hud.leeg(); hud.toon(null); hud.flow(null); beeld.zetLichtjes(teller.aan, false);
   record = laatsteUitslag.punten > (S.shot?.punten ?? 0) && geschikt(laatste); if (record) S.shot = { punten: laatsteUitslag.punten, lijn: laatste.bewaar() };
-  bewaar(bewaard); gemeld = laatsteUitslag.punten > 0 ? scores.meldTake(baan.id, laatsteUitslag) : null; if (reden === 'accu') { naarFase('leeg'); geluid.leeg(); hud.meld('De accu is leeg', 1.6); } else naarUitslag();
+  bewaar(bewaard); gemeld = laatsteUitslag.punten > 0 ? scores.meldTake(baan.id, laatsteUitslag) : null; if (reden === 'accu') { naarFase('leeg'); geluid.leeg(); hud.meld(zeg('De accu is leeg', 'The battery is empty'), 1.6); } else naarUitslag();
 }
 let laatsteUitslag: ReturnType<Take['klaar']>, record = false;
 /** Je bent binnen, of je stopt. De anderen vliegen door en komen vanzelf in de lijst. */
@@ -306,9 +322,9 @@ function toonPlek(p: Promise<Gemeld>) {
   const naarBord = () => { const race_ = !!race; if (samen) { kamerscherm.verlaat(); } naarBordscherm(race_ ? 'race' : 'take'); };
   void p.then(g => {
     if (beurt !== plekBeurt || fase !== 'uitslag') return;
-    if (g.stand === 'geplaatst') { const w = g.week?.plek, a = g.altijd?.plek; const ooit = !!a && (a <= 10 || !w); if (w || a) zet(`${ooit ? a : w}e`, ooit ? 'van altijd' : 'deze week', naarBord); }
-    else if (g.stand === 'naam') zet('', 'Zet op het scorebord', () => { void vraagNaam(scores).then(goed => { if (goed && fase === 'uitslag') toonPlek(scores.rij(bewaard.wacht.at(-1))); }); });
-    else if (g.stand === 'wacht') zet('', 'Scorebord volgt later', null);
+    if (g.stand === 'geplaatst') { const w = g.week?.plek, a = g.altijd?.plek; const ooit = !!a && (a <= 10 || !w); if (w || a) zet(rang((ooit ? a : w)!), ooit ? zeg('van altijd', 'of all time') : zeg('deze week', 'this week'), naarBord); }
+    else if (g.stand === 'naam') zet('', zeg('Zet op het scorebord', 'Put it on the scoreboard'), () => { void vraagNaam(scores).then(goed => { if (goed && fase === 'uitslag') toonPlek(scores.rij(bewaard.wacht.at(-1))); }); });
+    else if (g.stand === 'wacht') zet('', zeg('Scorebord volgt later', 'Scoreboard comes later'), null);
   });
 }
 function eindRace() {
@@ -323,10 +339,10 @@ function naarUitslag() {
   $('plek').hidden = true; plekBeurt++; if (samen) toonSamen(samen, race!, besteRace, record); else if (race) toonRace(race, besteRace, record); else toonTake(laatsteUitslag, baan.naam, record, geschikt(laatste), baan.opdrachten);
   wissel(metKaart); if (take && gemeld) toonPlek(gemeld);
 }
-const hoogtepuntenNu = () => (race ? race.misPlek.slice(0, 4).map(p => ({ tekst: 'Poort gemist', pos: p.pos.clone(), tijd: p.tijd * (race!.tijd / race!.lijn.duur) })) : hoogtepunten(laatste!, take!.s.momenten, { d: take!.s.dichtst, tijd: take!.s.dichtstOp }));
+const hoogtepuntenNu = () => (race ? race.misPlek.slice(0, 4).map(p => ({ tekst: zeg('Poort gemist', 'Missed gate'), pos: p.pos.clone(), tijd: p.tijd * (race!.tijd / race!.lijn.duur) })) : hoogtepunten(laatste!, take!.s.momenten, { d: take!.s.dichtst, tijd: take!.s.dichtstOp }));
 /** Naast de uitslag zie je de kaart met je lijn, of de film van je vlucht. */
 function wissel(naarKaart: boolean) {
-  metKaart = naarKaart && !!kaart; if (kaart) $('wissel').textContent = metKaart ? 'Bekijk de film' : 'Bekijk de kaart'; $('kaartrand').hidden = !metKaart;
+  metKaart = naarKaart && !!kaart; if (kaart) $('wissel').textContent = metKaart ? zeg('Bekijk de film', 'Watch the film') : zeg('Bekijk de kaart', 'View the map'); $('kaartrand').hidden = !metKaart;
   if (metKaart) { beeld.zetSfeer('pijpaarde', 0.4, klei); beeld.zetDrone(0, null); } else { kaart?.toon(false); if (regie) regie.tijd = 0; beeld.schuif = draai.breed > 640 ? 0.2 : 0; }
 }
 function herhaal(dt: number) {
@@ -343,14 +359,14 @@ function landen(dt: number) { rest += dt; while (rest >= DT) { rest -= DT; bewaa
 /** Drie seconden terug, zichtbaar achteruit gevlogen. */
 function terugspoelen() {
   const p = Math.min(1, faseTijd / 0.8), e = p * p * (3 - 2 * p); take!.lijn.op(Math.max(0, terugVan - tuning.take.terug * e), geest); t.pos.copy(geest.pos); t.yaw = geest.yaw; t.rol = geest.rol; t.klim = geest.klim; bewaarVorige(); beeld.flits(0.12 * Math.sin(p * Math.PI));
-  if (p >= 1) { beeld.flits(0); take!.terug(t); verseBorden(); tijd = take!.tijd; bewaarVorige(); rest = 0; versneld = 0.3; naarFase('vliegt'); hud.meld(take!.kansen ? `Verder. Nog ${take!.kansen} keer terugspoelen` : 'Verder. Dit is je laatste kans', 1.6); }
+  if (p >= 1) { beeld.flits(0); take!.terug(t); verseBorden(); tijd = take!.tijd; bewaarVorige(); rest = 0; versneld = 0.3; naarFase('vliegt'); hud.meld(take!.kansen ? zeg(`Verder. Nog ${take!.kansen} keer terugspoelen`, `Go on. ${take!.kansen} ${take!.kansen === 1 ? 'rewind' : 'rewinds'} left`) : zeg('Verder. Dit is je laatste kans', 'Go on. This is your last chance'), 1.6); }
 }
 
-const resultaat = () => `${nl(Math.floor(tijd * 10) / 10, 1)} seconden, ${lampjes(teller.gepakt)}`;
+const resultaat = () => `${nl(Math.floor(tijd * 10) / 10, 1)} ${zeg('seconden', 'seconds')}, ${lampjes(teller.gepakt)}`;
 function onthoud() { const b = bewaard.beste; b.tijd = Math.max(b.tijd, tijd); b.lichtjes = Math.max(b.lichtjes, teller.gepakt); bewaar(bewaard); }
 
 function crash() {
-  uitlegAf = true; geluid.klap(); hud.meld(''); hud.kader(); hud.cut(take ? (take.kansen ? 'We spoelen drie seconden terug.' : `${nl(Math.round(take.s.punten))} punten`) : resultaat()); naarFase('cut');
+  uitlegAf = true; geluid.klap(); hud.meld(''); hud.kader(); hud.cut(take ? (take.kansen ? zeg('We spoelen drie seconden terug.', 'Rewinding three seconds.') : `${nl(Math.round(take.s.punten))} ${zeg('punten', 'points')}`) : resultaat()); naarFase('cut');
   if (ronde) legVast(); else if (!take) onthoud();
 }
 function legVast() { noteer(ronde!, { tijd: Math.round(tijd * 100) / 100, lichtjes: teller.gepakt, fps: Math.round(tijden.uitslag.fps) }); bewaard.rondes[ronde!.besturing] = ronde!; bewaar(bewaard); }
@@ -358,21 +374,21 @@ function naCut() {
   if (take) { if (take.kansen && take.tijd > 0.5) { terugVan = take.tijd; geluid.spoel(); naarFase('terug'); } else if (take.tijd > 6) eindTake('crash'); else startPoging(); return; }
   if (ronde && rondeStand(ronde).testerKlaar) toonKlaar(); else startPoging();
 }
-function eindPoging() { uitlegAf = true; legVast(); if (rondeStand(ronde!).testerKlaar) toonKlaar(); else { hud.cut(`${resultaat()}. Nog niet genoeg lichtjes.`); naarFase('cut'); } }
+function eindPoging() { uitlegAf = true; legVast(); if (rondeStand(ronde!).testerKlaar) toonKlaar(); else { hud.cut(`${resultaat()}. ${zeg('Nog niet genoeg lichtjes.', 'Not enough lights yet.')}`); naarFase('cut'); } }
 
 function toonKlaar() {
   const s = rondeStand(ronde!), laatste = ronde!.testers.at(-1)!, goed = laatste.some(gehaald), beste = laatste.find(gehaald) ?? laatste.reduce((a, b) => (b.lichtjes > a.lichtjes ? b : a)), P = tuning.proef;
   naarFase('klaar'); duimen.laatLos(); hud.leeg(); hud.toon(null);
-  $('klaarkop').textContent = s.alles ? (s.oordeel === 'gehaald' ? 'De toets is gehaald' : 'De toets is niet gehaald') : `Tester ${ronde!.testers.length} ${goed ? 'heeft het gehaald' : 'is klaar'}`;
-  $('klaartekst').textContent = s.alles ? `${s.geslaagd} van de ${P.testers} testers haalden het. Nodig waren er ${P.nodig}.`
-    : goed ? `In poging ${laatste.length}, met ${lampjes(beste.lichtjes)}. Geef de telefoon door.` : `${laatste.some(zonderCrash) ? 'Wel 20 seconden gevlogen, maar te weinig lichtjes' : 'Drie keer gecrasht'}. Geef de telefoon door.`;
+  $('klaarkop').textContent = s.alles ? (s.oordeel === 'gehaald' ? zeg('De toets is gehaald', 'The test is passed') : zeg('De toets is niet gehaald', 'The test is not passed')) : `Tester ${ronde!.testers.length} ${goed ? zeg('heeft het gehaald', 'made it') : zeg('is klaar', 'is done')}`;
+  $('klaartekst').textContent = s.alles ? zeg(`${s.geslaagd} van de ${P.testers} testers haalden het. Nodig waren er ${P.nodig}.`, `${s.geslaagd} of ${P.testers} testers made it. ${P.nodig} were needed.`)
+    : `${goed ? zeg(`In poging ${laatste.length}, met ${lampjes(beste.lichtjes)}`, `On attempt ${laatste.length}, with ${lampjes(beste.lichtjes)}`) : laatste.some(zonderCrash) ? zeg('Wel 20 seconden gevlogen, maar te weinig lichtjes', 'Flew for 20 seconds, but with too few lights') : zeg('Drie keer gecrasht', 'Three crashes')}. ${zeg('Geef de telefoon door.', 'Pass the phone on.')}`;
   $('volgende').hidden = s.alles; $('volgende').textContent = `Start tester ${s.tester}`; $('klaar').hidden = false;
 }
 
 function pauzeer() {
   if ((fase !== 'vliegt' && fase !== 'aanloop') || samen) return; // een race met vrienden wacht niet
   naarFase('pauze'); duimen.laatLos(); toetsen.laatLos(); hud.leeg();
-  $('pauzetekst').textContent = besturing === 'kantelen' ? 'Houd je telefoon weer als een stuur en vlieg verder.' : 'Je hangt stil in de lucht.'; $('pauze').hidden = false;
+  $('pauzetekst').textContent = besturing === 'kantelen' ? zeg('Houd je telefoon weer als een stuur en vlieg verder.', 'Hold your phone like a steering wheel again and fly on.') : zeg('Je hangt stil in de lucht.', 'You are hovering in mid-air.'); $('pauze').hidden = false;
 }
 function hervatten() { geluid.start(); void blijfWakker(); $('pauze').hidden = true; nul = null; stilTijd = 0; hervat = true; draai.legUit(); naarFase('aanloop'); }
 
@@ -398,10 +414,11 @@ function naarBordscherm(s: 'take' | 'race' = 'take') { naarFase('bord'); opruime
 const besturingNu = (): Besturing => (Kantel.mogelijk ? (bewaard.besturing ?? 'kantelen') : 'duimen');
 function menuTekst() {
   const b = bewaard, B = $('beste'), standen = BANEN.map(x => b.banen[x.id]), n = standen.reduce((s, x) => s + (x?.gehaald.filter(Boolean).length ?? 0), 0);
-  B.hidden = !b.takes; if (b.takes) { const g = document.createElement('b'); g.textContent = `${n} van ${BANEN.length * 3}`; B.replaceChildren('Opdrachten', g, `${b.kaartjes.length} van ${LANDMARKS.length} kaartjes`); }
+  B.hidden = !b.takes; if (b.takes) { const g = document.createElement('b'); g.textContent = `${n} ${zeg('van', 'of')} ${BANEN.length * 3}`; B.replaceChildren(zeg('Opdrachten', 'Missions'), g, zeg(`${b.kaartjes.length} van ${LANDMARKS.length} kaartjes`, `${b.kaartjes.length} of ${LANDMARKS.length} cards`)); }
+  const V = $('vondstknop'); V.hidden = !b.vondsten.length; V.textContent = zeg(`${b.vondsten.length} van ${VONDSTEN.length} gevonden`, `${b.vondsten.length} of ${VONDSTEN.length} found`);
   $('sturen').hidden = !Kantel.mogelijk; for (const k of $('sturen').querySelectorAll('button')) k.setAttribute('aria-pressed', String(k.dataset.v === besturingNu()));
   $('onder').hidden = false; $('moment').setAttribute('aria-checked', String(b.stijl === 'pijpaarde'));
-  const kantelt = besturingNu() === 'kantelen'; $('tip').textContent = zonderKantel || (kantelt ? (b.scherm.vast === false ? 'Zet je scherm vast met staandvergrendeling. Dan klapt het beeld niet om als je kantelt.' : b.scherm.vast && (navigator as { standalone?: boolean }).standalone === false ? 'Zet Rakelings via Deel op je beginscherm. Dan vlieg je zonder adresbalk.' : 'Houd je telefoon straks op zijn kant, als een stuur.') : grof ? 'Links sturen, rechts gas en rem.' : 'Pijltjes om te sturen, W voor gas, S om te remmen.');
+  const kantelt = besturingNu() === 'kantelen'; $('tip').textContent = zonderKantel || (kantelt ? (b.scherm.vast === false ? zeg('Zet je scherm vast met staandvergrendeling. Dan klapt het beeld niet om als je kantelt.', 'Turn on portrait orientation lock. Then the picture won\'t flip when you tilt.') : b.scherm.vast && (navigator as { standalone?: boolean }).standalone === false ? zeg('Zet Rakelings via Deel op je beginscherm. Dan vlieg je zonder adresbalk.', 'Add Rakelings to your home screen with Share. Then you fly without the address bar.') : zeg('Houd je telefoon straks op zijn kant, als een stuur.', 'Hold your phone on its side, like a steering wheel.')) : grof ? zeg('Links sturen, rechts gas en rem.', 'Steer on the left, gas and brake on the right.') : zeg('Pijltjes om te sturen, W voor gas, S om te remmen.', 'Arrow keys to steer, W for gas, S to brake.'));
 }
 
 function lus(nu: number) {
@@ -424,7 +441,7 @@ function lus(nu: number) {
     if (race && rivaal) { const toon = (i: number, g: Tegenstander | null) => { if (!g || fase === 'klaar') return beeld.zetDrone(i, null); race!.geest(g, geest); beeld.zetDrone(i, geest.pos.distanceTo(oog.pos) > 1.1 ? geest : null, 2.2); }; toon(2, rivaal); const eigen = race.tegen.find(g => g.deel === 1)!; toon(1, eigen === rivaal ? null : eigen); }
     if (fase !== 'klaar') { klokStand(); hud.nabij(fase === 'vliegt' ? t.dichtst : 99, t.kant, t.bocht, bewaard.comfort.rustigeRand); hud.pedalen(acties.gas, acties.rem, oog.vaart, fase === 'vliegt' ? tip() : null, duimen.gebruiktNu); }
   }
-  geluid.volg(fase === 'vliegt' || fase === 'aanloop' || fase === 'start', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2));
+  geluid.volg(fase === 'vliegt' || fase === 'aanloop' || fase === 'start', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2), beeld.gerommel);
   if (kantel.u) sensorOud += (performance.now() - kantel.tijdstip - sensorOud) * 0.05;
   if (fase === 'vliegt') { const s = straten.stap(t.pos, t.vel, omgeving, dt); if (s) hud.straat(s); } else hud.straat(null);
   wijsWeg(dt); if (!getekend) beeld.teken(oog, klok, dt, bewaard.comfort); if (beeld.opgevlogen > 1 && fase === 'vliegt') geluid.wieken();
@@ -437,8 +454,8 @@ function meter(dt: number) {
   const m = $('meter'); if ((m.hidden = !bewaard.meetpaneel || !(actief() || fase === 'pauze'))) return;
   if ((meterTijd += dt) < 0.4) return; meterTijd = 0;
   const f = tijden.uitslag, c = beeld.cijfers;
-  m.textContent = [`beeld   ${nl(f.fps)} per s, traagste 1%: ${nl(f.traagste)}`, `scherpte ${nl(c.px, 2)}, ${nl(c.driehoeken)} driehoeken, ${c.oproepen} opdrachten`,
-    besturing === 'kantelen' ? `sensor  ${nl(kantel.hz)} per s, ${nl(sensorOud)} ms oud bij tekenen` : 'sensor  uit', `invoer  bocht ${nl(acties.bocht, 2)}, hoogte ${nl(acties.hoogte, 2)}`].join('\n');
+  m.textContent = [EN ? `frames  ${nl(f.fps)} per s, slowest 1%: ${nl(f.traagste)}` : `beeld   ${nl(f.fps)} per s, traagste 1%: ${nl(f.traagste)}`, EN ? `sharpness ${nl(c.px, 2)}, ${nl(c.driehoeken)} triangles, ${c.oproepen} draw calls` : `scherpte ${nl(c.px, 2)}, ${nl(c.driehoeken)} driehoeken, ${c.oproepen} opdrachten`,
+    besturing === 'kantelen' ? `sensor  ${nl(kantel.hz)} per s, ${nl(sensorOud)} ms ${zeg('oud bij tekenen', 'old when drawn')}` : zeg('sensor  uit', 'sensor  off'), EN ? `input   turn ${nl(acties.bocht, 2)}, height ${nl(acties.hoogte, 2)}` : `invoer  bocht ${nl(acties.bocht, 2)}, hoogte ${nl(acties.hoogte, 2)}`].join('\n');
 }
 
 /** De leider gaf het startsein, en jij was klaar. */
@@ -459,12 +476,12 @@ async function laad() {
     menubeeld.begin(true); void scores.rij(); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); }); await voorfilm.land(); // achter het laadscherm draait de stad nu al
     menubeeld.begin(true, innerWidth > innerHeight ? VERDER : 0); $('laad').hidden = true; $('menu').classList.remove('laadt'); voorfilm.weg(); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); }
   } catch (e) {
-    console.error(e); voorfilm.mis((e as Error).message === 'oud' ? 'Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.' : PLAATS.mis);
+    console.error(e); voorfilm.mis((e as Error).message === 'oud' ? zeg('Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.', 'This browser is too old for the game. Update your device to iOS 16.4 or later.') : PLAATS.mis);
   }
 }
 
 // ---- knoppen
-$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarKamer(); $('bordknop').onclick = () => naarBordscherm(); $('plek').onclick = () => plekDoe();
+$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarKamer(); $('bordknop').onclick = () => naarBordscherm(); $('vondstknop').onclick = () => toonVondsten(bewaard.vondsten); $('plek').onclick = () => plekDoe();
 $('bordvlieg').onclick = () => { zetBaan(bordscherm.baan); bewaard.baan = baan.id; bewaar(bewaard); void begin(besturingNu(), 'take'); };
 const kiesBaan = () => { zetBaan(routes.baan); bewaard.baan = baan.id; bewaar(bewaard); };
 $('routevlieg').onclick = () => { kiesBaan(); void begin(besturingNu(), 'take'); };

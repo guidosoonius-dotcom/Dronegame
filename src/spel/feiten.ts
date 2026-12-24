@@ -1,30 +1,31 @@
 // Weetjes over de bekende panden en over het vliegen. Alleen tekst, zodat het laadscherm ze kan tonen terwijl de rest nog binnenkomt.
+import { zeg } from '../taal';
 
 /** Voor op het kaartje als je een pand filmt, en voor op het laadscherm. */
 export const FEITEN = {
-  'Stadhuis': 'Gebouwd tussen 1448 en 1450, los op de Markt vanwege brandgevaar.',
-  'Sint-Janskerk': 'Met 123 meter de langste kerk van Nederland, met 72 Goudse Glazen.',
-  'Toren van de Sint-Jan': 'In de lantaarn boven op de toren hangt het carillon.',
-  'De Waag': 'Hier werd vanaf 1668 de kaas gewogen. Boven zat de wapenkamer van de schutterij.',
-  'De Zalm': 'Al in 1551 stond hier een herberg. De gevel moest zes voet lager blijven dan de Waag.',
-  'Agnietenkapel': 'Het enige wat over is van het Sint-Agnietenklooster, van rond 1450.',
-  'Arti Legi': 'Voor kunst en wet: in 1855 gebouwd als tekenschool en kantongerecht.',
-  'Gouwekerk': 'Gebouwd tussen 1902 en 1904. De toren is met 80 meter het hoogste punt van Gouda.',
-  'De Moriaan': 'Een gevel uit 1617. Jarenlang zat hier een tabakswinkel, met houten tabaksrollen aan de pui.',
-  'Museum Gouda': 'Het oude Catharina Gasthuis. De voorgevel met de pilasters is van 1665.',
-  'Lazaruspoortje': 'Uit 1609, van het leprozenhuis. Boven de poort ligt de arme Lazarus voor de deur van de rijke man.',
-  'Weeshuis': 'Boven het poortje uit 1643 houden twee weeskinderen het wapen van de stad vast.',
-  'Jeruzalemkapel': 'Twaalf hoeken, naar het voorbeeld van de kerk van het Heilig Graf in Jeruzalem.',
-  'Sint-Joostkapel': 'Rond 1425 gesticht door de zakkendragers. Het torentje herinnert aan de toren die in 1869 is gesloopt.',
-  'Oud-Katholieke kerk': 'Begonnen als schuilkerk in 1630, verborgen achter een rij huizen. De gevel is van 1863.',
-  'Visbanken': 'Sinds 1588 de vismarkt. Aan de ene kant stond de vis uit Gouda, aan de andere kant die van buiten.',
+  'Stadhuis': zeg('Gebouwd tussen 1448 en 1450, los op de Markt vanwege brandgevaar.', 'Built between 1448 and 1450, free-standing on the Markt because of the fire risk.'),
+  'Sint-Janskerk': zeg('Met 123 meter de langste kerk van Nederland, met 72 Goudse Glazen.', 'At 123 metres the longest church in the Netherlands, with 72 stained-glass windows: the Gouda Windows.'),
+  'Toren van de Sint-Jan': zeg('In de lantaarn boven op de toren hangt het carillon.', 'The carillon hangs in the lantern on top of the tower.'),
+  'De Waag': zeg('Hier werd vanaf 1668 de kaas gewogen. Boven zat de wapenkamer van de schutterij.', 'Cheese was weighed here from 1668. Upstairs was the armoury of the civic guard.'),
+  'De Zalm': zeg('Al in 1551 stond hier een herberg. De gevel moest zes voet lager blijven dan de Waag.', 'There was an inn here as early as 1551. The front had to stay six feet lower than the Weigh House.'),
+  'Agnietenkapel': zeg('Het enige wat over is van het Sint-Agnietenklooster, van rond 1450.', 'All that is left of the convent of St Agnes, from around 1450.'),
+  'Arti Legi': zeg('Voor kunst en wet: in 1855 gebouwd als tekenschool en kantongerecht.', 'For art and law: built in 1855 as a drawing school and district court.'),
+  'Gouwekerk': zeg('Gebouwd tussen 1902 en 1904. De toren is met 80 meter het hoogste punt van Gouda.', 'Built between 1902 and 1904. At 80 metres, the tower is the highest point in Gouda.'),
+  'De Moriaan': zeg('Een gevel uit 1617. Jarenlang zat hier een tabakswinkel, met houten tabaksrollen aan de pui.', 'A façade from 1617. For years this was a tobacconist\'s, with wooden tobacco rolls on the shopfront.'),
+  'Museum Gouda': zeg('Het oude Catharina Gasthuis. De voorgevel met de pilasters is van 1665.', 'The former St Catherine\'s Hospital. The front with its pilasters dates from 1665.'),
+  'Lazaruspoortje': zeg('Uit 1609, van het leprozenhuis. Boven de poort ligt de arme Lazarus voor de deur van de rijke man.', 'From 1609, once part of the leper house. Above the gate, poor Lazarus lies at the rich man\'s door.'),
+  'Weeshuis': zeg('Boven het poortje uit 1643 houden twee weeskinderen het wapen van de stad vast.', 'Above the little gate from 1643, two orphans hold the city\'s coat of arms.'),
+  'Jeruzalemkapel': zeg('Twaalf hoeken, naar het voorbeeld van de kerk van het Heilig Graf in Jeruzalem.', 'Twelve sides, modelled on the Church of the Holy Sepulchre in Jerusalem.'),
+  'Sint-Joostkapel': zeg('Rond 1425 gesticht door de zakkendragers. Het torentje herinnert aan de toren die in 1869 is gesloopt.', 'Founded around 1425 by the grain porters. The turret recalls the tower that was pulled down in 1869.'),
+  'Oud-Katholieke kerk': zeg('Begonnen als schuilkerk in 1630, verborgen achter een rij huizen. De gevel is van 1863.', 'Started in 1630 as a clandestine church, hidden behind a row of houses. The front dates from 1863.'),
+  'Visbanken': zeg('Sinds 1588 de vismarkt. Aan de ene kant stond de vis uit Gouda, aan de andere kant die van buiten.', 'The fish market since 1588. Fish from Gouda on one side, fish from out of town on the other.'),
 } as const;
 export type Pandnaam = keyof typeof FEITEN;
 
 /** Wat je aan de stuurknuppel hebt. De getallen horen bij take.ts en tuning.ts; tests/laadscherm.test.ts houdt ze gelijk. */
 export const TIPS: [kop: string, tekst: string][] = [
-  ['Rakel de gevels', 'Binnen 60 centimeter van een muur krijg je acht punten per meter, vanaf anderhalve meter nog maar één.'],
-  ['Stuur vloeiend', 'Zonder rukken loopt je flow op, en dan tellen je punten tot vijf keer zo zwaar.'],
-  ['Eén accu, één take', 'Na 75 seconden is je accu leeg. Bewaar iets moois voor het eind.'],
-  ['Houd het netjes', 'Blijf hoog boven de mensen. Vlieg je te laag over ze heen, dan mis je een keurmerk.'],
+  [zeg('Rakel de gevels', 'Skim the walls'), zeg('Binnen 60 centimeter van een muur krijg je acht punten per meter, vanaf anderhalve meter nog maar één.', 'Within 60 centimetres of a wall you score eight points per metre; from a metre and a half, only one.')],
+  [zeg('Stuur vloeiend', 'Steer smoothly'), zeg('Zonder rukken loopt je flow op, en dan tellen je punten tot vijf keer zo zwaar.', 'Without jerks your flow builds up, and your points count for up to five times as much.')],
+  [zeg('Eén accu, één take', 'One battery, one take'), zeg('Na 75 seconden is je accu leeg. Bewaar iets moois voor het eind.', 'After 75 seconds your battery is empty. Save something beautiful for the end.')],
+  [zeg('Houd het netjes', 'Mind the people'), zeg('Blijf hoog boven de mensen. Vlieg je te laag over ze heen, dan mis je een keurmerk.', 'Stay well above everyone\'s heads. Fly over them too low and you miss a badge.')],
 ];

@@ -4,6 +4,7 @@
 import type { Stijl } from '../beeld/sfeer';
 import { PLAATS } from '../plaats';
 import { FEITEN, TIPS } from '../spel/feiten';
+import { heet, zeg } from '../taal';
 import { LIJN } from './lijn';
 import goud from './beeld/goud.avif?url';
 import pijpaarde from './beeld/pijpaarde.avif?url';
@@ -74,10 +75,10 @@ class Voorfilm {
     v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: this.rustig ? 200 : 800, easing: 'ease-in-out', fill: 'forwards' }).finished.finally(() => v.remove());
   }
   /** Laden lukt niet: alles staat stil en de melding komt op de plek van het weetje. */
-  mis(tekst: string) { this.bezig = false; clearInterval(this.klok); op('laadbalk').hidden = true; op('pandring').hidden = true; op('weetkop').textContent = 'Dat ging mis'; op('laadtekst').textContent = tekst; for (const a of this.lopend) a.pause(); }
+  mis(tekst: string) { this.bezig = false; clearInterval(this.klok); op('laadbalk').hidden = op('laadt').hidden = true; op('pandring').hidden = true; op('weetkop').textContent = zeg('Dat ging mis', 'Something went wrong'); op('laadtekst').textContent = tekst; for (const a of this.lopend) a.pause(); }
 
   private weetje() {
-    clearInterval(this.klok); this.klok = window.setInterval(() => this.weetje(), 6000); const [kop, tekst] = this.rij.shift()!; this.rij.push([kop, tekst]); op('weetkop').textContent = kop; op('laadtekst').textContent = tekst;
+    clearInterval(this.klok); this.klok = window.setInterval(() => this.weetje(), 6000); const [kop, tekst] = this.rij.shift()!; this.rij.push([kop, tekst]); op('weetkop').textContent = heet(kop); op('laadtekst').textContent = tekst;
     const plek = TE_ZIEN[kop], ring = op('pandring'); ring.hidden = !plek; if (plek) { ring.style.left = `${plek[0] * 100}%`; ring.style.top = `${plek[1] * 100}%`; }
     for (const [e, ms] of [[op('weet'), 420], [ring, 700]] as const) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out' });
   }

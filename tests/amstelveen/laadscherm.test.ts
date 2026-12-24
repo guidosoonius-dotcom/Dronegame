@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { PAGINA } from '../../src/amstelveen/pagina';
 import { BANEN, KORT } from '../../src/route';
@@ -7,7 +7,7 @@ import { FEITEN, TIPS } from '../../src/spel/feiten';
 import { LANDMARKS } from '../../src/spel/take';
 import { ALLES, SAMEN } from '../../src/stad/bestanden';
 
-const mappen = ['src/amstelveen/stad/data', 'src/beeld/data'].flatMap(m => readdirSync(m).filter(f => /\.(txt|webp)$/.test(f)).map(f => `${m}/${f}`)).concat('src/stad/data/modellen.txt'), som = mappen.reduce((s, f) => s + statSync(f).size, 0);
+const mappen = ['src/amstelveen/stad/data', 'src/beeld/data'].flatMap(m => readdirSync(m).filter(f => /\.(txt|webp)$/.test(f)).map(f => `${m}/${f}`)).concat('src/stad/data/modellen.txt'), eigen = (f: string) => f.replace('src/', 'src/amstelveen/'), som = mappen.reduce((s, f) => s + statSync(existsSync(eigen(f)) ? eigen(f) : f).size, 0); // een eigen bestand met dezelfde naam komt in de plaats van dat van Gouda
 
 describe('laadscherm', () => {
   it('haalt de kaart van Amstelveen op, en niets van de Goudse stad', () => { const namen = Object.keys(ALLES).map(k => k.split('/').at(-1)); expect(namen.sort()).toEqual(mappen.map(f => f.split('/').at(-1)).sort()); expect(Math.abs(SAMEN / som - 1)).toBeLessThan(0.01); });

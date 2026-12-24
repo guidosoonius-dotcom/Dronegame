@@ -48,6 +48,7 @@ export class Verkeer {
     (verkeer.wie as number[][]).forEach(([l, zij, start, soort], n) => {
       const w = maakWagen([0, SOORT.bestel, SOORT.trekker, SOORT.lijnbus][soort], n, { lampen: true }), b = baan(l, zij), r: Rijder = { w, b, lijn: l, s: start, v: l ? 8 : [29, 25.5, 22][zij < 0 ? 2 : zij > 0 ? 0 : 1], a: 0, half: HALF[w.soort], hard: 0.9 + 0.2 * kans(n, 11), halte: l ? this.haltes(b) : [] };
       if (l === 2 && zij > 0 && !this.wagens.some(q => q.zwaai)) { Object.assign(w, maakWagen(SOORT.ambulance, n, { lampen: true, zwaai: true })); r.half = HALF[w.soort]; r.hard = 1.12; }
+      if (soort === 3 && !this.wagens.some(q => q.soort === SOORT.lijnbus)) w.plaat = 4; // één bus rijdt lijn 87
       this.wagens.push(w); if (soort === 2) { r.ophang = maakWagen(SOORT.oplegger, n + 7, { lampen: true }); this.wagens.push(r.ophang); } (l ? this.stad : this.snel).push(r);
     });
     this.wagens.push(...staat); for (let i = 0; i < 500; i++) this.tik(); this.zetNeer(0);

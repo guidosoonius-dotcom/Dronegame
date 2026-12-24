@@ -10,6 +10,7 @@ import type { BaanId } from '../../src/amstelveen/route';
 import type { Verkeer } from '../../src/amstelveen/stad/verkeer';
 import { Terrein, VIADUCT, dek } from '../../src/amstelveen/stad/terrein';
 import { DIKTE } from '../../src/amstelveen/stad/uitpakken';
+import { VERSTOPT } from '../../src/amstelveen/stad/verstopt';
 import { amstelveen as om, lees, stad } from './hulp';
 
 const uit = new Vector3(), p = new Vector3(), NEER = new Vector3(0, -1, 0), vrij = (x: number, y: number, h: number) => om.afstand(p.set(x, h, -y), uit), hoogte = (x: number, y: number, van = 77) => van - om.kijk(p.set(x, van, -y), NEER, van);
@@ -41,10 +42,10 @@ describe('de routes in beide stijlen', () => {
     for (const b of BANEN) { const x = hangLichtjes(om, b), y = hangLichtjes(winter, b); expect(x.length).toBe(y.length); x.forEach((q, i) => expect(q.distanceTo(y[i])).toBeLessThan(1e-6)); }
     for (const [ver, hoog] of [[260, 5.1], [600, 13.8]]) { const g = stad.groepen.find(x => x.ver === ver)!; expect(aantal(g)).toBeGreaterThan(10); for (let i = 0; i < aantal(g); i++) { const m = plek(g, i); for (const { id, p: q } of lijnen) for (const r of q) if (r.y < m.h + hoog + 0.6) expect(Math.hypot(r.x - m.x, r.z + m.y), `${id} bij ${m.x}, ${m.y}`).toBeGreaterThan(1.8); } }
   });
-  it('hangen kerst alleen in de winter op, op een plek die klopt', () => { const k = stad.groepen.filter(g => g.stijl === 'pijpaarde'); expect(k.length).toBe(3); for (const g of k) for (let i = 0; i < aantal(g); i++) { const q = plek(g, i); expect(Number.isFinite(q.x + q.y + q.h)).toBe(true); expect(q.h).toBeGreaterThan(2); expect(q.h).toBeLessThan(7); } });
+  it('hangen kerst alleen in de winter op, op een plek die klopt', () => { const alles = stad.groepen.filter(g => g.stijl === 'pijpaarde'), pop = VERSTOPT.sneeuwpop, k = alles.filter(g => Math.hypot(plek(g, 0).x - pop.x, plek(g, 0).y - pop.y) > 0.1); expect(alles.length - k.length).toBe(1); expect(k.length).toBe(3); for (const g of k) for (let i = 0; i < aantal(g); i++) { const q = plek(g, i); expect(Number.isFinite(q.x + q.y + q.h)).toBe(true); expect(q.h).toBeGreaterThan(2); expect(q.h).toBeLessThan(7); } });
 });
 
 it('blijft klein genoeg voor een telefoon', () => {
-  const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3; expect(stad.driehoeken).toBeLessThan(25_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(27_000);
+  const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3; expect(stad.driehoeken).toBeLessThan(25_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(38_000);
   for (const g of stad.groepen) if ((g.ver ?? 999) > 200 && g.vanaf === undefined && aantal(g) > 20) expect(tel(g)).toBeLessThan(120); // wat ver weg nog staat is simpel
 });

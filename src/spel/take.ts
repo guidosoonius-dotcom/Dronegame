@@ -4,6 +4,7 @@ import { Vector3 } from 'three';
 import type { Acties } from '../invoer/acties';
 import { PLAATS } from '../plaats';
 import { vooruit, type Omgeving, type Toestand } from '../sim/vlucht';
+import { zeg } from '../taal';
 import { tuning } from '../tuning';
 import { Opname } from './opname';
 import { nieuweStand, stapOpdracht, type Opdracht, type OpStand } from './opdrachten';
@@ -124,10 +125,10 @@ export class Take {
   klaar(t: Toestand, reden: Reden): Uitslag {
     const s = this.s, slot = reden !== 'crash' && this.tijd > 10 && LANDMARKS.some(l => this.zicht(t, l)) ? Math.round(500 * s.flow) : 0;
     const lang = this.tijd > T.keur, draai = Math.atan2(Math.sin(t.yaw - this.beginYaw), Math.cos(t.yaw - this.beginYaw)), k: string[] = [];
-    if (lang && reden !== 'crash' && this.kansen === T.kansen) k.push('Eén take');
+    if (lang && reden !== 'crash' && this.kansen === T.kansen) k.push(zeg('Eén take', 'One take'));
     if (lang && t.pos.distanceTo(this.begin) < 2 && Math.abs(draai) < 0.262) k.push('Loop');
-    if (lang && s.lagen === 7) k.push('Drie hoogtes');
-    if (lang && s.laag < 0.05) k.push('Nette piloot');
+    if (lang && s.lagen === 7) k.push(zeg('Drie hoogtes', 'Three heights'));
+    if (lang && s.laag < 0.05) k.push(zeg('Nette piloot', 'Considerate pilot'));
     return { reden, punten: Math.round(s.punten + slot), rakel: Math.round(s.rakel), kader: s.kader, doorgang: s.doorgang, slot, bonus: s.bonus, opdrachten: s.opdrachten.map(o => o.klaar), meters: Math.round(s.meters), dichtst: s.dichtst, topFlow: s.topFlow, duur: this.tijd, keurmerken: k, kaartjes: LANDMARKS.filter(l => s.kaders[l.naam] >= 1).map(l => l.naam) };
   }
 }

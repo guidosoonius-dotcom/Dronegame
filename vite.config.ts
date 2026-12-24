@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
-import { PAGINA } from './src/amstelveen/pagina';
+import { MOEDERTAAL } from './src/amstelveen/moedertaal';
+import { engels, PAGINA, PAREN } from './src/amstelveen/pagina';
 
 const SRC = fileURLToPath(new URL('./src', import.meta.url)).replaceAll('\\', '/'), EIGEN = `${SRC}/amstelveen`;
 
@@ -17,8 +18,14 @@ export function stadkeuze(): Plugin {
       const [pad, ...vraag] = r.id.split('?'); if (!pad.startsWith(`${SRC}/`) || pad.startsWith(`${EIGEN}/`)) return r;
       const eigen = EIGEN + pad.slice(SRC.length); return existsSync(eigen) && van.split('?')[0] !== eigen ? { ...r, id: [eigen, ...vraag].join('?') } : r;
     },
-    transformIndexHtml: { order: 'pre', handler: html => PAGINA.reduce((h, [oud, nieuw]) => { if (h.split(oud).length !== 2) throw new Error(`index.html: "${oud}" staat er niet precies één keer`); return h.replace(oud, () => nieuw); }, html) },
+    transformIndexHtml: { order: 'pre', handler: html => pagina(html) },
   };
+}
+
+/** index.html zoals Amstelveen hem krijgt: met de eigen teksten, en in de taal waarin de stad begint. */
+export function pagina(html: string): string {
+  const eigen = PAGINA.reduce((h, [oud, nieuw]) => { if (h.split(oud).length !== 2) throw new Error(`index.html: "${oud}" staat er niet precies één keer`); return h.replace(oud, () => nieuw); }, html);
+  return MOEDERTAAL === 'en' ? engels(eigen, PAREN) : eigen;
 }
 
 const test = (naam: string, map: string, plugins: Plugin[]) => ({ plugins, test: { name: naam, include: [`${map}/*.test.ts`] } });

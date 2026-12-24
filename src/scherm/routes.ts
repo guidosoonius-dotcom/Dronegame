@@ -6,6 +6,7 @@ import { BANEN, baanVan, KORT, type Baan } from '../route';
 import type { Gids } from '../spel/gids';
 import type { Bijschrift } from '../spel/kaart';
 import { merken, SOORTNAAM, type Soort } from '../spel/opdrachten';
+import { heet, zeg } from '../taal';
 import { $, nl } from './hud';
 import { Kaart } from './kaart';
 
@@ -17,12 +18,12 @@ export function teken(soort: Soort, klaar: boolean) {
   const s = document.createElementNS(SVG, 'svg'), c = document.createElementNS(SVG, 'circle'), p = document.createElementNS(SVG, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', klaar ? 'teken klaar' : 'teken');
   for (const [k, v] of [['cx', '12'], ['cy', '12'], ['r', '10.8']]) c.setAttribute(k, v); p.setAttribute('d', TEKEN[klaar ? 'klaar' : soort]); s.append(c, p); return s;
 }
-export const trio = (gehaald: boolean[]) => { const t = el('span', 'trio'); t.append(...[0, 1, 2].map(i => el('i', gehaald[i] ? 'aan' : '')), el('span', 'stem', `${gehaald.filter(Boolean).length} van 3 opdrachten gehaald`)); return t; };
+export const trio = (gehaald: boolean[]) => { const t = el('span', 'trio'); t.append(...[0, 1, 2].map(i => el('i', gehaald[i] ? 'aan' : '')), el('span', 'stem', zeg(`${gehaald.filter(Boolean).length} van 3 opdrachten gehaald`, `${gehaald.filter(Boolean).length} of 3 missions complete`))); return t; };
 
 /** Bijschriften voor een route: de plekken van de opdrachten, elk één keer, op het punt van de lijn waar je er het dichtst bij bent. */
 export function routeLabels(b: Baan, g: Gids): Bijschrift[] {
   const uit: Bijschrift[] = [{ tekst: 'Start', pos: b.start.pos.clone(), tijd: 0 }];
-  for (const o of b.opdrachten) for (const m of merken(o)) if (!uit.some(x => x.tekst === m.naam)) uit.push({ tekst: m.naam, pos: m.pos, tijd: g.dichtstOver(m.pos.x, m.pos.z) });
+  for (const o of b.opdrachten) for (const m of merken(o)) if (!uit.some(x => x.tekst === heet(m.naam))) uit.push({ tekst: heet(m.naam), pos: m.pos, tijd: g.dichtstOver(m.pos.x, m.pos.z) });
   return uit;
 }
 
@@ -44,8 +45,8 @@ export class Routes {
     if ($('routelijst').childElementCount) [...$('routelijst').children].forEach((e, i) => e.setAttribute('aria-pressed', String(BANEN[i] === b))); // de knop blijft staan, dan blijft ook de focus
     else $('routelijst').replaceChildren(...BANEN.map(x => { const k = el('button', 'route'); k.append(el('i'), el('span', '', KORT[x.id]), trio([])); k.setAttribute('aria-pressed', String(x === b)); k.onclick = () => { if (x !== this.baan) this.kies(x); }; return k; }));
     [...$('routelijst').children].forEach((e, i) => e.querySelector('.trio')!.replaceWith(trio(baanStand(this.bewaard, BANEN[i].id).gehaald)));
-    $('routenaam').textContent = b.naam; $('routezwaar').textContent = b.zwaar; $('routewat').textContent = b.wat; const beste = [S.shot && `Beste take ${nl(S.shot.punten)}`, S.race && `snelste race ${nl(S.race.tijd, 1)} s`].filter(Boolean).join(', '); $('routebeste').textContent = beste; $('routebeste').hidden = !beste;
-    $('opdrachten').replaceChildren(...b.opdrachten.map((o, i) => { const li = el('li', S.gehaald[i] ? 'aan' : ''); li.append(teken(o.soort, S.gehaald[i]), el('span', 'stem', `${SOORTNAAM[o.soort]}${S.gehaald[i] ? ', gehaald' : ''}: `), el('span', '', o.tekst)); return li; }));
+    $('routenaam').textContent = b.naam; $('routezwaar').textContent = b.zwaar; $('routewat').textContent = b.wat; const beste = [S.shot && `${zeg('Beste take', 'Best take')} ${nl(S.shot.punten)}`, S.race && `${zeg('snelste race', 'fastest race')} ${nl(S.race.tijd, 1)} s`].filter(Boolean).join(', '); $('routebeste').textContent = beste; $('routebeste').hidden = !beste;
+    $('opdrachten').replaceChildren(...b.opdrachten.map((o, i) => { const li = el('li', S.gehaald[i] ? 'aan' : ''); li.append(teken(o.soort, S.gehaald[i]), el('span', 'stem', `${SOORTNAAM[o.soort]}${S.gehaald[i] ? zeg(', gehaald', ', complete') : ''}: `), el('span', '', o.tekst)); return li; }));
     $('routerace').hidden = !S.shot;
     this.kaart?.toon(false); this.kaart = routeKaart(this.beeld, b, g, this.rustig, $('routes'));
   }
