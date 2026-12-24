@@ -16,6 +16,7 @@ import { kiesZichtbaar, type Blik } from './keuze';
 import { Kaartlaag } from './kaartlaag';
 import { lampenkaart } from './lampen';
 import { WINTERLICHT } from '../stad/markt';
+import { bouwLevend, type Levend } from './levend';
 import { Lint } from './lint';
 import { bouwRand } from './rand';
 import { Nabewerking } from './nabewerking';
@@ -66,7 +67,7 @@ export class Beeld {
   private readonly laag: Kaartlaag;
   private readonly na: Nabewerking;
   private readonly nabij: Nabij; private readonly spiegel: Spiegel; private readonly fijn: THREE.Mesh[] = []; private readonly rand: THREE.Mesh[];
-  private readonly u;
+  readonly u; private readonly levend: Levend | null;
   private hoek = 100;
   private px = 1;
   private mooi = true; private rijk = true;
@@ -140,7 +141,7 @@ export class Beeld {
 
     this.lint = new Lint((s, e) => this.mat(s, e), this.u, this.door); this.zet(this.lint.beelden[0], 1); this.zet(this.lint.beelden[1], 6);
 
-    this.zetSfeer('goud', 0);
+    this.levend = bouwLevend(this, g.stad); this.zetSfeer('goud', 0);
   }
 
   /** Mensen, lantaarns en fietsen: elk soort is één tekenopdracht, plus één voor hun lange schaduwen op straat. */
@@ -169,7 +170,7 @@ export class Beeld {
   zetSfeer(stijl: Stijl, avond: number, licht = sfeerOp(stijl, avond)) {
     const anders = stijl !== this.stijl || this.opKaart < -1, kaal = stijl === 'pijpaarde' && !licht.effen; // op de witte kaart staan de bomen vol in blad: ronde bollen van klei
     if (anders) for (const o of this.losse) zetStijl(o.g, stijl); this.bomen.winter(kaal); this.u.uTak.value = this.takken[kaal ? 1 : 0] as never;
-    this.u.uLampT.value = this.lampen[stijl] as never; this.stijl = stijl; this.avond = avond; zetSfeer(this.u, licht, stijl); this.u.uLucht.value = (stijl === 'pijpaarde' ? this.luchten.winter : this.luchten.goud) as never; if (anders) { this.na.opnieuw(); this.nabij.opnieuw(); }
+    this.u.uLampT.value = this.lampen[stijl] as never; this.stijl = stijl; this.avond = avond; zetSfeer(this.u, licht, stijl); if (anders) this.levend?.sfeer(stijl); this.u.uLucht.value = (stijl === 'pijpaarde' ? this.luchten.winter : this.luchten.goud) as never; if (anders) { this.na.opnieuw(); this.nabij.opnieuw(); }
     if (anders || this.kaartZon.angleTo(this.u.uZon.value) > 0.032) { this.laag.zetZon(this.u.uZon.value, true); this.kaartZon.copy(this.u.uZon.value); this.opKaart = avond; }
     this.u.uSchaduw.value = this.laag.schaduw as never;
   }
@@ -267,7 +268,7 @@ export class Beeld {
     const m = this.cam.matrixWorld.elements, l = Math.hypot(m[8], m[10]), d = l > 0.3 ? 1 / l : 0, zon = this.u.uZon.value, b: Blik = { x: this.cam.position.x, z: this.cam.position.z, vx: -m[8] * d, vz: -m[10] * d, breed: Math.tan((this.cam.fov * G) / 2) * this.cam.aspect * 1.45, marge: d ? Math.min(60, 8 + 3.6 / Math.max(zon.y, 0.06)) : 400 };
     this.bomen.volg(this.cam.position, d && !this.schuif ? b : undefined);
     for (const { g } of this.losse) { if (g.stijl && g.stijl !== this.stijl) continue; if (g.loopt) loop(g, tijd); else if (g.rond) rijd(g, tijd); if (g.rit) rijdRit(g, tijd); }
-    this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.wie = null;
+    this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.levend?.stap(tijd, b, this.wie ?? this.cam.position); this.wie = null;
     for (const o of this.losse) {
       const n = o.g.stijl && o.g.stijl !== this.stijl ? 0 : kiesZichtbaar(o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal, o.g.vanaf);
       if (n) o.plek.needsUpdate = o.tint.needsUpdate = true; for (const v of o.vormen) v.instanceCount = n; for (const x of o.beelden) x.visible = n > 0;

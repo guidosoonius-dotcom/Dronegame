@@ -22,6 +22,7 @@ export interface Stad {
   panden: number;
   driehoeken: number;
   dijk?: BufferGeometry; // grond die hoger ligt dan de straat, zoals het talud van een snelweg
+  levend?: unknown; // wat een stad zelf laat bewegen (src/beeld/levend.ts)
 }
 
 interface Gevel { van: number; tot: number; groep: Muurstuk }

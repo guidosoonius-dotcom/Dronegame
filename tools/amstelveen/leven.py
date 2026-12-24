@@ -69,6 +69,7 @@ for cx, cy, r, n in drukte:
             if l > best[0]: best = (l, h)
         if (best[0] < 9 and random.random() < .8) or any(np.hypot(x-a, y-b) < 3 for a, b, _, _ in wie): continue
         wie.append([x, y, best[1], best[0] if best[0] >= 9 else 0]); n -= 1
+wegver = nd.distance_transform_edt(~weg)/PX; wie = [w for w in wie if w[3] or wegver[vak(w[0], w[1])] > 1.2] # niemand staat stil op een streep tussen twee rijbanen
 # vangrails en masten langs de snelweg, op de rand van het asfalt
 rail, mast = [], []; A9 = lijnen[0]; best = []
 for kant in (1, -1):
