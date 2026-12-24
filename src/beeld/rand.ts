@@ -34,12 +34,13 @@ void main(){ vec3 n=normalize(vN+(vec3(ruis(vP.xz*.9+vP.y),ruis(vP.xy*1.1),ruis(
 
 type Mat = (s: { vertexShader: string; fragmentShader: string }, extra?: THREE.ShaderMaterialParameters) => THREE.ShaderMaterial;
 
-export function bouwRand(mat: Mat): THREE.Mesh[] {
+/** `vrij`: plekken waar niets mag staan, zoals een weg die buiten de kaart doorloopt (x, z en hoe breed het rijtje is). */
+export function bouwRand(mat: Mat, vrij: (x: number, z: number, lang: number) => boolean = () => true): THREE.Mesh[] {
   let z = 5; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647, punt = Array.from({ length: TAART }, () => ({ plek: [] as number[], maat: [] as number[], boom: [] as number[] })); // in taartpunten verdeeld, zodat alleen meetelt wat in beeld is
   const buiten = (x: number, y: number) => Math.max(Math.abs(x - MX), Math.abs(y - MZ)) - M; // meters buiten de kaart
   for (let a = -(M + VER); a < M + VER; a += 25) for (let b = -(M + VER) + rnd() * 30; b < M + VER; ) {
     const lang = 26 + 34 * rnd(), x0 = a + (rnd() - 0.5) * 5, y0 = b + lang / 2; b += lang + 7 + (rnd() < 0.2 ? 26 : 0);
-    const wijk = 0.35 * Math.sin(x0 / 310 + 1) + 0.4 * Math.sin(y0 / 270), c = Math.cos(wijk), s = Math.sin(wijk), x = MX + x0 * c - y0 * s, y = MZ + x0 * s + y0 * c, ver = buiten(x, y); if (ver < lang * 0.5 + 6 || ver > VER) continue;
+    const wijk = 0.35 * Math.sin(x0 / 310 + 1) + 0.4 * Math.sin(y0 / 270), c = Math.cos(wijk), s = Math.sin(wijk), x = MX + x0 * c - y0 * s, y = MZ + x0 * s + y0 * c, ver = buiten(x, y); if (ver < lang * 0.5 + 6 || ver > VER || !vrij(x, y, lang)) continue;
     const { plek, maat, boom } = punt[Math.floor(((Math.atan2(y - MZ, x - MX) / (Math.PI * 2) + 1) % 1) * TAART)], leeg = Math.sin(x / 95) * Math.cos(y / 120 + 0.6) > 0.72; if (!leeg) { plek.push(x, y, lang, Math.PI / 2 + wijk); const flat = rnd() < 0.045; maat.push(flat ? 14 + 9 * rnd() : 5 + 2.4 * rnd(), flat ? 0.02 : 3 + 1.4 * rnd(), flat ? 11 : 8 + 2 * rnd(), rnd() * 90); }
     for (let i = leeg ? 8 : 3; i > 0; i--) if (rnd() < 0.6) { const h = (rnd() - 0.5) * lang, w = leeg ? (rnd() - 0.5) * 24 : 10 + rnd() * 5; boom.push(x + w * c - h * s, y + w * s + h * c, 2.2 + 2.6 * rnd(), rnd()); }
   }

@@ -12,8 +12,8 @@ import type { Ding } from './straat';
 /** De soorten in leven.txt. `a` en `b` staan bij elke soort in tools/stad/leven.py. */
 export const LEEF = { loper: 0, stel: 1, rek: 2, sloep: 3, wagen: 4, duif: 10, meeuw: 11, eend: 12, bank: 13, boei: 14, roeiboot: 15, lelies: 16, fiets: 17, kat: 18, praat: 30, kinderen: 31, muzikant: 32, hengelaar: 33, schilder: 34, veger: 35, ladder: 36, bloemen: 37, pad: 60 } as const;
 
-/** Een gesloten rondje van punten (x, z) die allemaal even ver uit elkaar liggen. */
-export interface Lijn { p: Float32Array; stap: number; lang: number }
+/** Een gesloten rondje van punten (x, z) die allemaal even ver uit elkaar liggen. `h`: hoe hoog de weg daar ligt. */
+export interface Lijn { p: Float32Array; stap: number; lang: number; h?: Float32Array }
 /** Nummer `i` van een groep rijdt over `lijn`. `voor`, `zij` en `y`: waar hij zit ten opzichte van dat punt; `neus`: over hoeveel meter hij de bocht neemt; `hop`: hoe hoog hij tussen begin en keerpunt opspringt. */
 export interface Rit { i: number; lijn: Lijn; start: number; snel: number; voor: number; zij: number; y: number; draai: number; neus: number; hop: number; deint: number }
 /** Iemand die er in de straten bij komt. `w` is de draai in het model: 0 kijkt naar +z. `stip`: alleen in de verte, want dichtbij heeft hij een eigen vorm. */
@@ -29,12 +29,14 @@ export function maakLijn(punten: [number, number][], stap = 0.5): Lijn {
 }
 const op = ({ p, stap }: Lijn, d: number, as: 0 | 1) => { const n = p.length / 2, u = d / stap, i = Math.floor(u), t = u - i, a = (((i % n) + n) % n) * 2 + as, b = ((((i + 1) % n) + n) % n) * 2 + as; return p[a] + (p[b] - p[a]) * t; };
 
+const hoogteOp = (h: Float32Array, u: number) => { const i = Math.floor(u), a = h[i % h.length]; return a + (h[(i + 1) % h.length] - a) * (u - i); };
+
 /** Zet alles wat rijdt, vaart en rent op zijn plek voor dit tijdstip. */
 export function rijdRit(g: Groep, tijd: number) {
   for (const r of g.rit!) {
     const d = (r.start + tijd * r.snel) % r.lijn.lang, dx = op(r.lijn, d + r.neus, 0) - op(r.lijn, d - r.neus, 0), dz = op(r.lijn, d + r.neus, 1) - op(r.lijn, d - r.neus, 1), l = Math.hypot(dx, dz) || 1, s = dx / l, c = dz / l;
     g.plek[r.i * 4] = op(r.lijn, d, 0) + s * r.voor + c * r.zij; g.plek[r.i * 4 + 2] = op(r.lijn, d, 1) + c * r.voor - s * r.zij; g.plek[r.i * 4 + 3] = Math.atan2(s, c) + r.draai;
-    g.plek[r.i * 4 + 1] = r.y + (r.hop ? r.hop * Math.abs(Math.sin((d / r.lijn.lang) * 2 * Math.PI)) : 0) + (r.deint ? r.deint * Math.sin(tijd * 1.1 + r.start) : 0);
+    g.plek[r.i * 4 + 1] = r.y + (r.lijn.h ? hoogteOp(r.lijn.h, d / r.lijn.stap) : 0) + (r.hop ? r.hop * Math.abs(Math.sin((d / r.lijn.lang) * 2 * Math.PI)) : 0) + (r.deint ? r.deint * Math.sin(tijd * 1.1 + r.start) : 0);
   }
 }
 

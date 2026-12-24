@@ -1,31 +1,10 @@
 // De vijf routes door Gouda, elk een ronde die eindigt waar hij begint, met drie opdrachten.
 // Meters oost, noord en hoog ten opzichte van RD (108500, 447230). In three.js is dat (x, z, -y).
-import { CatmullRomCurve3, Vector3 } from 'three';
-import type { Opdracht } from './spel/opdrachten';
+import { baan, type Baan as Basis } from './baan';
 
-type Punt = [number, number, number];
 export type BaanId = 'gracht' | 'haven' | 'stegen' | 'turfmarkt' | 'daken';
 export const KORT: Record<BaanId, string> = { gracht: 'Gracht', haven: 'Haven', stegen: 'Stegen', turfmarkt: 'Turfmarkt', daken: 'Daken' };
-export interface Baan {
-  id: BaanId; naam: string; wat: string; zwaar: 'Rustig' | 'Pittig' | 'Lastig' | 'Snel' | 'Hoog';
-  piloot: { x: number; y: number; kijkt: number }; // vlak achter de startplek
-  lijn: CatmullRomCurve3; lengte: number; terug: Vector3[]; // na de lijn vliegt de ronde langs `terug` weer naar de start
-  start: { pos: Vector3; yaw: number };
-  haltes: { naam: string; x: number; z: number }[]; // waar je onderweg langskomt; het spel noemt telkens het volgende punt
-  klim: number; // zoveel meter mag een lichtje hoger hangen dan het vorige
-  til: number; // zoveel hoger ligt het spoor vlak na de start
-  zicht: number; // zo ver opzij krijgen gevels hun fijne werk, als deel van gewoon; langs een gracht zie je alleen de rijen aan het water
-  gas: boolean; // te lang om in één accu op kruissnelheid rond te komen
-  strak: boolean; // de lichtjes hangen precies op de lijn, zonder te zwaaien
-  opdrachten: Opdracht[];
-}
-
-const naar3 = ([x, y, z]: Punt) => new Vector3(x, z, -y);
-function baan(b: Pick<Baan, 'id' | 'naam' | 'wat' | 'zwaar' | 'piloot' | 'opdrachten'> & { punten: Punt[]; terug?: Punt[]; haltes: [string, number, number][]; klim?: number; til?: number; zicht?: number; gas?: boolean; strak?: boolean }): Baan {
-  const lijn = new CatmullRomCurve3(b.punten.map(naar3), false, 'centripetal'); lijn.arcLengthDivisions = 600;
-  const pos = lijn.getPointAt(0), t = lijn.getTangentAt(0);
-  return { id: b.id, naam: b.naam, wat: b.wat, zwaar: b.zwaar, piloot: b.piloot, opdrachten: b.opdrachten, lijn, lengte: lijn.getLength(), terug: (b.terug ?? []).map(naar3), start: { pos, yaw: Math.atan2(-t.x, -t.z) }, haltes: b.haltes.map(([naam, x, y]) => ({ naam, x, z: -y })), klim: b.klim ?? 2.6, til: b.til ?? 0, zicht: b.zicht ?? 1, gas: b.gas ?? false, strak: b.strak ?? false };
-}
+export type Baan = Basis<BaanId>;
 
 export const BANEN: Baan[] = [
   baan({

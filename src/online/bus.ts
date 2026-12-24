@@ -1,5 +1,6 @@
 // De ontmoetingsplek van een race: wie er is, en berichten aan iedereen met dezelfde code. Loopt via Supabase Realtime.
 // Pas geladen als iemand een race opent; wie alleen vliegt, merkt er niets van.
+import { PLAATS } from '../plaats';
 import { SERVER } from './server';
 
 export interface Bus { stuur(soort: string, gegevens: object): void; toon(wie: object): void; sluit(): void }
@@ -10,7 +11,7 @@ export type MaakBus = (code: string, id: string, oren: BusOren) => Promise<Bus>;
 export const supabaseBus: MaakBus = async (code, id, oren) => {
   const { RealtimeClient } = await import('@supabase/realtime-js');
   const c = new RealtimeClient(`${SERVER.url.replace(/^http/, 'ws')}/realtime/v1`, { params: { apikey: SERVER.sleutel }, heartbeatIntervalMs: 15000 });
-  const k = c.channel(`race:${code}`, { config: { broadcast: { self: false, ack: false }, presence: { key: id } } }); let ik: object | null = null, dicht = false;
+  const k = c.channel(`race:${PLAATS.kanaal}${code}`, { config: { broadcast: { self: false, ack: false }, presence: { key: id } } }); let ik: object | null = null, dicht = false;
   const sluit = () => { dicht = true; void k.unsubscribe(); void c.disconnect(); }, leden = () => Object.values(k.presenceState()).map(m => m[m.length - 1]);
   await new Promise<void>((goed, fout) => {
     const klok = setTimeout(() => { sluit(); fout(new Error('verbinding')); }, 10000); let binnen = false, klaar = false; const af = () => { if (klaar) return; klaar = true; clearTimeout(klok); goed(); };

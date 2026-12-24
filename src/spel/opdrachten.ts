@@ -19,7 +19,8 @@ export type Doel =
   | { wat: 'zweef'; om: string; x: number; z: number; straal: number; laag: number; traag: number; sec: number } // langzaam langs een toren
   | { wat: 'duik'; toon: string; van: number; tot: number; sec: number };
 export type Soort = 'iconen' | 'precies' | 'film';
-export interface Opdracht { soort: Soort; tekst: string; doel: Doel }
+/** `merk`: wat er op het bordje in de lucht staat, als dat anders is dan gewoonlijk; `hoog`: hoe hoog dat bordje hangt. */
+export interface Opdracht { soort: Soort; tekst: string; doel: Doel; merk?: string | string[]; hoog?: number }
 export const SOORTNAAM: Record<Soort, string> = { iconen: 'Iconen filmen', precies: 'Precies vliegen', film: 'Filmshot' };
 
 /** `deel` loopt van 0 tot 1; `h` zijn hulpwaarden per soort. */
@@ -81,18 +82,18 @@ export function stapOpdracht(o: Opdracht, s: OpStand, k: Kijk): string | null {
 /** Een plek die bij een opdracht hoort: als bordje in de lucht zolang hij open staat, en als bijschrift op de kaart van de route. */
 export interface Merk { naam: string; tekst: string; pos: Vector3; ver: number; open: boolean }
 export function merken(o: Opdracht, s: OpStand = nieuweStand(), gefilmd: (naam: string) => boolean = () => false): Merk[] {
-  const d = o.doel, open = !s.klaar, boven = (naam: string, hoog: number) => { const l = vind(naam); return l.pos.clone().setY(l.pos.y + hoog); };
+  const d = o.doel, open = !s.klaar, merk = (gewoon: string, i = 0) => (Array.isArray(o.merk) ? o.merk[i] : o.merk) ?? gewoon, H = o.hoog, boven = (naam: string, hoog: number) => { const l = vind(naam); return l.pos.clone().setY(l.pos.y + hoog); };
   switch (d.wat) {
     case 'iconen': return d.namen.map(naam => ({ naam, tekst: naam, pos: boven(naam, vind(naam).straal * 0.5), ver: 95 + vind(naam).straal, open: open && !gefilmd(naam) }));
     case 'stegen': return d.stegen.map((x, i) => ({ naam: x.naam, tekst: x.naam, pos: new Vector3(x.a[0], 5.2, -x.a[1]), ver: 45, open: open && s.h[i * 2] !== 9 }));
-    case 'onder': { const v = d.vakken[1]; return [{ naam: d.plek, tekst: 'Onder dit dak door', pos: new Vector3(v.b[0], 4.4, -v.b[1]), ver: 60, open }]; }
-    case 'rondje': return [{ naam: d.om, tekst: 'Rondje om de toren', pos: new Vector3(d.x, 48, d.z), ver: 90, open }];
-    case 'kraan': return [{ naam: d.toon, tekst: `Stijg op bij de ${d.toon}`, pos: boven(d.toon, 14), ver: 100, open }];
+    case 'onder': { const v = d.vakken[1]; return [{ naam: d.plek, tekst: merk('Onder dit dak door'), pos: new Vector3(v.b[0], H ?? 4.4, -v.b[1]), ver: 60, open }]; }
+    case 'rondje': return [{ naam: d.om, tekst: merk('Rondje om de toren'), pos: new Vector3(d.x, H ?? 48, d.z), ver: 90, open }];
+    case 'kraan': return [{ naam: d.toon, tekst: merk(`Stijg op bij de ${d.toon}`), pos: boven(d.toon, 14), ver: 100, open }];
     case 'onthulling': return [{ naam: d.toon, tekst: d.toon, pos: boven(d.toon, 14), ver: 0, open }]; // wijst zichzelf
-    case 'volg': return [{ naam: d.toon, tekst: `Houd de ${d.toon} in beeld`, pos: new Vector3(d.langs[2][0], 7, -d.langs[2][1]), ver: 110, open }];
-    case 'zweef': return [{ naam: d.om, tekst: 'Rem af bij het carillon', pos: new Vector3(d.x, 48, d.z), ver: 90, open }];
-    case 'duik': return [{ naam: d.toon, tekst: 'Duik de Markt op', pos: boven(d.toon, 14), ver: 85, open }];
-    case 'sprint': return d.langs.map((l, i) => ({ naam: ['Turfmarkt', 'Gouwe'][i], tekst: 'Vol gas', pos: new Vector3(l[1][0], 6.5, -l[1][1]), ver: 70, open }));
+    case 'volg': return [{ naam: d.toon, tekst: merk(`Houd de ${d.toon} in beeld`), pos: new Vector3(d.langs[2][0], H ?? 7, -d.langs[2][1]), ver: 110, open }];
+    case 'zweef': return [{ naam: d.om, tekst: merk('Rem af bij het carillon'), pos: new Vector3(d.x, H ?? 48, d.z), ver: 90, open }];
+    case 'duik': return [{ naam: d.toon, tekst: merk('Duik de Markt op'), pos: boven(d.toon, 14), ver: 85, open }];
+    case 'sprint': return d.langs.map((l, i) => ({ naam: merk(['Turfmarkt', 'Gouwe'][i], i), tekst: 'Vol gas', pos: new Vector3(l[1][0], H ?? 6.5, -l[1][1]), ver: 70, open }));
     case 'rakel': return [];
   }
 }

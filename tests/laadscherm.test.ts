@@ -5,7 +5,7 @@ import { opLijn, veer } from '../src/scherm/voorfilm';
 import { nieuweToestand } from '../src/sim/vlucht';
 import { FEITEN, TIPS } from '../src/spel/feiten';
 import { LANDMARKS, Take } from '../src/spel/take';
-import { SAMEN } from '../src/stad/halen';
+import { SAMEN } from '../src/stad/bestanden';
 import { tuning } from '../src/tuning';
 
 const mappen = ['src/stad/data', 'src/beeld/data'].flatMap(m => readdirSync(m).filter(f => /\.(txt|webp)$/.test(f)).map(f => `${m}/${f}`));

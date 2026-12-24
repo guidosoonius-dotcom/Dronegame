@@ -26,6 +26,8 @@ a{color:inherit}
 #menu.laadt #start,#menu.laadt #onder,#menu.laadt #beste,#menu.laadt #tip{visibility:hidden}
 /* Het laadscherm: de papieren stad, met erop een venster in kleur dat achter de drone aan schuift. Het beeld is even breed als het scherm, net als het uitzicht van het startscherm. */
 #voor{--pw:100vw;position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#e6cdb4,#f3e2cd 60%,#fbf0e0);pointer-events:none}
+[data-stad=amstelveen] #voor{--midden:61.1%} /* staand: waar het midden van het beeld ligt, hoort bij PLAATS.menu */
+[data-stad=amstelveen] .halte{text-shadow:0 0 12px rgba(255,248,234,.85),0 0 4px rgba(255,248,234,.6)} /* hier staan de namen voor de gevels, niet in de lucht */
 .plaat{position:absolute;left:0;top:calc(50% - .375*var(--pw));width:var(--pw);height:calc(.75*var(--pw))}
 .plaat img{position:absolute;inset:0;width:100%;height:100%}
 .venster{position:absolute;top:0;bottom:0;left:-100%;width:200%;overflow:hidden;transform:translateX(-56%);will-change:transform;-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
@@ -87,7 +89,7 @@ h1{font-size:calc(100*var(--u));line-height:1;letter-spacing:-.01em;margin-left:
   .halte{flex-direction:row-reverse;gap:calc(10*var(--u));min-height:calc(48*var(--u));font-size:calc(24*var(--u))}
   .halte small{margin-top:0;text-align:left}.punt.drie{width:calc(48*var(--u));height:calc(20*var(--u));margin:0 calc(-4*var(--u))}
   .halte.groot{min-height:calc(56*var(--u));font-size:calc(38*var(--u));transform:none}.halte:nth-child(2){transform:translateX(calc(4*var(--u)))}.halte:nth-child(3){transform:translateX(calc(5*var(--u)))}.halte:nth-child(4){transform:translateX(calc(3*var(--u)))}
-  #voor{--pw:calc(min(100dvh,220vw)/.832)}.plaat{left:calc(68vw - .738*var(--pw));top:calc(70.2% - .375*var(--pw));-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
+  #voor{--pw:calc(min(100dvh,220vw)/.832)}.plaat{left:calc(68vw - .738*var(--pw));top:calc(var(--midden,70.2%) - .375*var(--pw));-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%)}
   #laad{grid-area:2/1/3/3}#weet{position:static;max-width:none}#laad .bron{left:calc(var(--rl) - 12px)}
 }
 

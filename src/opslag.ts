@@ -3,7 +3,7 @@ import type { Comfort } from './beeld/beeld';
 import type { Besturing } from './invoer/duimen';
 import type { Stijl } from './beeld/sfeer';
 import type { Melding, Speler } from './online/bord';
-import type { BaanId } from './route';
+import { BANEN, type BaanId } from './route';
 import type { Ronde } from './spel/proef';
 import type { Gevoeligheid } from './tuning';
 
@@ -40,7 +40,7 @@ export function lees(): Bewaard {
   const begin: Bewaard = {
     comfort: { horizonVast: rustig, kleineHoek: rustig, geenSchok: rustig, rustigeRand: rustig },
     gevoeligheid: 'normaal', omgekeerd: false, geluid: true, meetpaneel: false, beste: { tijd: 0, lichtjes: 0 },
-    stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, baan: 'gracht', banen: {}, kaartjes: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {}, speler: { sleutel: '', naam: '' }, wacht: [],
+    stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, baan: BANEN[0].id, banen: {}, kaartjes: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {}, speler: { sleutel: '', naam: '' }, wacht: [],
   };
   try { const oud = haalOver(JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Record<string, unknown>); return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }
 }

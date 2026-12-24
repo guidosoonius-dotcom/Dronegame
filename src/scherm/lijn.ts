@@ -1,0 +1,5 @@
+// Hoort bij de beelden van het laadscherm, dus bij de camera van het startscherm (PLAATS.menu).
+/** De rode lijn van het startscherm op een iPhone: plek in het beeld (0 tot 1) en hoe ver weg hij daar is. Zo wordt de drone vanzelf kleiner. */
+export const LIJN: [x: number, y: number, ver: number][] = [[-0.040, 0.732, 11.0], [0.025, 0.691, 14.2], [0.062, 0.666, 17.4], [0.095, 0.650, 20.6], [0.132, 0.642, 23.8], [0.167, 0.637, 26.9], [0.201, 0.634, 30.0], [0.234, 0.632, 33.1], [0.267, 0.631, 36.1], [0.300, 0.631, 39.1], [0.333, 0.631, 41.9], [0.365, 0.631, 44.8], [0.396, 0.632, 47.6], [0.426, 0.633, 50.3], [0.456, 0.634, 53.1], [0.486, 0.635, 55.7], [0.516, 0.635, 58.3], [0.545, 0.636, 60.8], [0.572, 0.638, 63.3], [0.599, 0.641, 65.9], [0.625, 0.645, 68.4], [0.651, 0.651, 70.9], [0.677, 0.658, 73.4], [0.703, 0.667, 75.7], [0.731, 0.679, 77.8], [0.760, 0.692, 79.8], [0.787, 0.700, 82.0]];
+/** Vanaf dit deel van zijn lijn vliegt de drone op het startscherm verder. */
+export const VERDER = 26 / 60;

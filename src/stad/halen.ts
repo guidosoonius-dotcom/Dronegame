@@ -1,8 +1,6 @@
 // Haalt alle bestanden van de stad op en telt mee hoeveel er binnen is. Begint al terwijl het spel zelf nog onderweg is; wie een bestand nodig heeft, vraagt het hier.
-const alles = import.meta.glob<string>(['./data/*.{txt,webp}', '../beeld/data/*.webp'], { query: '?url', import: 'default', eager: true });
+import { ALLES, SAMEN } from './bestanden';
 
-/** Zoveel is het bij elkaar, voor de voortgang. tests/laadscherm.test.ts kijkt of het nog klopt. */
-export const SAMEN = 5383910;
 const kast = new Map<string, Promise<Blob>>(); let binnen = 0, melding: (deel: number) => void = () => {}, laatst = 0;
 
 async function haal(url: string): Promise<Blob> {
@@ -12,7 +10,7 @@ async function haal(url: string): Promise<Blob> {
   return new Blob(delen, { type: url.includes('.webp') ? 'image/webp' : 'text/plain' });
 }
 
-export function beginMetHalen(meld: (deel: number) => void) { melding = meld; for (const url of Object.values(alles)) bestand(url).catch(() => 0); }
+export function beginMetHalen(meld: (deel: number) => void) { melding = meld; for (const url of Object.values(ALLES)) bestand(url).catch(() => 0); }
 
 /** Elk bestand wordt één keer gebruikt; daarna mag het geheugen weer vrij. */
 function bestand(url: string, neem = false): Promise<Blob> { const b = kast.get(url) ?? haal(url); if (neem) kast.delete(url); else kast.set(url, b); return b; }

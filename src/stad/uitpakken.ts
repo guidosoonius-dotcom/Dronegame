@@ -21,6 +21,7 @@ export interface Stad {
   groepen: Groep[]; // mensen, lantaarns, fietsen, sloepen en terrassen
   panden: number;
   driehoeken: number;
+  dijk?: BufferGeometry; // grond die hoger ligt dan de straat, zoals het talud van een snelweg
 }
 
 interface Gevel { van: number; tot: number; groep: Muurstuk }

@@ -107,7 +107,7 @@ export class Beeld {
     this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; this.drones.push(m); }
     const ring = new THREE.TorusGeometry(1, 0.045, 8, 48); for (const n of ['position', 'normal']) this.poortVorm.setAttribute(n, ring.attributes[n]); this.poortVorm.setIndex(ring.index);
     this.poortBeeld = this.zet(new THREE.Mesh(this.poortVorm, this.mat(poort, this.door)), 6); this.poortBeeld.visible = false;
-    this.laag.teken([g.stad.beeld, ...g.stad.schaduw], this.bomen.alle, boomVormVertex);
+    const { dijk } = g.stad; this.laag.teken([g.stad.beeld, ...g.stad.schaduw, ...(dijk ? [dijk] : [])], this.bomen.alle, boomVormVertex);
     this.u.uKaart.value = this.laag.kaart.texture as never;
 
     const groen = this.mat(boom, { side: THREE.DoubleSide, alphaToCoverage: true });
@@ -115,7 +115,7 @@ export class Beeld {
     this.nabij.voeg(huizen); this.nabij.voeg(onderdelen); // wat een scherpe schaduw werpt: huizen, onderdelen en de bomen tot 122 meter
     this.nabij.voeg(this.bomen.lagen.slice(0, 2), new THREE.ShaderMaterial({ ...boomSchaduw, side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, uniforms: { uTijd: { value: 0 }, uHard: { value: 1 }, uDun: { value: SCHADUWBLAD }, uCam: this.nabij.oog, uSneeuw: this.u.uSneeuw, uTak: this.u.uTak } }));
     const vlak = (s: Shader, y: number, maat: number) => { const m = this.zet(new THREE.Mesh(new THREE.PlaneGeometry(maat, maat, 24, 24).rotateX(-Math.PI / 2), this.mat(s)), 2); m.position.set(KAART.x + KAART.maat / 2, y, -(KAART.y + KAART.maat / 2)); return m; };
-    vlak(grond, 0, 1900); this.spiegel.let(vlak(water, -1.1, KAART.maat));
+    vlak(grond, 0, 1900); if (dijk) { ookInWater(new THREE.Mesh(dijk, this.mat(grond))); this.nabij.voeg([dijk]); } this.spiegel.let(vlak(water, -1.1, KAART.maat));
     this.zet(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), this.mat(lucht, { side: THREE.BackSide, depthWrite: false })), 5).layers.enable(LAAG);
 
     this.rand = bouwRand((s, e) => this.mat(s, e)).map(m => this.zet(m, 2)); for (const m of this.rand) m.frustumCulled = true;

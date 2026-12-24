@@ -20,7 +20,7 @@ export type Weigering = 'leeg' | 'vol' | 'versie' | 'verbinding';
 
 const isId = (x: unknown): x is string => typeof x === 'string' && /^[0-9a-f]{12}$/.test(x), isBaan = (x: unknown): x is BaanId => BANEN.some(b => b.id === x), getal = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
 const kleurVan = (x: unknown) => (getal(x) ? Math.min(MAX - 1, Math.max(0, Math.round(x))) : 0);
-function leesLid(x: unknown): Lid | null { const l = x as Partial<Lid> | null; return l && isId(l.id) && getal(l.nr) ? { id: l.id, nr: l.nr, naam: netteNaam(l.naam) || 'Piloot', kleur: kleurVan(l.kleur), klaar: !!l.klaar, bezig: !!l.bezig, baan: isBaan(l.baan) ? l.baan : 'gracht', v: getal(l.v) ? l.v : 0 } : null; }
+function leesLid(x: unknown): Lid | null { const l = x as Partial<Lid> | null; return l && isId(l.id) && getal(l.nr) ? { id: l.id, nr: l.nr, naam: netteNaam(l.naam) || 'Piloot', kleur: kleurVan(l.kleur), klaar: !!l.klaar, bezig: !!l.bezig, baan: isBaan(l.baan) ? l.baan : BANEN[0].id, v: getal(l.v) ? l.v : 0 } : null; }
 const opVolgorde = (a: Lid, b: Lid) => a.nr - b.nr || (a.id < b.id ? -1 : 1);
 
 interface Bericht { van?: unknown; r?: unknown; [k: string]: unknown }

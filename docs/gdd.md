@@ -386,6 +386,23 @@ het beeld niet met zekerheid benoemen.
 
 *Donkerrood is van vóór 1700, roze van vóór 1900, grijs is jonger, zwart zijn de Sint-Jan en het Stadhuis.*
 
+### Een tweede stad: rond Langerhuize in Amstelveen
+
+Hetzelfde spel, een andere plek: het hoofdkantoor van KPMG, met de A9 erlangs. Het heeft een eigen site, eigen routes en een eigen
+scorebord per route. De naam KPMG staat alleen op het gebouw, zoals in het echt, en in de regel dat het spel geen product van KPMG is.
+
+| Route | Karakter | Lengte |
+|---|---|---|
+| Langs de vinnen | Rustig: langs de natuurstenen vinnen op de hoeken | 865 m |
+| Laan van Langerhuize | Pittig: laag langs de laan en het ziekenhuis | 763 m |
+| Door de daktuinen | Lastig: tussen de bomen en onder de zwevende vergaderzalen | 776 m |
+| Langs de A9 | Snel: vol gas over het water en onder het viaduct door | 975 m |
+| Over de daken | Hoog: tussen de liftkernen door en dan de tuin in | 747 m |
+
+Het gebouw is met de hand gebouwd naar kaart, hoogtemetingen en openbare foto's: zes vleugels, groen glas, baksteen, zes vinnen, liftkernen met
+schuine toppen en glazen vergaderzalen die uit de gevel hangen. De omgeving komt uit dezelfde kaarten als Gouda. De A9 en het viaduct staan
+erin zoals op de kaart; in werkelijkheid wordt daar tot ongeveer 2029 gebouwd aan een bredere weg.
+
 ### Kaartjes
 
 Elk landmark dat je goed kadert, levert een kaartje op met jouw eigen shot, één feit en de bron. Zo leer je
@@ -791,6 +808,10 @@ ja, dan kan die zelf een ghost invliegen. Tot dan heet de snelste ghost *Meester
 
 ## Bronnen
 
+- Langerhuize in Amstelveen: <https://www.wessels-zeist.nl/nl/projecten/kpmg-hoofdkantoor-amstelveen>, <https://mvds.nl/home/portfolio/kpmg-langerhuizen>,
+  <https://www.consultancy.nl/nieuws/kpmg-betrekt-nieuw-hoofdkantoor-in-amstelveen>. Straatnaam uit 1967:
+  <https://www.visitamstelveen.nl/en/locations/3810716299/panel-1-laan-van-de-helende-meesters>. A9:
+  <https://www.rijkswaterstaat.nl/wegen/projectenoverzicht/a9-badhoevedorp-holendrecht>
 - 3DBAG, licentie en verplichte vermelding "© 3DBAG by tudelft3d and 3DGI": <https://docs.3dbag.nl/en/copyright>
 - Water, bruggen, bomen en bestrating: BGT via PDOK, CC0 1.0: <https://api.pdok.nl/lv/bgt/ogc/v1>. Straatnamen langs
   de route gecontroleerd met de PDOK Locatieserver.

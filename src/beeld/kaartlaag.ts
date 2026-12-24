@@ -1,10 +1,11 @@
 // Kijkt één keer recht van boven op de stad en rekent daaruit uit hoe hoog de zonneschaduw op elke plek reikt.
 // Een nieuwe zonnestand kost dertien kleine stappen, verdeeld over dertien beelden. Zo kan de zon tijdens een take zakken.
 import * as THREE from 'three';
+import { PLAATS } from '../plaats';
 import { Vlakvuller } from './vlakvuller';
 
 const STAPPEN = 13;
-export const REGIO = { x: 92, y: 6, half: 240 }; // meters oost en noord; ruim om route 1 heen
+export const REGIO = PLAATS.regio;
 
 const boven = (uit: string, extra = '') => ({
   vertexShader: `${extra} varying vec3 vP; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,

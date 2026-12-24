@@ -3,12 +3,13 @@
 import { Vector3 } from 'three';
 import type { Beeld, Stand } from '../beeld/beeld';
 import type { Stijl } from '../beeld/sfeer';
+import { PLAATS } from '../plaats';
 import type { Houding } from '../spel/opname';
 import { $ } from './hud';
 
-const TOREN = new Vector3(49.3, 38, 84.9), OOG = new Vector3(16, 41, 172), NEUS = 0.14, G = Math.PI / 180;
+const TOREN = new Vector3(...PLAATS.menu.toren), OOG = new Vector3(...PLAATS.menu.oog), NEUS = PLAATS.menu.neus, LAAG = PLAATS.menu.laag, MIDDEN = PLAATS.menu.midden, G = Math.PI / 180;
 /** Het rondje om de spits: hoogte, afstand en richting. */
-const RONDJE = [[38, 11.5, 85], [42, 11, 30], [46, 11, -35], [49.5, 11, -100], [52.5, 11, -165], [55, 12, 135]].map(([h, r, g]) => new Vector3(TOREN.x + r * Math.cos(g * G), h, TOREN.z + r * Math.sin(g * G)));
+const RONDJE = [[0, 11.5, 85], [4, 11, 30], [8, 11, -35], [11.5, 11, -100], [14.5, 11, -165], [17, 12, 135]].map(([h, r, g]) => new Vector3(TOREN.x + r * Math.cos(g * G), TOREN.y + h, TOREN.z + r * Math.sin(g * G)));
 const klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v)), zacht = (v: number) => v * v * (3 - 2 * v);
 
 export const menuAvond = (s: Stijl) => (s === 'goud' ? 0.08 : 0.4);
@@ -43,9 +44,9 @@ export class Menubeeld {
     // liggend staat de toren rechts, staand onderaan met het menu in de lucht erboven
     const staand = (this.staand = h > b), f = staand ? Math.min(h, b * 2.2) : b * 0.832, tx = staand ? 0.68 : 0.738, dx = TOREN.x - OOG.x, dz = OOG.z - TOREN.z;
     const onder = ($('onder').offsetTop - 16) / h; // het rondje blijft boven de knoppen onderaan
-    this.stand = { pos: OOG, yaw: -(Math.atan2(dx, dz) - Math.atan(((tx - 0.5) * b) / f)), neus: NEUS, hoek: 2 * Math.atan(b / 2 / f), schuif: 0, hef: staand ? -Math.max(0, Math.min(0.12 + (0.082 * f) / h, onder - 0.5 - (0.174 * f) / h)) : 0 };
+    this.stand = { pos: OOG, yaw: -(Math.atan2(dx, dz) - Math.atan(((tx - 0.5) * b) / f)), neus: NEUS, hoek: 2 * Math.atan(b / 2 / f), schuif: 0, hef: staand ? -Math.max(0, Math.min(0.12 + (MIDDEN * f) / h, onder - 0.5 - (LAAG * f) / h)) : 0 };
     const uit = (x: number, y: number, diep: number) => this.beeld.uitScherm(this.stand, x, y, diep), eerste = haltes[0], laatste = haltes.at(-1)!;
-    const laag = 0.5 - this.stand.hef + (0.174 * f) / h; // zo hoog begint het rondje op het scherm
+    const laag = 0.5 - this.stand.hef + (LAAG * f) / h; // zo hoog begint het rondje op het scherm
     const lijn = staand
       ? [uit(-0.08, eerste.y - 0.1, 24), uit(eerste.x * 0.55, eerste.y - 0.05, 26), ...haltes.map((p, i) => uit(p.x, p.y, 28 + i * 7)), uit(laatste.x + 0.05, laatste.y + (laag - laatste.y) * 0.62, 60), uit(tx - 0.3, laag + 0.005, 74)]
       : [uit(-0.04, eerste.y + 0.14, 11), ...haltes.map(p => uit(p.x, p.y, 12 + 90 * p.x)), ...(laatste.x < 0.68 ? [uit((laatste.x + 0.79) / 2, laatste.y + (laag - laatste.y) * 0.45, 48 + 45 * laatste.x)] : [])]; // halverwege het laatste menupunt en het rondje; twee punten vlak bij elkaar geven een knik

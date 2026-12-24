@@ -1,7 +1,8 @@
 // De gids weet waar je op de route bent, waar je heen moet en of je verdwaald bent. Zuivere logica, zonder browser.
 import { CatmullRomCurve3, Vector3 } from 'three';
 import type { Houding, Opname } from './opname';
-import { BANEN, type Baan } from '../route';
+import type { Baan } from '../baan';
+import { BANEN } from '../route';
 
 export interface Halte { naam: string; s: number }
 const STAP = 1; // één punt per meter

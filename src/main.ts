@@ -36,8 +36,10 @@ import { knopTip, merken, SOORTNAAM, type Merk } from './spel/opdrachten';
 import { Regie } from './spel/regie';
 import { LANDMARKS, Take, type Gebeurtenis, type Reden } from './spel/take';
 import { naam, toonRace, toonSamen, toonTake } from './scherm/uitslag';
-import { VERDER, voorfilm } from './scherm/voorfilm';
+import { VERDER } from './scherm/lijn';
+import { voorfilm } from './scherm/voorfilm';
 import type { Groep } from './stad/aankleding';
+import { PLAATS } from './plaats';
 import { laadStad } from './stad/laden';
 import { Straatnaam } from './stad/straten';
 import { boomMaat } from './stad/tuin';
@@ -457,7 +459,7 @@ async function laad() {
     menubeeld.begin(true); void scores.rij(); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); }); await voorfilm.land(); // achter het laadscherm draait de stad nu al
     menubeeld.begin(true, innerWidth > innerHeight ? VERDER : 0); $('laad').hidden = true; $('menu').classList.remove('laadt'); voorfilm.weg(); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); }
   } catch (e) {
-    console.error(e); voorfilm.mis((e as Error).message === 'oud' ? 'Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.' : 'Gouda laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.');
+    console.error(e); voorfilm.mis((e as Error).message === 'oud' ? 'Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.' : PLAATS.mis);
   }
 }
 

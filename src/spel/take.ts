@@ -2,6 +2,7 @@
 // Zuivere logica, zonder browser. Punten tellen per gevlogen meter, dus stilhangen levert niets op.
 import { Vector3 } from 'three';
 import type { Acties } from '../invoer/acties';
+import { PLAATS } from '../plaats';
 import { vooruit, type Omgeving, type Toestand } from '../sim/vlucht';
 import { tuning } from '../tuning';
 import { Opname } from './opname';
@@ -80,7 +81,7 @@ export class Take {
   private opening(t: Toestand, weg: number, uit: Gebeurtenis[]) {
     const s = this.s; zij.set(Math.cos(t.yaw), 0, -Math.sin(t.yaw)); const breed = this.om.kijk(t.pos, zij, 6) + this.om.kijk(t.pos, naar.copy(zij).negate(), 6);
     if (breed < T.steeg && t.pos.y > 0.8) { s.steeg = Math.min(s.steeg, breed); s.steegLengte += weg; }
-    else if (s.steegLengte) { if (s.steegLengte > T.steegLengte && this.nieuw(t)) this.beloon('Steeg', klem(Math.round((500 - (s.steeg - 2) * 100) / 50) * 50, 100, 500), uit); s.steeg = 99; s.steegLengte = 0; }
+    else if (s.steegLengte) { if (s.steegLengte > T.steegLengte && this.nieuw(t)) this.beloon(PLAATS.smal, klem(Math.round((500 - (s.steeg - 2) * 100) / 50) * 50, 100, 500), uit); s.steeg = 99; s.steegLengte = 0; }
     let in_ = 0; for (let i = 0; i < this.bomen.length; i += 3) { const r = this.bomen[i + 2]; if (t.pos.y > 3.4 && t.pos.y < 3.4 + r * 2.1 && Math.hypot(t.pos.x - this.bomen[i], t.pos.z - this.bomen[i + 1]) < r * 0.85) { in_ = i + 1; break; } }
     if (s.boom && !in_ && !s.geweest.includes(-s.boom)) { s.geweest.push(-s.boom); this.beloon('Boomkruin', T.kruin, uit); } s.boom = in_;
   }

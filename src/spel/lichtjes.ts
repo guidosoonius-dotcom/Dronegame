@@ -1,5 +1,6 @@
 import { Vector3 } from 'three';
-import { BANEN, type Baan } from '../route';
+import type { Baan } from '../baan';
+import { BANEN } from '../route';
 import type { Omgeving } from '../sim/vlucht';
 import { tuning } from '../tuning';
 

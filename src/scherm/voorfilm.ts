@@ -2,16 +2,14 @@
 // De beelden komen uit het spel zelf, met de camera van Menubeeld. Als alles binnen is, vloeit het stilstaande beeld dus over in de echte stad en vliegt de drone gewoon door.
 // Alles beweegt met transform en dekking via de browser: dat loopt soepel door, ook als de stad intussen gebouwd wordt en de code even geen tijd heeft.
 import type { Stijl } from '../beeld/sfeer';
-import { FEITEN, TIPS, type Pandnaam } from '../spel/feiten';
+import { PLAATS } from '../plaats';
+import { FEITEN, TIPS } from '../spel/feiten';
+import { LIJN } from './lijn';
 import goud from './beeld/goud.avif?url';
 import pijpaarde from './beeld/pijpaarde.avif?url';
 
-/** De rode lijn van het startscherm op een iPhone: plek in het beeld (0 tot 1) en hoe ver weg hij daar is. Zo wordt de drone vanzelf kleiner. */
-const LIJN: [x: number, y: number, ver: number][] = [[-0.040, 0.732, 11.0], [0.025, 0.691, 14.2], [0.062, 0.666, 17.4], [0.095, 0.650, 20.6], [0.132, 0.642, 23.8], [0.167, 0.637, 26.9], [0.201, 0.634, 30.0], [0.234, 0.632, 33.1], [0.267, 0.631, 36.1], [0.300, 0.631, 39.1], [0.333, 0.631, 41.9], [0.365, 0.631, 44.8], [0.396, 0.632, 47.6], [0.426, 0.633, 50.3], [0.456, 0.634, 53.1], [0.486, 0.635, 55.7], [0.516, 0.635, 58.3], [0.545, 0.636, 60.8], [0.572, 0.638, 63.3], [0.599, 0.641, 65.9], [0.625, 0.645, 68.4], [0.651, 0.651, 70.9], [0.677, 0.658, 73.4], [0.703, 0.667, 75.7], [0.731, 0.679, 77.8], [0.760, 0.692, 79.8], [0.787, 0.700, 82.0]];
-/** Vanaf dit deel van zijn lijn vliegt de drone op het startscherm verder. */
-export const VERDER = 26 / 60;
 /** Panden die in het beeld te zien zijn, met hun plek erin. Een weetje daarover krijgt een ring om het pand. */
-const TE_ZIEN: Partial<Record<Pandnaam, [x: number, y: number]>> = { 'Toren van de Sint-Jan': [0.738, 0.632], 'Stadhuis': [0.541, 0.737] };
+const TE_ZIEN = PLAATS.teZien;
 
 const klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v)), op = (id: string) => document.getElementById(id)!, STAP = 32, AF = 6.5;
 const wacht = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -45,7 +43,7 @@ class Voorfilm {
     voor.querySelector('.spoor path')!.setAttribute('d', lint()); this.t0 = performance.now();
     // eerst een pand dat je hier ziet staan, daarna alles door elkaar
     const schud = <T>(a: T[]) => a.map(x => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]).map(x => x[1]), panden = Object.entries(FEITEN), hier = schud(panden.filter(([n]) => n in TE_ZIEN)), rest = schud([...panden.filter(([n]) => !(n in TE_ZIEN)), ...TIPS]);
-    this.rij = [hier[0], rest[0], hier[1], ...rest.slice(1)]; this.weetje();
+    this.rij = [...hier.slice(0, 1), ...rest.slice(0, 1), ...hier.slice(1, 2), ...rest.slice(1)]; this.weetje();
     op('menu').addEventListener('pointerdown', this.tik);
   }
 
@@ -80,7 +78,7 @@ class Voorfilm {
 
   private weetje() {
     clearInterval(this.klok); this.klok = window.setInterval(() => this.weetje(), 6000); const [kop, tekst] = this.rij.shift()!; this.rij.push([kop, tekst]); op('weetkop').textContent = kop; op('laadtekst').textContent = tekst;
-    const plek = TE_ZIEN[kop as Pandnaam], ring = op('pandring'); ring.hidden = !plek; if (plek) { ring.style.left = `${plek[0] * 100}%`; ring.style.top = `${plek[1] * 100}%`; }
+    const plek = TE_ZIEN[kop], ring = op('pandring'); ring.hidden = !plek; if (plek) { ring.style.left = `${plek[0] * 100}%`; ring.style.top = `${plek[1] * 100}%`; }
     for (const [e, ms] of [[op('weet'), 420], [ring, 700]] as const) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease-out' });
   }
 

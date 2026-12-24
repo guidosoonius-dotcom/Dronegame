@@ -3,6 +3,7 @@ import type { Beeld } from '../beeld/beeld';
 import type { Bord } from '../online/bord';
 import { Kamer, MAX, netteCode, type KamerOren, type Weigering } from '../online/kamer';
 import { netteNaam } from '../online/server';
+import { PLAATS } from '../plaats';
 import { BANEN, baanVan, KORT, type Baan, type BaanId } from '../route';
 import type { Gids } from '../spel/gids';
 import { css } from '../spel/kleuren';
@@ -45,7 +46,7 @@ export class Kamerscherm {
     const k = this.kamer; if (!k) return; if (k.ik.klaar) { k.zetKlaar(false); return; } await this.doen.klaarzetten(); if (this.kamer !== k) return; if (k.benLeider) k.start(); else k.zetKlaar(true); // de sensor en het geluid mogen alleen vanuit deze tik aan
   }
   private async deel() {
-    const code = this.kamer!.code, url = `${location.origin}/#race=${code}`, text = `Race met me mee over Gouda in Rakelings. De code is ${code}.`;
+    const code = this.kamer!.code, url = `${location.origin}/#race=${code}`, text = `${PLAATS.deel} De code is ${code}.`;
     try { if (navigator.share) { await navigator.share({ title: 'Rakelings', text, url }); return; } await navigator.clipboard.writeText(`${text} ${url}`); $('zaaldeel').textContent = 'Gekopieerd'; setTimeout(() => { $('zaaldeel').textContent = 'Deel'; }, 1800); } catch { /* geannuleerd */ }
   }
 

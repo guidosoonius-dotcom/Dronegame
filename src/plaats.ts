@@ -1,0 +1,18 @@
+// Wat per stad verschilt en nergens anders thuishoort: namen, teksten, en het stuk kaart met schaduw en spiegeling.
+export const PLAATS = {
+  naam: 'Gouda',
+  /** Voor de kamercodes: een code uit de ene stad opent nooit een race in de andere. Gouda heeft geen voorvoegsel. */
+  kanaal: '',
+  mis: 'Gouda laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.',
+  deel: 'Race met me mee over Gouda in Rakelings.',
+  /** Midden van de kaart van bovenaf, in meters oost en noord, en hoe ver hij reikt; ruim om route 1 heen. */
+  regio: { x: 92, y: 6, half: 240 },
+  /** Hier rakelings langs vliegen heet anders dan langs een muur. */
+  toren: { naam: 'Toren van de Sint-Jan', straal: 16, hoog: 8, langs: 'langs de toren' },
+  /** Zo heet een smalle doorgang waar je punten voor krijgt. */
+  smal: 'Steeg',
+  /** Het startscherm: waar de camera staat en waar de rode lijn omheen draait (x, hoogte, z). */
+  menu: { oog: [16, 41, 172] as [number, number, number], toren: [49.3, 38, 84.9] as [number, number, number], neus: 0.14, laag: 0.174, midden: 0.082 }, // laag en midden: hoe ver het begin en het midden van het rondje onder de blik van de camera liggen (tangens)
+  /** Panden die op het beeld van het laadscherm te zien zijn, met hun plek erin. */
+  teZien: { 'Toren van de Sint-Jan': [0.738, 0.632], 'Stadhuis': [0.541, 0.737] } as Record<string, [x: number, y: number]>,
+};
