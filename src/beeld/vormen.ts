@@ -1,4 +1,5 @@
 // Pakt de modellen uit die tools/amstelveen/inpakken.py heeft ingepakt: per getal alleen hoeveel de voorspelling ernaast zat.
+import * as THREE from 'three';
 /** `norm`: waar een punt naartoe wijst, vier bytes per punt. `bot`: twee botten en hoe zwaar het eerste telt. */
 export interface Vorm { n: number; ix: Uint16Array; plek: Float32Array; norm: Int8Array; uv: Uint16Array; bot: Uint8Array | null }
 const FIJN = 4095;
@@ -8,6 +9,8 @@ export class Pakket<K> {
   constructor(b: ArrayBuffer) { const n = new DataView(b).getUint32(0, true); this.a = new Uint8Array(b); this.kop = JSON.parse(new TextDecoder().decode(this.a.subarray(4, 4 + n))) as K; this.o = 4 + n; }
   /** Bytes, elk als verschil met het vorige. */
   private een(n: number, uit: Uint8Array, van: number, stap: number) { let v = 0; for (let i = 0; i < n; i++) uit[van + i * stap] = v = (v + this.a[this.o + i]) & 255; this.o += n; }
+  /** `maat` bytes per punt, op blokjes van vier: dat leest de grafische chip het snelst. */
+  bytes(n: number, maat: number): Uint8Array { const uit = new Uint8Array(n * 4); for (let j = 0; j < maat; j++) this.een(n, uit, j, 4); return uit; }
   private paar(n: number, i: number) { return this.a[this.o + i] | (this.a[this.o + n + i] << 8); }
   /** Hele getallen, elk als verschil met het vorige. */
   twee(n: number): Int32Array { const uit = new Int32Array(n); let v = 0; for (let i = 0; i < n; i++) { const z = this.paar(n, i); v += z & 1 ? -((z + 1) >> 1) : z >> 1; uit[i] = v; } this.o += 2 * n; return uit; }
@@ -29,4 +32,12 @@ export class Pakket<K> {
     for (let i = 0; i < k; i += 3) { const [A, B, D] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3], a = plek[B] - plek[A], b = plek[B + 1] - plek[A + 1], c = plek[B + 2] - plek[A + 2], d = plek[D] - plek[A], e = plek[D + 1] - plek[A + 1], f = plek[D + 2] - plek[A + 2], x = b * f - c * e, y = c * d - a * f, z = a * e - b * d; for (let j = 0; j < 3; j++) { const o = wie[ix[i + j]] * 3; N[o] += x; N[o + 1] += y; N[o + 2] += z; } }
     for (let i = 0; i < n; i++) { const o = wie[i] * 3, l = 127 / Math.max(Math.hypot(N[o], N[o + 1], N[o + 2]), 1e-12); for (let j = 0; j < 3; j++) norm[i * 4 + j] = N[o + j] * l; } return { n, ix, plek, norm, uv, bot };
   }
+}
+
+/** Eén model, met de helft gespiegeld als het symmetrisch is. `licht`: per punt hoe open het daar ligt en van welke kant het licht komt. */
+export function lichaam(v: Vorm, half: number, licht?: Uint8Array): THREE.BufferGeometry {
+  const n = v.n * (half ? 2 : 1), k = v.ix.length, plek = new Float32Array(n * 3), norm = new Int8Array(n * 4), uv = new Uint16Array(n * 2), ix = new Uint16Array(k * (half ? 2 : 1)); plek.set(v.plek); norm.set(v.norm); uv.set(v.uv); ix.set(v.ix);
+  if (half) { plek.set(v.plek, v.n * 3); norm.set(v.norm, v.n * 4); uv.set(v.uv, v.n * 2); for (let i = 0; i < v.n; i++) { plek[(v.n + i) * 3] *= -1; norm[(v.n + i) * 4] *= -1; } for (let i = 0; i < k; i += 3) { ix[k + i] = v.ix[i] + v.n; ix[k + i + 1] = v.ix[i + 2] + v.n; ix[k + i + 2] = v.ix[i + 1] + v.n; } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(plek, 3)); g.setAttribute('normal', new THREE.BufferAttribute(norm, 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(uv, 2, true)); g.setIndex(new THREE.BufferAttribute(ix, 1));
+  if (licht) { const l = new Uint8Array(n * 4); l.set(licht); if (half) { l.set(licht, v.n * 4); for (let i = v.n; i < n; i++) l[i * 4 + 1] = 255 - l[i * 4 + 1]; } g.setAttribute('aLicht', new THREE.BufferAttribute(l, 4, true)); } return g;
 }

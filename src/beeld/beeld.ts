@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { loop, rijd, zetStijl, type Groep } from '../stad/aankleding';
+import { LEEG, loop, rijd, zetStijl, type Groep } from '../stad/aankleding';
 import { rijdRit } from '../stad/leven';
 import { bouwPiloot } from '../stad/piloot';
 import type { Dieren, Wie } from '../stad/dieren';
@@ -152,7 +152,7 @@ export class Beeld {
     const vol = this.mat(model, { side: THREE.DoubleSide, defines: { INSTANTIE: 1 } }), gat = this.mat(model, { side: THREE.DoubleSide, defines: { INSTANTIE: 1, GAT: 1 }, alphaToCoverage: true }), uitgeknipt = (k: THREE.BufferAttribute) => { for (let i = 0; i < k.count; i++) { const c = codeVan(k, i); if (c === MAT.plant || c >= MAT.tak) return true; } return false; };
     const s = this.mat(plak, { side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilZPass: THREE.IncrementStencilOp });
     for (const g of lijst) {
-      if (g.volk) { this.losse.push({ g, vormen: [], beelden: [] }); continue; } const v = new THREE.InstancedBufferGeometry(); for (const n in g.vorm.attributes) v.setAttribute(n, g.vorm.attributes[n]);
+      if (g.volk || g.vorm === LEEG) { this.losse.push({ g, vormen: [], beelden: [] }); continue; } const v = new THREE.InstancedBufferGeometry(); for (const n in g.vorm.attributes) v.setAttribute(n, g.vorm.attributes[n]);
       const plek = new THREE.InstancedBufferAttribute(kies ? g.plek.slice() : g.plek, 4), tint = new THREE.InstancedBufferAttribute(kies ? g.tint.slice() : g.tint, 4); v.setAttribute('aPlek', plek); v.setAttribute('aTint', tint); v.instanceCount = g.plek.length / 4;
       const los = { g, plek, tint, vormen: [v], beelden: g.enkelSchim ? [] : [this.zet(new THREE.Mesh(v, uitgeknipt(g.vorm.attributes.aKleur as THREE.BufferAttribute) ? gat : vol), 1)] }; if (g.schim === null || !g.schim || (g.ver ?? 280) >= 170) los.beelden[0]?.layers.enable(LAAG); if (g.spiegel) los.beelden[0]?.layers.set(g.spiegel === 'alleen' ? LAAG : 0); if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
       if (g.schim === null) continue; // sloepen liggen in het water
@@ -279,7 +279,7 @@ export class Beeld {
     for (const { g } of this.losse) { if (g.stijl && g.stijl !== this.stijl) continue; if (g.loopt) loop(g, tijd); else if (g.rond) rijd(g, tijd); if (g.rit) rijdRit(g, tijd); }
     this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.levend?.stap(tijd, b, this.wie ?? this.cam.position); this.wie = null;
     for (const o of this.losse) {
-      if (!o.plek || !o.tint) continue; const n = o.g.stijl && o.g.stijl !== this.stijl ? 0 : kiesZichtbaar(o.g.beeld ?? o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal, o.g.vanaf);
+      if (!o.plek || !o.tint) continue; const n = (o.g.stijl && o.g.stijl !== this.stijl) || (o.g.wijkt && this.levend?.heeft?.(o.g.wijkt)) ? 0 : kiesZichtbaar(o.g.beeld ?? o.g.plek, o.g.tint, o.plek.array as Float32Array, o.tint.array as Float32Array, b, o.g.ver ?? 280, o.g.zacht, o.g.straal, o.g.vanaf);
       if (n) o.plek.needsUpdate = o.tint.needsUpdate = true; for (const v of o.vormen) v.instanceCount = n; for (const x of o.beelden) x.visible = n > 0;
     }
   }

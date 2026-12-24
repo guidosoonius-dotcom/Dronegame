@@ -6,6 +6,7 @@ import { bouwGevels, kans, nabij, type Gevel, type Pand } from './gevels';
 import { bouwIconen, verfVan } from './iconen';
 import { bouwKerk } from './kerk';
 import { Dieren } from './dieren';
+import { bouwWater } from './water';
 import { bouwStadhuis } from './stadhuis';
 import { bouwKerst } from './kerst';
 import { bouwMarkt } from './markt';
@@ -77,9 +78,9 @@ export function verrijk(e: Extra, panden: Pand[], gevels: Gevel[], winkels: Set<
   const k = new Kist(e.modellen), dingen = leesDingen(e.dingen), plekken = leesPlekken(e.plekken);
   const muren = bouwGevels(gevels, e.nokken, panden, winkels, vast, los, blind);
   hoog.nr = panden.findIndex(p => p.soort === 2); schijn.nr = hoog.nr; bouwStadhuis(hoog, los, schijn); hoog.nr = panden.findIndex(p => p.soort === 1); bouwToren(hoog); bouwKerk(hoog); bouwIconen(hoog, los); bouwTuin(los);
-  bouwOevers(e, oever); const straat = bouwStraat(k, dingen, plekken, gevels, winkels, los), leven = bouwLeven(k, leesDingen(e.leven)), mensen = bouwAankleding([...plekken, ...leven.plekken], leven.wie), markt = bouwMarkt(k), dieren = new Dieren(k, [...dingen, ...leven.dieren], mensen), kerst = bouwKerst(dingen, plekken, gevels, winkels, e.leuning);
+  bouwOevers(e, oever); const straat = bouwStraat(k, dingen, plekken, gevels, winkels, los), straks = leesDingen(e.leven), leven = bouwLeven(k, straks), mensen = bouwAankleding([...plekken, ...leven.plekken], leven.wie), markt = bouwMarkt(k), dieren = new Dieren(k, [...dingen, ...leven.dieren], mensen), kerst = bouwKerst(dingen, plekken, gevels, winkels, e.leuning);
   const detail = samen([vast, hoog, los, oever]), schim = (b: Bouwer) => { const g = new BufferGeometry(), [punten, nummers] = b.schim(); for (let i = 0; i < nummers.length; i += 2) nummers[i + 1] = panden[nummers[i]]?.soort === 0 && verfVan(nummers[i]) === undefined ? panden[nummers[i]].stijl!.code : 0; g.setAttribute('position', new BufferAttribute(punten, 3)); g.setAttribute('aPand', new BufferAttribute(nummers, 2)); return g; };
-  return { muren, detail, schaduw: [muren, schim(vast), schim(hoog), schim(schijn)], groepen: [...mensen, ...straat, ...markt.groepen, ...dieren.groepen, ...kerst, ...leven.groepen], dieren, botsStijl: markt.bots, bots: [muren.attributes.position.array as Float32Array, new Float32Array(vast.punten), new Float32Array(hoog.punten), new Float32Array(botsvorm(e).punten)], winkels };
+  return { muren, detail, schaduw: [muren, schim(vast), schim(hoog), schim(schijn)], groepen: [...mensen, ...straat, ...markt.groepen, ...dieren.groepen, ...bouwWater(k, dingen, straks, dieren.eend), ...kerst, ...leven.groepen], dieren, botsStijl: markt.bots, bots: [muren.attributes.position.array as Float32Array, new Float32Array(vast.punten), new Float32Array(hoog.punten), new Float32Array(botsvorm(e).punten)], winkels };
 }
 
 function samen(delen: Bouwer[]): BufferGeometry {

@@ -7,7 +7,7 @@ import { kans } from './gevels';
 import { lampje } from './lichtjes';
 import { POSE, VORMEN, type Vorm } from './mensen';
 import type { Kist } from './modellen';
-import type { Ding } from './straat';
+import { boei, lelies, type Ding } from './straat';
 
 /** De soorten in leven.txt. `a` en `b` staan bij elke soort in tools/stad/leven.py. */
 export const LEEF = { loper: 0, stel: 1, rek: 2, sloep: 3, wagen: 4, duif: 10, meeuw: 11, eend: 12, bank: 13, boei: 14, roeiboot: 15, lelies: 16, fiets: 17, kat: 18, praat: 30, kinderen: 31, muzikant: 32, hengelaar: 33, schilder: 34, veger: 35, ladder: 36, bloemen: 37, pad: 60 } as const;
@@ -20,7 +20,7 @@ export interface Rit { i: number; lijn: Lijn; start: number; snel: number; voor:
 export interface Wie { x: number; y: number; w: number; v: Vorm; tint: Kleur; maat: number; lang?: number; vaart?: number; begin?: number; rit?: Rit; doet?: Rol['doet'] }
 
 const kwart = Math.PI / 2, WIT: Kleur = [255, 255, 255], HOUT: Kleur = [150, 104, 66], STAAL: Kleur = [58, 62, 68];
-const FIETS: Kleur[] = [[30, 32, 36], [120, 34, 38], [36, 74, 108], [54, 94, 74], [206, 200, 184], [214, 158, 52], [92, 60, 96]], BOOT: Kleur[] = [[56, 104, 142], [58, 112, 84], [176, 66, 54], [214, 158, 62]], ROMP: Kleur[] = [[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]], VACHT: Kleur[] = [[206, 134, 74], [92, 84, 80], [58, 52, 50], [214, 196, 170]], BLOEI: Kleur[] = [[214, 74, 104], [244, 236, 226], [236, 172, 74], [168, 44, 72], [232, 140, 156]];
+const FIETS: Kleur[] = [[30, 32, 36], [120, 34, 38], [36, 74, 108], [54, 94, 74], [206, 200, 184], [214, 158, 52], [92, 60, 96]], ROMP: Kleur[] = [[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]], VACHT: Kleur[] = [[206, 134, 74], [92, 84, 80], [58, 52, 50], [214, 196, 170]], BLOEI: Kleur[] = [[214, 74, 104], [244, 236, 226], [236, 172, 74], [168, 44, 72], [232, 140, 156]];
 
 export function maakLijn(punten: [number, number][], stap = 0.5): Lijn {
   const n = punten.length, s = [0]; for (let i = 0; i < n; i++) { const [a, b] = [punten[i], punten[(i + 1) % n]]; s.push(s[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
@@ -40,9 +40,9 @@ export function rijdRit(g: Groep, tijd: number) {
   }
 }
 
-const BASIS = { voor: 0, zij: 0, y: 0, draai: 0, neus: 0.9, hop: 0, deint: 0 };
-interface Exemplaar { x?: number; y?: number; h?: number; w?: number; tint?: Kleur; maat?: number; rit?: Omit<Rit, 'i'> }
-function groep(vorm: Groep['vorm'], lijst: Exemplaar[], meer: Partial<Groep> = {}): Groep {
+export const BASIS = { voor: 0, zij: 0, y: 0, draai: 0, neus: 0.9, hop: 0, deint: 0 };
+export interface Exemplaar { x?: number; y?: number; h?: number; w?: number; tint?: Kleur; maat?: number; rit?: Omit<Rit, 'i'> }
+export function groep(vorm: Groep['vorm'], lijst: Exemplaar[], meer: Partial<Groep> = {}): Groep {
   const rit = lijst.flatMap((e, i) => (e.rit ? [{ i, ...e.rit }] : [])), g: Groep = { vorm, plek: Float32Array.from(lijst.flatMap(e => [e.x ?? 0, e.h ?? 0, -(e.y ?? 0), e.w ?? 0])), tint: Float32Array.from(lijst.flatMap(e => [...(e.tint ?? WIT).map(v => v / 255), e.maat ?? 1])), ...meer };
   if (rit.length) { g.rit = rit; rijdRit(g, 0); } return g;
 }
@@ -124,7 +124,7 @@ export function bouwLeven(k: Kist, leven: Ding[]): Leven {
     }
   }
   const boom = new Bouwer(); k.giet('boompje', boom, { x: 0.86, y: 0.42, maat: 0.95 }); const kaasbak = kazen();
-  groepen.push(groep(kaasbak, lading, { stijl: 'goud', ver: 90, zacht: 10, schim: null }), groep(boom.bouw(), lading, { stijl: 'pijpaarde', ver: 90, zacht: 10, schim: null }), groep(vaarboot(), boten, { schim: null, ver: 260 }), groep(snoer(), boten, { schim: null, ver: 160, stijl: 'pijpaarde' }));
+  groepen.push(groep(kaasbak, lading, { stijl: 'goud', ver: 90, zacht: 10, schim: null }), groep(boom.bouw(), lading, { stijl: 'pijpaarde', ver: 90, zacht: 10, schim: null }), groep(sloep().bouw(), boten, { schim: null, ver: 260, spul: 'sloep', wijkt: 'beide' }), groep(vlag(), boten, { schim: null, ver: 110 }), groep(snoer(), boten, { schim: null, ver: 160, stijl: 'pijpaarde' }));
 
   // --- wie iets doet ---
   const doet = (soort: number, draai: number, pose: number, h = 0, voor = 0) => van(soort).map((d): Exemplaar => { const w = d.hoek + kwart + draai, p = naast(d, w, voor, 0); return { x: p.x, y: p.y, w, h, tint: kies(JASSEN, nr++, 6), maat: 1 + 0.06 * kans(nr, 5) + pose }; });
@@ -134,9 +134,6 @@ export function bouwLeven(k: Kist, leven: Ding[]): Leven {
   const langs = doet(LEEF.veger, 0, POSE.doet); groepen.push(...vakman('trui', 'veegt', langs, undefined, { stijl: 'goud' }), ...vakman('winter', 'schept', langs, undefined, { stijl: 'pijpaarde' }));
   groepen.push(...vakman('trui', 'zeemt', doet(LEEF.ladder, Math.PI, POSE.doet, 1.86, 0.1), b => { b.verf([176, 180, 186], MAT.glans); const P = (t: number, x: number): [number, number, number] => [x, -1.86 + 4.7 * t, -0.16 + 0.84 * t]; for (const s of [-1, 1]) b.staaf(P(0, s * 0.21), P(1, s * 0.19), 0.024, 4); for (let i = 1; i < 17; i++) b.staaf(P(i / 17, -0.2), P(i / 17, 0.2), 0.014, 4); b.verf([52, 96, 150]).ring(0.34, 0.24, 0.1, 0.13, 0.95, 1.18, 8).verf(STAAL).staaf([0.22, 1.24, 0.38], [0.34, 1.18, 0.24], 0.008, 3); }));
 
-  // --- roeiboten: dichtbij helemaal, verderop als eenvoudige sloep ---
-  const roei = van(LEEF.roeiboot).map((d, i): Exemplaar => ({ x: d.x, y: d.y, h: -1.02, w: d.hoek + kwart, tint: kies(BOOT, i, 18) })), ver = groep(sloep().bouw(), roei.map(e => ({ ...e, h: -1.08, w: e.w! - kwart, maat: 0.74 })), { ver: 130, vanaf: 38, schim: null });
-  groepen.push(groep(k.vorm('roeiboot'), roei, { ver: 38, schim: null }), ver);
   // --- alles wat stilstaat: per buurtje en per stijl één vorm ---
   for (const stijl of ['goud', 'pijpaarde'] as const) groepen.push(...buurten(k, leven, langs, poppen, stijl));
 
@@ -149,9 +146,10 @@ const HOKJE = 48;
 function buurten(k: Kist, leven: Ding[], vegers: Exemplaar[], poppen: Exemplaar[], stijl: 'goud' | 'pijpaarde'): Groep[] {
   type Ding2 = { x: number; y: number; zet: (b: Bouwer, s: Bouwer, x: number, z: number) => void }; const dingen: Ding2[] = [], wit = stijl === 'pijpaarde', van = (soort: number) => leven.filter(d => d.soort === soort), kies = <T,>(l: readonly T[], i: number, n: number) => l[Math.floor(kans(i, n) * l.length)];
   const model = (naam: string, soort: number, draai: number, h: number, maat: number, tint: Kleur[] | undefined, delen: [number, number, number, number, number, number][]) => van(soort).forEach((d, i) => dingen.push({ x: d.x, y: d.y, zet: (b, s, x, z) => { k.giet(naam, b, { x, y: h, z, hoek: d.hoek + draai, maat, tint: tint && kies(tint, i, 18) }); s.zet(x, 0, z, d.hoek + draai); for (const m of delen) s.blok(...m, 'o'); } }));
-  model('bank', LEEF.bank, 0, 0, 1, undefined, [[-0.88, 0.4, -0.3, 0.88, 0.47, 0.25], [-0.88, 0.45, -0.32, 0.88, 0.85, -0.26], [-0.9, 0, -0.3, -0.82, 0.45, 0.25], [0.82, 0, -0.3, 0.9, 0.45, 0.25]]); model('boei', LEEF.boei, 0, 0, 0.92, undefined, [[-0.07, 0, -0.07, 0.07, 1.45, 0.07], [-0.4, 0.55, -0.05, 0.4, 1.35, 0.08]]);
+  const eigen = (soort: number, maak: (b: Bouwer, i: number) => void, h: number, delen: [number, number, number, number, number, number][]) => van(soort).forEach((d, i) => dingen.push({ x: d.x, y: d.y, zet: (b, s, x, z) => { maak(b.zet(x, h, z, d.hoek), i); s.zet(x, 0, z, d.hoek); for (const m of delen) s.blok(...m, 'o'); } }));
+  model('bank', LEEF.bank, 0, 0, 1, undefined, [[-0.88, 0.4, -0.3, 0.88, 0.47, 0.25], [-0.88, 0.45, -0.32, 0.88, 0.85, -0.26], [-0.9, 0, -0.3, -0.82, 0.45, 0.25], [0.82, 0, -0.3, 0.9, 0.45, 0.25]]); eigen(LEEF.boei, b => boei(b), 0, [[-0.07, 0, -0.07, 0.07, 1.45, 0.07], [-0.4, 0.55, -0.05, 0.4, 1.35, 0.08]]);
   model('fiets', LEEF.fiets, kwart, 0, 1, FIETS, [[-0.02, 0.45, -0.4, 0.02, 0.75, 0.4], [-0.02, 0.02, -0.82, 0.02, 0.62, -0.24], [-0.02, 0.02, 0.24, 0.02, 0.62, 0.82], [-0.3, 0.9, 0.3, 0.3, 0.98, 0.36]]); model('kat', LEEF.kat, kwart, 0, 1, VACHT, [[-0.06, 0.12, -0.2, 0.06, 0.26, 0.16], [-0.05, 0.2, 0.12, 0.05, 0.34, 0.25], [-0.05, 0, -0.18, 0.05, 0.14, 0.14]]);
-  if (!wit) model('lelies', LEEF.lelies, 0, -1.085, 0.9, undefined, []);
+  if (!wit) eigen(LEEF.lelies, (b, i) => lelies(b, i + 50), -1.085, []); // in de winter is het blad weg
   van(LEEF.bloemen).forEach((d, i) => { const soort = Math.round(d.b); if (wit && soort === 3) return dingen.push({ x: d.x, y: d.y, zet: (b, s, x, z) => { k.giet('boompje', b, { x, z, hoek: d.hoek, maat: 0.95 }); s.zet(x, 0, z).ring(0, 0, 0.27, 0.02, 0.3, 1.7, 5); } }); // in de winter staat er een kerstboompje in de pot
     dingen.push({ x: d.x, y: d.y, zet: (b, s, x, z) => { b.matrix(new Matrix4().makeRotationY(d.hoek + kwart).scale({ x: d.a, y: d.a, z: d.a } as never).setPosition(x, 0, z)); bloempot(b, soort, BLOEI[i % 5]); if (wit) k.giet('boompje', b, { x, y: (soort ? 0.37 : 0.33) * d.a - 0.27, z, hoek: d.hoek, maat: 0.8 + 0.14 * kans(i, 20) }); const w = soort === 1 ? 0.55 : 0.28; s.zet(x, 0, z, d.hoek + kwart).blok(-w * d.a, 0, -0.17, w * d.a, 0.42 * d.a, 0.17, 'o').blok(-w * 0.9 * d.a, 0.42 * d.a, -0.13, w * 0.9 * d.a, (soort === 3 ? 1.5 : 0.85) * d.a, 0.13, 'o'); return s; } }); return 0; });
   if (wit) for (const p of poppen) dingen.push({ x: p.x!, y: p.y!, zet: (b, s, x, z) => { k.giet('sneeuwpop', b, { x, z, hoek: p.w, maat: 1.15 }); s.zet(x, 0, z).ring(0, 0, 0.4, 0.36, 0, 0.7, 6).ring(0, 0, 0.3, 0.2, 0.7, 1.6, 6); } });
@@ -168,7 +166,12 @@ function ezel(b: Bouwer) {
   const z = (y: number) => 0.775 + (y - 0.9) * 0.115, V = (x0: number, y0: number, x1: number, y1: number, k: Kleur, uit = 0) => b.verf(k).vlak([x1, y0, z(y0) - uit], [x0, y0, z(y0) - uit], [x0, y1, z(y1) - uit], [x1, y1, z(y1) - uit]); b.verf([232, 226, 212]).blok(-0.41, 0.9, 0.79, 0.41, 1.46, 0.81);
   V(-0.4, 0.91, 0.4, 1.45, [236, 206, 158], 0.006); V(-0.4, 0.91, 0.4, 1.08, [92, 122, 134], 0.009); [[-0.4, 0.15, 1.32, [158, 84, 60]], [-0.25, 0.12, 1.38, [198, 158, 112]], [-0.13, 0.14, 1.28, [122, 70, 58]], [0.13, 0.13, 1.3, [176, 104, 70]], [0.26, 0.14, 1.36, [206, 182, 146]]].forEach(e => { const [x, w, h, k] = e as [number, number, number, Kleur]; V(x, 1.08, x + w, h, k, 0.012); b.vlak([x + w, h, z(h) - 0.012], [x, h, z(h) - 0.012], [x + w / 2, h + 0.06, z(h) - 0.005]); }); V(-0.06, 0.95, 0.07, 1.05, [244, 214, 150], 0.012);
 }
-/** De sloep die rondvaart: met een mast voor het licht en de vlag achterop. */
-function vaarboot() { const b = sloep(); b.verf([176, 128, 82]).staaf([-2.42, 0.4, 0.34], [-2.78, 1.42, 0.34], 0.018, 4); const P = (t: number, d: number): [number, number, number] => [-2.6 - 0.18 * t - d * 0.62, 0.92 + 0.5 * t - d * 0.24, 0.34 + 0.05 * Math.sin(d * 5)]; ([[186, 40, 48], [240, 238, 232], [34, 62, 128]] as Kleur[]).forEach((k, i) => { b.verf(k, MAT.doek); for (let d = 0; d < 3; d++) b.vlak(P(1 - (i + 1) / 3, d / 3), P(1 - (i + 1) / 3, (d + 1) / 3), P(1 - i / 3, (d + 1) / 3), P(1 - i / 3, d / 3)); }); return b.bouw(); }
-/** In de winter vaart de sloep met lampjes langs het boord. */
-function snoer() { const b = new Bouwer(); for (const s of [-1, 1]) for (let i = 0; i < 11; i++) { const t = i / 10, x = -2.4 + 4.6 * t, w = 0.85 * (t < 0.15 ? 0.72 + t * 1.9 : Math.sqrt(Math.max(0, 1 - Math.pow((t - 0.15) / 0.85, 2.6)))); lampje(b, x, 0.5 + 0.14 * t * t, s * w, 0.05); } const P = (t: number): [number, number, number] => [1.9 - 4.62 * t, 2.0 - 0.6 * t - 0.2 * Math.sin(t * Math.PI), 0.34 * t]; b.verf(HOUT).staaf([1.9, 0.4, 0], P(0), 0.02, 4); for (let i = 0; i < 10; i++) { b.verf(STAAL).staaf(P(i / 10), P((i + 1) / 10), 0.006, 3); if (i) lampje(b, ...P(i / 10), 0.055); } return b.bouw(); }
+/** De vlag achterop een sloep die rondvaart. */
+function vlag() { const b = new Bouwer(); b.verf([176, 128, 82]).staaf([-2.0, 0.42, 0.34], [-2.36, 1.42, 0.34], 0.016, 5); const P = (t: number, d: number): [number, number, number] => [-2.18 - 0.18 * t - d * 0.62, 0.92 + 0.5 * t - d * 0.24, 0.34 + 0.05 * Math.sin(d * 5)]; ([[186, 40, 48], [240, 238, 232], [34, 62, 128]] as Kleur[]).forEach((k, i) => { b.verf(k, MAT.doek); for (let d = 0; d < 6; d++) b.vlak(P(1 - (i + 1) / 3, d / 6), P(1 - (i + 1) / 3, (d + 1) / 6), P(1 - i / 3, (d + 1) / 6), P(1 - i / 3, d / 6)); }); return b.bouw(); }
+/** Waar het boord van een sloep loopt: van achter naar voor, hoe breed en hoe hoog. */
+const BOORD = [[-2.0, 0.674, 0.59], [-1.6, 0.748, 0.575], [-1.2, 0.816, 0.545], [-0.8, 0.857, 0.55], [-0.4, 0.888, 0.54], [0, 0.894, 0.54], [0.4, 0.875, 0.545], [0.8, 0.794, 0.55], [1.2, 0.68, 0.555], [1.6, 0.532, 0.575], [2.0, 0.34, 0.63], [2.25, 0.25, 0.655]];
+/** In de winter vaart de sloep met lampjes langs het boord, en een snoer van de voorsteven naar de vlaggenstok. */
+function snoer() {
+  const b = new Bouwer(), rand = (x: number) => { const i = Math.max(1, BOORD.findIndex(r => r[0] >= x)), [p, q] = [BOORD[i - 1], BOORD[i]], t = (x - p[0]) / (q[0] - p[0]); return [p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t]; }; for (const s of [-1, 1]) for (let i = 0; i < 14; i++) { const x = -1.95 + (4.15 * i) / 13, [w, h] = rand(x); lampje(b, x, h - 0.05, s * (w + 0.015), 0.045); }
+  const P = (t: number): [number, number, number] => [2.0 - 4.36 * t, 2.0 - 0.58 * t - 0.2 * Math.sin(t * Math.PI), 0.34 * t]; b.verf(HOUT).staaf([2.0, 0.55, 0], P(0), 0.02, 5); for (let i = 0; i < 10; i++) { b.verf(STAAL).staaf(P(i / 10), P((i + 1) / 10), 0.006, 3); if (i) lampje(b, ...P(i / 10), 0.055); } return b.bouw();
+}

@@ -9,17 +9,11 @@ import { VERSTOPT } from '../stad/verstopt';
 import type { Gloed } from '../../beeld/gloed';
 import { Rij } from '../../beeld/rijen';
 import { beeld, opschrift } from './shaders/beelden';
-import type { Pakket, Vorm } from '../../beeld/vormen';
+import { lichaam, type Pakket } from '../../beeld/vormen';
 
 export type BeeldKop = { naam: string; half: number; lod: number[][] }[];
 const BLAD = [1024, 768], WATER = -1.1, DIEP = 0.075, DICHTBIJ = 22, VER = 150; // het blad met plaatjes in beeldpunten, en hoe diep een eend in het water ligt
 
-/** Eén model, met de helft gespiegeld als het symmetrisch is. */
-function vorm(v: Vorm, half: number): THREE.BufferGeometry {
-  const n = v.n * (half ? 2 : 1), plek = new Float32Array(n * 3), norm = new Int8Array(n * 4), uv = new Uint16Array(n * 2), ix = new Uint16Array(v.ix.length * (half ? 2 : 1)); plek.set(v.plek); norm.set(v.norm); uv.set(v.uv); ix.set(v.ix);
-  if (half) { plek.set(v.plek, v.n * 3); norm.set(v.norm, v.n * 4); uv.set(v.uv, v.n * 2); for (let i = 0; i < v.n; i++) { plek[(v.n + i) * 3] *= -1; norm[(v.n + i) * 4] *= -1; } for (let i = 0; i < v.ix.length; i += 3) { ix[v.ix.length + i] = v.ix[i] + v.n; ix[v.ix.length + i + 1] = v.ix[i + 2] + v.n; ix[v.ix.length + i + 2] = v.ix[i + 1] + v.n; } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(plek, 3)); g.setAttribute('normal', new THREE.BufferAttribute(norm, 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(uv, 2, true)); g.setIndex(new THREE.BufferAttribute(ix, 1)); return g;
-}
 /** Een plaatje uit het blad op vier hoeken: linksonder, rechtsonder, rechtsboven, linksboven. */
 function bord(hoeken: number[][], [x, y, b, h]: number[], normaal: number[]): THREE.BufferGeometry { const g = new THREE.BufferGeometry(), r = 1; g.setAttribute('position', new THREE.Float32BufferAttribute(hoeken.flat(), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(hoeken.flatMap(() => normaal), 3)); g.setAttribute('aUv', new THREE.Float32BufferAttribute([[x + r, y + h - r], [x + b - r, y + h - r], [x + b - r, y + r], [x + r, y + r]].flatMap(([u, v]) => [u / BLAD[0], v / BLAD[1]]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; }
 
@@ -36,8 +30,8 @@ export class Beelden {
     this.p = p; this.eenden = eenden; const n = eenden.length / 4 + 4; this.dichtbij = new Rij(n, 8); this.veraf = new Rij(n, 8); const m = p.mat(beeld, { side: THREE.DoubleSide }), [vliegtuig, eend, kabouter] = pak.kop, V = vliegtuig.lod.map(l => pak.vorm(l))[0], E = eend.lod.map(l => pak.vorm(l)), K = pak.vorm(kabouter.lod[0]);
     let top = 0; for (let i = 0; i < V.n; i++) if (V.plek[i * 3] > V.plek[top * 3]) top = i; this.tip = [V.plek[top * 3], V.plek[top * 3 + 1], V.plek[top * 3 + 2]];
     const zet = (g: THREE.BufferGeometry, rij: Rij, spiegelt: boolean) => { const v = rij.hang(g, ['aPlek', 'aStand']); v.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5); const o = new THREE.Mesh(v, m); o.frustumCulled = false; o.visible = false; if (spiegelt) o.layers.enable(LAAG); this.beelden.push(o); this.delen.push({ rij, vorm: v, beeld: o }); };
-    zet(vorm(V, 1), this.vlucht, true); zet(vorm(E[0], 1), this.dichtbij, true); zet(vorm(E[1], 1), this.veraf, true);
-    const vast = (x: number, h: number, y: number, w: number) => { const r = new Rij(1, 8); r.a.set([x, h, -y, w, 0, 1, 0, 0]); r.n = 1; r.klaar(); return r; }, k = VERSTOPT.kabouter, d = VERSTOPT.bezoeker; zet(vorm(K, 0), vast(k.x, k.h, k.y, k.w), false);
+    zet(lichaam(V, 1), this.vlucht, true); zet(lichaam(E[0], 1), this.dichtbij, true); zet(lichaam(E[1], 1), this.veraf, true);
+    const vast = (x: number, h: number, y: number, w: number) => { const r = new Rij(1, 8); r.a.set([x, h, -y, w, 0, 1, 0, 0]); r.n = 1; r.klaar(); return r; }, k = VERSTOPT.kabouter, d = VERSTOPT.bezoeker; zet(lichaam(K, 0), vast(k.x, k.h, k.y, k.w), false);
     zet(bord([[-0.15, -0.075, 0], [0.15, -0.075, 0], [0.15, 0.075, 0], [-0.15, 0.075, 0]], [EN ? 896 : 768, 672, 128, 64], [0, 0, 1]), vast(d.x + Math.sin(d.w) * 0.125, d.h + 0.78, d.y - Math.cos(d.w) * 0.125, d.w), false); // de bezoekerspas
     const s = VERSTOPT.som, [ux, uy] = s.langs, L = s.lang / 2, H = L / 8, P = (a: number, b: number) => [s.x + ux * a - uy * b, s.h, -(s.y + uy * a + ux * b)];
     this.beelden.push(new THREE.Mesh(bord([P(-L, -H), P(L, -H), P(L, H), P(-L, H)], [512, EN ? 576 : 512, 512, 64], [0, 1, 0]), p.mat(opschrift, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })));
