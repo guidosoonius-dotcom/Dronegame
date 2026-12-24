@@ -19,8 +19,8 @@ Alle speelwaarden staan in [`src/tuning.ts`](src/tuning.ts). Kantelen werkt alle
 
 ## Twee steden
 
-Hetzelfde spel bestaat ook rond Langerhuize, het hoofdkantoor van KPMG in Amstelveen. Welke stad je bouwt, bepaalt de
-omgevingsvariabele `VITE_STAD`. Zonder die variabele krijg je Gouda.
+Hetzelfde spel bestaat ook rond Langerhuize, het hoofdkantoor van KPMG in Amstelveen: <https://rakelings-amstelveen.vercel.app>.
+Welke stad je bouwt, bepaalt de omgevingsvariabele `VITE_STAD`. Zonder die variabele krijg je Gouda.
 
 ```
 VITE_STAD=amstelveen npm run dev
