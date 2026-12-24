@@ -32,7 +32,8 @@ bestand met dezelfde naam, dan komt dat in de plaats van het Goudse; al het ande
 Elke stad heeft een eigen Vercel-project op deze repo. Het scorebord en de limiet van 200 spelers tegelijk zijn gedeeld, de
 routes en kamers niet.
 
-Deze variant is een eigen project en geen product van KPMG. De naam staat alleen op het gebouw, zoals in het echt.
+Deze variant is een eigen project en geen product van KPMG. De naam staat op het gebouw, zoals in het echt, en in een paar
+verstopte grapjes ([`src/amstelveen/spel/vondsten.ts`](src/amstelveen/spel/vondsten.ts)).
 
 | Map | Wat |
 |---|---|
@@ -44,8 +45,37 @@ Deze variant is een eigen project en geen product van KPMG. De naam staat alleen
 | `supabase/migrations` | De database achter het scorebord |
 | `src/beeld` | Licht, shaders en naverwerking |
 | `src/scherm`, `src/invoer` | Menu's en besturing |
+| `src/taal.ts`, `src/pagina.ts` | Nederlands en Engels |
+| `src/muziek.ts`, `src/partituur.ts`, `src/klank` | De soundtrack |
 | `tools/stad` | Van kaartdata naar de bestanden in `src/stad/data` |
 | `src/amstelveen`, `tools/amstelveen` | De tweede stad: wat daar anders is dan in Gouda, en hoe de kaart ervan gemaakt is |
+
+## Taal
+
+Elke tekst bestaat in het Nederlands en het Engels. Gouda begint in het Nederlands, Amstelveen in het Engels
+(`moedertaal.ts`); wie in het menu een andere taal kiest, houdt die. Teksten in de code staan als `zeg('Nederlands', 'English')`,
+de vaste teksten van `index.html` als paren in `pagina.ts`.
+
+## Muziek
+
+Elke stad heeft twee nummers, een voor het gouden uur en een voor de winter, gemaakt met Suno. Een nummer bestaat uit twee
+lagen die gelijk oplopen: de melodie hoor je altijd, het slagwerk komt erbij naarmate je harder vliegt en meer flow hebt.
+In `partituur.ts` staat waar de maatstrepen liggen. Daardoor valt het thema precies in als je vertrekt, loopt het nummer
+zonder hapering rond en klinken de lichtjes in de toonsoort van de muziek. Een ander nummer erin zetten kan dus alleen
+samen met zijn maatstrepen. De muziek komt pas binnen als het menu er al staat.
+
+## Auto's, mensen en planten in Amstelveen
+
+De voertuigen, mensen en dieren zijn met Higgsfield gemaakt en daarna flink lichter gemaakt met de scripts in
+[`tools/amstelveen`](tools/amstelveen): `wagens.py`, `mensen.py`, `bewegingen.py` en `beelden.py`. `inpakken.py` legt ze in
+`src/amstelveen/beeld/data`. Ze worden opgehaald als het menu er al staat. Het verkeer rijdt over de echte rijstroken
+(`verkeer.py`, en daarna `bochten.py`) en stopt voor de verkeerslichten.
+
+Om het vlot te houden tekent het spel wat ver weg is met minder punten, zoekt het vooraf uit wat er in het water te zien kan
+zijn (`waterkaart.ts`), en staat de vage lucht voor nevel en weerschijn klaar in een klein kaartje (`nevel.ts`).
+
+De beelden van het laadscherm zijn foto's van het menu zelf. Verandert de stad zichtbaar, maak ze dan opnieuw met
+`tools/stad/laadbeeld.py`, anders verspringt het beeld als het spel klaar is met laden.
 
 ## Scorebord beheren
 
@@ -66,7 +96,7 @@ De sleutel in `src/online/server.ts` is de openbare sleutel. Zet een geheime sle
 
 Bekijk de presentatie lokaal met `cd docs && python3 -m http.server` en open <http://localhost:8000>.
 
-Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen: AHN via PDOK (CC0).
+Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen: AHN via PDOK (CC0). Muziek gemaakt met Suno.
 
 De stadsbestanden in `src/stad/data/` maak je opnieuw met `bash tools/stad/maak.sh WERKMAP src/stad/data`. De proefvlucht in
 `docs/` heeft een eigen kopie.
