@@ -9,7 +9,8 @@ import type { Groep } from '../../src/stad/aankleding';
 import type { BaanId } from '../../src/amstelveen/route';
 import type { Verkeer } from '../../src/amstelveen/stad/verkeer';
 import { Terrein, VIADUCT, dek } from '../../src/amstelveen/stad/terrein';
-import { metDaktuin } from '../../src/amstelveen/stad/inrichting';
+import { metDaktuin, vloer } from '../../src/amstelveen/stad/inrichting';
+import { KERSTBOOM } from '../../src/amstelveen/stad/markt';
 import { boomMaat, VOET } from '../../src/amstelveen/stad/tuin';
 import { DIKTE } from '../../src/amstelveen/stad/uitpakken';
 import { VERSTOPT } from '../../src/amstelveen/stad/verstopt';
@@ -54,7 +55,8 @@ describe('de routes in beide stijlen', () => {
     for (const b of BANEN) { const x = hangLichtjes(om, b), y = hangLichtjes(winter, b); expect(x.length).toBe(y.length); x.forEach((q, i) => expect(q.distanceTo(y[i])).toBeLessThan(1e-6)); }
     for (const [ver, hoog] of [[260, 5.1], [600, 13.8]]) { const g = stad.groepen.find(x => x.ver === ver)!; expect(aantal(g)).toBeGreaterThan(10); for (let i = 0; i < aantal(g); i++) { const m = plek(g, i); for (const { id, p: q } of lijnen) for (const r of q) if (r.y < m.h + hoog + 0.6) expect(Math.hypot(r.x - m.x, r.z + m.y), `${id} bij ${m.x}, ${m.y}`).toBeGreaterThan(1.8); } }
   });
-  it('hangen kerst alleen in de winter op, op een plek die klopt', () => { const alles = stad.groepen.filter(g => g.stijl === 'pijpaarde'), pop = VERSTOPT.sneeuwpop, k = alles.filter(g => Math.hypot(plek(g, 0).x - pop.x, plek(g, 0).y - pop.y) > 0.1); expect(alles.length - k.length).toBe(1); expect(k.length).toBe(3); for (const g of k) for (let i = 0; i < aantal(g); i++) { const q = plek(g, i); expect(Number.isFinite(q.x + q.y + q.h)).toBe(true); expect(q.h).toBeGreaterThan(2); expect(q.h).toBeLessThan(7); } });
+  it('hangen kerst alleen in de winter op, op een plek die klopt', () => { const alles = stad.groepen.filter(g => g.stijl === 'pijpaarde'), pop = VERSTOPT.sneeuwpop, k = alles.filter(g => Math.hypot(plek(g, 0).x - pop.x, plek(g, 0).y - pop.y) > 0.1); expect(alles.length - k.length).toBe(1); expect(k.length).toBe(3); for (const g of k) for (let i = 0; i < aantal(g); i++) { const q = plek(g, i); expect(Number.isFinite(q.x + q.y + q.h)).toBe(true); expect(q.h).toBeGreaterThan(vloer(q.x, q.y) - 0.1); expect(q.h).toBeLessThan(7); } });
+  it('gaan overal ruim langs de grote kerstboom', () => { const b = KERSTBOOM; expect(Math.abs(b.h - vloer(b.x, b.y))).toBeLessThan(0.6); for (const l of lijnen) for (const q of l.p) { const op = (q.y - b.h) / 15.5; if (op < 1) expect(Math.hypot(q.x - b.x, -q.z - b.y), `${l.id} bij ${q.x.toFixed(0)},${(-q.z).toFixed(0)}`).toBeGreaterThan(4 * (1 - op) + 3); } });
 });
 
 it('blijft klein genoeg voor een telefoon', () => {

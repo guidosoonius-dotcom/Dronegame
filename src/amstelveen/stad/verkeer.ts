@@ -38,7 +38,7 @@ interface Rijder { w: Wagen; b: Baan; lijn: number; s: number; v: number; a: num
 const TIK = 1 / 20, KINGPIN = 1.75, OPLEGGERAS = 7.7; // de oplegger hangt anderhalve meter achter het midden van de trekker en rijdt op zijn drie achterassen
 
 /** Hoeveel er in de straten bij komen, bovenop wie in verkeer.json staat: [rondje, opzij, hoeveel]. Zo staat er bij elk rood licht wel een rijtje. */
-const ERBIJ: [number, number, number][] = [[1, 0, 18], [2, 0, 10], [4, 0, 14]];
+const ERBIJ: [number, number, number][] = [[1, 0, 32], [2, 0, 10], [4, 0, 34]];
 
 export class Verkeer {
   readonly wagens: Wagen[] = [];

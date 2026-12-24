@@ -269,10 +269,10 @@ function gebeurt(g: Gebeurtenis) {
 }
 function poortje(w: 'door' | 'mis' | 'klaar') {
   if (samen) {
-    if (samen.poort(race!.bij, race!.eind) && w !== 'klaar') kamer()?.stand(samen.splits, null); beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(`Poort gemist, plus ${tuning.race.straf} seconden`, 1.4); return; }
+    if (samen.poort(race!.bij, race!.eind) && w !== 'klaar') kamer()?.stand(samen.splits, null); beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(zeg(`Poort gemist, plus ${tuning.race.straf} seconden`, `Gate missed, plus ${tuning.race.straf} seconds`), 1.4); return; }
     geluid.bel(race!.bij); const v = samen.verschil(); if (w === 'door' && samen.anderen.size) hud.meld(v ? `${v.sec >= 0 ? '+' : '−'}${nl(Math.abs(v.sec), 1)} s ${zeg('op', 'on')} ${v.naam}` : zeg('Je ligt voorop', 'You are in the lead'), 1.4); return;
   }
-  beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(`Poort gemist, plus ${tuning.race.straf} seconden`, 1.4); return; }
+  beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(zeg(`Poort gemist, plus ${tuning.race.straf} seconden`, `Gate missed, plus ${tuning.race.straf} seconds`), 1.4); return; }
   geluid.bel(race!.bij); const p = race!.poorten[race!.bij - 1], v = race!.eind - p.tijd * rivaal!.deel; if (w === 'door') hud.meld(`${v > 0 ? '+' : '−'}${nl(Math.abs(v), 1)} s ${zeg('op', 'on')} ${naam(rivaal!.naam)}`, 1.4);
 }
 
@@ -286,12 +286,12 @@ function klokStand() {
 }
 const scherm = new Vector3();
 const bezet = [0, 1, 2, 3].map(() => ({ x: 0, y: 0 }));
-/** Bordjes bij de plekken van je opdrachten, zolang ze voor je liggen en niet te ver weg zijn. */
+/** Bordjes bij de plekken van je opdrachten, zolang ze voor je liggen en niet te ver weg zijn. In het midden blijven ze onder de accu en de punten (140 beeldpunten). */
 const zoeker = { x: 0, y: 0, h: 0 };
 function bordStand() {
   let n = 0; if (fase === 'vliegt' && take) for (const m of borden) {
     if (n > 3 || take.kaderNu?.landmark.naam === m.naam) continue; const d = scherm.copy(m.pos).distanceTo(oog.pos); if (d > m.ver || d < 7) continue;
-    scherm.project(beeld.cam); const x = scherm.x / 2 + 0.5, y = Math.min(0.8, Math.max(0.27, 0.5 - scherm.y / 2)); if (scherm.z > 1 || Math.abs(scherm.x) > 0.94 || bezet.slice(0, n).some(q => Math.abs(q.x - x) < 0.2 && Math.abs(q.y - y) < 0.09) || (zoeker.h && Math.abs(zoeker.x - x) < 0.2 && Math.abs(zoeker.y - y) < zoeker.h / 2 + 0.06)) continue; // geen twee bordjes over elkaar, en geen bordje door de zoeker
+    scherm.project(beeld.cam); const x = scherm.x / 2 + 0.5, onder = Math.max(0.27, (140 / draai.hoog) * Math.min(1, Math.max(0, (230 - Math.abs(x - 0.5) * draai.breed) / 70))), y = Math.min(0.8, Math.max(onder, 0.5 - scherm.y / 2)); if (scherm.z > 1 || Math.abs(scherm.x) > 0.94 || bezet.slice(0, n).some(q => Math.abs(q.x - x) < 0.2 && Math.abs(q.y - y) < 0.09) || (zoeker.h && Math.abs(zoeker.x - x) < 0.2 && Math.abs(zoeker.y - y) < zoeker.h / 2 + 0.06)) continue; // geen twee bordjes over elkaar, en geen bordje door de zoeker
     bezet[n].x = x; bezet[n].y = y; hud.merk(n++, { tekst: m.tekst, x, y, helder: Math.min(1, (m.ver - d) / 14, (d - 7) / 5) });
   }
   for (; n < 4; n++) hud.merk(n, null);

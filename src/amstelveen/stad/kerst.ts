@@ -1,4 +1,4 @@
-// Kerst bij Langerhuize, alleen in pijpaarde: een grote boom op het voorplein, boompjes bij de ingang en slingers langs de rand van de daktuin.
+// Kerst bij Langerhuize, alleen in pijpaarde: een grote boom op het gras voor het plein, boompjes bij de ingang en slingers langs de rand van de daktuin.
 import type { Groep, Plek } from '../../stad/aankleding';
 import { Bouwer } from '../../stad/bouwer';
 import { groteBoom, kleineBoom, slingerLangs } from '../../stad/spar';
@@ -17,5 +17,5 @@ export function bouwKerst(): Groep[] {
     { vorm: slinger.bouw(), ...op(stukken), ...KERST, ver: 95, zacht: 14, straal: 2 },
   ];
 }
-/** Niemand loopt hier door de boom: hij staat in de beplanting. */
+/** Niemand loopt hier door de boom: er gaat geen pad over dat gras. */
 export function omDeBoom(_p: Plek) {}

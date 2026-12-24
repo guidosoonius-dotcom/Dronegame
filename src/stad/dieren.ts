@@ -38,9 +38,11 @@ export class Dieren {
   readonly groepen: Groep[];
   private readonly vogels: Vogel[]; private readonly eenden: Eend[]; private laatst = -1;
   private readonly duif: Groep; private readonly meeuw: Groep; private readonly vlucht: Groep; readonly eend: Groep; private readonly hond: Groep; private readonly ballon: Groep;
-  private readonly bazen: { g: Groep; i: number }[] = [];
+  private readonly bazen: { g: Pick<Groep, 'plek'>; i: number }[] = [];
 
-  constructor(k: Kist, dingen: Ding[], mensen: Groep[]) {
+  /** `mensen`: groepen waaruit een paar wandelaars een hond krijgen. `bazen`: wie er zeker een heeft. */
+  constructor(k: Kist, dingen: Ding[], mensen: Groep[], bazen: { g: Pick<Groep, 'plek'>; i: number }[] = []) {
+    this.bazen.push(...bazen);
     this.vogels = dingen.filter(d => d.soort === DING.duif || d.soort === DING.meeuw).map((d, nr) => ({ d, nr, duif: d.soort === DING.duif, r: Math.hypot(d.x - d.a, d.y - d.b), begin: Math.atan2(d.y - d.b, d.x - d.a), zin: 1, start: -1, duur: 0, top: 0 }));
     this.eenden = dingen.filter(d => d.soort === DING.eend).map((d, nr) => ({ d, nr, schrik: 0, vx: 1, vz: 0 }));
     for (const g of mensen) for (let i = 0; g.loopt && i < g.loopt.length / 7; i++) if (g.loopt[i * 7 + 4] > 8 && this.bazen.length < 16 && kans(i, 60 + g.loopt.length) < 0.12) this.bazen.push({ g, i });
@@ -71,10 +73,10 @@ export class Dieren {
       this.vlucht.plek.set([p[0], p[1], p[2], Math.atan2(q[0] - p[0], q[2] - p[2]) + (s > 0.62 && s < 0.93 ? ZWEEFT : 0)], i * 4);
     });
     for (const [i, e] of this.eenden.entries()) {
-      const { d } = e, r = d.a, a = d.b + (tijd * DIER.zwem) / r, x = d.x + Math.cos(a) * r, z = -d.y + Math.sin(a) * r, dx = x - wie.x, dz = z - wie.z, af = Math.hypot(dx, dz), bang = af < DIER.eend && wie.y < 6;
+      const { d } = e, r = d.a, a = d.b + (r ? (tijd * DIER.zwem) / r : 0), x = d.x + Math.cos(a) * r, z = -d.y + Math.sin(a) * r, dx = x - wie.x, dz = z - wie.z, af = Math.hypot(dx, dz), bang = af < DIER.eend && wie.y < 6;
       if (bang && e.schrik < 0.05) { e.vx = dx / (af || 1); e.vz = dz / (af || 1); } const stap = Math.max(0, Math.min(0.1, dt)); e.schrik = bang ? Math.min(1, e.schrik + stap * 2.6) : Math.max(0, e.schrik - stap * 0.35);
       const w = e.schrik * e.schrik * (3 - 2 * e.schrik) * DIER.eendOpzij, h = Math.atan2(-Math.sin(a), Math.cos(a)), g = Math.min(1, e.schrik * 3), hx = Math.sin(h) * (1 - g) + e.vx * g, hz = Math.cos(h) * (1 - g) + e.vz * g;
-      this.eend.plek.set([x + e.vx * w, d.h + 0.012 * Math.sin(tijd * 2.3 + i), z + e.vz * w, Math.atan2(hx, hz)], i * 4);
+      this.eend.plek.set([x + e.vx * w, d.h + (r ? 0.012 * Math.sin(tijd * 2.3 + i) : 0), z + e.vz * w, Math.atan2(hx, hz)], i * 4);
     }
     this.bazen.forEach(({ g, i }, j) => { const [x, , z, h] = g.plek.subarray(i * 4, i * 4 + 4), c = Math.cos(h), s = Math.sin(h); this.hond.plek.set([x + c * 0.62 + s * 0.3, 0, z - s * 0.62 + c * 0.3, h], j * 4); });
     for (const i of [0, 1]) this.ballon.plek.set([i ? 330 : -120, (i ? 78 : 92) + 3 * Math.sin(tijd * 0.05 + i * 2), i ? 170 : -270, tijd * 0.03 + i], i * 4), this.ballon.plek[i * 4] += 30 * Math.sin(tijd * 0.012 + i);

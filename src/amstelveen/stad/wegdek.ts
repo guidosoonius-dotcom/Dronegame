@@ -1,7 +1,7 @@
 // Wat er bij een kruispunt op de weg en langs de kant staat: stopstrepen, pijlen, oversteken, en de masten met de lichten.
 import type { Bouwer, Kleur } from '../../stad/bouwer';
 import { MAT } from '../../stad/bouwer';
-import { OVERSTEKEN, richting, STOPPEN, type P2 } from './kruisen';
+import { NAAST, OVERSTEKEN, richting, STOPPEN, type P2 } from './kruisen';
 import { SOORT, type Schil } from './schil';
 
 /** Een lamp van een verkeerslicht: waar hij hangt, waar hij naartoe schijnt, en bij welk kruispunt en welke fase hij hoort. `plek` telt van boven naar beneden; bij een voetgangerslicht zijn er maar twee. */
@@ -14,10 +14,11 @@ const H = 0.034, OP: [number, number, number][] = Array(4).fill([0, 0, 1]);
 export function kruisStrepen(s: Schil) {
   const vlak = (p: P2[]) => { let o = 0; p.forEach(([x, y], i) => { const [a, b] = p[(i + 1) % p.length]; o += x * b - a * y; }); s.vlak((o < 0 ? [...p].reverse() : p).map(([x, y]) => [x, y, H]), SOORT.streep, [0, 0, 0], OP.slice(0, p.length)); }; // altijd met de goede kant boven
   const strook = ([x0, y0]: P2, [x1, y1]: P2, b: number) => { const l = Math.hypot(x1 - x0, y1 - y0), nx = (-(y1 - y0) / l) * b, ny = ((x1 - x0) / l) * b; vlak([[x0 + nx, y0 + ny], [x0 - nx, y0 - ny], [x1 - nx, y1 - ny], [x1 + nx, y1 + ny]]); };
-  for (const q of STOPPEN) {
+  for (const [nr, q] of STOPPEN.entries()) {
     const [rx, ry] = richting(q), [ax, ay] = q.a, [bx, by] = q.b, l = Math.hypot(bx - ax, by - ay), lx = (bx - ax) / l, ly = (by - ay) / l, P = (z: number, v: number): P2 => [ax + lx * z + rx * v, ay + ly * z + ry * v]; strook(P(0.3, -0.22), P(l - 0.3, -0.22), 0.2);
-    if (q.bus) for (const v of [-9.5, -29]) LETTERS.forEach((letter, k) => { for (const [x0, y0, x1, y1] of letter) { const p = P(l / 2 + 1.25 - k * 0.98 - x0 * 0.56, v + y0 * 3.2), r = P(l / 2 + 1.25 - k * 0.98 - x1 * 0.56, v + y1 * 3.2); strook(p, r, Math.abs(y1 - y0) > 0.01 ? 0.065 : 0.16); } }); // wat dwars op de rijrichting staat is dikker, want je ziet het schuin
-    const n = Math.max(1, Math.round(l / 3.3)), b = l / n; for (let i = 0; i < n; i++) for (const v of q.bus ? [-17] : [-7, -21]) { // pijlen: links van de weg naar links, rechts ook rechtsaf
+    const woorden: P2[] = !q.bus ? [] : nr === 1 ? [[-5, 0.9]] : [[-9.5, 0], [-29, 0]]; // hoever voor de streep er BUS staat, en hoever opzij: een van de twee busbanen buigt daar net
+    for (const [v, opzij] of woorden) LETTERS.forEach((letter, k) => { for (const [x0, y0, x1, y1] of letter) { const m = l / 2 + 1.25 + opzij - k * 0.98, p = P(m - x0 * 0.56, v + y0 * 3.2), r = P(m - x1 * 0.56, v + y1 * 3.2); strook(p, r, Math.abs(y1 - y0) > 0.01 ? 0.065 : 0.16); } }); // wat dwars op de rijrichting staat is dikker, want je ziet het schuin
+    const n = Math.max(1, Math.round(l / 3.3)), b = l / n; for (let i = 0; i < n; i++) for (const v of q.bus ? [-17] : [-7, -21]) { if (NAAST.has(`${nr}:${v}:${i}`)) continue; // pijlen: links van de weg naar links, rechts ook rechtsaf
       const m = (i + 0.5) * b, links = n > 1 && i === n - 1, rechts = n > 2 && i === 0, d = (z: number, w: number) => P(m + z, v + w); strook(d(0, -2.6), d(0, links ? 0.3 : 1), 0.08); if (!links) vlak([d(-0.36, 1), d(0.36, 1), d(0, 2.3)]);
       if (links || rechts) { const k = links ? 1 : -1, z = links ? 0.3 : -0.9; strook(d(0, z), d(k * 0.55, z + 0.45), 0.08); vlak([d(k * 0.38, z + 0.8), d(k * 0.85, z - 0.02), d(k * 1.12, z + 0.95)]); } } }
   for (const o of OVERSTEKEN) for (const [a, b] of o.delen) { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, n = Math.floor(l), Q = (u: number, z: number): P2 => [a[0] + tx * u - ty * z, a[1] + ty * u + tx * z], blok = (u: number, z: number, b: number, w: number) => vlak([Q(u - b, z - w), Q(u + b, z - w), Q(u + b, z + w), Q(u - b, z + w)]);

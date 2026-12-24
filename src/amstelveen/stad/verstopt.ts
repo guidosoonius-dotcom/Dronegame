@@ -21,7 +21,9 @@ export const VERSTOPT = {
 };
 /** De andere eenden: x, y en hoe wijd hun rondje is. Rond de vier op een rij blijft het water leeg. */
 export const ZWEMMERS = Array.from({ length: leven.eenden.length / 3 }, (_, i) => leven.eenden.slice(i * 3, i * 3 + 3).map(v => v / 10)).filter(([x, y]) => Math.hypot(x - VERSTOPT.eenden.x, y - VERSTOPT.eenden.y) > 18);
-export const EENDEN = ZWEMMERS.length + 4;
+/** En deze zitten op de wal: x, y en waarheen ze kijken. */
+export const OP_DE_WAL = [[107.4, -37.2, 0.6], [108.6, -36.1, 2.1], [106.8, -35.2, -0.5], [109.6, -33.2, 1.3], [107.9, -31.4, 2.9], [108.2, -34.5, 4.1], [110.2, -30.4, 0.2]] as const;
+export const EENDEN = ZWEMMERS.length + OP_DE_WAL.length + 4;
 /** Op deze plekken mag geen struik staan: x, y en hoe ver eromheen. */
 export const VRIJHOUDEN = [[VERSTOPT.kabouter.x, VERSTOPT.kabouter.y, 2.2], [VERSTOPT.balans.x, VERSTOPT.balans.y, 3.2], [VERSTOPT.sneeuwpop.x, VERSTOPT.sneeuwpop.y, 2.4]] as const;
 /** Kentekens onder de acht zijn grapjes (tools/amstelveen/inpakken.py); dit is KP-MG-87. */

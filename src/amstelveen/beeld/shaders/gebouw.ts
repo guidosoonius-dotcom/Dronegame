@@ -11,7 +11,15 @@ attribute vec4 aMuur; attribute vec2 aPand; varying vec3 vP, vN; varying float v
 void main(){ vP=position; vN=normal; vU=aMuur.x; vMaat=aMuur.yzw; vPand=aPand; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
   fragmentShader: gedeeld + /* glsl */ `
 ${K}
-varying vec3 vP, vN; varying float vU; flat varying vec3 vMaat; flat varying vec2 vPand;
+varying vec3 vP, vN; varying float vU; flat varying vec3 vMaat; flat varying vec2 vPand; uniform sampler2D uTak;
+/** Bodembedekkers van echt blad: vijf lagen takken over elkaar, elk met een eigen draai. De kleur loopt in banen van groen via goud naar rood. Alfa is hoe hoog het blad ligt; 0 is aarde. */
+vec4 loof(vec2 e, vec2 dx, vec2 dy, out vec2 helt){
+  vec4 uit=vec4(C(66.,66.,42.),.16); helt=vec2(0.); vec2 w=(e+vec2(sin(e.y*.31+2.)*1.7,sin(e.x*.27)*1.7))*mat2(.8,.6,-.6,.8)*2.1, wi=floor(w), wf=w-wi; float baan=textureLod(uRuis,(wi+wf*wf*(3.-2.*wf)+.5)/1024.,0.).r;
+  for(int i=0;i<5;i++){ float f=float(i); vec2 g=e/1.15+vec2(.37,.61)*f, c=floor(g), q=fract(g)-.5; float a=h2(c+f*17.3)*6.2832, l1=h2(c*1.3+f*5.1+3.), l2=fract(l1*7.); mat2 m=mat2(cos(a),sin(a),-sin(a),cos(a)); q=m*q*.98; float zoom=max(abs(q.x),abs(q.y)); if(zoom>.495) continue;
+    vec4 t=textureGrad(uTak,(q+.5+vec2(step(.5,l1),step(uSneeuw>.5?.25:.5,l2)))*.5,m*dx/2.3,m*dy/2.3); float dek=smoothstep(.22,.62,t.a*smoothstep(.5,.43,zoom)); if(dek<.01) continue;
+    float s=baan+(l1-.5)*.12; vec3 k=uitFoto(t.rgb), toon=mix(mix(C(92.,112.,50.),C(186.,136.,54.),smoothstep(.46,.52,s)),C(168.,62.,44.),smoothstep(.56,.62,s)); if(uSneeuw>.5) toon=mix(C(70.,86.,54.),C(116.,92.,66.),smoothstep(.5,.6,s));
+    uit=mix(uit,vec4(toon*(.35+2.5*dot(k,vec3(.3,.6,.1)))*(.86+.3*l2),.4+.12*(f+1.)),dek); helt=mix(helt,(vec2(l2,fract(l1*13.))-.5)*.8+q*.5*m,dek); }
+  return uit; }
 float vak(vec2 p, vec2 h, vec2 w){ vec2 d=abs(p)-h; return (1.-smoothstep(-w.x,w.x,d.x))*(1.-smoothstep(-w.y,w.y,d.y)); }
 float lijn(float a, float dik, float w){ return (1.-smoothstep(dik-w,dik+w,abs(a)))*min(1.,dik/max(w,1e-4)*1.6); } // wat smaller is dan een beeldpunt vervaagt, anders gaat het kruipen
 float raster(float u, float maat, float dik, float w){ return lijn((fract(u/maat+.5)-.5)*maat,dik,w); }
@@ -105,9 +113,10 @@ void main(){
     vec3 M=klei(basis)*ao*schijn(nl,p,v,zs)+gloed; if(glans>0.){ vec3 rd=reflect(V,nl); M+=glans*(uZonK*zs*pow(max(dot(rd,uZon),0.),28.)*.5+hemelBasis(rd)*.32*v.x*pow(1.-max(-dot(V,nl),0.),3.)); } gl_FragColor=af(mist(mix(M,raamK,raam),p),p); return;
   }
   // ---- alles wat ligt: daken, vloeren, tuinen en wegen
+  vec2 ex=dFdx(e), ey=dFdy(e);
   float korrel=ruis(e*19.)*.6+ruis(e*41.)*.4, fijn=smoothstep(.12,.03,px); bias=.12; bool groen=s==S_GRAS||s==S_PERK||s==S_OEVER, weg=false;
   if(s==S_GRAS||s==S_OEVER){ basis=mix(C(92.,112.,46.),C(128.,128.,62.),smoothstep(.35,.7,wolk(e*.7)*.6+wolk(e*.09)*.4))*tx*(.8+.4*wolk(e*.12)); if(s==S_GRAS) basis*=1.+.10*(step(.5,fract((e.x*.6+e.y*.8)/3.2))-.5); nl=normalize(vec3(sg.x,1.1,-sg.y)); if(s==S_OEVER) basis=mix(basis,C(86.,74.,50.),smoothstep(-.5,-1.,p.y)); }
-  else if(s==S_PERK){ float a=ruis(e*1.7)+.5*ruis(e*4.3), k=wolk(e*.42+3.); basis=mix(mix(C(78.,92.,44.),C(118.,96.,52.),smoothstep(.4,.6,k)),C(142.,74.,54.),smoothstep(.62,.72,wolk(e*.6+11.)))*tx*(.45+.75*a*.67); nl=normalize(vec3(ruis(e*3.1)-.5,.55,ruis(e*3.1+9.)-.5)); ao=.62+.38*smoothstep(.35,.9,a); }
+  else if(s==S_PERK){ vec2 helt; vec4 l=loof(e,ex,ey,helt); basis=l.rgb; nl=normalize(vec3(helt.x,1.,-helt.y)); ao=.42+.58*l.a; }
   else if(s==S_STREEP){ basis=C(226.,226.,220.)*(.82+.24*korrel*fijn); basis*=1.-.45*smoothstep(.52,.72,ruis(e*7.)*.6+ruis(e*23.)*.4)*fijn; weg=true; bias=.3; }
   else if(s==S_TEGELS){ vec2 c=e/vec2(.6,.6), f=abs(fract(c)-.5); float vg=smoothstep(.485-px,.49+px*.4,max(f.x,f.y))*fijn; basis=mix(C(158.,154.,146.),C(136.,134.,130.),h2(floor(c)))*mix(vec3(1.),tx,.5)*(.84+.3*wv)*(1.-.45*vg); nl=normalize(n+vec3(sg.x,0.,-sg.y)*.25); weg=true; }
   else if(s==S_ASFALT&&vMaat.x>.5){ float kh, knr; vec2 kg; vec3 kt=klinker(vec2(e.x,-e.y),kh,kg,knr); kt=mix(vec3(dot(kt,vec3(.3,.5,.2))),kt,.35)*mix(1.,.78+.44*h1(knr*57.),dicht); basis=C(116.,114.,116.)*kt*(.80+.36*wv)*(.90+.20*wolk(e*1.1)); basis=mix(basis,C(92.,92.,64.)*txl,smoothstep(.62,.80,wolk(e*.9+7.))*smoothstep(.45,.2,kh)*.6); nl=normalize(n+vec3(kg.x,0.,-kg.y)*.45*fijn); weg=true; } // keien in keperverband op de oprit, met wat mos in de voegen

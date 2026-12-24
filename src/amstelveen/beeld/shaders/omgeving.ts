@@ -15,11 +15,14 @@ export const grond = {
   fragmentShader: gedeeld + /* glsl */ `
 varying vec3 vP,vN;
 vec2 draai(vec2 p, float a){ float c=cos(a), s=sin(a); return vec2(c*p.x+s*p.y,c*p.y-s*p.x); }
-void main(){ vec3 p=vP; vec2 k=kaart(p), e=vec2(p.x,-p.z); vec2 bk=abs(k-.5); float buiten=smoothstep(.497,.503,max(bk.x,bk.y)); vec3 m=texture(uGrond,k).rgb;
+/** De kaart heeft vakjes van veertig centimeter. Dichtbij lees je er zestien tegelijk, met vloeiende gewichten: zo worden de stoepranden recht in plaats van golvend. */
+vec3 grondOp(vec2 k){ vec2 u=k*2048.-.5, i=floor(u), f=u-i, g=1.-f, w0=g*g*g/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., s0=w0+w1, s1=1.-s0, a=(i-.5+w1/s0)/2048., b=(i+1.5+w3/s1)/2048.;
+  return s0.y*(s0.x*textureLod(uGrond,a,0.).rgb+s1.x*textureLod(uGrond,vec2(b.x,a.y),0.).rgb)+s1.y*(s0.x*textureLod(uGrond,vec2(a.x,b.y),0.).rgb+s1.x*textureLod(uGrond,b,0.).rgb); }
+void main(){ vec3 p=vP; vec2 k=kaart(p), e=vec2(p.x,-p.z); vec2 bk=abs(k-.5); float buiten=smoothstep(.497,.503,max(bk.x,bk.y)), px=fwidth(e.x)+fwidth(e.y); vec3 m=texture(uGrond,k).rgb; if(px<.2) m=mix(grondOp(k),m,smoothstep(.08,.2,px));
   if(buiten>0.){ // de snelweg loopt buiten de kaart rechtdoor: lees de rand van de kaart langs de weg terug. Verder is het daar groen, met hier en daar een straat
     vec3 ver=vec3(0.,smoothstep(.30,.42,wolk(e*.055)),1.); bool west=e.x<0.; float t=west?(e.x-(${g(W.x)}))/(${g(W.dx)}):(e.x-(${g(O.x)}))/(${g(O.dx)}); float y0=e.y-t*(west?${g(W.dy)}:${g(O.dy)}); if(t>0.&&abs(y0-(west?${g(W.y)}:${g(O.y)}))<46.) ver=texture(uGrond,vec2(west?.004:.996,(y0+388.)/816.)).rgb; m=mix(m,ver,buiten); }
   if(m.r>.5&&p.y<.1) discard; float hoogte=smoothstep(.05,.4,p.y);
-  vec3 naar=p-uCam, OP=vec3(0.,1.,0.); float ver=length(naar); vec3 V=naar/ver; float px=fwidth(e.x)+fwidth(e.y), dicht=smoothstep(.16,.03,px), w=wolk(e*.09), wf=wolk(e*.7);
+  vec3 naar=p-uCam, OP=vec3(0.,1.,0.); float ver=length(naar); vec3 V=naar/ver; float dicht=smoothstep(.16,.03,px), w=wolk(e*.09), wf=wolk(e*.7);
   vec3 vlak=hoogte<.01?OP:normalize(vN);
   float weg=smoothstep(.42,.58,m.b), groen=smoothstep(.45,.6,m.g), naad=abs(m.b-.5), rand=smoothstep(.10,.03,naad)*(1.-groen), klink=smoothstep(.90,.82,m.b)*weg, asf=weg*(1.-klink), fiets=smoothstep(.022,.040,m.r)*step(m.r,.2)*(1.-groen);
   float ho=.5, nr=.5; vec2 go=vec2(0.); vec3 tx=vec3(1.), b; float korrel=ruis(e*19.)*.6+ruis(e*41.)*.4, fijn=smoothstep(.12,.03,px);

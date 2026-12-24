@@ -18,6 +18,8 @@ export const STOPPEN: Stop[] = [
   { kruis: 2, fase: 0, a: [195.9, 53], b: [178.4, 57.3], mast: 8 }, { kruis: 2, fase: 0, a: [203.1, 51.4], b: [198.1, 52.6], mast: 0 }, { kruis: 2, fase: 0, a: [170.5, 88.1], b: [185.8, 84.3], mast: 0 }, { kruis: 2, fase: 0, a: [157.8, 86.4], b: [162.2, 84.9], mast: 0, bus: true }, { kruis: 2, fase: 1, a: [149, 67.7], b: [151.2, 75.3], mast: 4.5 }, { kruis: 2, fase: 1, a: [217.6, 63.5], b: [216.1, 58.1], mast: 4 },
   { kruis: 3, fase: 0, a: [296.3, 310.9], b: [279.4, 318.1], mast: 8 }, { kruis: 3, fase: 0, a: [277.6, 359.1], b: [294.2, 354.6], mast: 8 }, { kruis: 3, fase: 1, a: [263.3, 347.1], b: [265.9, 354.4], mast: 0 }, { kruis: 3, fase: 1, a: [325.8, 346.4], b: [321.7, 334.2], mast: 5.5 },
 ];
+/** Verder terug loopt de weg soms smaller of met een bocht: wat hier staat (streep, meter, strook) zou op het gras of de stoep liggen en komt er dus niet. Nagemeten op de kaart. */
+export const NAAST = new Set(['0:-7:0', '0:-7:4', '0:-21:0', '1:-17:0', '6:-21:0', '9:-21:0', '9:-21:1', '10:-7:0', '10:-21:0', '10:-21:1', '11:-7:0', '11:-21:0', '11:-21:1', '12:-7:4', '12:-21:0', '16:-7:0', '16:-21:0', '17:-7:0', '17:-21:0', '19:-7:0', '19:-21:0']);
 export const OVERSTEKEN: Oversteek[] = [
   { kruis: 0, fase: 3, delen: [[[104.6, -71.9], [109.7, -72.9]], [[111.5, -73.2], [125.2, -76]], [[129.6, -76.9], [140.3, -79.2]], [[142.5, -79.7], [146.2, -80.5]]], fiets: false },
   { kruis: 0, fase: 0, delen: [[[147.1, -98.1], [144.2, -104.3]], [[143.2, -106.4], [141.8, -109.3]], [[140.8, -111.5], [139.3, -114.8]], [[138, -117.5], [135, -123.9]]], fiets: true }, { kruis: 0, fase: 3, delen: [[[98.2, -124.7], [105.2, -126.4]], [[109.6, -127.7], [120.4, -131.6]]], fiets: true },

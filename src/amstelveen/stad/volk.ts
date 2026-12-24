@@ -38,6 +38,8 @@ const op = (l: Lijn, r: Float32Array, s: number) => { const v = (((s % l.lang) +
 
 export class Volk {
   readonly mensen: Mens[] = [];
+  /** Plek en draai van wie de hond uitlaat, voor src/stad/dieren.ts. */
+  honden = new Float32Array(0); private uitlaters: Mens[] = [];
   private readonly lopers: Loper[] = []; private readonly staanders: Staander[] = []; private readonly fietsers: Fietser[] = []; private readonly vloer: (x: number, y: number) => number; private laatst = 0; private n = 0;
 
   /** `vloer`: hoe hoog je ergens staat. `eigen`: wandelaars die niet op de kaart staan (x, y, richting, lengte). `banken`: plekken om te zitten (x, y, hoogte erbij, waarheen je kijkt). */
@@ -54,6 +56,14 @@ export class Volk {
   kring(x: number, y: number, wie: number[], straal = 0.62, h = this.vloer(x, y), klips: number[] = [KLIP.praat, KLIP.klets, KLIP.kijk, KLIP.klets]) { const a0 = kans(this.n, 10) * 6; wie.forEach((p, i) => { const a = a0 + (i / wie.length) * 2 * Math.PI + 0.35 * (kans(this.n, 11) - 0.5), r = straal * (0.9 + 0.25 * kans(this.n, 12)); this.zet(iemand(p, 700 + this.n, { x: x + Math.cos(a) * r, z: -(y + Math.sin(a) * r), h, w: Math.atan2(-Math.cos(a), Math.sin(a)), klip: klips[i % klips.length], klok: kans(this.n, 13) * 12 })); }); }
   /** Losse mensen met een vaste houding. */
   los(wie: number, x: number, y: number, w: number, klip: number, meer: Partial<Mens> = {}, vast = false) { return this.zet(iemand(wie, 800 + this.n, { x, z: -y, h: this.vloer(x, y), w, klip, klok: kans(this.n, 14) * 9, ...meer }), vast); }
+
+  /** Geeft bij elke plek de dichtstbijzijnde wandelaar een hond mee: iemand die alleen loopt, op straat en niet te hard. */
+  laatUit(plekken: P2[]) {
+    const vrij = this.lopers.filter(l => l.lang > 22 && l.hard < 2 && !l.zij && !l.hoog && !l.halte.length && !this.lopers.some(o => o !== l && o.n === l.n));
+    for (const [x, y] of plekken) { let best = -1, ver = 60; vrij.forEach((l, i) => { const a = l.p[0], b = l.p[l.p.length - 1], d = Math.hypot((a[0] + b[0]) / 2 - x, (a[1] + b[1]) / 2 - y); if (d < ver) { ver = d; best = i; } }); if (best >= 0) this.uitlaters.push(vrij.splice(best, 1)[0].m); }
+    this.honden = new Float32Array(this.uitlaters.length * 4); this.zetHonden(); return this.uitlaters.map((_, i) => ({ g: { plek: this.honden }, i }));
+  }
+  private zetHonden() { this.uitlaters.forEach((m, i) => { const o = i * 4, h = this.honden; h[o] = m.x; h[o + 1] = m.h; h[o + 2] = m.z; h[o + 3] = m.w; }); }
 
   private wandelaar(x: number, y: number, hoek: number, lang: number) {
     const n = this.n++, wie: number = STRAAT[Math.floor(kans(n, 1) * STRAAT.length)]; if (lang < 3) { this.zet(iemand(wie, n, { x, z: -y, h: this.vloer(x, y), w: hoek + kwart, klip: [KLIP.bel, KLIP.kijk, KLIP.klets, KLIP.praat][Math.floor(kans(n, 2) * 4)], klok: kans(n, 8) * 9 })); return; }
@@ -96,5 +106,5 @@ export class Volk {
   }
 
   /** Zet iedereen op zijn plek voor dit tijdstip. `klok` is de klok van de verkeerslichten, `oog` waar de drone hangt. */
-  stap(tijd: number, klok: number, oog: Kijker | null) { const dt = tijd - this.laatst; this.laatst = tijd; if (dt > 0) this.tik(Math.min(dt, 0.2), klok, oog); }
+  stap(tijd: number, klok: number, oog: Kijker | null) { const dt = tijd - this.laatst; this.laatst = tijd; if (dt > 0) { this.tik(Math.min(dt, 0.2), klok, oog); this.zetHonden(); } }
 }

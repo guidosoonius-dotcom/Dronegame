@@ -13,7 +13,7 @@ import type { P2 } from './schil';
 import { terras, TERRASRUIMTE } from './terras';
 import type { Terrein } from './terrein';
 import { boomCode, boomMaat } from './tuin';
-import { verstop, VRIJHOUDEN, ZWEMMERS } from './verstopt';
+import { OP_DE_WAL, verstop, VRIJHOUDEN, ZWEMMERS } from './verstopt';
 import { maakWagen, SOORT, Verkeer, type Wagen } from './verkeer';
 import { KLIP, Volk, WIE } from './volk';
 import { verkeerslichten } from './wegdek';
@@ -85,14 +85,19 @@ export function richtIn(modellen: ArrayBuffer, parkeer: Int16Array, t: Terrein, 
   const eigen = [[-22, 11.5, 2.7, 24], [-60, 24.6, -0.2, 20], [-92, 24, -0.1, 14], [8, -33, -0.6, 9], [92.5, -4, 1.45, 16], [70, 18, 0.2, 12], [57, -20, 0.9, 9], [-170, 66, 1.4, 14], [-146, 82, 2.4, 10], [-20, 74, 2.8, 22], [40, 58, 2.8, 18], [-14.6, -15, -1.57, 15], [-15, -31, 2.2, 14], [-30, -2, 2.9, 20]];
   const volk = new Volk(vloer, eigen, ABRI.flatMap(([x, y, h]) => [-0.9, 0.1, 0.75].map(u => [x + Math.cos(h) * u - Math.sin(h) * 0.34, y + Math.sin(h) * u + Math.cos(h) * 0.34, 0.02, h])));
   volk.kring(-5.2, -8.8, [WIE.pak, WIE.blazer, WIE.grijs]); volk.kring(9.5, -21, [WIE.jas, WIE.vest]); volk.kring(-18.5, -24, [WIE.pak, WIE.hijab, WIE.trui, WIE.rugzak], 0.85); volk.kring(-19, -14.5, [WIE.grijs, WIE.blazer]); volk.kring(88.6, -11.4, [WIE.puffer, WIE.trui]); volk.kring(-151.5, 62, [WIE.rugzak, WIE.jas, WIE.puffer], 0.8); volk.los(WIE.hijab, -1.4, -12.6, 2.2, KLIP.bel); volk.los(WIE.pak, 13.6, -25.4, -1.1, KLIP.bel);
+  // voor de ingang staat een auto te wachten, met de chauffeur ernaast; op het grasveld aan de overkant is het sporten in de pauze
+  volk.los(WIE.pak, -11.6, 2.6, -2.7, KLIP.wacht, { stof: [0.012, 0.014, 0.024] }); volk.los(WIE.blazer, -4.8, 2.2, -1.9, KLIP.bel); volk.kring(-31, 11.2, [WIE.rugzak, WIE.trui]);
+  volk.los(WIE.jogger, -6.4, -91.4, -kwart, KLIP.zwaai, {}, true); [[-10, -93.4], [-10.6, -91.3], [-10.1, -89.3], [-12.6, -92.4], [-12.9, -90.2]].forEach(([x, y], i) => volk.los([WIE.jogger, WIE.trui, WIE.jogger, WIE.vest, WIE.trui][i], x, y, kwart, KLIP.dans, { klok: 0.12 * i }, true));
   volk.los(WIE.zorg, 122, -86, 2.4, KLIP.kijk); { const nr = los.nr; los.nr = dek; terras(los, bots, volk); los.nr = nr; } // wat bij het gebouw hoort is geen berm: daar groeit geen gras doorheen
 
   const lampen = Array.from({ length: leven.lampen.length / 3 }, (_, i) => { const [x, y, h] = leven.lampen.slice(i * 3); return { x: x / 10, y: y / 10, w: h / 100 }; }), staat: Wagen[] = [];
   for (let i = 0; i < parkeer.length; i += 4) if (parkeer[i + 3]) { const n = 900 + (i >> 2); staat.push(maakWagen(kans(n, 21) < 0.08 ? SOORT.bestel : 0, n, { x: parkeer[i] / 40, z: -parkeer[i + 1] / 40, h: 0.02, w: (parkeer[i + 2] * Math.PI) / 180 + kwart + (kans(n, 22) < 0.5 ? Math.PI : 0) + 0.03 * (kans(n, 23) - 0.5), stuur: 0.5 * (kans(n, 26) - 0.5) })); }
+  staat.push(maakWagen(SOORT.sedan, 907, { x: -9, z: -5.2, h: PEIL.oprit + 0.02, w: 1.255, lak: [0.012, 0.012, 0.014, 0] }), maakWagen(SOORT.suv, 913, { x: -28.5, z: -17, h: PEIL.oprit + 0.02, w: 1.0 }));
   const dingen: Ding[] = ZWEMMERS.map(([x, y, a], i) => ({ soort: DING.eend, x, y, h: WATER, hoek: 0, a, b: kans(i, 31) * 6 }));
+  for (const [x, y, b] of OP_DE_WAL) dingen.push({ soort: DING.eend, x, y, h: 0.075, hoek: 0, a: 0, b });
   lampen.forEach((l, i) => { if (kans(i, 32) < 0.16) dingen.push({ soort: DING.meeuw, x: l.x + Math.cos(l.w) * 0.8, y: l.y + Math.sin(l.w) * 0.8, h: 5.05, hoek: kans(i, 33) * 6, a: l.x + 9 * (kans(i, 34) - 0.5), b: l.y + 14 }); });
   VINNEN.forEach((v, i) => dingen.push({ soort: DING.meeuw, x: v.x + v.dx * 9, y: v.y + v.dy * 9, h: v.h + 5.2, hoek: i, a: v.x + v.dx * 20, b: v.y + v.dy * 20 })); KERNEN.forEach((q, i) => dingen.push({ soort: DING.meeuw, x: q.naar[0], y: q.naar[1], h: q.dak + 0.05, hoek: i * 2, a: q.naar[0] + 8, b: q.naar[1] + 6 }));
   for (let i = 0; i < 14; i++) dingen.push({ soort: DING.duif, x: -8 + 9 * kans(i, 35), y: -8 + 7 * kans(i, 36), h: PEIL.oprit, hoek: kans(i, 37) * 6, a: 2, b: 2 });
-  const dieren = new Dieren(k, dingen, []), grapjes = verstop(los, volk, staat);
+  const dieren = new Dieren(k, dingen, [], volk.laatUit([[-20, -104], [-84, -80], [20, -128], [-90, 112], [170, -40], [-215, 0], [-250, -90]])), grapjes = verstop(los, volk, staat);
   return { dieren, levend: { verkeer: new Verkeer((x, y) => t.op(x, y), staat), volk, eenden: dieren.eend.plek }, groepen: [groep(lichtmast(), lampen, { lamp: true, ver: 260 }), groep(snelwegmast(), Array.from({ length: leven.masten.length / 3 }, (_, i) => { const [x, y, h] = leven.masten.slice(i * 3); return { x: x / 10, y: y / 10, h: t.langsDek(x / 10, y / 10), w: h / 100 }; }), { ver: 600, schim: null, straal: 14 }), ...dieren.groepen.filter(g => g !== dieren.eend), ...grapjes, ...bouwKerst()] };
 }
