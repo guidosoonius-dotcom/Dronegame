@@ -43,6 +43,7 @@ export function stapel(vul: Vlakvuller, b: HTMLImageElement, lagen: number, vak:
 
 class Straatleven implements Levend {
   private readonly p: Podium; private readonly i: Inwoners; private readonly gloed: Gloed; private park: Wagenpark | null = null; private volk: Volkbeeld | null = null; private berm: Berm | null = null; private beelden: Beelden | null = null; private readonly bus: Wagen | undefined; private readonly blad = { value: null as THREE.Texture | null };
+  private readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4();
   constructor(p: Podium, i: Inwoners) { this.p = p; this.i = i; this.gloed = new Gloed(p); p.u.uBeelden = this.blad; this.bus = i.verkeer.wagens.find(w => w.soort === SOORT.lijnbus && w.plaat < 8); void this.haal().catch(e => console.warn('Het verkeer bleef weg:', e)); }
 
   private async haal() {
@@ -65,7 +66,8 @@ class Straatleven implements Levend {
       if (l.loopt ? l.plek !== (kleur === 2 ? 2 : 0) || (kleur === 2 && rest < 4 && klok % 0.8 > 0.45) : l.plek !== kleur) continue; const [r, gr, bl] = LAMP[l.plek]; g.zet(l.x, l.h, -l.y, l.maat * 1.02, r, gr, bl, -1); const k = (0.10 + 0.32 * donker) * voor; g.zet(l.x, l.h, -l.y, l.maat * 6, r * k, gr * k, bl * k, 0.5);
     }
     if (Math.hypot(cam.x - TERRAS.tafeltennis.x, cam.z + TERRAS.tafeltennis.y) < 45) { const [x, y, z] = balletje(tijd); g.zet(x, y, z, 0.034, 0.9 + donker, 0.88 + donker, 0.8 + donker, -1); }
-    this.berm?.stap(b, cam); this.park?.stap(b, cam, tijd, donker, g); this.beelden?.stap(tijd, b, cam, donker, g); if (this.bus) { const { x, z, h, w } = this.bus; PLEK.bus[0] = x + Math.sin(w) * 5; PLEK.bus[1] = h + 2.6; PLEK.bus[2] = z + Math.cos(w) * 5; } if (this.volk) { this.i.volk.stap(tijd, klok, wie); this.volk.stap(b, cam, donker, g); } g.klaar();
+    this.kegel.setFromProjectionMatrix(this.kijk.multiplyMatrices(this.p.cam.projectionMatrix, this.p.cam.matrixWorldInverse));
+    this.berm?.stap(b, cam); this.park?.stap(b, cam, tijd, donker, g, this.kegel); this.beelden?.stap(tijd, b, cam, donker, g); if (this.bus) { const { x, z, h, w } = this.bus; PLEK.bus[0] = x + Math.sin(w) * 5; PLEK.bus[1] = h + 2.6; PLEK.bus[2] = z + Math.cos(w) * 5; } if (this.volk) { this.i.volk.stap(tijd, klok, wie); this.volk.stap(b, cam, donker, g, this.kegel); } g.klaar();
   }
   sfeer(_stijl: Stijl) {}
   get gerommel() { return this.beelden?.gerommel ?? 0; }

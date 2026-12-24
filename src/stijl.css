@@ -103,7 +103,7 @@ h1{font-size:calc(100*var(--u));line-height:1;letter-spacing:-.01em;margin-left:
 /* ---- vellen: instellingen en testronde ---- */
 dialog.vel{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;overflow-y:auto;color:var(--inkt);padding:calc(16*var(--u) + env(safe-area-inset-top)) var(--rr) var(--ro) var(--rl);background:linear-gradient(90deg,rgba(255,243,224,.98),rgba(255,243,224,.97) 62%,rgba(255,243,224,0) 84%)}
 dialog.vel[open]{animation:op .3s}
-dialog::backdrop{background:none}
+dialog::backdrop{background:none}:root:has(dialog.vel[open]) :is(#beste,#vondstknop){visibility:hidden}
 #proef{background:var(--room)}
 .kop{display:flex;flex-wrap:wrap;align-items:center;gap:calc(4*var(--u)) calc(26*var(--u));margin-bottom:calc(8*var(--u))}
 .kop h2{font-size:calc(44*var(--u));margin-left:-.04em}.kop .knop{margin-left:auto}

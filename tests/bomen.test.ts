@@ -21,5 +21,5 @@ it('elke boom staat in precies één laag, ook na een klein stukje vliegen', () 
 it('wat naast het beeld staat wordt niet getekend, maar werpt dichtbij nog wel schaduw', () => {
   const tel = () => bomen.lagen.map(g => g.instanceCount), kijkOost = { x: 300, z: 0, vx: 1, vz: 0, breed: 1, marge: 10 }; bomen.volg(new Vector3(300, 5, 0)); const alles = tel(); bomen.volg(new Vector3(300, 5, 0), kijkOost); const beeld = tel();
   for (let l = 0; l < 4; l++) for (let i = 0; i < beeld[l]; i++) expect(bomen.lagen[l].attributes.aBoom.array[i * 4]).toBeGreaterThanOrEqual(300 - 9 - 4);
-  expect(beeld.reduce((a, b) => a + b)).toBeLessThan(alles.reduce((a, b) => a + b)); bomen.dun(0.4, true); expect(tel().slice(0, 2)).toEqual(alles.slice(0, 2)); bomen.dun(1); expect(tel()).toEqual(beeld);
+  expect(beeld.reduce((a, b) => a + b)).toBeLessThan(alles.reduce((a, b) => a + b)); bomen.dun(0.4, 'alles'); expect(tel().slice(0, 2)).toEqual(alles.slice(0, 2)); bomen.dun(1); expect(tel()).toEqual(beeld);
 });

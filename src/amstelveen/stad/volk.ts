@@ -21,9 +21,11 @@ const LOOP: Record<number, number> = { [WIE.pak]: KLIP.slenter, [WIE.blazer]: KL
 const STRAAT = [WIE.pak, WIE.blazer, WIE.rugzak, WIE.jas, WIE.grijs, WIE.hijab, WIE.puffer, WIE.trui, WIE.vest, WIE.jas, WIE.puffer, WIE.rugzak], FIETSERS = [WIE.trui, WIE.puffer, WIE.rugzak, WIE.blazer, WIE.jas, WIE.pak, WIE.hijab];
 
 interface Halte { s: number; r: 1 | -1; kruis: number; fase: number; lang: number }
-interface Loper { m: Mens; p: P2[]; af: number[]; lang: number; zij: number; s: number; r: 1 | -1; v: number; hard: number; weg: number; rust: number; keer: boolean; halte: Halte[]; n: number }
+interface Loper { m: Mens; p: P2[]; af: number[]; lang: number; zij: number; s: number; r: 1 | -1; v: number; hard: number; weg: number; rust: number; keer: boolean; halte: Halte[]; n: number; hoog: Hoogte }
 interface Staander { m: Mens; w: number; groet: number; klaar: number; schuw: number; vast: boolean }
-interface Fietser { m: Mens; lijn: Lijn; s: number; v: number; hard: number; halte: Halte[] }
+interface Fietser { m: Mens; lijn: Lijn; s: number; v: number; hard: number; halte: Halte[]; hoog: Hoogte }
+/** Hoe hoog het is langs een pad, elke halve meter, of null als het overal op straat ligt. Uitrekenen of iemand op het gebouw loopt kost te veel om elk beeld te doen. */
+type Hoogte = Float32Array | null;
 /** Een gesloten fietsroute, elke halve meter een punt. */
 interface Lijn { x: Float32Array; y: Float32Array; n: number; lang: number }
 
@@ -42,7 +44,7 @@ export class Volk {
   constructor(vloer: (x: number, y: number) => number, eigen: number[][], banken: number[][]) {
     this.vloer = vloer; const w = leven.wandelaars; for (let i = 0; i < w.length; i += 4) this.wandelaar(w[i] / 10, w[i + 1] / 10, w[i + 2] / 100, w[i + 3] / 10); for (const [x, y, hoek, lang] of eigen) this.wandelaar(x, y, hoek, lang);
     for (const o of OVERSTEKEN) this.overstekers(o); for (const [x, y, h, k] of banken) if (kans(this.n, 7) < 0.8) this.zet(iemand([WIE.trui, WIE.jas, WIE.puffer, WIE.hijab, WIE.grijs][this.n % 5], this.n, { x, h, z: -y, w: k, klip: KLIP.zit, klok: kans(this.n, 8) * 10 }));
-    const lijnen = leven.fietslijnen.map(maakLijn), haltes = lijnen.map(l => this.haltes(l)); [...leven.rijders, ...leven.rijders.map(([l, s, v]) => [l, (s + 430) % 900, v * 0.94])].forEach(([l, start, vaart], i) => { const m = iemand(FIETSERS[i % FIETSERS.length], 500 + i, { klip: KLIP.fiets, klip2: KLIP.wacht, trap: 0 }); this.mensen.push(m); this.fietsers.push({ m, lijn: lijnen[l], s: (start / 900) * lijnen[l].lang, v: 4, hard: vaart / 10, halte: haltes[l] }); });
+    const lijnen = leven.fietslijnen.map(maakLijn), haltes = lijnen.map(l => this.haltes(l)), hoog = lijnen.map(l => this.profiel(l.x.map((x, i) => this.vloer(x, l.y[i])))); [...leven.rijders, ...leven.rijders.map(([l, s, v]) => [l, (s + 430) % 900, v * 0.94])].forEach(([l, start, vaart], i) => { const m = iemand(FIETSERS[i % FIETSERS.length], 500 + i, { klip: KLIP.fiets, klip2: KLIP.wacht, trap: 0 }); this.mensen.push(m); this.fietsers.push({ m, lijn: lijnen[l], s: (start / 900) * lijnen[l].lang, v: 4, hard: vaart / 10, halte: haltes[l], hoog: hoog[l] }); });
     for (let i = 0; i < 40; i++) this.tik(0.25, i * 0.25, null);
   }
 
@@ -57,8 +59,10 @@ export class Volk {
     const n = this.n++, wie: number = STRAAT[Math.floor(kans(n, 1) * STRAAT.length)]; if (lang < 3) { this.zet(iemand(wie, n, { x, z: -y, h: this.vloer(x, y), w: hoek + kwart, klip: [KLIP.bel, KLIP.kijk, KLIP.klets, KLIP.praat][Math.floor(kans(n, 2) * 4)], klok: kans(n, 8) * 9 })); return; }
     const ren = lang > 24 && kans(n, 15) < 0.07, p: P2[] = [[x, y], [x + Math.cos(hoek) * lang, y + Math.sin(hoek) * lang]], hard = ren ? 3.1 + 0.6 * kans(n, 16) : 1.05 + 0.35 * kans(n, 16), s = kans(n, 17) * lang, r = kans(n, 18) < 0.5 ? 1 : -1; this.loper(ren ? WIE.jogger : wie, n, p, 0, hard, s, r, []); if (!ren && kans(n, 19) < 0.24) this.loper(STRAAT[Math.floor(kans(n, 20) * STRAAT.length)], n, p, 0.56, hard, s, r, []);
   }
+  private profiel(h: Float32Array): Hoogte { return h.some(v => v !== 0) ? h : null; }
   private loper(wie: number, n: number, p: P2[], zij: number, hard: number, s: number, r: 1 | -1, halte: Halte[]) {
-    const af = [0]; for (let i = 1; i < p.length; i++) af.push(af[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); const m = iemand(wie, n * 3 + (zij ? 1 : 0), { klip: LOOP[wie], klip2: [KLIP.kijk, KLIP.bel, KLIP.kijk][n % 3] }); this.mensen.push(m); const l: Loper = { m, p, af, lang: af[p.length - 1], zij, s, r, v: hard, hard, weg: kans(n, 21) * 20, rust: 0, keer: false, halte, n }; this.lopers.push(l); this.plaats(l, 1);
+    const af = [0]; for (let i = 1; i < p.length; i++) af.push(af[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); const m = iemand(wie, n * 3 + (zij ? 1 : 0), { klip: LOOP[wie], klip2: [KLIP.kijk, KLIP.bel, KLIP.kijk][n % 3] }); this.mensen.push(m); const l: Loper = { m, p, af, lang: af[p.length - 1], zij, s, r, v: hard, hard, weg: kans(n, 21) * 20, rust: 0, keer: false, halte, n, hoog: null }; this.lopers.push(l);
+    l.hoog = this.profiel(Float32Array.from({ length: Math.ceil(l.lang * 2) + 1 }, (_, i) => { l.s = Math.min(i / 2, l.lang); this.plaats(l, 1); return this.vloer(m.x, -m.z); })); l.s = s; this.plaats(l, 1);
   }
   /** Drie of vier voetgangers per oversteek: ze wachten op groen, ook in de middenberm, en komen later weer terug. */
   private overstekers({ kruis, fase, delen, fiets }: (typeof OVERSTEKEN)[number]) {
@@ -73,7 +77,7 @@ export class Volk {
 
   /** Zet iemand die loopt op zijn plek; `t`: hoeveel hij in deze stap mag draaien (1 is meteen goed). */
   private plaats(l: Loper, t: number) {
-    const { m, p, af } = l; let i = 0; while (i < p.length - 2 && af[i + 1] < l.s) i++; const u = klem((l.s - af[i]) / Math.max(af[i + 1] - af[i], 1e-6), 0, 1), dx = (p[i + 1][0] - p[i][0]) / Math.max(af[i + 1] - af[i], 1e-6), dy = (p[i + 1][1] - p[i][1]) / Math.max(af[i + 1] - af[i], 1e-6); m.x = p[i][0] + (p[i + 1][0] - p[i][0]) * u - dy * l.zij; const y = p[i][1] + (p[i + 1][1] - p[i][1]) * u + dx * l.zij; m.z = -y; m.h = this.vloer(m.x, y);
+    const { m, p, af } = l; let i = 0; while (i < p.length - 2 && af[i + 1] < l.s) i++; const u = klem((l.s - af[i]) / Math.max(af[i + 1] - af[i], 1e-6), 0, 1), dx = (p[i + 1][0] - p[i][0]) / Math.max(af[i + 1] - af[i], 1e-6), dy = (p[i + 1][1] - p[i][1]) / Math.max(af[i + 1] - af[i], 1e-6); m.x = p[i][0] + (p[i + 1][0] - p[i][0]) * u - dy * l.zij; const y = p[i][1] + (p[i + 1][1] - p[i][1]) * u + dx * l.zij; m.z = -y; m.h = l.hoog ? l.hoog[Math.round(l.s * 2)] : 0;
     const r = l.keer && l.rust < 1.1 ? -l.r : l.r, doel = Math.atan2(dx * r, -dy * r); m.w += kort(doel - m.w) * t; m.klok = l.weg; m.mix = klem(1 - l.v / 0.55, 0, 1);
   }
 
@@ -88,7 +92,7 @@ export class Volk {
     for (const f of this.fietsers) { const { lijn: l, m } = f; let doel = f.hard; for (const o of this.fietsers) { if (o === f || o.lijn !== l) continue; const g = (((o.s - f.s) % l.lang) + l.lang) % l.lang; if (g < 14) doel = Math.min(doel, Math.max(0, (g - 2.2) * 0.8 + o.v * 0.3)); }
       for (const h of f.halte) { const d = (((h.s - f.s) % l.lang) + l.lang) % l.lang; if (d > 16 || d < 0.05) continue; const q = licht(h.kruis, h.fase, klok); if (q.kleur !== 2 && d > (f.v * f.v) / 7 - 0.6) doel = Math.min(doel, Math.sqrt(Math.max(0, d - 0.15) * 3.2)); }
       const bocht = Math.abs(kort(Math.atan2(op(l, l.x, f.s + 5) - op(l, l.x, f.s + 3), op(l, l.y, f.s + 5) - op(l, l.y, f.s + 3)) - Math.atan2(op(l, l.x, f.s + 1) - op(l, l.x, f.s - 1), op(l, l.y, f.s + 1) - op(l, l.y, f.s - 1)))); doel = Math.min(doel, f.hard / (1 + bocht * 0.9)); f.v = Math.max(0, f.v + klem(doel - f.v, -3.6 * dt, 1.1 * dt)); f.s += f.v * dt; m.trap = f.s; m.klok = f.s; m.klok2 = 0; m.mix = klem(1 - f.v / 0.9, 0, 1);
-      const x0 = op(l, l.x, f.s - 0.54), y0 = op(l, l.y, f.s - 0.54), x1 = op(l, l.x, f.s + 0.54), y1 = op(l, l.y, f.s + 0.54); m.x = (x0 + x1) / 2; const y = (y0 + y1) / 2; m.z = -y; m.h = this.vloer(m.x, y); m.w = Math.atan2(x1 - x0, -(y1 - y0)); }
+      const x0 = op(l, l.x, f.s - 0.54), y0 = op(l, l.y, f.s - 0.54), x1 = op(l, l.x, f.s + 0.54), y1 = op(l, l.y, f.s + 0.54); m.x = (x0 + x1) / 2; const y = (y0 + y1) / 2; m.z = -y; m.h = f.hoog ? f.hoog[Math.floor(((((f.s % l.lang) + l.lang) % l.lang) * l.n) / l.lang) % l.n] : 0; m.w = Math.atan2(x1 - x0, -(y1 - y0)); }
   }
 
   /** Zet iedereen op zijn plek voor dit tijdstip. `klok` is de klok van de verkeerslichten, `oog` waar de drone hangt. */

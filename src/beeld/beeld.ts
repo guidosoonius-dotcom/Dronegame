@@ -16,7 +16,7 @@ import { kiesZichtbaar, type Blik } from './keuze';
 import { Kaartlaag } from './kaartlaag';
 import { lampenkaart } from './lampen';
 import { WINTERLICHT } from '../stad/markt';
-import { bouwLevend, type Levend } from './levend';
+import { bouwLevend, type Levend, type Podium } from './levend';
 import { Lint } from './lint';
 import { bouwRand } from './rand';
 import { Nabewerking } from './nabewerking';
@@ -66,7 +66,7 @@ export class Beeld {
   readonly lint: Lint;
   private readonly laag: Kaartlaag;
   private readonly na: Nabewerking;
-  private readonly nabij: Nabij; private readonly spiegel: Spiegel; private readonly fijn: THREE.Mesh[] = []; private readonly rand: THREE.Mesh[];
+  private readonly nabij: Nabij; private readonly spiegel: Spiegel; private readonly fijn = new Set<THREE.Mesh>(); private readonly brokken: THREE.Mesh[] = []; private readonly rand: THREE.Mesh[];
   readonly u; private readonly levend: Levend | null;
   private hoek = 100;
   private px = 1;
@@ -99,10 +99,10 @@ export class Beeld {
     this.bomen = new Bomen(g.bomen); this.dieren = g.stad.dieren;
 
     const steen = this.mat(gebouw, { side: THREE.DoubleSide });
-    const huizen = [...knip(g.stad.beeld), ...knip(g.stad.muren)], [blad, dicht] = splits(g.stad.detail, c => c === MAT.plant), onderdelen = knip(dicht), planten = knip(blad, 180), ookInWater = (m: THREE.Mesh) => { m.layers.enable(LAAG); this.wereld.add(m); };
+    const huizen = [...knip(g.stad.beeld), ...knip(g.stad.muren)], [blad, dicht] = splits(g.stad.detail, c => c === MAT.plant), onderdelen = knip(dicht), planten = knip(blad, 180), ookInWater = (m: THREE.Mesh) => { m.layers.enable(LAAG); this.wereld.add(m); if (m.geometry.boundingBox) this.brokken.push(m); };
     for (const t of huizen) ookInWater(new THREE.Mesh(t, steen));
     const detail = this.mat(model, { side: THREE.DoubleSide }), plant = this.mat(model, { side: THREE.DoubleSide, defines: { GAT: 1 } });
-    for (const [lijst, m] of [[onderdelen, detail], [planten, plant]] as const) for (const t of lijst) { const x = new THREE.Mesh(t, m); this.fijn.push(x); ookInWater(x); }
+    for (const [lijst, m] of [[onderdelen, detail], [planten, plant]] as const) for (const t of lijst) { const x = new THREE.Mesh(t, m); this.fijn.add(x); ookInWater(x); }
     this.groepen(g.stad.groepen, true); this.groepen([bouwPiloot()]);
     const los = this.mat(model, { side: THREE.DoubleSide, defines: { LOS: 1 } }); // eigen toestel, je vorige zelf en de rivaal
     this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; this.drones.push(m); }
@@ -263,10 +263,11 @@ export class Beeld {
     this.wie = oog.pos; this.schets(tijd, c.kleineHoek ? 0 : snel);
   }
 
+  readonly spiegelt: Podium['spiegelt'] = (x0, z0, x1, z1, hoog) => this.mooi && this.rijk && this.spiegel.raakt(this.cam.position, x0, z0, x1, z1, hoog);
   /** Laat de mensen lopen en houd alleen over wat in beeld kan komen, met ruimte voor de lange schaduwen. */
   private kies(tijd: number) {
     const m = this.cam.matrixWorld.elements, l = Math.hypot(m[8], m[10]), d = l > 0.3 ? 1 / l : 0, zon = this.u.uZon.value, b: Blik = { x: this.cam.position.x, z: this.cam.position.z, vx: -m[8] * d, vz: -m[10] * d, breed: Math.tan((this.cam.fov * G) / 2) * this.cam.aspect * 1.45, marge: d ? Math.min(60, 8 + 3.6 / Math.max(zon.y, 0.06)) : 400 };
-    this.bomen.volg(this.cam.position, d && !this.schuif ? b : undefined);
+    this.bomen.volg(this.cam.position, d && !this.schuif ? b : undefined, this.spiegelt);
     for (const { g } of this.losse) { if (g.stijl && g.stijl !== this.stijl) continue; if (g.loopt) loop(g, tijd); else if (g.rond) rijd(g, tijd); if (g.rit) rijdRit(g, tijd); }
     this.opgevlogen = this.dieren.stap(tijd, this.wie ?? this.cam.position); this.levend?.stap(tijd, b, this.wie ?? this.cam.position); this.wie = null;
     for (const o of this.losse) {
@@ -286,9 +287,9 @@ export class Beeld {
     this.u.uDirect.value = this.u.uHard.value = this.mooi ? 0 : 1;
     if (this.mooi) {
       const m = this.cam.matrixWorld.elements, l = Math.max(Math.hypot(m[8], m[10]), 0.05), u = this.u, plek = this.cam.position;
-      this.bomen.dun(SCHADUWBLAD, true); this.nabij.stap(plek, -m[8] / l, -m[10] / l, u.uZon.value); this.bomen.dun(1);
-      this.spiegel.teken(this.wereld, this.cam, p => { u.uCam.value.copy(p); u.uPx.value *= 0.5; u.uHard.value = 1; u.uDun.value = SPIEGELBLAD; this.bomen.dun(SPIEGELBLAD); for (const f of this.fijn) { const s = f.geometry.boundingSphere!; f.visible = Math.hypot(s.center.x - plek.x, s.center.z - plek.z) < 84; } }, // kleine onderdelen ver weg zie je in het water niet terug
-        () => { u.uCam.value.copy(plek); u.uPx.value *= 2; u.uHard.value = 0; u.uDun.value = 1; this.bomen.dun(1); for (const f of this.fijn) f.visible = true; });
+      this.bomen.dun(SCHADUWBLAD, 'alles'); this.nabij.stap(plek, -m[8] / l, -m[10] / l, u.uZon.value); this.bomen.dun(1);
+      this.spiegel.teken(this.wereld, this.cam, p => { u.uCam.value.copy(p); u.uPx.value *= 0.5; u.uHard.value = 1; u.uDun.value = SPIEGELBLAD; this.bomen.dun(SPIEGELBLAD, 'water'); for (const m of this.brokken) { const { center: c } = m.geometry.boundingSphere!, { min, max } = m.geometry.boundingBox!; m.visible = (!this.fijn.has(m) || Math.hypot(c.x - plek.x, c.z - plek.z) < 84) && this.spiegelt(min.x, min.z, max.x, max.z, max.y); } }, // kleine onderdelen ver weg zie je in het water niet terug
+        () => { u.uCam.value.copy(plek); u.uPx.value *= 2; u.uHard.value = 0; u.uDun.value = 1; this.bomen.dun(1); for (const m of this.brokken) m.visible = true; });
       this.na.u.uSnel.value = snel; this.na.teken(this.wereld, this.cam, this.laag.schaduw, this.u.uZon.value, tijd, uit, this.rijk); }
     else this.gl.render(this.wereld, this.cam);
     this.telling = { oproepen: this.gl.info.render.calls, driehoeken: this.gl.info.render.triangles };

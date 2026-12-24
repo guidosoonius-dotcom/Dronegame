@@ -1,4 +1,4 @@
-// Tekent alle voertuigen: per soort één opdracht dichtbij, één halverwege en één ver weg, en één opdracht voor alle schaduwen samen.
+// Tekent alle voertuigen: per soort één opdracht dichtbij, één halverwege, één ver weg en één voor in het water, en één opdracht voor alle schaduwen samen.
 import * as THREE from 'three';
 import type { Blik } from '../../beeld/keuze';
 import type { Podium } from '../../beeld/levend';
@@ -30,17 +30,17 @@ function bouw(s: Soort, v: Vorm, lod: number, laag: number): THREE.BufferGeometr
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(plek), 3)); g.setAttribute('normal', new THREE.BufferAttribute(Int8Array.from(norm), 4, true)); g.setAttribute('aUv', new THREE.BufferAttribute(Uint16Array.from(uv), 2, true)); g.setAttribute('aSoort', new THREE.BufferAttribute(Int16Array.from(soort), 4)); g.setIndex(new THREE.BufferAttribute(Uint16Array.from(ix), 1)); return g;
 }
 
-const PER = ['aPlek', 'aLak', 'aRij', 'aLamp'];
+const PER = ['aPlek', 'aLak', 'aRij', 'aLamp'], bol = new THREE.Sphere();
 
 export class Wagenpark {
-  private readonly rijen: { rij: Rij; vormen: THREE.InstancedBufferGeometry[]; beelden: THREE.Mesh[] }[][]; private readonly schaduw: Rij; private readonly schim: { vorm: THREE.InstancedBufferGeometry; beelden: THREE.Mesh[] };
+  private readonly rijen: { rij: Rij; vorm: THREE.InstancedBufferGeometry; beeld: THREE.Mesh }[][]; private readonly spiegelt: Podium['spiegelt']; private readonly schaduw: Rij; private readonly schim: { vorm: THREE.InstancedBufferGeometry; beelden: THREE.Mesh[] };
   private readonly soorten: { lang: number; doos: number[]; kap: number[]; lampen: [voor: number[], achter: number[]] }[];
   private readonly wagens: Wagen[]; readonly beelden: THREE.Mesh[] = [];
 
   constructor(p: Podium, pak: Pakket<WagenKop>, foto: THREE.Texture, wagens: Wagen[]) {
-    this.wagens = wagens; const m = p.mat(wagen, { side: THREE.DoubleSide, uniforms: { ...p.u, uWagen: { value: foto } } }), telt = pak.kop.map((_, i) => wagens.filter(w => w.soort === i).length), zet = (g: THREE.InstancedBufferGeometry, mat: THREE.Material, orde: number) => { const o = p.zet(new THREE.Mesh(g, mat), orde); o.visible = false; this.beelden.push(o); return o; };
+    this.wagens = wagens; this.spiegelt = p.spiegelt; const m = p.mat(wagen, { side: THREE.DoubleSide, uniforms: { ...p.u, uWagen: { value: foto } } }), telt = pak.kop.map((_, i) => wagens.filter(w => w.soort === i).length), zet = (g: THREE.InstancedBufferGeometry, mat: THREE.Material, orde: number) => { const o = p.zet(new THREE.Mesh(g, mat), orde); o.visible = false; this.beelden.push(o); return o; };
     this.soorten = []; this.rijen = pak.kop.map((s, i) => { const v = s.lod.map(([, ...r]) => pak.vorm(r)), g = v.map((x, j) => bouw(s, x, j, s.lod[j][0])); this.soorten.push(this.maten(s, v[0]));
-      return g.map((x, j) => { const rij = new Rij(telt[i], 16), vormen = [rij.hang(x, PER)], beelden = [zet(vormen[0], m, 1)]; if (j) beelden[0].layers.enable(LAAG); else { vormen.push(rij.hang(g[1], PER)); beelden.push(zet(vormen[1], m, 1)); beelden[1].layers.set(LAAG); } return { rij, vormen, beelden }; }); }); // in het water is de middelste vorm goed genoeg
+      return [...g, g[2]].map((x, j) => { const rij = new Rij(telt[i], 16), vorm = rij.hang(x, PER), beeld = zet(vorm, m, 1); if (j > 2) beeld.layers.set(LAAG); return { rij, vorm, beeld }; }); }); // de vierde is wat er in het water te zien is: daar is de verste vorm goed genoeg
     this.schaduw = new Rij(wagens.length, 12); const vlak = new THREE.PlaneGeometry(2, 2), vorm = this.schaduw.hang(vlak, ['aPlek', 'aDoos', 'aKap']);
     this.schim = { vorm, beelden: [0, 1, 2].map(DEEL => zet(vorm, p.mat(wagenSchaduw, { ...PLAT, ...(DEEL ? STEMPEL : {}), defines: { DEEL } }), 3 + DEEL * 0.01)) };
   }
@@ -53,17 +53,18 @@ export class Wagenpark {
   }
 
   /** Verdeelt de wagens over de drie vormen en zet hun lampen klaar. `lampen`: hoe donker het is, van 0 tot 1. */
-  stap(b: Blik, cam: THREE.Vector3, tijd: number, lampen: number, g: Gloed) {
+  stap(b: Blik, cam: THREE.Vector3, tijd: number, lampen: number, g: Gloed, kegel: THREE.Frustum) {
     for (const r of this.rijen) for (const l of r) l.rij.n = 0; const S = this.schaduw; S.n = 0; const zoom = (b.breed / 1.45) * 0.84;
     for (const w of this.wagens) {
       const dx = w.x - b.x, dz = w.z - b.z, d2 = dx * dx + dz * dz; if (d2 > 250000) continue; const s = this.soorten[w.soort], marge = b.marge + s.lang, diep = dx * b.vx + dz * b.vz; if (diep < -marge || Math.abs(dx * b.vz - dz * b.vx) > Math.max(diep, 0) * b.breed + marge) continue;
-      const d = Math.hypot(d2 ** 0.5, w.h - cam.y), e = (d * zoom * 4.6) / Math.min(s.lang, 8), rij = this.rijen[w.soort][e < TOT[0] ? 0 : e < TOT[1] ? 1 : 2].rij, a = rij.a, o = rij.n++ * 16, aan = w.lampen ? 1 : 0;
-      a[o] = w.x; a[o + 1] = w.h; a[o + 2] = w.z; a[o + 3] = w.w; a[o + 4] = w.lak[0]; a[o + 5] = w.lak[1]; a[o + 6] = w.lak[2]; a[o + 7] = w.lak[3]; a[o + 8] = w.weg % 1000; a[o + 9] = w.stuur; a[o + 10] = w.vaart; a[o + 11] = w.helling; a[o + 12] = w.rem; a[o + 13] = aan; a[o + 14] = aan ? 0.18 : 1; a[o + 15] = w.plaat;
+      const d = Math.hypot(d2 ** 0.5, w.h - cam.y), e = (d * zoom * 4.6) / Math.min(s.lang, 8), R = this.rijen[w.soort], aan = w.lampen ? 1 : 0;
+      const zet = ({ rij }: { rij: Rij }) => { const a = rij.a, o = rij.n++ * 16; a[o] = w.x; a[o + 1] = w.h; a[o + 2] = w.z; a[o + 3] = w.w; a[o + 4] = w.lak[0]; a[o + 5] = w.lak[1]; a[o + 6] = w.lak[2]; a[o + 7] = w.lak[3]; a[o + 8] = w.weg % 1000; a[o + 9] = w.stuur; a[o + 10] = w.vaart; a[o + 11] = w.helling; a[o + 12] = w.rem; a[o + 13] = aan; a[o + 14] = aan ? 0.18 : 1; a[o + 15] = w.plaat; };
+      const l = s.lang / 2; bol.center.set(w.x, w.h + 1, w.z); bol.radius = l + 1; if (kegel.intersectsSphere(bol)) { zet(R[e < TOT[0] ? 0 : e < TOT[1] ? 1 : 2]); if (d < 130 && this.spiegelt(w.x - l, w.z - l, w.x + l, w.z + l, w.h + s.doos[3])) zet(R[3]); } // wat net buiten beeld staat werpt alleen nog zijn schaduw erin
       if (d < 190) { const q = S.n++ * 12, A = S.a; A[q] = w.x; A[q + 1] = w.h; A[q + 2] = w.z; A[q + 3] = w.w; A[q + 4] = s.doos[0]; A[q + 5] = s.doos[1]; A[q + 6] = s.doos[2]; A[q + 7] = s.doos[3]; A[q + 8] = s.kap[0]; A[q + 9] = s.kap[1]; A[q + 10] = s.kap[2]; A[q + 11] = Math.tan(w.helling); }
       if (!aan) continue; const sn = Math.sin(w.w), cs = Math.cos(w.w), voor = -(dx * sn + dz * cs) / Math.max(d, 0.1), L = s.lampen[voor > 0 ? 0 : 1], f = Math.abs(voor), th = Math.tan(w.helling); if (f < 0.12 || !L.length) continue;
       const wit = voor > 0, k = f * f * (wit ? 0.35 + 3.4 * lampen : 0.1 + 1.1 * lampen + 2.4 * w.rem); if (k < 0.05) continue; for (const x of [L[0], -L[0]]) { const X = w.x + cs * x + sn * L[2], Z = w.z - sn * x + cs * L[2], Y = w.h + L[1] + L[2] * th; g.zet(X, Y, Z, wit ? 0.3 + 0.55 * lampen : 0.2 + 0.25 * lampen + 0.12 * w.rem, k, wit ? k * 0.93 : k * 0.05, wit ? k * 0.8 : k * 0.03, 0.3); if (w.knipper && x * w.knipper > 0 && tijd % 0.8 < 0.45) g.zet(X + cs * x * 0.12, Y, Z - sn * x * 0.12, 0.34, 2.6 * f, 0.95 * f, 0.05, 0.35); }
     }
     for (const w of this.wagens) if (w.zwaai) { const sn = Math.sin(w.w), cs = Math.cos(w.w), f = tijd * 2.6; for (const x of [0.62, -0.62]) for (const z of [1.15, -2.3]) { const aan = Math.max(0, Math.sin((f + (x > 0 ? 0 : 0.5)) * 6.2832)) > 0.3 && (f * 4) % 1 < 0.7 ? 1 : 0; if (aan) g.zet(w.x + cs * x + sn * z, w.h + 2.5, w.z - sn * x + cs * z, 1.5, 0.5, 1.6, 9, 0.4); } }
-    for (const r of this.rijen) for (const l of r) { l.rij.klaar(); for (const v of l.vormen) v.instanceCount = l.rij.n; for (const m of l.beelden) m.visible = l.rij.n > 0; } S.klaar(); this.schim.vorm.instanceCount = S.n; for (const m of this.schim.beelden) m.visible = S.n > 0;
+    for (const r of this.rijen) for (const l of r) { l.rij.klaar(); l.vorm.instanceCount = l.rij.n; l.beeld.visible = l.rij.n > 0; } S.klaar(); this.schim.vorm.instanceCount = S.n; for (const m of this.schim.beelden) m.visible = S.n > 0;
   }
 }

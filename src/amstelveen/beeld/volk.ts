@@ -1,4 +1,4 @@
-// Tekent alle mensen: twaalf figuren, elk in drie vormen, die op de grafische chip bewegen. Per vorm gaan ze allemaal tegelijk, in één opdracht. De bewegingen worden één keer bij het laden uitgerekend, voor ieders eigen bouw.
+// Tekent alle mensen: twaalf figuren, elk in drie vormen (en de verste nog eens voor in het water), die op de grafische chip bewegen. Per vorm gaan ze allemaal tegelijk, in één opdracht. De bewegingen worden één keer bij het laden uitgerekend, voor ieders eigen bouw.
 import * as THREE from 'three';
 import type { Blik } from '../../beeld/keuze';
 import type { Podium } from '../../beeld/levend';
@@ -14,7 +14,7 @@ interface Figuur { naam: string; hoog: number; rust: [number, number, number][];
 interface Klip { naam: string; n: number; duur: number; gang: number; heup: number }
 export interface MensKop { wie: Figuur[]; klips: Klip[]; lagen: number }
 const OUDER = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 3, 10, 11, 12, 0, 14, 15, 16, 0, 18, 19, 20], N = OUDER.length, TOT = [12, 42], PER = ['aPlek', 'aDans', 'aStof'], VOETEN = [[16, 17], [20, 21]];
-const LAK = [[0.03, 0.03, 0.035], [0.47, 0.05, 0.07], [0.1, 0.27, 0.45], [0.16, 0.36, 0.25], [0.82, 0.78, 0.7], [0.1, 0.1, 0.11], [0.86, 0.5, 0.1]];
+const bol = new THREE.Sphere(), LAK = [[0.03, 0.03, 0.035], [0.47, 0.05, 0.07], [0.1, 0.27, 0.45], [0.16, 0.36, 0.25], [0.82, 0.78, 0.7], [0.1, 0.1, 0.11], [0.86, 0.5, 0.1]];
 
 type V = [number, number, number];
 /** Draait v met de quaternion op plek o van q. */
@@ -60,7 +60,7 @@ export function fietsvorm(dicht: boolean) {
 
 export class Volkbeeld {
   private readonly mensen: Mens[]; private readonly klips: Klip[]; private readonly eerste = new Map<number, number>(); private readonly stoffen: (readonly number[])[]; readonly beelden: THREE.Mesh[] = [];
-  private readonly rijen: Rij[]; private readonly vlekken: Rij; private readonly schimmen: Rij; private readonly fietsen: Rij[]; private readonly aan: { rij: Rij; vorm: THREE.InstancedBufferGeometry; beeld: THREE.Mesh }[] = [];
+  private readonly rijen: Rij[]; private readonly spiegelt: Podium['spiegelt']; private readonly vlekken: Rij; private readonly schimmen: Rij; private readonly scherp: Rij; private readonly fietsen: Rij[]; private readonly aan: { rij: Rij; vorm: THREE.InstancedBufferGeometry; beeld: THREE.Mesh }[] = [];
 
   constructor(p: Podium, pak: Pakket<MensKop>, foto: THREE.Texture, mensen: Mens[]) {
     const { wie, klips } = pak.kop, { beeld, begin, maten } = lijven(wie.map(w => w.lod.map(([, ...m]) => pak.vorm(m, true))), wie.map(w => w.lod.map(l => l[0]))); this.mensen = mensen; this.klips = klips; this.stoffen = wie.map(w => w.stof ?? [1, 1, 1]);
@@ -68,20 +68,21 @@ export class Volkbeeld {
     let rij = 0; const nodig: [wie: number, klip: number, rij: number][] = []; for (const m of mensen) for (const k of [m.klip, m.klip2, ...(m.trap < 0 && !klips[m.klip].gang ? [KLIP.zwaai] : [])]) if (!this.eerste.has(m.wie * 64 + k)) { this.eerste.set(m.wie * 64 + k, rij); nodig.push([m.wie, k, rij]); rij += klips[k].n; }
     const b = new Float32Array(rij * N * 2 * 4); for (const [w, k, r] of nodig) choreografie(klips[k], k, dans[k].q, dans[k].h, wie[w].rust, b, r); const bot = new THREE.DataTexture(b, N * 2, rij, THREE.RGBAFormat, THREE.FloatType); bot.needsUpdate = true;
     const mat = (s: typeof mens, l: number, meer: object) => p.mat(s, { ...meer, uniforms: { ...p.u, uVolk: { value: foto }, uBot: { value: bot }, uLijf: { value: beeld }, uVak: { value: new THREE.Vector3(begin[l], maten[l], l > 1 ? 1 : 0) } } }), vol = [0, 1, 2].map(l => mat(mens, l, { side: THREE.DoubleSide })), plat = [1, 2].map(l => mat(mensSchaduw, l, { ...PLAT, ...STEMPEL })), nr = maten.map(nummers);
-    const zet = (rij: Rij, g: THREE.BufferGeometry, namen: string[], mat: THREE.Material, orde: number, laag: 'nooit' | 'ook' | 'alleen' = 'nooit') => { const v = rij.hang(g, namen); v.boundingSphere = new THREE.Sphere(); const o = p.zet(new THREE.Mesh(v, mat), orde); o.visible = false; if (laag === 'ook') o.layers.enable(LAAG); if (laag === 'alleen') o.layers.set(LAAG); this.beelden.push(o); this.aan.push({ rij, vorm: v, beeld: o }); }, n = mensen.length;
-    this.rijen = [0, 1, 2].map(() => new Rij(n, 12)); zet(this.rijen[0], nr[0], PER, vol[0], 1); zet(this.rijen[0], nr[1], PER, vol[1], 1, 'alleen'); zet(this.rijen[1], nr[1], PER, vol[1], 1, 'ook'); zet(this.rijen[2], nr[2], PER, vol[2], 1, 'ook');
-    this.schimmen = new Rij(n, 12); zet(this.rijen[0], nr[1], PER, plat[0], 3); zet(this.schimmen, nr[2], PER, plat[1], 3); this.vlekken = new Rij(n, 4); zet(this.vlekken, new THREE.PlaneGeometry(2, 2), ['aPlek'], p.mat(voetvlek, PLAT), 3);
-    const rijders = mensen.filter(q => q.trap >= 0).length, fm = p.mat(fiets, { side: THREE.DoubleSide }), fs = p.mat(fietsSchaduw, { ...PLAT, ...STEMPEL }), dicht = fietsvorm(true), ver = fietsvorm(false), rit = ['aPlek', 'aRit']; this.fietsen = [0, 1].map(() => new Rij(rijders, 8)); zet(this.fietsen[0], dicht, rit, fm, 1); zet(this.fietsen[1], ver, rit, fm, 1, 'ook'); for (const r of this.fietsen) zet(r, ver, rit, fs, 3);
+    const zet = (rij: Rij, g: THREE.BufferGeometry, namen: string[], mat: THREE.Material, orde: number, inWater = false) => { const v = rij.hang(g, namen); v.boundingSphere = new THREE.Sphere(); const o = p.zet(new THREE.Mesh(v, mat), orde); o.visible = false; if (inWater) o.layers.set(LAAG); this.beelden.push(o); this.aan.push({ rij, vorm: v, beeld: o }); }, n = mensen.length;
+    this.spiegelt = p.spiegelt; this.rijen = [0, 1, 2, 2].map((l, i) => { const r = new Rij(n, 12); zet(r, nr[l], PER, vol[l], 1, i > 2); return r; });
+    this.schimmen = new Rij(n, 12); this.scherp = new Rij(n, 12); zet(this.scherp, nr[1], PER, plat[0], 3); zet(this.schimmen, nr[2], PER, plat[1], 3); this.vlekken = new Rij(n, 4); zet(this.vlekken, new THREE.PlaneGeometry(2, 2), ['aPlek'], p.mat(voetvlek, PLAT), 3);
+    const rijders = mensen.filter(q => q.trap >= 0).length, fm = p.mat(fiets, { side: THREE.DoubleSide }), fs = p.mat(fietsSchaduw, { ...PLAT, ...STEMPEL }), dicht = fietsvorm(true), ver = fietsvorm(false), rit = ['aPlek', 'aRit']; this.fietsen = [dicht, ver, ver, ver].map((v, i) => { const r = new Rij(rijders, 8); if (i < 3) zet(r, v, rit, fm, 1, i > 1); else zet(r, v, rit, fs, 3); return r; }); // dichtbij, ver weg, in het water en de schaduw
   }
 
-  stap(b: Blik, cam: THREE.Vector3, donker: number, g: Gloed) {
-    for (const r of this.rijen) r.n = 0; const { vlekken: V, schimmen: S, fietsen: F, klips } = this, zoom = (b.breed / 1.45) * 0.84; V.n = S.n = F[0].n = F[1].n = 0;
+  stap(b: Blik, cam: THREE.Vector3, donker: number, g: Gloed, kegel: THREE.Frustum) {
+    for (const r of [...this.rijen, ...this.fietsen, this.vlekken, this.schimmen, this.scherp]) r.n = 0; const { vlekken: V, schimmen: S, scherp, fietsen: F, klips } = this, zoom = (b.breed / 1.45) * 0.84;
     for (const m of this.mensen) {
       const dx = m.x - b.x, dz = m.z - b.z, d2 = dx * dx + dz * dz; if (d2 > 44100) continue; const marge = b.marge + 2.5, diep = dx * b.vx + dz * b.vz; if (diep < -marge || Math.abs(dx * b.vz - dz * b.vx) > Math.max(diep, 0) * b.breed + marge) continue;
       const d = Math.hypot(d2 ** 0.5, m.h + 1 - cam.y), e = d * zoom, lod = e < TOT[0] ? 0 : e < TOT[1] ? 1 : 2, klein = d > 170 ? Math.max(0, (210 - d) / 40) : 1, eerst = m.mix < 0.985, k1 = klips[eerst ? m.klip : m.klip2], t1 = eerst ? m.klok : m.klok2, f1 = ((t1 / (k1.gang || k1.duur)) % 1) * k1.n, i1 = Math.floor(f1);
       const zet = (r: Rij) => { const o = r.n++ * 12, a = r.a, r1 = this.eerste.get(m.wie * 64 + (eerst ? m.klip : m.klip2))!; a[o] = m.x; a[o + 1] = m.h; a[o + 2] = m.z; a[o + 3] = m.w; if (eerst && m.mix > 0.015) { const k2 = klips[m.klip2]; a[o + 4] = r1 + (Math.round(f1) % k1.n); a[o + 5] = this.eerste.get(m.wie * 64 + m.klip2)! + (Math.round(((m.klok2 / (k2.gang || k2.duur)) % 1) * k2.n) % k2.n); a[o + 6] = m.mix * m.mix * (3 - 2 * m.mix); } else { a[o + 4] = r1 + i1; a[o + 5] = r1 + ((i1 + 1) % k1.n); a[o + 6] = f1 - i1; } a[o + 7] = m.maat * klein; const s = m.stof, q = this.stoffen[m.wie]; a[o + 8] = s ? Math.min(s[0] / Math.max(q[0], 0.012), 9) : 1; a[o + 9] = s ? Math.min(s[1] / Math.max(q[1], 0.012), 9) : 1; a[o + 10] = s ? Math.min(s[2] / Math.max(q[2], 0.012), 9) : 1; a[o + 11] = s ? m.wie + 1 : -m.wie - 1; };
-      zet(this.rijen[lod]); if (lod && d < 95) zet(S); if (d < 75 && m.trap < 0) { const o = V.n++ * 4; V.a[o] = m.x; V.a[o + 1] = m.h; V.a[o + 2] = m.z; V.a[o + 3] = m.w; }
-      if (m.trap >= 0) { const r = F[lod ? 1 : 0], o = r.n++ * 8, l = LAK[m.lak % LAK.length]; r.a[o] = m.x; r.a[o + 1] = m.h; r.a[o + 2] = m.z; r.a[o + 3] = m.w; r.a[o + 4] = m.trap % 10000; r.a[o + 5] = l[0]; r.a[o + 6] = l[1]; r.a[o + 7] = l[2];
+      bol.center.set(m.x, m.h + 0.95, m.z); bol.radius = 1.4; const zicht = kegel.intersectsSphere(bol), nat = zicht && d < 110 && this.spiegelt(m.x - 0.5, m.z - 0.5, m.x + 0.5, m.z + 0.5, m.h + 1.9); // wie net buiten beeld staat werpt alleen nog zijn schaduw erin
+      if (zicht) zet(this.rijen[lod]); if (nat) zet(this.rijen[3]); if (d < 95) zet(lod ? S : scherp); if (d < 75 && m.trap < 0) { const o = V.n++ * 4; V.a[o] = m.x; V.a[o + 1] = m.h; V.a[o + 2] = m.z; V.a[o + 3] = m.w; }
+      if (m.trap >= 0) { const l = LAK[m.lak % LAK.length], rijd = (r: Rij) => { const o = r.n++ * 8; r.a[o] = m.x; r.a[o + 1] = m.h; r.a[o + 2] = m.z; r.a[o + 3] = m.w; r.a[o + 4] = m.trap % 10000; r.a[o + 5] = l[0]; r.a[o + 6] = l[1]; r.a[o + 7] = l[2]; }; if (zicht) rijd(F[lod ? 1 : 0]); if (nat) rijd(F[2]); if (d < 150) rijd(F[3]);
         const sn = Math.sin(m.w), cs = Math.cos(m.w), voor = -(dx * sn + dz * cs) / Math.max(d, 0.1); if (Math.abs(voor) > 0.1) { const k = Math.abs(voor) * (0.2 + 1.3 * donker), zz = voor > 0 ? 0.5 : -0.95; g.zet(m.x + sn * zz, m.h + (voor > 0 ? 0.83 : 0.64), m.z + cs * zz, 0.12 + 0.14 * donker, k, voor > 0 ? k * 0.92 : k * 0.05, voor > 0 ? k * 0.75 : k * 0.04, 0.3); } }
     }
     for (const r of new Set(this.aan.map(x => x.rij))) r.klaar(); for (const x of this.aan) { x.vorm.instanceCount = x.rij.n; x.beeld.visible = x.rij.n > 0; }

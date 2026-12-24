@@ -2,6 +2,7 @@
 // Dat gebeurt alleen als er water in beeld is, en alleen voor het stuk van het beeld waar dat water ligt.
 import * as THREE from 'three';
 import { KAART } from './shaders/gedeeld';
+import { Waterkaart } from './waterkaart';
 
 export const PEIL = -1.1; // zo hoog staat het water
 /** Alles op deze laag is in het water te zien. */
@@ -13,16 +14,21 @@ export class Spiegel {
   /** uSpiegelR: het stuk van de spiegel dat getekend is (links, onder, rechts, boven). */
   readonly uniforms = { uSpiegel: { value: null as THREE.Texture | null }, uSpiegelM: { value: new THREE.Matrix4() }, uSpiegelR: { value: new THREE.Vector4() }, uSpiegelAan: { value: 0 } };
   readonly cam = new THREE.PerspectiveCamera(); private readonly gl: THREE.WebGLRenderer; private doel: THREE.WebGLRenderTarget | null = null; private readonly water: number[] = [];
+  private readonly kaart: Waterkaart;
   private vraag: WebGLQuery | null = null; private gevraagd = false; private gezien = 0; // was er in een van de laatste beelden echt water te zien, of stond er een huis voor?
 
   constructor(gl: THREE.WebGLRenderer, grond: THREE.Texture) {
     this.gl = gl; this.cam.matrixAutoUpdate = this.cam.matrixWorldAutoUpdate = false; this.cam.layers.set(LAAG);
     const d = document.createElement('canvas'); d.width = d.height = N; const c = d.getContext('2d', { willReadFrequently: true })!; c.drawImage(grond.image as CanvasImageSource, 0, 0, N, N); const b = c.getImageData(0, 0, N, N).data;
     for (let i = 0; i < N * N; i++) if (b[i * 4] > 20) this.water.push(KAART.x + ((i % N) + 0.5) * VAK, -(KAART.y + (Math.floor(i / N) + 0.5) * VAK));
+    this.kaart = new Waterkaart(N, VAK, KAART.x, KAART.y, (x, y) => b[(y * N + x) * 4] > 20);
   }
 
   maat(b: number, h: number) { this.weg(); this.doel = new THREE.WebGLRenderTarget(Math.max(2, b >> 1), Math.max(2, h >> 1), { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }); }
   weg() { this.doel?.dispose(); this.doel = null; this.uniforms.uSpiegelAan.value = 0; }
+
+  /** Of iets met deze omtrek en deze top in het water te zien kan zijn, gezien vanaf `oog`. */
+  raakt(oog: THREE.Vector3, x0: number, z0: number, x1: number, z1: number, hoog: number) { return this.kaart.raakt(oog.x, oog.y - PEIL, oog.z, x0, z0, x1, z1, hoog - PEIL); }
 
   /** Hangt aan het water: telt of er ook maar één punt van te zien is. */
   let(m: THREE.Mesh) {

@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
 
 /** Knipt een geometrie in vierkante tegels die de hoekpunten delen, zodat alleen getekend wordt wat in beeld kan zijn. */
 export function knip(g: BufferGeometry, maat = 90): BufferGeometry[] {
@@ -13,7 +13,7 @@ export function knip(g: BufferGeometry, maat = 90): BufferGeometry[] {
     const t = new BufferGeometry(); for (const n in g.attributes) t.setAttribute(n, g.attributes[n]);
     t.setIndex(new BufferAttribute(new Uint32Array(v), 1)); min.setScalar(Infinity); max.setScalar(-Infinity);
     for (const i of v) { p.fromBufferAttribute(pos, i); min.min(p); max.max(p); }
-    t.boundingSphere = new Sphere(min.clone().add(max).multiplyScalar(0.5), min.distanceTo(max) / 2);
+    t.boundingSphere = new Sphere(min.clone().add(max).multiplyScalar(0.5), min.distanceTo(max) / 2); t.boundingBox = new Box3(min.clone(), max.clone());
     return t;
   });
 }

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { boomMaat } from '../stad/tuin';
 import type { Blik } from './keuze';
+import type { Podium } from './levend';
 
 const BOLLEN: [number, number, number, number][] = [[0, 0.05, 0, 0.74], [0.5, -0.12, 0.14, 0.5], [-0.42, -0.08, 0.36, 0.52], [-0.2, -0.16, -0.5, 0.5], [0.3, 0.34, -0.3, 0.46], [-0.3, 0.42, 0.06, 0.45], [0.12, 0.58, 0.16, 0.4], [0.22, -0.2, 0.52, 0.42]];
 
@@ -68,7 +69,7 @@ function bolvorm(): THREE.InstancedBufferGeometry {
 export class Bomen {
   /** Van dichtbij naar ver: steeds minder driehoeken. */
   readonly lagen: THREE.InstancedBufferGeometry[]; readonly alle: THREE.InstancedBufferGeometry;
-  readonly plek: Float32Array; private kaal = false; private readonly tel = GRENS.map(() => ({ zicht: 0, alles: 0 })); private readonly rest = GRENS.map(() => [] as number[]);
+  readonly plek: Float32Array; private kaal = false; private readonly tel = GRENS.map(() => ({ water: 0, zicht: 0, alles: 0 })); private readonly droog = GRENS.map(() => [] as number[]); private readonly rest = GRENS.map(() => [] as number[]);
 
   constructor(a: Int16Array) {
     const n = a.length / 3; this.plek = Float32Array.from({ length: n * 4 }, (_, i) => { const v = a[Math.floor(i / 4) * 3 + Math.min(i % 4, 2)]; return i % 4 < 2 ? v / 40 : i % 4 < 3 ? boomMaat(v).straal : boomMaat(v).soort; });
@@ -81,23 +82,24 @@ export class Bomen {
   /** 's Winters: kale takken met lampjes in plaats van blad. */
   winter(aan: boolean) { this.kaal = aan; this.dun(1); }
 
-  /** Teken met minder takken (de shader maakt ze groter, zie uDun) en eventueel ook wat naast het beeld staat: voor de spiegel en de schaduw. */
-  dun(deel: number, alles = false) {
+  /** Teken met minder takken (de shader maakt ze groter, zie uDun): voor de spiegel alleen wat in het water te zien is, voor de schaduw ook wat naast het beeld staat. */
+  dun(deel: number, wat: 'water' | 'zicht' | 'alles' = 'zicht') {
     this.lagen.forEach((g, l) => {
       const { blad, eindBlad, eindHout, alles: eind } = g.userData, nodig = Math.min(blad, Math.ceil(deelOp(l ? GRENS[l - 1] - 4 : 1) * deel * TAKKEN) + 1), van = this.kaal ? eindBlad : (blad - nodig) * 6;
-      g.setDrawRange(van, (this.kaal ? eind : eindHout) - van); g.instanceCount = alles ? this.tel[l].alles : this.tel[l].zicht;
+      g.setDrawRange(van, (this.kaal ? eind : eindHout) - van); g.instanceCount = this.tel[l][wat];
     });
   }
 
-  /** Verdeelt de bomen over de lagen. Wat in beeld kan komen staat vooraan. */
-  volg(cam: THREE.Vector3, b?: Blik) {
-    for (const t of this.tel) t.zicht = t.alles = 0; for (const r of this.rest) r.length = 0;
+  /** Verdeelt de bomen over de lagen. Wat in het water te zien kan zijn staat vooraan, dan de rest van wat in beeld kan komen. */
+  volg(cam: THREE.Vector3, b?: Blik, spiegelt?: Podium['spiegelt']) {
+    for (const t of this.tel) t.alles = 0; for (const r of this.droog) r.length = 0; for (const r of this.rest) r.length = 0;
     const zet = (i: number, l: number) => { (this.lagen[l].attributes.aBoom.array as Float32Array).set(this.plek.subarray(i, i + 4), this.tel[l].alles++ * 4); };
     for (let i = 0; i < this.plek.length; i += 4) {
       const dx = this.plek[i] - cam.x, dz = -this.plek[i + 1] - cam.z, ver = Math.hypot(dx, dz), l = GRENS.findIndex(g => ver < g); if (l < 0) continue;
       if (b) { const diep = dx * b.vx + dz * b.vz, m = 9 + this.plek[i + 2]; if (diep < -m || Math.abs(dx * b.vz - dz * b.vx) > Math.max(diep, 0) * b.breed + m) { this.rest[l].push(i); continue; } }
-      zet(i, l); this.tel[l].zicht++;
+      const r = this.plek[i + 2] * 1.3, x = this.plek[i], z = -this.plek[i + 1]; if (spiegelt && !spiegelt(x - r, z - r, x + r, z + r, 10 + this.plek[i + 2] * 3)) this.droog[l].push(i); else zet(i, l);
     }
+    this.droog.forEach((r, l) => { this.tel[l].water = this.tel[l].alles; for (const i of r) zet(i, l); this.tel[l].zicht = this.tel[l].alles; });
     this.rest.forEach((r, l) => { if (l < 2) for (const i of r) zet(i, l); }); // alleen dichtbij is nodig wat naast het beeld staat: het werpt schaduw het beeld in
     this.lagen.forEach((g, l) => { const a = g.attributes.aBoom as THREE.InstancedBufferAttribute; a.clearUpdateRanges(); a.addUpdateRange(0, this.tel[l].alles * 4); a.needsUpdate = true; g.instanceCount = this.tel[l].zicht; });
   }
