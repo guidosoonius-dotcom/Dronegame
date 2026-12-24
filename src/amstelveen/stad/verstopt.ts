@@ -1,6 +1,7 @@
 // De verstopte grapjes rond Langerhuize: waar ze staan, en wat ervan met blokken en buizen gebouwd is. Wat erbij verteld wordt staat in src/amstelveen/spel/vondsten.ts.
 import type { Groep } from '../../stad/aankleding';
 import { Bouwer, MAT, type Kleur } from '../../stad/bouwer';
+import { bol } from '../../stad/rond';
 import leven from './data/leven.json';
 import { DAK, PEIL } from './kpmg';
 import { maakWagen, SOORT, type Wagen } from './verkeer';
@@ -31,8 +32,6 @@ const KPMG87 = 1;
 
 const MESSING: Kleur = [206, 158, 70], STAAL: Kleur = [150, 154, 158], BLAUW: Kleur = [0, 74, 160], WIT: Kleur = [244, 246, 248];
 
-/** Een bol van een paar ringen. */
-const bol = (b: Bouwer, x: number, y: number, z: number, r: number, n = 8, ringen = 5) => b.romp(Array.from({ length: ringen + 1 }, (_, i): [number, number, number, number, number] => { const a = (i / ringen - 0.5) * Math.PI; return [y + Math.sin(a) * r, Math.max(0.002, Math.cos(a) * r), Math.max(0.002, Math.cos(a) * r), z, x]; }), n);
 
 /** Links goud, rechts papier: en toch in evenwicht. */
 function balans(b: Bouwer) {

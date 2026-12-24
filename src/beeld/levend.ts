@@ -26,7 +26,7 @@ export interface Levend { stap(tijd: number, b: Blik, wie: Wie): void; sfeer(sti
 class Stadsleven implements Levend {
   private readonly p: Podium; private readonly groepen: Groep[]; private readonly gloed: Gloed; private readonly spullen: Spullen; private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private stijl: Stijl = 'goud';
   private readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4();
-  constructor(p: Podium, groepen: Groep[]) { this.p = p; this.groepen = groepen; this.gloed = new Gloed(p); this.spullen = new Spullen(p, groepen); void this.spullen.haal('beide'); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)); }
+  constructor(p: Podium, groepen: Groep[]) { this.p = p; this.groepen = groepen; this.gloed = new Gloed(p); this.spullen = new Spullen(p, groepen); void this.spullen.haal('beide').then(() => this.spullen.haal('autos')); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)); }
 
   private async haal() {
     const [lijven, huid] = await Promise.all([pakUit(mensenUrl), beeldVan(mensenFoto)]); await adem(); const pak = new Pakket<MensKop>(lijven), n = pak.kop.lagen, vellen = stapel(new Vlakvuller(this.p.gl), huid, n, 512, i => [((n + (i >> 2)) % 4) * 512 + (i % 2) * 256, ((n + (i >> 2)) >> 2) * 512 + ((i % 4) >> 1) * 256]); await adem();

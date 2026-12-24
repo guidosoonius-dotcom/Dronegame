@@ -13,7 +13,7 @@ export const leesDingen = (r: Int16Array): Ding[] => Array.from({ length: r.leng
 /** Op deze hoogte hangt de was, en hier de vlaggetjes; de shader laat ze vanaf daar wapperen. */
 export const HANGT = { was: 4.7, vlag: 6.9 };
 
-const FIETS: Kleur[] = [[44, 92, 104], [152, 44, 46], [214, 170, 84], [58, 62, 70], [104, 134, 106]], VACHT: Kleur[] = [[206, 134, 74], [92, 84, 80], [58, 52, 50], [214, 196, 170]], VLAG: Kleur[] = [[196, 48, 46], [246, 240, 226], [236, 182, 62]], TOUW: Kleur = [206, 198, 180];
+const VACHT: Kleur[] = [[206, 134, 74], [92, 84, 80], [58, 52, 50], [214, 196, 170]], VLAG: Kleur[] = [[196, 48, 46], [246, 240, 226], [236, 182, 62]], TOUW: Kleur = [206, 198, 180];
 
 /** Een plukje waterlelies: ronde bladeren met een inkeping, een paar al geel van de herfst, en twee bloemen. */
 export function lelies(b: Bouwer, nr: number) {
@@ -39,7 +39,6 @@ export function bouwStraat(k: Kist, dingen: Ding[], plekken: Plek[], gevels: Gev
     if (d.soort === DING.bank) { zet('bank', d); schaduw(d, d.hoek, [-0.88, 0.4, -0.3, 0.88, 0.47, 0.25], [-0.88, 0.45, -0.32, 0.88, 0.85, -0.26], [-0.9, 0, -0.3, -0.82, 0.45, 0.25], [0.82, 0, -0.3, 0.9, 0.45, 0.25]); }
     if (d.soort === DING.boei) { boei(los.zet(d.x, 0, -d.y, d.hoek)); schaduw(d, d.hoek, [-0.07, 0, -0.07, 0.07, 1.45, 0.07], [-0.4, 0.55, -0.05, 0.4, 1.35, 0.08]); }
     if (d.soort === DING.lelies) lelies(drijft.zet(d.x, -1.085, -d.y, d.hoek), i);
-    if (d.soort === DING.fiets) { zet('fiets', d, kwart, 0, 1, kies(FIETS)); schaduw(d, d.hoek + kwart, [-0.02, 0.45, -0.4, 0.02, 0.75, 0.4], [-0.02, 0.02, -0.82, 0.02, 0.62, -0.24], [-0.02, 0.02, 0.24, 0.02, 0.62, 0.82], [-0.3, 0.9, 0.3, 0.3, 0.98, 0.36], [-0.16, 0.6, 0.5, 0.16, 0.85, 0.75]); }
     if (d.soort === DING.kat) { zet('kat', d, kwart, 0, 1, kies(VACHT)); schaduw(d, d.hoek + kwart, [-0.06, 0.12, -0.2, 0.06, 0.26, 0.16], [-0.05, 0.2, 0.12, 0.05, 0.34, 0.25], [-0.05, 0, -0.18, 0.05, 0.14, -0.12], [-0.05, 0, 0.08, 0.05, 0.14, 0.14]); }
     if (d.soort === DING.was) {
       const half = d.a / 2 + 0.12, h = HANGT.was, zak = (x: number) => h - 0.16 * (1 - (x / half) ** 2); los.zet(d.x, 0, -d.y, d.hoek).verf(TOUW); for (const z of [-0.17, 0.17]) for (let j = 0; j < 6; j++) { const x0 = -half + (j / 3) * half, x1 = x0 + half / 3; los.staaf([x0, zak(x0), z], [x1, zak(x1), z], 0.012, 3); }

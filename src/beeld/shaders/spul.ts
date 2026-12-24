@@ -14,12 +14,12 @@ void main(){ vec3 b=vec3(aLicht.yz*2.-1.,0.); b.z=1.-abs(b.x)-abs(b.y); float t=
   // uSoort: vanaf welke hoogte het zeildoek is, hoe hard het glimt, hoe warm het van binnen gloeit, en hoeveel sneeuw erop blijft liggen
   fragmentShader: gedeeld + /* glsl */ `
 uniform sampler2D uSpul; uniform vec4 uSoort; varying vec3 vP, vN, vB, vT; varying float vH; flat varying vec4 vVerf;
-void main(){ vec3 p=vP, V=normalize(p-uCam), n=normalize(vN), B=normalize(vB), f=texture(uSpul,vT.xy).rgb; float o=vT.z; f=clamp(f+max(min(f.r,f.b)-f.g,0.)*(vVerf.rgb-vec3(1.,0.,1.)),0.,1.); vec3 b=uitFoto(f); // de verf ligt paars in de foto en krijgt hier zijn eigen kleur
+void main(){ vec3 p=vP, V=normalize(p-uCam), n=normalize(vN), B=normalize(vB), f=texture(uSpul,vT.xy).rgb; float o=vT.z, ruit=uSoort.y>.8?smoothstep(.12,.30,min(f.g,f.b)-f.r):0.; f=mix(clamp(f+max(min(f.r,f.b)-f.g,0.)*(vVerf.rgb-vec3(1.,0.,1.)),0.,1.),vec3(.10,.12,.13),ruit); vec3 b=uitFoto(f); // de verf ligt paars in de foto en krijgt hier zijn eigen kleur; blauwgroen is bij een auto een ruit
   if(uEffen>.5) b=mix(b,vec3(.70,.68,.67),.75); else b=mix(b,vec3(.86,.89,.96),uSneeuw*vVerf.a*uSoort.w*smoothstep(.55,.85,n.y+(ruis(p.xz*31.)-.5)*.4)*smoothstep(.35,.6,o*max(B.y,0.)));
   float c=sqrt(max(1.-o,0.)), z=zonlicht(p,n,.10)*max(smoothstep(c-.30,c+.20,dot(B,uZon)),smoothstep(.9,1.,o)); // onder een zeil komt de zon alleen binnen van de open kant
   vec3 v=volume(p+n*.5+vec3(0.,.3,0.)), a=max(vec3(o),((o*(2.0404*b-.3324)+.6417-4.7951*b)*o+2.7552*b+.6903)*o), k=b*(schijn(n,p,v,0.)*a+uZonK*max(dot(n,uZon),0.)*z); // in een lichte hoek kaatst het licht nog een paar keer rond
   if(vH>uSoort.x) k+=b*uZonK*max(-dot(n,uZon),0.)*zonlicht(p,-n,.05)*.45;
-  if(uSoort.y>0.){ vec3 r=reflect(V,n); float g=1.-max(-dot(V,n),0.), s=max(dot(r,uZon),0.); g*=g; g*=g; s*=s; s*=s; s*=s; s*=s; s*=s; k=mix(k,uitLucht(vec3(r.x,abs(r.y)+.02,r.z),2.5)*v.x*o,uSoort.y*(.03+.45*g))+uSoort.y*uZonK*z*s*.6; }
+  if(uSoort.y>0.){ vec3 r=reflect(V,n); float g=1.-max(-dot(V,n),0.), s=max(dot(r,uZon),0.); g*=g; g*=g; s*=s; s*=s; s*=s; s*=s; s*=s; k=mix(k,ruit>.3?inRuit(p,r,2.):uitLucht(vec3(r.x,abs(r.y)+.02,r.z),2.5)*v.x*o,uSoort.y*(uSoort.y>.8?.08+.6*g:.03+.45*g)+ruit*(.06+.25*g))+uSoort.y*uZonK*z*s*(.6+2.*ruit); }
   k+=b*uSoort.z*uLampen*smoothstep(.33,.62,f.r-f.b); gl_FragColor=af(mist(k,p),p); }`,
 };
 

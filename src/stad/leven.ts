@@ -2,15 +2,17 @@
 // De plekken komen uit tools/stad/leven.py. Alles is alleen om naar te kijken: niets hiervan verandert waar je tegenaan vliegt.
 import { Matrix4 } from 'three';
 import { JASSEN, LEEG, REGENJAS, sloep, zacht, type Groep, type Plek, type Rol } from './aankleding';
+import { bouwAutos } from './auto';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { kans } from './gevels';
 import { lampje } from './lichtjes';
 import { POSE, VORMEN, type Vorm } from './mensen';
 import type { Kist } from './modellen';
+import { sneeuwpop } from './rond';
 import { boei, lelies, type Ding } from './straat';
 
 /** De soorten in leven.txt. `a` en `b` staan bij elke soort in tools/stad/leven.py. */
-export const LEEF = { loper: 0, stel: 1, rek: 2, sloep: 3, wagen: 4, duif: 10, meeuw: 11, eend: 12, bank: 13, boei: 14, roeiboot: 15, lelies: 16, fiets: 17, kat: 18, praat: 30, kinderen: 31, muzikant: 32, hengelaar: 33, schilder: 34, veger: 35, ladder: 36, bloemen: 37, pad: 60 } as const;
+export const LEEF = { loper: 0, stel: 1, rek: 2, sloep: 3, wagen: 4, duif: 10, meeuw: 11, eend: 12, bank: 13, boei: 14, roeiboot: 15, lelies: 16, fiets: 17, kat: 18, auto: 19, praat: 30, kinderen: 31, muzikant: 32, hengelaar: 33, schilder: 34, veger: 35, ladder: 36, bloemen: 37, pad: 60 } as const;
 
 /** Een gesloten rondje van punten (x, z) die allemaal even ver uit elkaar liggen. `h`: hoe hoog de weg daar ligt. */
 export interface Lijn { p: Float32Array; stap: number; lang: number; h?: Float32Array }
@@ -20,7 +22,7 @@ export interface Rit { i: number; lijn: Lijn; start: number; snel: number; voor:
 export interface Wie { x: number; y: number; w: number; v: Vorm; tint: Kleur; maat: number; lang?: number; vaart?: number; begin?: number; rit?: Rit; doet?: Rol['doet'] }
 
 const kwart = Math.PI / 2, WIT: Kleur = [255, 255, 255], HOUT: Kleur = [150, 104, 66], STAAL: Kleur = [58, 62, 68];
-const FIETS: Kleur[] = [[30, 32, 36], [120, 34, 38], [36, 74, 108], [54, 94, 74], [206, 200, 184], [214, 158, 52], [92, 60, 96]], ROMP: Kleur[] = [[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]], VACHT: Kleur[] = [[206, 134, 74], [92, 84, 80], [58, 52, 50], [214, 196, 170]], BLOEI: Kleur[] = [[214, 74, 104], [244, 236, 226], [236, 172, 74], [168, 44, 72], [232, 140, 156]];
+const ROMP: Kleur[] = [[30, 62, 84], [120, 34, 38], [236, 232, 222], [44, 74, 58]], VACHT: Kleur[] = [[206, 134, 74], [92, 84, 80], [58, 52, 50], [214, 196, 170]], BLOEI: Kleur[] = [[214, 74, 104], [244, 236, 226], [236, 172, 74], [168, 44, 72], [232, 140, 156]];
 
 export function maakLijn(punten: [number, number][], stap = 0.5): Lijn {
   const n = punten.length, s = [0]; for (let i = 0; i < n; i++) { const [a, b] = [punten[i], punten[(i + 1) % n]]; s.push(s[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
@@ -136,6 +138,7 @@ export function bouwLeven(k: Kist, leven: Ding[]): Leven {
 
   // --- alles wat stilstaat: per buurtje en per stijl één vorm ---
   for (const stijl of ['goud', 'pijpaarde'] as const) groepen.push(...buurten(k, leven, langs, poppen, stijl));
+  groepen.push(...bouwAutos(van(LEEF.auto)));
 
   const als = (soort: number, wordt: number) => van(soort).map(d => ({ ...d, soort: wordt }));
   return { wie, groepen: groepen.filter(g => g.plek.length), dieren: [...als(LEEF.duif, 0), ...als(LEEF.meeuw, 1), ...als(LEEF.eend, 2)], plekken: [...van(LEEF.rek).map(d => ({ soort: 2, x: d.x, y: d.y, hoek: d.hoek, extra: Math.round(d.a) })), ...van(LEEF.sloep).map(d => ({ soort: 3, x: d.x, y: d.y, hoek: d.hoek, extra: 0 }))] };
@@ -148,11 +151,11 @@ function buurten(k: Kist, leven: Ding[], vegers: Exemplaar[], poppen: Exemplaar[
   const model = (naam: string, soort: number, draai: number, h: number, maat: number, tint: Kleur[] | undefined, delen: [number, number, number, number, number, number][]) => van(soort).forEach((d, i) => dingen.push({ x: d.x, y: d.y, zet: (b, s, x, z) => { k.giet(naam, b, { x, y: h, z, hoek: d.hoek + draai, maat, tint: tint && kies(tint, i, 18) }); s.zet(x, 0, z, d.hoek + draai); for (const m of delen) s.blok(...m, 'o'); } }));
   const eigen = (soort: number, maak: (b: Bouwer, i: number) => void, h: number, delen: [number, number, number, number, number, number][]) => van(soort).forEach((d, i) => dingen.push({ x: d.x, y: d.y, zet: (b, s, x, z) => { maak(b.zet(x, h, z, d.hoek), i); s.zet(x, 0, z, d.hoek); for (const m of delen) s.blok(...m, 'o'); } }));
   model('bank', LEEF.bank, 0, 0, 1, undefined, [[-0.88, 0.4, -0.3, 0.88, 0.47, 0.25], [-0.88, 0.45, -0.32, 0.88, 0.85, -0.26], [-0.9, 0, -0.3, -0.82, 0.45, 0.25], [0.82, 0, -0.3, 0.9, 0.45, 0.25]]); eigen(LEEF.boei, b => boei(b), 0, [[-0.07, 0, -0.07, 0.07, 1.45, 0.07], [-0.4, 0.55, -0.05, 0.4, 1.35, 0.08]]);
-  model('fiets', LEEF.fiets, kwart, 0, 1, FIETS, [[-0.02, 0.45, -0.4, 0.02, 0.75, 0.4], [-0.02, 0.02, -0.82, 0.02, 0.62, -0.24], [-0.02, 0.02, 0.24, 0.02, 0.62, 0.82], [-0.3, 0.9, 0.3, 0.3, 0.98, 0.36]]); model('kat', LEEF.kat, kwart, 0, 1, VACHT, [[-0.06, 0.12, -0.2, 0.06, 0.26, 0.16], [-0.05, 0.2, 0.12, 0.05, 0.34, 0.25], [-0.05, 0, -0.18, 0.05, 0.14, 0.14]]);
+  model('kat', LEEF.kat, kwart, 0, 1, VACHT, [[-0.06, 0.12, -0.2, 0.06, 0.26, 0.16], [-0.05, 0.2, 0.12, 0.05, 0.34, 0.25], [-0.05, 0, -0.18, 0.05, 0.14, 0.14]]);
   if (!wit) eigen(LEEF.lelies, (b, i) => lelies(b, i + 50), -1.085, []); // in de winter is het blad weg
   van(LEEF.bloemen).forEach((d, i) => { const soort = Math.round(d.b); if (wit && soort === 3) return dingen.push({ x: d.x, y: d.y, zet: (b, s, x, z) => { k.giet('boompje', b, { x, z, hoek: d.hoek, maat: 0.95 }); s.zet(x, 0, z).ring(0, 0, 0.27, 0.02, 0.3, 1.7, 5); } }); // in de winter staat er een kerstboompje in de pot
     dingen.push({ x: d.x, y: d.y, zet: (b, s, x, z) => { b.matrix(new Matrix4().makeRotationY(d.hoek + kwart).scale({ x: d.a, y: d.a, z: d.a } as never).setPosition(x, 0, z)); bloempot(b, soort, BLOEI[i % 5]); if (wit) k.giet('boompje', b, { x, y: (soort ? 0.37 : 0.33) * d.a - 0.27, z, hoek: d.hoek, maat: 0.8 + 0.14 * kans(i, 20) }); const w = soort === 1 ? 0.55 : 0.28; s.zet(x, 0, z, d.hoek + kwart).blok(-w * d.a, 0, -0.17, w * d.a, 0.42 * d.a, 0.17, 'o').blok(-w * 0.9 * d.a, 0.42 * d.a, -0.13, w * 0.9 * d.a, (soort === 3 ? 1.5 : 0.85) * d.a, 0.13, 'o'); return s; } }); return 0; });
-  if (wit) for (const p of poppen) dingen.push({ x: p.x!, y: p.y!, zet: (b, s, x, z) => { k.giet('sneeuwpop', b, { x, z, hoek: p.w, maat: 1.15 }); s.zet(x, 0, z).ring(0, 0, 0.4, 0.36, 0, 0.7, 6).ring(0, 0, 0.3, 0.2, 0.7, 1.6, 6); } });
+  if (wit) for (const p of poppen) dingen.push({ x: p.x!, y: p.y!, zet: (b, s, x, z) => { sneeuwpop(b, { x, z, hoek: p.w!, maat: 1.15 }, p.x!); s.zet(x, 0, z).ring(0, 0, 0.4, 0.36, 0, 0.7, 6).ring(0, 0, 0.3, 0.2, 0.7, 1.6, 6); } });
   for (const p of vegers) { const w = p.w!; dingen.push({ x: p.x! + Math.sin(w) * 1.25 + Math.cos(w) * 0.2, y: p.y! - Math.cos(w) * 1.25 + Math.sin(w) * 0.2, zet: (b, _, x, z) => { b.zet(x, 0, z, w); hoop(b, wit); } }); }
   const hokjes = new Map<string, Ding2[]>(); for (const d of dingen) { const h = `${Math.floor(d.x / HOKJE)},${Math.floor(d.y / HOKJE)}`; hokjes.set(h, [...(hokjes.get(h) ?? []), d]); }
   return [...hokjes.values()].map(l => { const x = l.reduce((s, d) => s + d.x, 0) / l.length, y = l.reduce((s, d) => s + d.y, 0) / l.length, b = new Bouwer(), s = new Bouwer(); for (const d of l) d.zet(b, s, d.x - x, y - d.y); return groep(b.bouw(), [{ x, y }], { schim: s.bouw(), stijl, straal: 2 + Math.max(...l.map(d => Math.hypot(d.x - x, d.y - y))), ver: 70 }); });

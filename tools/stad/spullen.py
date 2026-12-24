@@ -1,7 +1,7 @@
-# Maakt van zware modellen (GLB, uit Higgsfield) lichte voorwerpen voor Gouda: kramen, orgel, karren, boten, kersthuisjes, een terrasje, een zwaan, eenden.
+# Maakt van zware modellen (GLB, uit Higgsfield) lichte voorwerpen voor Gouda: kramen, orgel, karren, boten, kersthuisjes, een terrasje, een zwaan, eenden, geparkeerde auto's.
 # Elk voorwerp krijgt de maten van wat er stond, zodat je er op dezelfde plek tegenaan vliegt. Per punt komt erbij hoe open het daar ligt: dan is het onder een zeil vanzelf donker.
 # python3 tools/stad/spullen.py MAP_MET_GLB TUSSENMAP kaaskraam orgel …      mag tegelijk, elk in een eigen opdracht
-# python3 tools/stad/spullen.py MAP_MET_GLB TUSSENMAP pak beide goud pijpaarde      legt ze in src/beeld/later/spullen-*.txt en .webp
+# python3 tools/stad/spullen.py MAP_MET_GLB TUSSENMAP pak beide goud pijpaarde autos      legt ze in src/beeld/later/spullen-*.txt en .webp
 import os, sys
 import numpy as np
 
@@ -75,6 +75,18 @@ def parasol(k, p, n):
     d = np.arctan2(p[..., 1], p[..., 0] - .29); boven = p[..., 2] > 1.86; h, s, v = tint(k); doek = boven & ~((h > 8) & (h < 48) & (s > .3)); groen = np.sin(d * 4) > 0; w = (h > 120) & (h < 190) & (s > .3); l = np.where(w, v / np.median(v[w & doek]), v / np.median(v[~w & doek])); l = np.clip(l, .8, 1.06)[..., None]; return np.where(doek[..., None], np.where(groen[..., None], np.array([.10, .34, .25]) * l, np.array([.93, .90, .82]) * l), k)
 
 
+def wagen(naam): # dezelfde auto's als in Amstelveen. Lak wordt paars, ruiten blauwgroen (de shader maakt er glas van), de velgen blijven, en de kentekens zijn leeg
+    def pas(V, N): sys.path.insert(0, os.path.join(HIER, '../amstelveen')); import wagens; return V * (wagens.W[naam]['L'] / np.ptp(V[:, 1]))
+    def f(k, p, n):
+        import wagens; w = wagens.W[naam]; g, kl, _, _ = wagens.glans(w, k, None, p, n); h, s, v = tint(k); x, y, z = abs(p[..., 0]), p[..., 1], p[..., 2]; wiel = np.zeros(v.shape, bool)
+        for a, r in w['assen']: wiel |= (np.hypot(y - a, z - r) < r * 1.04) & (x > .5)
+        glas = (g == 1) & (z > w['gordel'] - .06) & (v < .5); lak = (g == .5) & (s < .15) & ~wiel & ~glas; l = np.clip(kl.max(-1) / .81 * 1.22, 0, 1) * .92; uit = np.where(lak[..., None], np.stack([l, l * 0, l], -1), np.where(glas[..., None], np.array([.0, .42, .42]), paars(np.where(wiel[..., None], k * .8, k))))
+        for kant, q in zip((-1, 1), w['plaat']):
+            if q: d = np.maximum(abs(x - q[0]) - q[2], abs(z - q[1]) - q[3]); hier = (y * kant > w['L'] * .4) & (n[..., 1] * kant > .4); uit = np.where((hier & (d < -.006))[..., None], np.array([.90, .68, .12]), np.where((hier & (d < .004))[..., None], np.array([.10, .10, .10]), uit))
+        return uit
+    return dict(bron=naam, pas=pas, half=1, vlak=[3600, 900, 240], plaat=[512, 256], laagste=-.12, verf=f, gewicht=lambda C, A: np.where((A[:, 2] < -.5) | (C[:, 2] < .28), .45, 1.))
+
+
 # half: de andere helft wordt gespiegeld (kant: welke helft de mooiste is). draai: in het spel een kwartslag linksom, zodat een boot langs x ligt. vlak: driehoeken per vorm. plaat: plaatje voor dichtbij, en één voor de rest. gewicht: wat er meer ruimte krijgt. hoek: hoe scherp een rand moet zijn om scherp te blijven. onder: wat daaronder zit zie je nooit.
 W = dict(
     kaaskraam=dict(pas=kraam(.47, .975, 1.42), half=1, vlak=[7000, 2400, 700], plaat=[512, 256], laagste=-.45, verf=zeil(352), gewicht=lambda C, A: np.where(C[:, 2] > 1.9, .7, np.where(C[:, 2] > .97, 1., .75))),
@@ -91,12 +103,15 @@ W = dict(
     terras=dict(pas=lambda V, N: V * .93, half=1, draai=1, vlak=[4600, 1100, 240], plaat=[512, 256], laagste=-.2, gewicht=lambda C, A: np.where(C[:, 2] > .66, 1.2, 1.)),
     kerstkraam=dict(pas=kerstkraam, half=1, kant=-1, vlak=[9000, 2000, 420], plaat=[768, 256], laagste=-.35, gewicht=lambda C, A: np.where((C[:, 1] < -.95) & (C[:, 2] > .8) & (C[:, 2] < 2.4), 1.15, np.where(C[:, 2] > 2.25, .5, .6))),
     slee=dict(pas=recht(1.34, 2.8, 1.63), half=1, vlak=[8000, 1800, 400], plaat=[512, 256], laagste=-.25),
+    stadsauto=wagen('stad'), hatchback=wagen('hatch'), stationwagen=wagen('station'), bestelbus=wagen('bus1'),
 )
+AUTOS = ['stadsauto', 'hatchback', 'stationwagen', 'bestelbus']
 # Waar elk plaatje op het blad ligt: (model, 0 voor dichtbij of 1 voor de rest) -> x, y.
 BLAD = dict(
     beide=((1536, 1280), {('tjalk', 0): (0, 0), ('sloep', 0): (1024, 0), ('terras', 0): (1024, 512), ('zwaan', 0): (0, 1024), ('tjalk', 1): (256, 1024), ('sloep', 1): (512, 1024), ('terras', 1): (768, 1024), ('zwaan', 1): (1024, 1024), ('eend', 0): (1152, 1024), ('eendin', 0): (1344, 1024), ('eend', 1): (1024, 1152), ('eendin', 1): (1088, 1152)}),
     goud=((2048, 1024), {('orgel', 0): (0, 0), ('kaaskraam', 0): (512, 0), ('groentekraam', 0): (1024, 0), ('broodkraam', 0): (1536, 0), ('bloemenkar', 0): (0, 512), ('wafelkar', 0): (512, 512), **{(n, 1): (1024 + i % 4 * 256, 512 + i // 4 * 256) for i, n in enumerate(['orgel', 'kaaskraam', 'groentekraam', 'broodkraam', 'bloemenkar', 'wafelkar'])}}),
     pijpaarde=((1280, 768), {('kerstkraam', 0): (0, 0), ('slee', 0): (768, 0), ('kerstkraam', 1): (768, 512), ('slee', 1): (1024, 512)}),
+    autos=((1024, 1280), {**{(n, 0): (i % 2 * 512, i // 2 * 512) for i, n in enumerate(AUTOS)}, **{(n, 1): (i * 256, 1024) for i, n in enumerate(AUTOS)}}),
 )
 
 

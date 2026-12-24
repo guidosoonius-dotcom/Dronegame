@@ -6,6 +6,7 @@ import { Bouwer, MAT, type Kleur } from './bouwer';
 import { POSE } from './mensen';
 import type { Kist } from './modellen';
 import { lampje, vlam } from './lichtjes';
+import { ballon, kaas as kaasvorm, REUS, reuzenballen, sneeuwpop } from './rond';
 import { gekapt } from './spar';
 
 const M = { x: 30.3, y: 21, hoek: 1.279, a: 18, b: 7.7 }, C = Math.cos(M.hoek), S = Math.sin(M.hoek);
@@ -38,7 +39,7 @@ export const WINTERLICHT = [...VUUR, ...[-5.5, -0.7, 4.1, 8.9, 13.7].map(a => [a
 /** Bouwt in kaartmeters ten opzichte van het midden van de strook. `op` zet de bouwer op een plek in de strook. */
 class Plein {
   b = new Bouwer(); schim = new Bouwer(); readonly bots = new Bouwer(); private readonly oud = { b: new Bouwer(), schim: new Bouwer() }; private readonly echt = new Map<Spul, number[][]>();
-  private readonly k: Kist;
+  private readonly k: Kist; readonly kazen: number[][] = []; readonly ballen: Parameters<typeof reuzenballen>[0] = [];
   constructor(k: Kist) { this.k = k; }
   /** Hier komt een echt model te staan. `oud` bouwt de eenvoudige vorm die er staat tot dat binnen is; waar je tegenaan botst verandert nooit. */
   spul(naam: Spul, { x, z, hoek }: { x: number; z: number; hoek: number }, oud: () => void, tint: Kleur = [255, 255, 255]) { this.echt.set(naam, [...(this.echt.get(naam) ?? []), [M.x + x, 0, z - M.y, hoek, ...tint.map(v => v / 255), 1]]); const { b, schim } = this; this.b = this.oud.b; this.schim = this.oud.schim; oud(); this.b = b; this.schim = schim; }
@@ -51,10 +52,11 @@ class Plein {
   }
   groepen(stijl: Stijl): Groep[] {
     const strook = { plek: new Float32Array([M.x, 0, -M.y, 0]), tint: new Float32Array([1, 1, 1, 1]), stijl, straal: 26, ver: 130 };
-    return [{ ...strook, vorm: this.b.bouw(), schim: this.schim.bouw() }, { ...strook, vorm: this.oud.b.bouw(), schim: this.oud.schim.bouw(), wijkt: stijl }, ...[...this.echt].map(([spul, l]): Groep => ({ vorm: LEEG, spul, stijl, plek: Float32Array.from(l.flatMap(r => r.slice(0, 4))), tint: Float32Array.from(l.flatMap(r => r.slice(4))) }))];
+    return [{ ...strook, vorm: this.b.bouw(), schim: this.schim.bouw() }, { ...strook, vorm: this.oud.b.bouw(), schim: this.oud.schim.bouw(), wijkt: stijl }, ...(this.kazen.length ? [true, false].map((dicht): Groep => ({ vorm: kaasvorm(dicht), plek: Float32Array.from(this.kazen.flatMap(r => r.slice(0, 4))), tint: Float32Array.from(this.kazen.flatMap(r => r.slice(4))), stijl, schim: null, ...(dicht ? { ver: 15 } : { ver: 130, vanaf: 15 }) })) : []), ...(this.ballen.length ? [{ vorm: reuzenballen(this.ballen), plek: new Float32Array([KERSTBOOM.x, 0, -KERSTBOOM.y, 0]), tint: new Float32Array([1, 1, 1, REUS]), stijl, schim: null, straal: 6, ver: 130 }] : []), ...[...this.echt].map(([spul, l]): Groep => ({ vorm: LEEG, spul, stijl, plek: Float32Array.from(l.flatMap(r => r.slice(0, 4))), tint: Float32Array.from(l.flatMap(r => r.slice(4))) }))];
   }
 }
 
+/** De eenvoudige kaas op een kraam, voor zolang het echte model er nog niet is. */
 function kaas(b: Bouwer, x: number, y: number, z: number, r: number, h: number, kleur: Kleur) { b.verf(kleur).ring(x, z, r * 0.9, r, y, y + h * 0.3, 8).ring(x, z, r, r * 0.88, y + h * 0.3, y + h, 8, 0.5, true).schijf(x, y + h, z, r * 0.88, 8); }
 /** Een lampje. */
 export const peer = (b: Bouwer, x: number, y: number, z: number, r = 0.055) => lampje(b, x, y, z, r * 0.8);
@@ -77,13 +79,13 @@ function weekmarkt(k: Kist): Plein {
   const p = new Plein(k), naar = 0, van = Math.PI;
   ([[-14.5, -5.6, naar, 'groentekraam', 'groente'], [-9, -5.6, naar, 'kaaskraam', 'kaas'], [-3.5, -5.6, naar, 'broodkraam', 'brood'], [6.2, -5.6, naar, 'kaaskraam', 'manden'], [11.8, -5.6, naar, 'groentekraam', 'groente'], [-6.5, 4.6, van, 'broodkraam', 'stof'], [-1, 4.6, van, 'kaaskraam', 'kaas'], [4.5, 4.6, van, 'groentekraam', 'groente'], [10, 4.6, van, 'broodkraam', 'brood'], [15.5, 4.6, van, 'kaaskraam', 'manden']] as const).forEach(([a, b, d, e, s], i) => kraam(p, a, b, d, e, s, ZEIL[(i * 3 + (i > 4 ? 1 : 0)) % 4], i));
   // de kaasmarkt: rijen Goudse kazen op houten berries
-  for (let r = 0; r < 4; r++) { const b0 = -1.35 + r * 0.82, B = p.op(4, b0); B.verf(HOUT).blok(-4.3, 0.05, -0.27, 4.3, 0.12, 0.27, 'o'); for (let i = 0; i < 17; i++) { const hoog = (i * 7 + r * 5) % 11 < 5 ? 2 : 1; for (let j = 0; j < hoog; j++) kaas(B, -4 + i * 0.5, 0.12 + j * 0.15, ((i * 13 + j * 5) % 5) * 0.012, 0.225, 0.145, KAAS[(i * 3 + j + r) % 4]); } }
+  for (let r = 0; r < 4; r++) { const b0 = -1.35 + r * 0.82, B = p.op(4, b0); B.verf(HOUT).blok(-4.3, 0.05, -0.27, 4.3, 0.12, 0.27, 'o'); for (let i = 0; i < 17; i++) { const hoog = (i * 7 + r * 5) % 11 < 5 ? 2 : 1; for (let j = 0; j < hoog; j++) { const s = p.plek(i * 0.5 + 0.014 * (((i * 11 + r + j * 3) % 5) - 2) * j, b0 + ((i * 13 + j * 5) % 5) * 0.012); p.kazen.push([M.x + s.x, 0.12 + j * 0.147, s.z - M.y, (i * 2.4 + r + j * 1.3) % 6.28, ...KAAS[(i * 3 + j + r) % 4].map(v => v / 255), 0.975 + 0.012 * ((i * 7 + r * 3 + j) % 5)]); } B.verf([92, 58, 38]).schijf(-4 + i * 0.5, 0.1215, ((i * 13) % 5) * 0.012, 0.246, 14); } }
   p.blok(4, -0.1, 0, [-4.3, 0, -1.6, 4.3, 0.32, 1.6]);
   p.spul('orgel', p.plek(-8.3, -0.4, Math.PI), () => { p.model('orgel', -8.3, -0.4, Math.PI, 0, 1.45); p.blok(-8.3, -0.4, Math.PI, [-1.1, 0, -0.6, 1.2, 2, 0.6]); });
   p.spul('bloemenkar', p.plek(13.2, -0.5, 1.25), () => { p.model('bloemenkar', 13.2, -0.5, 1.25, 0, 1.15); p.blok(13.2, -0.5, 1.25, [-0.55, 0.3, -1.15, 0.55, 1.45, 1.15]); });
   p.spul('wafelkar', p.plek(-15.4, -0.9, 2.4), () => { p.model('notenkar', -15.4, -0.9, 2.4, 0, 1.12); p.blok(-15.4, -0.9, 2.4, [-0.8, 0, -0.4, 0.8, 1.1, 0.4]); p.blok(-15.4, -0.9, 2.4, [-0.3, 2.1, -0.75, 1.2, 2.5, 0.75]); });
   for (const [a, b, d, n] of [[-11.7, -5.3, 0.3, 'kist'], [-11.8, -5.9, 0.1, 'mand'], [-6.2, -5.2, 0.7, 'mand'], [9.0, -5.5, 0.2, 'kist'], [9.05, -4.9, 1.1, 'mand'], [14.6, -5.4, 0.4, 'kist'], [1.9, 4.4, 0.2, 'kist'], [7.2, 4.5, 0.9, 'mand'], [-3.8, 4.4, 0.4, 'kist'], [12.7, 4.3, 0.1, 'kist'], [12.8, 4.9, 1.4, 'mand']] as const) { p.model(n, a, b, d, 0, n === 'mand' ? 1.15 : 0.85); if (n === 'kist') p.model('mand', a, b, d, 0.18, 1); p.blok(a, b, d, [-0.25, 0, -0.25, 0.25, 0.5, 0.25], 's'); }
-  const T = p.op(1.62, -5.95); for (let i = 0; i < 11; i++) { const h = i * 2.4, r = 0.16 + 0.24 * ((i * 5) % 7) / 7, x = Math.cos(h) * r, z = Math.sin(h) * r, y = 2.5 + 0.075 * ((i * 4) % 11), q = 0.17; T.verf(BALLON[i % 7], MAT.glans).romp([[y - q * 1.2, 0.01, 0.01, z, x], [y - q * 0.7, q * 0.66, q * 0.66, z, x], [y, q, q, z, x], [y + q * 0.7, q * 0.72, q * 0.72, z, x], [y + q, 0.01, 0.01, z, x]], 7).verf([230, 226, 216]).staaf([0, 1.2, 0], [x, y - q * 1.2, z], 0.004, 3); }
+  const T = p.op(1.62, -5.95); for (let i = 0; i < 11; i++) { const h = i * 2.4, r = 0.16 + 0.24 * ((i * 5) % 7) / 7, x = Math.cos(h) * r, z = Math.sin(h) * r, y = 2.5 + 0.075 * ((i * 4) % 11), q = 0.17; ballon(T, [x, y, z], q, BALLON[i % 7]); T.verf([230, 226, 216]).staaf([0, 1.2, 0], [x, y - q * 1.2, z], 0.004, 3); }
   p.blok(1.62, -5.95, 0, [-0.4, 2.35, -0.4, 0.4, 3.4, 0.4]); return p;
 }
 
@@ -99,12 +101,12 @@ function ijsbaan(k: Kist): Plein {
   for (const [i, a] of [-5.5, -0.7, 4.1, 8.9, 13.7].entries()) { const r = p.op(a, 5.4, Math.PI); for (const s of [-1, 1]) for (let j = 0; j < 11; j++) { const u = 0.17 + j * 0.162; peer(r, s * u, 4.02 - 0.9 * u, 1.54, 0.062); } for (let j = 0; j < 7; j++) peer(r, -1.44 + j * 0.48, 2.2 - 0.05 * (j % 2), 1.71, 0.06); // langs de slinger op de gevel en onder de luifel
     p.spul('kerstkraam', p.plek(a, 5.4, Math.PI), () => { p.model(i === 2 ? 'chocola' : 'kerstkraam', a, 5.4, Math.PI); const q = p.op(a, 5.4, Math.PI); q.verf([112, 68, 32], MAT.lamp).vlak([-1.5, 1.1, 0.25], [1.5, 1.1, 0.25], [1.5, 2.35, 0.25], [-1.5, 2.35, 0.25]); for (const [j, y] of [1.42, 1.86].entries()) { q.verf([74, 50, 34], MAT.den).blok(-1.45, y, 0.27, 1.45, y + 0.04, 0.5); for (let n = 0; n < 8; n++) { const x = -1.25 + n * 0.355, v = 0.07 + 0.035 * ((n * 5 + i + j) % 3); q.verf(WAAR[(n * 3 + i + j * 2) % 5], MAT.den).ring(x, 0.38, v * 0.8, v, y + 0.04, y + 0.04 + v * 1.3, 5).ring(x, 0.38, v, 0, y + 0.04 + v * 1.3, y + 0.04 + v * 2.2, 5); } }
     p.blok(a, 5.4, 0, [-1.8, 0, -1.7, 1.8, 2.7, 1.7]); p.blok(a, 5.4, 0, [-1.3, 2.7, -1.7, 1.3, 3.7, 1.7]); p.blok(a, 5.4, 0, [-0.5, 3.7, -1.7, 0.5, 4.8, 1.7]); }); }
-  p.model('sneeuwpop', -10.6, -3.9, -1.9, 0, 1.25); p.blok(-10.6, -3.9, 0, [-0.45, 0, -0.45, 0.45, 1.75, 0.45]);
+  sneeuwpop(p.b, { ...p.plek(-10.6, -3.9, -1.9), maat: 1.25 }); p.blok(-10.6, -3.9, 0, [-0.45, 0, -0.45, 0.45, 1.75, 0.45]);
   const { x, y, maat } = KERSTBOOM; for (const u of [p.schim.zet(x - M.x, 0, M.y - y), p.bots.zet(x, 0, -y)]) u.ring(0, 0, 0.4, 0.4, 0, 1.4, 5).ring(0, 0, 2.44 * maat, 0.1, 1.2, 9.7 * maat, 9);
   // onder de boom: cadeaus, grote kerstballen, een arrenslee en rendieren van licht
-  const bij = (naam: string, r: number, h: number, draai: number, m: number, blok?: [number, number, number, number, number, number]) => { const px = x + Math.cos(h) * r, py = y + Math.sin(h) * r; k.giet(naam, p.b, { x: px - M.x, z: M.y - py, hoek: draai, maat: m }); if (blok) { p.schim.zet(px - M.x, 0, M.y - py, draai).blok(...blok, 'o'); p.bots.zet(px, 0, -py, draai).blok(...blok, 'o'); } };
+  const bij = (naam: string, r: number, h: number, draai: number, m: number, blok?: [number, number, number, number, number, number]) => { const px = x + Math.cos(h) * r, py = y + Math.sin(h) * r; if (naam) k.giet(naam, p.b, { x: px - M.x, z: M.y - py, hoek: draai, maat: m }); if (blok) { p.schim.zet(px - M.x, 0, M.y - py, draai).blok(...blok, 'o'); p.bots.zet(px, 0, -py, draai).blok(...blok, 'o'); } };
   for (const [naam, r, h, m] of [['cadeaus', 2.1, 0.3, 1.25], ['cadeau', 2.5, 1.15, 1.1], ['cadeaus', 2.2, 2.2, 1.1], ['cadeau', 1.9, 3.1, 0.8], ['cadeaus', 2.3, 4.0, 1.3], ['cadeau', 2.3, 4.9, 1.25], ['cadeaus', 2.2, 5.6, 1.0]] as const) bij(naam, r, h, h * 2, m);
-  for (const [r, h, m] of [[4.9, 0.55, 1.05], [5.3, 0.82, 0.8], [5.0, 3.9, 1.0]]) bij('kerstbal', r, h, h, m, [-0.4 * m, 0, -0.4 * m, 0.4 * m, m, 0.4 * m]);
+  for (const [r, h, m] of [[4.9, 0.55, 1.05], [5.3, 0.82, 0.8], [5.0, 3.9, 1.0]]) { bij('', r, h, h, m, [-0.4 * m, 0, -0.4 * m, 0.4 * m, m, 0.4 * m]); p.ballen.push({ x: Math.cos(h) * r, z: -Math.sin(h) * r, r: 0.46 * m, hoek: h + 0.9 }); }
   const voor = 2.95; p.spul('slee', { x: x + Math.cos(voor) * 5.1 - M.x, z: M.y - y - Math.sin(voor) * 5.1, hoek: voor }, () => bij('slee', 5.1, voor, voor, 1, [-0.8, 0, -1.4, 0.8, 1.6, 1.4])); for (const [r, h, m] of [[5.9, voor - 0.72, 1.25], [5.4, voor - 1.02, 1.1], [5.6, 5.3, 1.2], [5.2, 5.65, 0.95]]) bij('rendier', r, h, h, m);
   // kerstbomen te koop, een brievenbus voor de kerstman en vuurkorven om je handen te warmen
   p.model('bomenkraam', -12.6, 5.2, Math.PI); p.blok(-12.6, 5.2, 0, [-2, 0, -0.9, 2, 1.1, 0.9]); p.blok(-12.6, 5.2, 0, [-2, 2.5, -1, 2, 3.5, 1]);
