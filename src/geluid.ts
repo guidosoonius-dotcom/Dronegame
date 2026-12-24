@@ -1,17 +1,19 @@
 // Motor, wind en een zoef bij rakelingse passages, live gemaakt. Start pas na een tik, zoals browsers eisen.
+import { Muziek } from './muziek';
+
 export class Geluid {
-  aan = true;
+  aan = true; readonly muziek = new Muziek();
   private c: AudioContext | null = null;
-  private vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode; private dreun!: GainNode;
+  private vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode; private dreun!: GainNode; private brom!: GainNode;
   private readonly motor: [OscillatorNode, number][] = [];
   private ruisB!: AudioBuffer; private galm!: ConvolverNode;
 
   start() {
-    if (this.c) { void this.c.resume(); return; }
+    if (this.c) { if (this.c.state !== 'running' && !document.hidden) void this.c.resume().catch(() => {}); return; }
     if (typeof AudioContext === 'undefined') return;
     const c = (this.c = new AudioContext());
     this.vol = c.createGain(); this.vol.gain.value = 0; this.vol.connect(c.destination);
-    this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 900; this.filter.connect(this.vol);
+    this.filter = c.createBiquadFilter(); this.filter.type = 'lowpass'; this.filter.frequency.value = 900; this.brom = c.createGain(); this.filter.connect(this.brom).connect(this.vol);
     for (const f of [1, 1.013, 2.02]) {
       const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; g.gain.value = 0.1 / f;
       o.connect(g).connect(this.filter); o.start(); this.motor.push([o, f]);
@@ -24,15 +26,17 @@ export class Geluid {
       const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = soort; f.frequency.value = hz; f.Q.value = 0.7; g.gain.value = 0;
       s.connect(f).connect(g).connect(this.vol); s.start(); return g;
     };
-    this.wind = ruis(500); this.zoef = ruis(1900); this.dreun = ruis(190, 'lowpass');
+    this.wind = ruis(500); this.zoef = ruis(1900); this.dreun = ruis(190, 'lowpass'); this.muziek.koppel(c);
   }
+  /** Uit beeld is stil, ook de muziek. Terug in beeld gaat alles verder; lukt dat niet vanzelf, dan bij de eerste tik. */
+  slaap(weg: boolean) { if (this.c) void (weg ? this.c.suspend() : this.c.resume()).catch(() => {}); }
 
   private zet(p: AudioParam, v: number, t = 0.08) { p.setTargetAtTime(v, this.c!.currentTime, t); }
 
   /** `dreun`: hoe hard een vliegtuig overkomt, van 0 tot 1. */
   volg(vliegt: boolean, vaart: number, bocht: number, nabij: number, dreun = 0) {
     if (!this.c) return;
-    this.zet(this.vol.gain, vliegt && this.aan ? 0.5 : 0);
+    this.zet(this.vol.gain, vliegt && this.aan ? 0.5 : 0); this.zet(this.brom.gain, this.muziek.speelt ? 0.55 : 1, 0.5);
     const f = 88 + vaart * 7 + Math.abs(bocht) * 16; for (const [o, k] of this.motor) this.zet(o.frequency, f * k);
     this.zet(this.filter.frequency, 500 + vaart * 70); this.zet(this.wind.gain, 0.02 + vaart * vaart * 0.0007); this.zet(this.zoef.gain, nabij * 0.22, 0.04); this.zet(this.dreun.gain, dreun * 0.9, 0.4);
   }
@@ -55,13 +59,13 @@ export class Geluid {
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(sterk, t + duur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + duur); s.connect(f).connect(g).connect(c.destination); s.start(t, Math.random()); s.stop(t + duur + 0.02);
   }
   /** Vijf klokken van de toren, als een landmark erop staat. */
-  carillon() { [0, 4, 7, 12, 9].forEach((n, i) => this.klok(523.25 * 2 ** (n / 12), 0.075, i * 0.13)); }
+  carillon() { this.muziek.wijk(1.1); [0, 4, 7, 12, 9].forEach((n, i) => this.klok(this.muziek.toon * 2 ** (n / 12), 0.075, i * 0.13)); }
   /** Iets verstopts gevonden: vier noten, een voor elke letter. */
-  vondst() { [0, 5, 9, 12].forEach((n, i) => { this.klok(659.25 * 2 ** (n / 12), 0.06, i * 0.11); setTimeout(() => this.toon(659.25 * 2 ** (n / 12), 659.25 * 2 ** (n / 12) * 1.003, 0.05, 0.16, 'triangle'), i * 110); }); }
+  vondst() { this.muziek.wijk(0.9); [4, 7, 12, 16].forEach((n, i) => { const f = this.muziek.toon * 2 ** (n / 12); this.klok(f, 0.06, i * 0.11); setTimeout(() => this.toon(f, f * 1.003, 0.05, 0.16, 'triangle'), i * 110); }); }
   /** Door een steeg of boomkruin. */
   zoefje() { this.blaas(500, 2600, 0.3, 0.5); }
   /** De flow gaat een trede omhoog. */
-  trede(n: number) { const f = 392 * 2 ** ([0, 0, 2, 4, 7, 9][n] / 12); this.toon(f, f * 1.5, 0.05, 0.22, 'triangle'); }
+  trede(n: number) { const f = this.muziek.toon * 2 ** (([0, 0, 2, 4, 7, 9][n] - 5) / 12); this.toon(f, f * 1.5, 0.05, 0.22, 'triangle'); }
   /** De accu raakt leeg: korte piepjes, meer naarmate het dringt. */
   piep(keer: number) { for (let i = 0; i < keer; i++) setTimeout(() => this.toon(1480, 1470, 0.045, 0.13, 'triangle'), i * 190); }
   /** De motoren vallen stil. */
@@ -72,5 +76,5 @@ export class Geluid {
   spoel() { this.blaas(3200, 420, 0.28, 0.8, 2.4); this.toon(900, 240, 0.04, 0.75, 'sawtooth'); }
   klap() { this.toon(900, 90, 0.18, 0.14, 'square'); }
   /** Elk volgend lichtje klinkt een trede hoger, als een klein carillon. */
-  bel(n: number) { this.klok(523.25 * 2 ** ([0, 2, 4, 7, 9][n % 5] / 12 + Math.floor((n % 15) / 5)), 0.07); }
+  bel(n: number) { this.klok(this.muziek.toon * 2 ** ([0, 2, 4, 7, 9][n % 5] / 12 + Math.floor((n % 15) / 5)), 0.07); }
 }

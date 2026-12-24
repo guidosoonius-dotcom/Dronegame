@@ -3,6 +3,7 @@ import { Beeld, type Oog } from './beeld/beeld';
 import { Beeldtijden, Kwaliteit } from './beeld/kwaliteit';
 import { affiche, klei } from './beeld/sfeer';
 import { Geluid } from './geluid';
+import type { Moment } from './muziek';
 import { nieuweActies } from './invoer/acties';
 import { Duimen, type Besturing } from './invoer/duimen';
 import { maakNulstand, naarActies, standUitZwaartekracht, uitslag, type Nulstand } from './invoer/hoeken';
@@ -86,8 +87,11 @@ const duimen = new Duimen({ vlak: $('spel'), stippen: [$('stipL'), $('stipR')], 
 const toetsen = new Toetsen(actief, () => naarMenu());
 
 function maat() { const t = kwaliteit.trap; beeld?.maat(draai.breed, draai.hoog, t.px, t.mooi, t.rijk); }
+/** Wat de muziek ervan merkt. */
+const MOMENT: Record<Fase, Moment> = { menu: 'rust', routes: 'rust', kamer: 'rust', bord: 'rust', uitslag: 'rust', klaar: 'rust', slot: 'straks', aanloop: 'straks', start: 'straks', vliegt: 'vlucht', cut: 'klap', terug: 'terug', leeg: 'leeg', pauze: 'pauze' };
+const klank = () => { geluid.aan = bewaard.geluid; geluid.muziek.aan = bewaard.geluid && bewaard.muziek; };
 const metMenuknop: Fase[] = ['uitslag', 'routes', 'kamer', 'bord']; // hier staat rechtsboven altijd de weg terug naar het menu
-function naarFase(f: Fase) { fase = f; faseTijd = 0; $('spel').classList.toggle('vliegt', actief()); $('naarmenu').hidden = !metMenuknop.includes(f); }
+function naarFase(f: Fase) { if (f === 'vliegt' && !tijd) geluid.muziek.thema(); fase = f; faseTijd = 0; $('spel').classList.toggle('vliegt', actief()); $('naarmenu').hidden = !metMenuknop.includes(f); }
 
 // ---- invoer: één lijstje acties, wie het ook vult
 function leesInvoer() {
@@ -111,7 +115,7 @@ async function blijfWakker() { try { wakker = (await navigator.wakeLock?.request
 
 /** Geluid, sensor en scherm aan. Dat mag alleen vanuit een tik. Geeft terug waarmee je stuurt: duimen als kantelen niet kan. */
 async function klaarzetten(b: Besturing): Promise<Besturing> {
-  geluid.aan = bewaard.geluid; geluid.start(); zonderKantel = '';
+  klank(); geluid.start(); zonderKantel = '';
   if (b === 'kantelen') { const toegang = await kantel.vraag(); if (toegang !== 'ja') { zonderKantel = toegang === 'geweigerd' ? zeg('Kantelen is niet toegestaan. Sluit deze pagina, open hem opnieuw en kies Sta toe.', 'Tilting isn\'t allowed. Close this page, open it again and choose Allow.') : zeg('Dit toestel geeft geen beweging door aan de browser.', 'This device doesn\'t share its motion with the browser.'); b = 'duimen'; } } else kantel.stop();
   void blijfWakker(); return b;
 }
@@ -441,7 +445,7 @@ function lus(nu: number) {
     if (race && rivaal) { const toon = (i: number, g: Tegenstander | null) => { if (!g || fase === 'klaar') return beeld.zetDrone(i, null); race!.geest(g, geest); beeld.zetDrone(i, geest.pos.distanceTo(oog.pos) > 1.1 ? geest : null, 2.2); }; toon(2, rivaal); const eigen = race.tegen.find(g => g.deel === 1)!; toon(1, eigen === rivaal ? null : eigen); }
     if (fase !== 'klaar') { klokStand(); hud.nabij(fase === 'vliegt' ? t.dichtst : 99, t.kant, t.bocht, bewaard.comfort.rustigeRand); hud.pedalen(acties.gas, acties.rem, oog.vaart, fase === 'vliegt' ? tip() : null, duimen.gebruiktNu); }
   }
-  geluid.volg(fase === 'vliegt' || fase === 'aanloop' || fase === 'start', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2), beeld.gerommel);
+  geluid.volg(fase === 'vliegt' || fase === 'aanloop' || fase === 'start', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2), beeld.gerommel); geluid.muziek.volg(MOMENT[fase], oog.vaart, take ? take.s.flow : 1, fase === 'uitslag' ? record : !!race);
   if (kantel.u) sensorOud += (performance.now() - kantel.tijdstip - sensorOud) * 0.05;
   if (fase === 'vliegt') { const s = straten.stap(t.pos, t.vel, omgeving, dt); if (s) hud.straat(s); } else hud.straat(null);
   wijsWeg(dt); if (!getekend) beeld.teken(oog, klok, dt, bewaard.comfort); if (beeld.opgevlogen > 1 && fase === 'vliegt') geluid.wieken();
@@ -474,7 +478,7 @@ async function laad() {
       oren: { anders: () => kamerscherm.toon(), start: startSamen, plek: (van, d) => samen?.anderen.get(van)?.plekken(d, raceNu()), stand: (van, s, e, uit) => samen?.hoor(van, s, e, uit), dicht: () => { kamerscherm.kamer = null; if (samen) naarMenu(); else kamerscherm.toon(); } },
     });
     menubeeld.begin(true); void scores.rij(); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); }); await voorfilm.land(); // achter het laadscherm draait de stad nu al
-    menubeeld.begin(true, innerWidth > innerHeight ? VERDER : 0); $('laad').hidden = true; $('menu').classList.remove('laadt'); voorfilm.weg(); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); }
+    menubeeld.begin(true, innerWidth > innerHeight ? VERDER : 0); $('laad').hidden = true; $('menu').classList.remove('laadt'); voorfilm.weg(); klank(); geluid.muziek.kies(bewaard.stijl); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); }
   } catch (e) {
     console.error(e); voorfilm.mis((e as Error).message === 'oud' ? zeg('Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.', 'This browser is too old for the game. Update your device to iOS 16.4 or later.') : PLAATS.mis);
   }
@@ -494,10 +498,11 @@ $('nogeens').onclick = () => (samen ? naarKamer() : verder_('take')); $('racen')
 $('stop').onclick = $('naarmenu').onclick = $('pauzestop').onclick = $('slotstop').onclick = $('klaarstop').onclick = naarMenu; $('uitslagstop').onclick = () => { naarMenu(); naarRoutes(); };
 $('slotverder').onclick = () => slotKlaar(false); $('nul').onclick = zetNul; $('verder').onclick = hervatten;
 $('volgende').onclick = () => { nul = null; uitlegAf = false; duimen.gebruikt = { links: false, rechts: false }; geluid.start(); startPoging(); };
-document.addEventListener('visibilitychange', () => { if (document.hidden) pauzeer(); });
-const nieuwMoment = () => { flits(); menuLicht(); $('moment').setAttribute('aria-checked', String(bewaard.stijl === 'pijpaarde')); };
+document.addEventListener('visibilitychange', () => { geluid.slaap(document.hidden); if (document.hidden) pauzeer(); });
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => geluid.start(), { capture: true, passive: true }); // geluid mag pas na een tik; na een telefoontje is er weer een nodig
+const nieuwMoment = () => { flits(); menuLicht(); geluid.muziek.kies(bewaard.stijl); $('moment').setAttribute('aria-checked', String(bewaard.stijl === 'pijpaarde')); };
 koppelSchuif($('moment'), () => bewaard.stijl === 'pijpaarde', winter => { bewaard.stijl = winter ? 'pijpaarde' : 'goud'; bewaar(bewaard); nieuwMoment(); });
-koppelPanelen(bewaard, id => { if (id === 'beeld') { kwaliteit.kies(bewaard.beeld); maat(); } if (id === 'stijl') nieuwMoment(); }, aan => { menubeeld.open = aan; $('menu').classList.toggle('dicht', aan); }, (b, r) => { zetBaan(BANEN[0]); void begin(b, 'proef', r); }, scores); koppelNaam(scores); addEventListener('pagehide', () => kamerscherm?.verlaat()); addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 80)); // het toetsenbord van iOS schuift de pagina omhoog en laat hem soms staan
+koppelPanelen(bewaard, id => { if (id === 'beeld') { kwaliteit.kies(bewaard.beeld); maat(); } if (id === 'stijl') nieuwMoment(); if (id === 'geluid') klank(); }, aan => { menubeeld.open = aan; $('menu').classList.toggle('dicht', aan); }, (b, r) => { zetBaan(BANEN[0]); void begin(b, 'proef', r); }, scores); koppelNaam(scores); addEventListener('pagehide', () => kamerscherm?.verlaat()); addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 80)); // het toetsenbord van iOS schuift de pagina omhoog en laat hem soms staan
 void laad();
 
-if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, get fase() { return fase; }, get tijd() { return tijd; }, get take() { return take; }, get race() { return race; }, get regie() { return regie; }, get kaart() { return kaart; }, get menubeeld() { return menubeeld; }, get routes() { return routes; }, get samen() { return samen; }, get kamer() { return kamer(); }, scores, get baan() { return baan; }, zetBaan: (id: string) => zetBaan(baanVan(id)), bewaard, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get gids() { return gids; }, get cijfers() { return beeld.cijfers; }, get beeld() { return beeld; }, set stil(v: boolean) { stil = v; }, set bot(f: typeof bot) { bot = f; } } });
+if (import.meta.env.DEV || import.meta.env.MODE === 'proef') Object.assign(globalThis, { rakelings: { t, acties, kantel, draai, geluid, get fase() { return fase; }, get tijd() { return tijd; }, get take() { return take; }, get race() { return race; }, get regie() { return regie; }, get kaart() { return kaart; }, get menubeeld() { return menubeeld; }, get routes() { return routes; }, get samen() { return samen; }, get kamer() { return kamer(); }, scores, get baan() { return baan; }, zetBaan: (id: string) => zetBaan(baanVan(id)), bewaard, get lichtjes() { return teller.lichtjes; }, get gepakt() { return teller.gepakt; }, get gids() { return gids; }, get cijfers() { return beeld.cijfers; }, get beeld() { return beeld; }, set stil(v: boolean) { stil = v; }, set bot(f: typeof bot) { bot = f; } } });

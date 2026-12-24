@@ -22,14 +22,14 @@ export function koppelPanelen(b: Bewaard, anders: (id: string) => void, open: (a
   const instel = $<HTMLDialogElement>('instel'), proef = $<HTMLDialogElement>('proef');
 
   const zaak = (id: string, naam: string, uit: string, aan: string, lees: () => boolean, zet: (v: boolean) => void): Rij => ({ id, naam, keus: [['uit', uit], ['aan', aan]], lees: () => (lees() ? 'aan' : 'uit'), zet: v => zet(v === 'aan') });
-  const los = (id: 'geluid' | 'meetpaneel' | 'slinger' | 'omgekeerd', naam: string, uit = zeg('Uit', 'Off'), aan = zeg('Aan', 'On')) => zaak(id, naam, uit, aan, () => b[id], v => { b[id] = v; });
+  const los = (id: 'meetpaneel' | 'slinger' | 'omgekeerd', naam: string, uit = zeg('Uit', 'Off'), aan = zeg('Aan', 'On')) => zaak(id, naam, uit, aan, () => b[id], v => { b[id] = v; });
   const rust = (id: keyof Comfort, naam: string, uit: string, aan: string) => zaak(id, naam, uit, aan, () => b.comfort[id], v => { b.comfort[id] = v; });
   const BLADEN: [string, Rij[]][] = [
     [zeg('Spel', 'Game'), [
       { id: 'stijl', naam: zeg('Moment', 'Time'), keus: [['goud', zeg('Gouden uur', 'Golden hour')], ['pijpaarde', 'Winter']], lees: () => b.stijl, zet: v => { b.stijl = v as Stijl; } },
       los('slinger', zeg('Lichtspoor', 'Trail of lights')),
       { id: 'beeld', naam: zeg('Beeld', 'Graphics'), keus: [['vlot', zeg('Vlot', 'Fast')], ['auto', zeg('Automatisch', 'Automatic')], ['mooi', zeg('Mooi', 'Beautiful')]], lees: () => b.beeld, zet: v => { b.beeld = v as Bewaard['beeld']; } },
-      los('geluid', zeg('Geluid', 'Sound'))]],
+      { id: 'geluid', naam: zeg('Geluid', 'Sound'), keus: [['uit', zeg('Uit', 'Off')], ['effecten', zeg('Zonder muziek', 'No music')], ['alles', zeg('Met muziek', 'With music')]], lees: () => (!b.geluid ? 'uit' : b.muziek ? 'alles' : 'effecten'), zet: v => { b.geluid = v !== 'uit'; b.muziek = v === 'alles'; } }]],
     [zeg('Vliegen', 'Flying'), [
       ...(Kantel.mogelijk ? [{ id: 'gevoel', naam: zeg('Kantelen', 'Tilt'), keus: [['rustig', zeg('Rustig', 'Calm')], ['normaal', zeg('Normaal', 'Normal')], ['scherp', zeg('Scherp', 'Sharp')]], lees: () => b.gevoeligheid, zet: v => { b.gevoeligheid = v as Gevoeligheid; } } satisfies Rij, los('omgekeerd', zeg('Op en neer', 'Up and down'), zeg('Normaal', 'Normal'), zeg('Omgekeerd', 'Inverted'))] : []),
       rust('horizonVast', 'Horizon', zeg('Kantelt mee', 'Tilts along'), zeg('Vast', 'Fixed')), rust('kleineHoek', zeg('Beeldhoek', 'Field of view'), zeg('Ruim', 'Wide'), zeg('Kleiner', 'Narrower')), { id: 'geenSchok', naam: zeg('Schokken', 'Shaking'), keus: [['aan', zeg('Uit', 'Off')], ['uit', zeg('Aan', 'On')]], lees: () => (b.comfort.geenSchok ? 'aan' : 'uit'), zet: v => { b.comfort.geenSchok = v === 'aan'; } }]],
