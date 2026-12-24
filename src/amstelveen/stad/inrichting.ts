@@ -10,6 +10,7 @@ import { bouwKerst } from './kerst';
 import { binnen, EILAND, KERNEN, OPRIT, PEIL, TUIN, TUINRAND, VINNEN } from './kpmg';
 import { KERSTBOOM } from './markt';
 import type { P2 } from './schil';
+import { terras, TERRASRUIMTE } from './terras';
 import type { Terrein } from './terrein';
 import { boomCode, boomMaat } from './tuin';
 import { verstop, VRIJHOUDEN, ZWEMMERS } from './verstopt';
@@ -24,9 +25,12 @@ const HAL: P2[][] = [[[-3, 5.5], [5, -4], [13.5, -13], [17.5, -23.5], [28.5, -31
 /** De omtrek van het gebouw zelf, ruim: daar kan geen boom staan. */
 const GEBOUW: P2[][] = [[[-170, 28], [-118, 28], [-100, 43], [-84, 48], [-60, 45], [-20, 34], [0, 26], [16, 10], [20, -16], [34, -30], [61, -51], [68, -43], [48, -12], [50, 4], [62, 20], [100, 38], [98, 50], [40, 48], [0, 52], [-30, 57], [-60, 66], [-86, 74], [-108, 85], [-152, 112], [-158, 98], [-130, 76], [-124, 58], [-170, 46]]];
 
+/** Hier vlieg je over de daktuin: wat er staat blijft laag, anders zit je met je lens in het blad. */
+const LAAG = [[44.1, 48.9], [3, 56], [8.2, 54.1], [21, 53.3], [69.6, 20.6], [77.5, 20.6], [96.3, 8.7], [100.9, 6.8], [71.6, -24], [75.5, -22]];
+
 /** Verhoogt wat op het dek en in de bakken staat, en vult de daktuinen aan met struiken langs de rand. */
 export function metDaktuin(a: Int16Array): Int16Array {
-  const uit: number[] = [], zet = (x: number, y: number, straal: number, soort: number, trede: number) => VRIJHOUDEN.every(([a, b, r]) => Math.hypot(x - a, y - b) > r) && uit.push(Math.round(x * 40), Math.round(y * 40), boomCode(straal, soort, trede));
+  const uit: number[] = [], zet = (x: number, y: number, straal: number, soort: number, trede: number) => [...VRIJHOUDEN, ...TERRASRUIMTE].every(([a, b, r]) => Math.hypot(x - a, y - b) > r) && uit.push(Math.round(x * 40), Math.round(y * 40), LAAG.some(([p, q]) => Math.hypot(x - p, y - q) < 0.6) ? boomCode(0.8, soort || 4, trede) : boomCode(straal, soort, trede));
   for (let i = 0; i < a.length; i += 3) { const x = a[i] / 40, y = a[i + 1] / 40, { straal, soort } = boomMaat(a[i + 2]); if (GEBOUW.some(g => binnen(g, x, y)) || Math.hypot(x - KERSTBOOM.x, y - KERSTBOOM.y) < 6) continue; const h = vloer(x, y); if (h === PEIL.oprit || h === 3) continue; if (h > 0) zet(x, y, Math.min(straal, 2.6), soort, h > 4 ? 2 : 1); else uit.push(a[i], a[i + 1], a[i + 2]); }
   let n = 0; for (const k of [TUINRAND.oost, TUINRAND.west]) for (const rij of [1.7, 4.2]) for (let u = 3; u < k.lang - 3; u += 2.1 + 1.3 * kans(n, 1), n++) { const o = k.op(u); if (kans(n, 2) < 0.24) continue; zet(o.x - o.nx * (rij + kans(n, 3)), o.y - o.ny * (rij + kans(n, 3)), 0.9 + 0.8 * kans(n, 4), kans(n, 5) < 0.7 ? 2 : 4, 2); }
   for (let i = 0; i < 34; i++) { const x = -78 + 62 * kans(i, 11), y = -8 + 27 * kans(i, 12); if (!binnen(EILAND, x, y) || Math.hypot(x - KERSTBOOM.x, y - KERSTBOOM.y) < 5) continue; zet(x, y, 0.8 + 0.7 * kans(i, 13), kans(i, 14) < 0.6 ? 2 : 4, 1); }
@@ -34,8 +38,13 @@ export function metDaktuin(a: Int16Array): Int16Array {
 }
 
 const groep = (vorm: Groep['vorm'], l: { x?: number; y?: number; h?: number; w?: number; tint?: Kleur; maat?: number }[], meer: Partial<Groep> = {}): Groep => ({ vorm, plek: Float32Array.from(l.flatMap(e => [e.x ?? 0, e.h ?? 0, -(e.y ?? 0), e.w ?? 0])), tint: Float32Array.from(l.flatMap(e => [...(e.tint ?? WIT).map(v => v / 255), e.maat ?? 1])), ...meer });
-/** Een straatlantaarn: een dunne mast met een platte kop die over de weg steekt. */
-function lichtmast() { const b = new Bouwer().verf([112, 118, 122], MAT.glans).ring(0, 0, 0.085, 0.05, 0, 4.9, 7, 0, true).staaf([0, 4.86, 0], [0.62, 5.0, 0], 0.035, 5).blok(0.42, 4.97, -0.13, 1.12, 5.05, 0.13, 'o').verf([255, 236, 204], MAT.lamp).vlak([0.46, 4.965, -0.11], [1.08, 4.965, -0.11], [1.08, 4.965, 0.11], [0.46, 4.965, 0.11]); return b.bouw(); }
+/** Een straatlantaarn: een slanke mast met een voet, een gebogen arm en een platte, naar de punt toe smallere kop met koelribben. */
+function lichtmast() {
+  const b = new Bouwer(), K: Kleur = [74, 80, 86], kop = (h: number, rand: number): [number, number, number][] => [[0.5 + rand, h, 0.1 - rand * 0.6], [0.66, h, 0.15 - rand], [1.2 - rand, h, 0.1 - rand], [1.2 - rand, h, -0.1 + rand], [0.66, h, -0.15 + rand], [0.5 + rand, h, -0.1 + rand * 0.6]], o = kop(4.98, 0), t = kop(5.07, 0.045);
+  b.verf(K, MAT.glans).ring(0, 0, 0.12, 0.11, 0, 0.75, 7, 0, true).ring(0, 0, 0.075, 0.045, 0.75, 4.62, 7, 0, true).staaf([0, 4.6, 0], [0.1, 4.88, 0], 0.042, 5).staaf([0.1, 4.87, 0], [0.56, 5.02, 0], 0.036, 5).vlak(...t); o.forEach((p, i) => { const j = (i + 1) % 6; b.vlak(p, o[j], t[j], t[i]); });
+  b.verf([50, 54, 60]); for (const x of [0.66, 0.74, 0.82, 0.9]) b.vlak([x, 5.071, 0.08], [x + 0.03, 5.1, 0.08], [x + 0.03, 5.1, -0.08], [x, 5.071, -0.08]).vlak([x + 0.03, 5.1, 0.08], [x + 0.06, 5.071, 0.08], [x + 0.06, 5.071, -0.08], [x + 0.03, 5.1, -0.08]);
+  b.vlak(...[...o].reverse()).verf([255, 236, 204], MAT.lamp).vlak([0.7, 4.975, -0.085], [1.12, 4.975, -0.06], [1.12, 4.975, 0.06], [0.7, 4.975, 0.085]); return b.bouw();
+}
 /** De hoge masten in de middenberm van de A9. */
 function snelwegmast() { const b = new Bouwer().verf([132, 138, 142], MAT.glans).ring(0, 0, 0.16, 0.08, -0.2, 13.4, 6, 0, true); for (const s of [1, -1]) b.verf([132, 138, 142], MAT.glans).staaf([0, 13.3, 0], [s * 1.7, 13.7, 0], 0.05, 4).blok(s * 2.0 - 0.5, 13.66, -0.16, s * 2.0 + 0.5, 13.78, 0.16, 'o').verf([255, 232, 196], MAT.lamp).vlak([s * 2 - 0.44, 13.65, -0.13], [s * 2 + 0.44, 13.65, -0.13], [s * 2 + 0.44, 13.65, 0.13], [s * 2 - 0.44, 13.65, 0.13]); return b.bouw(); }
 
@@ -53,9 +62,9 @@ function portaal(b: Bouwer, x: number, y0: number, y1: number, hoek: number, t: 
 export interface Inrichting { groepen: Groep[]; dieren: Dieren; levend: { verkeer: Verkeer; volk: Volk; eenden: Float32Array } }
 const WATER = -1.1;
 /** Bushokjes: plek en draai. */
-const ABRI = [[-92, -10.5, -0.27], [-78, -31, -0.27 + Math.PI], [120, 40, 1.27], [166, -22, 1.27 + Math.PI]];
-/** `los` is wat vaststaat, `bots` waar je tegenaan vliegt. */
-export function richtIn(modellen: ArrayBuffer, parkeer: Int16Array, t: Terrein, los: Bouwer, bots: Bouwer): Inrichting {
+const ABRI = [[-100.5, 1.4, -0.27], [-98, -36.4, -0.27 + Math.PI], [140.2, 40.7, 1.27], [174.8, 2, 1.27 + Math.PI]];
+/** `los` is wat vaststaat, `bots` waar je tegenaan vliegt, `dek` het nummer van het gebouw. */
+export function richtIn(modellen: ArrayBuffer, parkeer: Int16Array, t: Terrein, los: Bouwer, bots: Bouwer, dek: number): Inrichting {
   const k = new Kist(modellen); verkeerslichten(los); for (const [x, y, h] of ABRI) abri(los, x, y, h);
   portaal(los, -214, 184, 254, 0.31, t, bots); portaal(los, 292, 58, 130, 0.23, t, bots);
   for (const l of leven.rails) for (let i = 0; i + 3 < l.length; i += 2) { // de vangrail: een balk op paaltjes
@@ -66,7 +75,7 @@ export function richtIn(modellen: ArrayBuffer, parkeer: Int16Array, t: Terrein, 
   const eigen = [[-22, 11.5, 2.7, 24], [-60, 24.6, -0.2, 20], [-92, 24, -0.1, 14], [8, -33, -0.6, 9], [92.5, -4, 1.45, 16], [70, 18, 0.2, 12], [57, -20, 0.9, 9], [-170, 66, 1.4, 14], [-146, 82, 2.4, 10], [-20, 74, 2.8, 22], [40, 58, 2.8, 18], [-14.6, -15, -1.57, 15], [-15, -31, 2.2, 14], [-30, -2, 2.9, 20]];
   const volk = new Volk(vloer, eigen, ABRI.flatMap(([x, y, h]) => [-0.9, 0.1, 0.75].map(u => [x + Math.cos(h) * u - Math.sin(h) * 0.34, y + Math.sin(h) * u + Math.cos(h) * 0.34, 0.02, h])));
   volk.kring(-5.2, -8.8, [WIE.pak, WIE.blazer, WIE.grijs]); volk.kring(9.5, -21, [WIE.jas, WIE.vest]); volk.kring(-18.5, -24, [WIE.pak, WIE.hijab, WIE.trui, WIE.rugzak], 0.85); volk.kring(-19, -14.5, [WIE.grijs, WIE.blazer]); volk.kring(88.6, -11.4, [WIE.puffer, WIE.trui]); volk.kring(-151.5, 62, [WIE.rugzak, WIE.jas, WIE.puffer], 0.8); volk.los(WIE.hijab, -1.4, -12.6, 2.2, KLIP.bel); volk.los(WIE.pak, 13.6, -25.4, -1.1, KLIP.bel);
-  volk.los(WIE.zorg, 122, -86, 2.4, KLIP.kijk);
+  volk.los(WIE.zorg, 122, -86, 2.4, KLIP.kijk); { const nr = los.nr; los.nr = dek; terras(los, bots, volk); los.nr = nr; } // wat bij het gebouw hoort is geen berm: daar groeit geen gras doorheen
 
   const lampen = Array.from({ length: leven.lampen.length / 3 }, (_, i) => { const [x, y, h] = leven.lampen.slice(i * 3); return { x: x / 10, y: y / 10, w: h / 100 }; }), staat: Wagen[] = [];
   for (let i = 0; i < parkeer.length; i += 4) if (parkeer[i + 3]) { const n = 900 + (i >> 2); staat.push(maakWagen(kans(n, 21) < 0.08 ? SOORT.bestel : 0, n, { x: parkeer[i] / 40, z: -parkeer[i + 1] / 40, h: 0.02, w: (parkeer[i + 2] * Math.PI) / 180 + kwart + (kans(n, 22) < 0.5 ? Math.PI : 0) + 0.03 * (kans(n, 23) - 0.5), stuur: 0.5 * (kans(n, 26) - 0.5) })); }

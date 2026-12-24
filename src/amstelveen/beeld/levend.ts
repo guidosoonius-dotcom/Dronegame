@@ -9,6 +9,7 @@ import type { Wie } from '../../stad/dieren';
 import type { Stad } from '../../stad/uitpakken';
 import { licht } from '../stad/kruisen';
 import { PLEK } from '../spel/vondsten';
+import { balletje, TERRAS } from '../stad/terras';
 import { SOORT, type Verkeer, type Wagen } from '../stad/verkeer';
 import type { Volk } from '../stad/volk';
 import { LENZEN } from '../stad/wegdek';
@@ -63,6 +64,7 @@ class Straatleven implements Levend {
       const dx = cam.x - l.x, dy = -cam.z - l.y, d = Math.hypot(dx, dy); if (d > 260) continue; const voor = (Math.cos(l.kijkt) * dx + Math.sin(l.kijkt) * dy) / Math.max(d, 0.1); if (voor < 0.12) continue; const { kleur, rest } = licht(l.kruis, l.fase, klok);
       if (l.loopt ? l.plek !== (kleur === 2 ? 2 : 0) || (kleur === 2 && rest < 4 && klok % 0.8 > 0.45) : l.plek !== kleur) continue; const [r, gr, bl] = LAMP[l.plek]; g.zet(l.x, l.h, -l.y, l.maat * 1.02, r, gr, bl, -1); const k = (0.10 + 0.32 * donker) * voor; g.zet(l.x, l.h, -l.y, l.maat * 6, r * k, gr * k, bl * k, 0.5);
     }
+    if (Math.hypot(cam.x - TERRAS.tafeltennis.x, cam.z + TERRAS.tafeltennis.y) < 45) { const [x, y, z] = balletje(tijd); g.zet(x, y, z, 0.034, 0.9 + donker, 0.88 + donker, 0.8 + donker, -1); }
     this.berm?.stap(b, cam); this.park?.stap(b, cam, tijd, donker, g); this.beelden?.stap(tijd, b, cam, donker, g); if (this.bus) { const { x, z, h, w } = this.bus; PLEK.bus[0] = x + Math.sin(w) * 5; PLEK.bus[1] = h + 2.6; PLEK.bus[2] = z + Math.cos(w) * 5; } if (this.volk) { this.i.volk.stap(tijd, klok, wie); this.volk.stap(b, cam, donker, g); } g.klaar();
   }
   sfeer(_stijl: Stijl) {}

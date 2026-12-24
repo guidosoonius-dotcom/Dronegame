@@ -3,6 +3,7 @@ import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
 import { Bouwer } from '../../stad/bouwer';
 import type { Stad } from '../../stad/uitpakken';
 import { Muren, type Muurstuk } from '../../stad/vrij';
+import { dakwerk } from './daken';
 import { kruisStrepen } from './wegdek';
 import { richtIn } from './inrichting';
 import { binnen, bouwKpmg } from './kpmg';
@@ -17,16 +18,18 @@ export interface Bron { stad: ArrayBuffer; dijk: ArrayBuffer; kade: Int16Array; 
 function gebouwen(stad: ArrayBuffer): { g: BufferGeometry; panden: number } {
   const d = new DataView(stad), nPand = d.getUint32(4, true), nVlak = d.getUint32(8, true), pandAf = 16, vlakAf = pandAf + nPand * 6; let nPunt = 0, nDrie = 0;
   for (let i = 0; i < nVlak; i++) { nPunt += d.getUint16(vlakAf + i * 8 + 4, true); nDrie += d.getUint16(vlakAf + i * 8 + 6, true); }
-  const pos = new Float32Array(nPunt * 3), nor = new Int8Array(nPunt * 4), muur = new Float32Array(nPunt * 4), pand = new Float32Array(nPunt * 2), idx = new Uint32Array(nDrie * 3), muren = new Muren(), gevels: { van: number; tot: number; groep: Muurstuk }[] = [];
+  const pos = new Float32Array(nPunt * 3), nor = new Int8Array(nPunt * 4), muur = new Float32Array(nPunt * 4), pand = new Float32Array(nPunt * 2), idx = new Uint32Array(nDrie * 3), muren = new Muren(), rooi = new Float64Array(nPand * 2), daken: [number, number, number][] = [], gevels: { van: number; tot: number; groep: Muurstuk }[] = [];
   let puntAf = vlakAf + nVlak * 8, idxAf = puntAf + nPunt * 6, v = 0, k = 0;
   for (let f = 0; f < nVlak; f++) {
-    const kop = vlakAf + f * 8, nr = d.getUint16(kop, true), isMuur = d.getUint8(kop + 2) > 0, n = d.getUint16(kop + 4, true), t = d.getUint16(kop + 6, true), v0 = v, k0 = k, breed = n > 255, jaar = d.getUint16(pandAf + nr * 6, true), goot = d.getUint16(pandAf + nr * 6 + 2, true) / Q, soort = d.getUint16(pandAf + nr * 6 + 4, true);
+    const kop = vlakAf + f * 8, nr = d.getUint16(kop, true), isMuur = d.getUint8(kop + 2) > 0, n = d.getUint16(kop + 4, true), t = d.getUint16(kop + 6, true), v0 = v, k0 = k, breed = n > 255, goot = d.getUint16(pandAf + nr * 6 + 2, true) / Q, soort = d.getUint16(pandAf + nr * 6 + 4, true);
     for (let i = 0; i < n; i++, puntAf += 6, v++) { pos[v * 3] = d.getInt16(puntAf, true) / Q; pos[v * 3 + 1] = d.getInt16(puntAf + 4, true) / Q; pos[v * 3 + 2] = -d.getInt16(puntAf + 2, true) / Q; }
     for (let i = 0; i < t * 3; i++) { idx[k++] = v0 + (breed ? d.getUint16(idxAf, true) : d.getUint8(idxAf)); idxAf += breed ? 2 : 1; }
-    const [nx, ny, nz] = normaal(pos, idx, k0, k); for (let i = v0; i < v; i++) { nor[i * 4] = nx * 127; nor[i * 4 + 1] = ny * 127; nor[i * 4 + 2] = nz * 127; pand[i * 2] = nr; pand[i * 2 + 1] = soort; muur[i * 4 + 2] = goot; muur[i * 4 + 3] = jaar; }
+    const [nx, ny, nz] = normaal(pos, idx, k0, k); for (let i = v0; i < v; i++) { nor[i * 4] = nx * 127; nor[i * 4 + 1] = ny * 127; nor[i * 4 + 2] = nz * 127; pand[i * 2] = nr; pand[i * 2 + 1] = soort; muur[i * 4 + 2] = goot; }
+    if (isMuur) { const P = Array.from({ length: n }, (_, i) => v0 + i), xs = P.map(i => pos[i * 3] * nz - pos[i * 3 + 2] * nx), l = Math.max(...xs) - Math.min(...xs), top = Math.max(...P.map(i => pos[i * 3 + 1])), a = 4 * Math.atan2(nx, nz); rooi[nr * 2] += Math.cos(a) * l; rooi[nr * 2 + 1] += Math.sin(a) * l; for (const i of P) muur[i * 4 + 3] = top; } else daken.push([v0, v, nr]);
     if (isMuur) gevels.push({ van: v0, tot: v, groep: muren.bij(nr, true, nx, nz, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], pos[(v0 + i) * 3 + 1], pos[(v0 + i) * 3 + 2]])) });
   }
   for (const { van, tot, groep: g } of gevels) for (let i = van; i < tot; i++) { muur[i * 4] = g.max - (pos[i * 3] * g.tx + pos[i * 3 + 2] * g.tz); muur[i * 4 + 1] = g.max - g.min; }
+  for (const [van, tot, nr] of daken) for (let i = van; i < tot; i++) muur[i * 4 + 3] = Math.atan2(rooi[nr * 2 + 1], rooi[nr * 2]) / 4; // langs welke kant de banen op het dak lopen
   const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(pos, 3)); g.setAttribute('normal', new BufferAttribute(nor, 4, true)); g.setAttribute('aMuur', new BufferAttribute(muur, 4)); g.setAttribute('aPand', new BufferAttribute(pand, 2)); g.setIndex(new BufferAttribute(idx, 1)); g.boundingSphere = new Sphere(new Vector3(), 620); return { g, panden: nPand };
 }
 
@@ -52,12 +55,12 @@ function viaduct(s: Schil) {
   rand([zw, zo]); rand([no, VIADUCT[3], nw]);
   const muur = (a: P2, b: P2, diep: number) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = ((b[1] - a[1]) / l) * diep, ny = (-(b[0] - a[0]) / l) * diep; const p: P2[] = [a, b, [b[0] + nx, b[1] + ny], [a[0] + nx, a[1] + ny]]; for (let i = 0; i < 4; i++) { const [c, d] = [p[(i + 1) % 4], p[i]], m = Math.hypot(d[0] - c[0], d[1] - c[1]); s.vlak([[...c, -0.1, 0], [...d, -0.1, m], [...d, onder(...d), m], [...c, onder(...c), 0]], B); } };
   muur(zw, nw, 7); muur(no, zo, 7);
-  for (let i = 0, u = 0.52; i < 6; i++) { const t = (i + 0.5) / 6, a = [zw[0] + (zo[0] - zw[0]) * u, zw[1] + (zo[1] - zw[1]) * u], b = [nw[0] + (no[0] - nw[0]) * u, nw[1] + (no[1] - nw[1]) * u], x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, n = 10, p = Array.from({ length: n + 1 }, (_, k): P2 => [x + Math.cos((k / n) * 2 * Math.PI) * 0.65, y + Math.sin((k / n) * 2 * Math.PI) * 0.65]); s.wand(p, -0.1, onder(x, y) + 0.05, B); }
+  for (let i = 0, u = 0.49; i < 6; i++) { const t = (i + 0.5) / 6, a = [zw[0] + (zo[0] - zw[0]) * u, zw[1] + (zo[1] - zw[1]) * u], b = [nw[0] + (no[0] - nw[0]) * u, nw[1] + (no[1] - nw[1]) * u], x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, n = 10, p = Array.from({ length: n + 1 }, (_, k): P2 => [x + Math.cos((k / n) * 2 * Math.PI) * 0.65, y + Math.sin((k / n) * 2 * Math.PI) * 0.65]); s.wand(p, -0.1, onder(x, y) + 0.05, B); }
 }
 
 export function bouwStad(b: Bron): Stad {
   const { g: beeld, panden } = gebouwen(b.stad), t = new Terrein(b.dijk), dijk = t.bouw(), detail = new Bouwer(), los = new Bouwer(), palen = new Bouwer(); detail.nr = panden;
-  const s: Schil = bouwKpmg(panden, detail); s.nr = panden + 4; viaduct(s); const hard = s.driehoeken; oevers(s, b.kade); strepen(s, b.strepen, t); kruisStrepen(s); const muren = s.bouw(), rijk = richtIn(b.modellen, b.parkeer, t, los, palen);
+  const s: Schil = bouwKpmg(panden, detail); s.nr = panden + 4; viaduct(s); const hard = s.driehoeken; dakwerk(detail, s, beeld); oevers(s, b.kade); strepen(s, b.strepen, t); kruisStrepen(s); const muren = s.bouw(), rijk = richtIn(b.modellen, b.parkeer, t, los, palen, panden);
   const P = beeld.attributes.position.array as Float32Array, D = dijk.attributes.position.array as Float32Array, extra = [s.punten(0, hard), Float32Array.from(detail.punten), Float32Array.from(palen.punten)], nExtra = extra.reduce((n, a) => n + a.length / 3, 0), nP = P.length / 3, nD = D.length / 3, bi = beeld.index!, di = dijk.index!;
   const bp = new Float32Array((nP + nD + nExtra) * 3), idx = new Uint32Array(bi.count + di.count + nExtra); bp.set(P); bp.set(D, nP * 3); idx.set(bi.array); for (let i = 0; i < di.count; i++) idx[bi.count + i] = di.getX(i) + nP;
   let o = nP + nD, k = bi.count + di.count; for (const a of extra) { bp.set(a, o * 3); for (let i = 0; i < a.length / 3; i++) idx[k++] = o++; }

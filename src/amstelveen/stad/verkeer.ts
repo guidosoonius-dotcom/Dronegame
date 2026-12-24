@@ -37,6 +37,9 @@ function zet(w: Wagen, b: Baan, s: number, as_ = HALF[w.soort] * 0.58) { const x
 interface Rijder { w: Wagen; b: Baan; lijn: number; s: number; v: number; a: number; half: number; hard: number; halte: { s: number; kruis: number; fase: number }[]; ophang?: Wagen }
 const TIK = 1 / 20, KINGPIN = 1.75, OPLEGGERAS = 7.7; // de oplegger hangt anderhalve meter achter het midden van de trekker en rijdt op zijn drie achterassen
 
+/** Hoeveel er in de straten bij komen, bovenop wie in verkeer.json staat: [rondje, opzij, hoeveel]. Zo staat er bij elk rood licht wel een rijtje. */
+const ERBIJ: [number, number, number][] = [[1, 0, 18], [2, 0, 10], [4, 0, 14]];
+
 export class Verkeer {
   readonly wagens: Wagen[] = [];
   private readonly snel: Rijder[] = []; private readonly stad: Rijder[] = [];
@@ -47,13 +50,19 @@ export class Verkeer {
     const banen = new Map<string, Baan>(), baan = (l: number, zij: number) => { const k = `${l},${zij}`; let b = banen.get(k); if (!b) banen.set(k, (b = maakBaan(verkeer.lijnen[l], zij / 10, l ? 20 : 4, l ? () => 0.03 : (x, y) => hoogte(x, y) + 0.05))); return b; };
     (verkeer.wie as number[][]).forEach(([l, zij, start, soort], n) => {
       const w = maakWagen([0, SOORT.bestel, SOORT.trekker, SOORT.lijnbus][soort], n, { lampen: true }), b = baan(l, zij), r: Rijder = { w, b, lijn: l, s: start, v: l ? 8 : [29, 25.5, 22][zij < 0 ? 2 : zij > 0 ? 0 : 1], a: 0, half: HALF[w.soort], hard: 0.9 + 0.2 * kans(n, 11), halte: l ? this.haltes(b) : [] };
-      if (l === 2 && zij > 0 && !this.wagens.some(q => q.zwaai)) { Object.assign(w, maakWagen(SOORT.ambulance, n, { lampen: true, zwaai: true })); r.half = HALF[w.soort]; r.hard = 1.12; }
+      if (l) while (this.bezet(b, r.s)) r.s += 12;
+      if (l === 2 && !this.wagens.some(q => q.zwaai)) { Object.assign(w, maakWagen(SOORT.ambulance, n, { lampen: true, zwaai: true })); r.half = HALF[w.soort]; r.hard = 1.12; }
       if (soort === 3 && !this.wagens.some(q => q.soort === SOORT.lijnbus)) w.plaat = 4; // één bus rijdt lijn 87
       this.wagens.push(w); if (soort === 2) { r.ophang = maakWagen(SOORT.oplegger, n + 7, { lampen: true }); this.wagens.push(r.ophang); } (l ? this.stad : this.snel).push(r);
     });
+    ERBIJ.forEach(([l, zij, aantal], k) => { const b = baan(l, zij); for (let i = 0, n = 0; n < aantal && i < 400; i++) { // op een plek waar niemand in de buurt rijdt
+      const nr = 900 + k * 100 + n, s = (i * 0.61803 * b.lang) % b.lang; if (this.bezet(b, s)) continue;
+      const w = maakWagen(kans(nr, 3) < 0.12 ? SOORT.bestel : 0, nr, { lampen: true }); this.wagens.push(w); this.stad.push({ w, b, lijn: l, s, v: 8, a: 0, half: HALF[w.soort], hard: 0.88 + 0.2 * kans(nr, 11), halte: this.haltes(b) }); n++; } });
     this.wagens.push(...staat); for (let i = 0; i < 500; i++) this.tik(); this.zetNeer(0);
   }
 
+  /** Rijdt er op die plek al iemand? */
+  private bezet(b: Baan, s: number) { const x = op(b, b.x, s), z = op(b, b.z, s); return this.stad.some(r => Math.hypot(op(r.b, r.b.x, r.s) - x, op(r.b, r.b.z, r.s) - z) < 17); }
   /** Waar op dit rondje een stopstreep ligt voor wie die kant op rijdt. */
   private haltes(b: Baan) {
     const uit: Rijder['halte'] = []; for (const q of STOPPEN) { const [rx, ry] = richting(q), [ax, ay] = q.a, [bx, by] = q.b, l = Math.hypot(bx - ax, by - ay);

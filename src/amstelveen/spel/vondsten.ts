@@ -1,6 +1,7 @@
 // De verstopte KPMG-grapjes. Waar ze staan: src/amstelveen/stad/verstopt.ts. De namen en jaartallen kloppen: KPMG ontstond in 1987 uit Klynveld Main Goerdeler en Peat Marwick International.
 import type { Vondst } from '../../spel/vondsten';
 import { zeg } from '../../taal';
+import { TERRAS } from '../stad/terras';
 import { EENDEN, VERSTOPT as V } from '../stad/verstopt';
 
 /** Wat beweegt: src/amstelveen/beeld houdt bij waar het is. */
@@ -17,5 +18,7 @@ export const VONDSTEN: Vondst[] = [
   { id: 'telling', kop: zeg('Voorraadtelling', 'Stocktake'), tekst: zeg(`${EENDEN} eenden, waarvan vier op een rij. De steekproef is materieel juist.`, `${EENDEN} ducks, four of them in a row. The sample is materially correct.`), pos: op(V.teller, 1.4), straal: 14 },
   { id: 'bezoeker', kop: zeg('Bezoeker', 'Visitor'), tekst: zeg('Netjes aangemeld bij de receptie. Wacht al sinds dinsdag op een gastheer.', 'Signed in at reception, as one should. Has been waiting for a host since Tuesday.'), pos: op(V.bezoeker, 1.2), straal: 10 },
   { id: 'borrel', kop: zeg('Vrijdagmiddagborrel', 'Friday drinks'), tekst: zeg('Vrijdag, 17.04 uur. De uren zijn geschreven, de bitterballen zijn warm.', 'Friday, 5:04 pm. Timesheets are in, the bitterballen are hot.'), pos: op(V.borrel, 1.4), straal: 26 },
+  { id: 'schaak', kop: zeg('Vier-ogenprincipe', 'Four-eyes principle'), tekst: zeg('Elke zet wordt door een tweede paar ogen nagekeken. Het stond al mat.', 'Every move is reviewed by a second pair of eyes. It was already checkmate.'), pos: op(TERRAS.schaak, 0.6), straal: 16 },
+  { id: 'pingpong', kop: zeg('Reviewronde 4', 'Review round 4'), tekst: zeg('Het stuk komt altijd terug. Met effect.', 'It always comes back. With spin.'), pos: op(TERRAS.tafeltennis, 1), straal: 14 },
   { id: 'busyseason', kop: 'Busy season', tekst: zeg('Binnen werkt iedereen over. Buiten houdt hij het hoofd koel.', 'Everyone inside is working late. Out here he keeps a cool head.'), pos: op(V.sneeuwpop, 1.2), straal: 20, stijl: 'pijpaarde' },
 ];

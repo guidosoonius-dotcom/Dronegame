@@ -9,6 +9,8 @@ import type { Groep } from '../../src/stad/aankleding';
 import type { BaanId } from '../../src/amstelveen/route';
 import type { Verkeer } from '../../src/amstelveen/stad/verkeer';
 import { Terrein, VIADUCT, dek } from '../../src/amstelveen/stad/terrein';
+import { metDaktuin } from '../../src/amstelveen/stad/inrichting';
+import { boomMaat, VOET } from '../../src/amstelveen/stad/tuin';
 import { DIKTE } from '../../src/amstelveen/stad/uitpakken';
 import { VERSTOPT } from '../../src/amstelveen/stad/verstopt';
 import { amstelveen as om, lees, stad } from './hulp';
@@ -24,6 +26,16 @@ describe('Langerhuize', () => {
   });
   it('is stevig, en onder de zwevende vergaderzalen kun je door', () => { for (const [x, y, h] of [[70, 47, 22], [-140, 29.8, 20]]) expect(vrij(x, y, h)).toBeLessThan(3); for (const h of [8, 11, 14]) expect(vrij(35, 48, h), `${h} m hoog`).toBeGreaterThan(1.5); expect(vrij(35, 53, 24)).toBeLessThan(1); });
   it('noemt KPMG nergens als plek of opdracht: de naam staat alleen op het gebouw', () => { expect(JSON.stringify([LANDMARKS.map(l => l.naam), BANEN.map(b => [b.naam, b.opdrachten])])).not.toMatch(/kpmg/i); });
+});
+
+describe('het groen', () => {
+  it('hangt nergens in de vlieglijn: elke kruin blijft er ruim onder of naast', () => { // de maten van de kruin zijn die van boomMaat in src/beeld/shaders/groen.ts
+    const a = metDaktuin(new Int16Array(lees('bomen.txt'))), h = (n: number) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); };
+    for (const { id, p: lijn } of lijnen) for (let i = 0; i < a.length; i += 3) {
+      const { soort, straal } = boomMaat(a[i + 2]), x = a[i] / 40, y = a[i + 1] / 40, z = h(x * 0.37 + y * 0.71), rr = straal * 1.12, s = soort % 10, hoog = rr * (1.08 + z * 0.3), c = VOET[Math.floor(soort / 10)] + (s === 0 || s % 2 ? 2.5 + z * 1.3 : 0.12) + hoog * 0.78;
+      for (const q of lijn) if (Math.abs(q.x - x) < 9 && Math.abs(q.z + y) < 9) expect(Math.hypot(Math.hypot(q.x - x, q.z + y) / (rr + 0.3), (q.y - c) / (hoog + 0.3)), `${id}: boom op ${x.toFixed(1)}, ${y.toFixed(1)}`).toBeGreaterThan(1);
+    }
+  });
 });
 
 describe('de A9', () => {
@@ -46,6 +58,6 @@ describe('de routes in beide stijlen', () => {
 });
 
 it('blijft klein genoeg voor een telefoon', () => {
-  const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3; expect(stad.driehoeken).toBeLessThan(25_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(38_000);
+  const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3; expect(stad.driehoeken).toBeLessThan(25_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(43_000);
   for (const g of stad.groepen) if ((g.ver ?? 999) > 200 && g.vanaf === undefined && aantal(g) > 20) expect(tel(g)).toBeLessThan(120); // wat ver weg nog staat is simpel
 });

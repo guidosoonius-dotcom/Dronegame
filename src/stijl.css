@@ -205,8 +205,8 @@ dialog::backdrop{background:none}
 #straat.aan{opacity:.94;transition-duration:.5s}
 #straat::before,#straat::after{content:"";width:26px;height:2px;border-radius:1px;background:currentColor;opacity:.75;box-shadow:0 0 8px rgba(var(--donker),.9)}
 #spel:has(#meter:not([hidden])) #straat{bottom:calc(88px + var(--vo))}
-#merken p{position:absolute;transform:translate(-50%,calc(-100% - 12px));padding:3px 9px 4px;border-radius:12px;background:rgba(var(--donker),.46);color:#fff6e4;font:400 15px/1.15 var(--kop);white-space:nowrap;pointer-events:none}
-#merken p::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:11px;margin-left:-1px;background:#fff6e4;box-shadow:0 0 5px rgba(var(--donker),.8)}
+#merken p{--r:calc(var(--x)*1cqw);--s:calc(clamp(var(--vl) + 10px + var(--b,0px)/2,var(--r),100cqw - var(--vr) - 10px - var(--b,0px)/2) - var(--r));position:absolute;left:var(--r);transform:translate(calc(-50% + var(--s)),calc(-100% - 12px));padding:3px 9px 4px;border-radius:12px;background:rgba(var(--donker),.46);color:#fff6e4;font:400 15px/1.15 var(--kop);white-space:nowrap;pointer-events:none}
+#merken p::after{content:"";position:absolute;left:clamp(12px,50% - var(--s),100% - 12px);top:100%;width:2px;height:11px;margin-left:-1px;background:#fff6e4;box-shadow:0 0 5px rgba(var(--donker),.8)}
 #kader{position:absolute;width:var(--m);aspect-ratio:1.25;transform:translate(-50%,-50%);pointer-events:none}
 #kader i{position:absolute;width:26px;height:26px;border:3px solid #fff;border-right:0;border-bottom:0;filter:drop-shadow(0 1px 4px rgba(var(--donker),.7))}
 #kader i:nth-child(1){left:0;top:0}#kader i:nth-child(2){right:0;top:0;transform:rotate(90deg)}#kader i:nth-child(3){right:0;bottom:0;transform:rotate(180deg)}#kader i:nth-child(4){left:0;bottom:0;transform:rotate(270deg)}

@@ -9,7 +9,7 @@ type N3 = readonly [number, number, number];
 /** Wat de shader van een vlak maakt. Onder de 10 gewone gebouwen uit de kaart, vanaf 20 Langerhuize. */
 export const SOORT = {
   rij: 0, flat: 1, kantoor: 2, glas: 3, zorg: 4, hal: 5, schuur: 6, toren: 7, oever: 9, streep: 10,
-  steen: 20, vlies: 21, trap: 22, natuur: 23, planken: 24, metaal: 25, gras: 26, perk: 27, tegels: 28, asfalt: 29, zink: 30, grind: 31, ruit: 32, begane: 33, beton: 34, doos: 35, luifel: 36, donker: 37,
+  steen: 20, vlies: 21, trap: 22, natuur: 23, planken: 24, metaal: 25, gras: 26, perk: 27, tegels: 28, asfalt: 29, zink: 30, grind: 31, ruit: 32, begane: 33, beton: 34, doos: 35, luifel: 36, donker: 37, paneel: 38,
 } as const;
 
 /** Een vloeiende lijn door een paar punten, met de maat erlangs. Rechts van de looprichting is buiten. */
