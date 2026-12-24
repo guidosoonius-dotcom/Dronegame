@@ -1,9 +1,12 @@
 // Wat alle shaders delen: ruis, stof, lucht, licht en nevel. Er wordt gerekend met echt licht (HDR); de nabewerking maakt er schermkleur van.
+import { PLAATS } from '../../plaats';
 import { KERSTBOOM } from '../../stad/markt';
 import { REGIO } from '../kaartlaag';
 import { stofGlsl } from '../stof';
 
 export const KAART = { x: -396, y: -388, maat: 816 };
+/** Hoe ver de horizon van het midden ligt op een helft van het nevelkaartje (src/beeld/nevel.ts). */
+export const STRAAL = '.4921875';
 const f = (v: number) => v.toFixed(3);
 
 /** Van echt licht naar schermkleur, zoals een filmcamera het doet: fel licht loopt rustig uit naar wit en houdt zijn tint, donker klapt niet dicht. De kromme is AgX met iets meer contrast en kleur, half gemengd met een gewone filmkromme: die laat fel oranje naar goud lopen in plaats van naar roze. Het antwoord is klaar voor het scherm. */
@@ -55,12 +58,18 @@ vec3 stofRij(vec2 m, int l, out float hoog, out vec2 golf){ vec2 u=m/STOFMAAT[l]
 vec3 klinker(vec2 m, out float hoog, out vec2 golf, out float nr){ vec2 u=m/STOFMAAT[6], dx=dFdx(u), dy=dFdy(u), v=u*12.-vec2(.984,.105), i=floor(v); float c=mod(i.x-i.y,6.); vec2 b=c<2.5?vec2(i.x-c,i.y):vec2(i.x,i.y-5.+c); nr=h2(b+.5);
   float s=floor(nr*23.99), k=floor(s*.5); u+=vec2(k+(s-k*2.)*6.,k)/12.; vec3 w=vec3(u,6.); vec4 t=textureGrad(uStof,w,dx,dy); hoog=t.a; golf=(textureGrad(uGolf,w,dx,dy).rg-.5)*4.; return uitFoto(t.rgb)*2.; }
 
-// De hemel is een foto rondom. De zon staat in het midden van het beeld en zakt mee met de zon in het spel.
-vec2 opKoepel(vec3 d){ return vec2((atan(d.x,-d.z)-uLuchtZ.x)*.15915494+.5,1.-pow(asin(clamp(d.y,0.,1.))*.63661977,uLuchtZ.y)); }
+// De hemel is een foto rondom. De zon staat in het midden van het beeld en zakt mee met de zon in het spel. De foto rekt alleen rond de zon uit, zodat het licht daar op zijn plek staat; aan de andere kant blijven de wolken laag en scherp, en is de nevel aan de horizon blauw in plaats van bruin.
+float naarZon(vec3 d){ return smoothstep(-.1,.97,dot(d.xz,uZon.xz)*inversesqrt((dot(d.xz,d.xz)+1e-5)*(dot(uZon.xz,uZon.xz)+1e-5))); }
+vec2 opKoepel(vec3 d){ return vec2((atan(d.x,-d.z)-uLuchtZ.x)*.15915494+.5,1.-pow(asin(clamp(d.y,0.,1.))*.63661977,mix(.82,uLuchtZ.y,naarZon(d)*naarZon(d)))); }
 vec3 uitLucht(vec3 d, float fijn){ if(uEffen>.5){ float h=max(d.y,0.); vec3 c=mix(uOnder,uMidden,smoothstep(0.,.16,h)); return mix(c,uBoven,smoothstep(.10,.75,h)); }
-  fijn=max(fijn,3.4*smoothstep(.10,.0,d.y)); vec2 uv=opKoepel(d); vec3 a=textureLod(uLucht,uv,fijn).rgb; if(uLuchtZ.z>.002) a=mix(a,textureLod(uLucht2,uv,fijn).rgb,uLuchtZ.z); a=uitFoto(a); float m=max(a.r,max(a.g,a.b)); m*=m; m*=m; return a*uLuchtK*(1.+3.2*m*m); } // de foto is afgekapt bij wit; de felste plekken krijgen hun licht terug
+  fijn=max(fijn,3.4*smoothstep(.10,.0,d.y)); vec2 uv=opKoepel(d); vec3 a=textureLod(uLucht,uv,fijn).rgb; if(uLuchtZ.z>.002) a=mix(a,textureLod(uLucht2,uv,fijn).rgb,uLuchtZ.z); a=uitFoto(a); float m=max(a.r,max(a.g,a.b)); m*=m; m*=m;
+  float li=dot(a,vec3(.25,.6,.15)), nz=naarZon(d); a=max(mix(vec3(li),a,mix(1.28,${PLAATS.zonkleur.toFixed(2)},nz)),0.); a=mix(a,li*vec3(.90,1.,1.17)*1.15,(1.-nz)*(1.-uSneeuw)*smoothstep(.20,.0,d.y)*.8); return a*uLuchtK*(1.12-.12*nz+(3.2-1.2*nz*(1.-uSneeuw))*m*m); } // de foto is afgekapt bij wit; de felste plekken krijgen hun licht terug
 vec3 hemel(vec3 d){ return uitLucht(d,0.); }
-vec3 hemelBasis(vec3 d){ return uitLucht(vec3(d.x,max(d.y,.03),d.z),4.); }
+// De vage lucht staat voorgetekend klaar in een kaartje (src/beeld/nevel.ts): links zoals hij in vlakken weerkaatst, rechts zoals hij in de nevel hangt.
+uniform sampler2D uNevel;
+vec3 vaag(vec2 q, float deel){ return textureLod(uNevel,vec2((q.x*${STRAAL}+.5+deel)*.5,q.y*${STRAAL}+.5),0.).rgb; }
+vec3 hemelBasis(vec3 d){ return vaag(d.xz*(d.y<.03?.97044*inversesqrt(dot(d.xz,d.xz)+1e-6):1./(1.+d.y)),0.); }
+vec3 nevelkleur(vec3 v){ vec3 w=vec3(v.x,max(v.y,0.)+.05,v.z); w*=inversesqrt(dot(w,w)); return vaag(w.xz/(1.+w.y),1.); }
 
 vec3 volLaag(vec2 g, float k){ return texture(uVolume,(vec2(mod(k,4.),floor(k*.25+.01))*408.+clamp(g,.5,407.5))/1632.).rgb; }
 // x open lucht, y weerkaatste zon, z kaarslicht; vooraf berekend door tools/stad/licht.py
@@ -101,7 +110,7 @@ vec3 belicht(vec3 basis, vec3 n, vec3 p){ return basis*schijn(n,p,volume(p+n*1.3
 
 // Nevel heeft de kleur van de lucht waar je naar kijkt: goud onder de zon, blauw aan de andere kant.
 vec3 mist(vec3 k, vec3 p){ vec3 v=p-uCam; float d=length(v); v/=d; float laag=exp(-max(p.y*.5+uCam.y*.5,0.)*uMist.z);
-  float f=1.-exp(-pow(d*uMist.x,uMist.y)*laag); if(f<.004) return k; float z=max(dot(v,uZon),0.); return mix(k,uitLucht(normalize(vec3(v.x,max(v.y,0.)+.05,v.z)),5.5)*.94+uGloed*(pow(z,8.)*.06+pow(z,40.)*.14),min(f,.97)); }
+  float f=1.-exp(-pow(d*uMist.x,uMist.y)*laag); if(f<.004) return k; float z=max(dot(v,uZon),0.); z*=z; z*=z; z*=z; float z2=z*z; return mix(k,nevelkleur(v)+uGloed*(z*.06+z2*z2*z*.14),min(f,.97)); }
 
 ${toon}
 vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(toon(k),1.); return vec4(min(k,vec3(40.)),1.); }

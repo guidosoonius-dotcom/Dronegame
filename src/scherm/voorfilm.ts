@@ -30,10 +30,12 @@ class Voorfilm {
   private rij: [string, string][] = []; private klok = 0; private bezig = false;
   /** Het beeld van de stad is er, of het duurt te lang: vanaf nu mag de rest van de lijn gebruikmaken. */
   klaarOmTeLaden: Promise<unknown> = Promise.resolve();
+  /** De stijl die je de vorige keer koos: daarvan halen we de beelden eerst op. */
+  stijl: Stijl = 'goud';
 
   begin() {
     this.rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let stijl: Stijl = 'goud'; try { if (JSON.parse(localStorage.getItem('rakelings.stap0') ?? '{}').stijl === 'pijpaarde') stijl = 'pijpaarde'; } catch { /* dan het gouden uur */ }
+    try { if (JSON.parse(localStorage.getItem('rakelings.stap0') ?? '{}').stijl === 'pijpaarde') this.stijl = 'pijpaarde'; } catch { /* dan het gouden uur */ } const { stijl } = this;
     const voor = op('voor'), kleur = voor.querySelector<HTMLImageElement>('.kleur')!; voor.dataset.stijl = stijl; kleur.src = stijl === 'goud' ? goud : pijpaarde; this.bezig = true;
     this.klaarOmTeLaden = Promise.race([Promise.all([...voor.querySelectorAll('img')].map(i => i.decode().catch(() => 0))), wacht(1500)]).then(() => { voor.classList.add('er'); this.naar(0.07, 1.6); });
     if (!this.rustig) {

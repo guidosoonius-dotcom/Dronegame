@@ -1,16 +1,21 @@
 // Haalt alle bestanden van de stad op en telt mee hoeveel er binnen is. Begint al terwijl het spel zelf nog onderweg is; wie een bestand nodig heeft, vraagt het hier.
+import type { Stijl } from '../beeld/sfeer';
 import { ALLES, SAMEN } from './bestanden';
 
-const kast = new Map<string, Promise<Blob>>(); let binnen = 0, melding: (deel: number) => void = () => {}, laatst = 0;
+const kast = new Map<string, Promise<Blob>>(); let binnen = 0, samen = 1, melding: (deel: number) => void = () => {}, laatst = 0;
 
 async function haal(url: string): Promise<Blob> {
   const r = await fetch(url, { priority: url.includes('.webp') ? 'low' : 'high' }); if (!r.ok || !r.body) throw new Error(`${url}: ${r.status}`);
   const delen: Uint8Array<ArrayBuffer>[] = [], lezer = r.body.getReader();
-  for (;;) { const { done, value } = await lezer.read(); if (done) break; delen.push(value); binnen += value.length; if (performance.now() - laatst > 220) { laatst = performance.now(); melding(Math.min(1, binnen / SAMEN)); } }
+  for (;;) { const { done, value } = await lezer.read(); if (done) break; delen.push(value); binnen += value.length; if (performance.now() - laatst > 220) { laatst = performance.now(); melding(Math.min(1, binnen / samen)); } }
   return new Blob(delen, { type: url.includes('.webp') ? 'image/webp' : 'text/plain' });
 }
 
-export function beginMetHalen(meld: (deel: number) => void) { melding = meld; for (const url of Object.values(ALLES)) bestand(url).catch(() => 0); }
+/** Wat alleen de andere stijl nodig heeft, komt pas binnen als het menu er al staat (Beeld.vulAan). */
+export const LATER: Record<Stijl, string[]> = { goud: ['tak_kaal', 'lucht_winter', 'stof_sneeuw'], pijpaarde: ['tak_blad', 'lucht_goud'] };
+export const eerst = (stijl: Stijl) => Object.keys(ALLES).filter(k => !LATER[stijl].some(l => k.includes(`/${l}.`)));
+
+export function beginMetHalen(stijl: Stijl, meld: (deel: number) => void) { melding = meld; samen = SAMEN[stijl]; for (const k of eerst(stijl)) bestand(ALLES[k]).catch(() => 0); }
 
 /** Elk bestand wordt één keer gebruikt; daarna mag het geheugen weer vrij. */
 function bestand(url: string, neem = false): Promise<Blob> { const b = kast.get(url) ?? haal(url); if (neem) kast.delete(url); else kast.set(url, b); return b; }

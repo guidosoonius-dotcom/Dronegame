@@ -4,6 +4,8 @@ import { zeg } from '../taal';
 
 export const PLAATS: typeof Gouda = {
   naam: 'Amstelveen',
+  herfst: [0.46, 0.6, 0.68, 0.84],
+  zonkleur: 1.28,
   kanaal: 'a-',
   mis: zeg('Amstelveen laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.', 'Amstelveen didn\'t load. Check your connection and open the page again.'),
   deel: zeg('Race met me mee over Amstelveen in Rakelings.', 'Race me over Amstelveen in Rakelings.'),

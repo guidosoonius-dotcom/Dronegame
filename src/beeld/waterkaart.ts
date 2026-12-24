@@ -6,9 +6,11 @@ export class Waterkaart {
 
   /** Een vierkant van n bij n vakken met de linksonderhoek op (x, y), in meters oost en noord. */
   constructor(n: number, vak: number, x: number, y: number, nat: (kolom: number, rij: number) => boolean) {
-    this.n = n; this.vak = vak; this.x = x; this.y = y; const t = (this.tel = new Uint32Array((n + 1) * (n + 1))); // per hoekpunt het aantal natte vakken linksonder: met vier getallen weet je of er in een rechthoek water ligt
-    for (let j = 1; j <= n; j++) for (let i = 1, som = 0; i <= n; i++) { if (nat(i - 1, j - 1)) som++; t[j * (n + 1) + i] = t[(j - 1) * (n + 1) + i] + som; }
+    this.n = n; this.vak = vak; this.x = x; this.y = y; this.tel = new Uint32Array((n + 1) * (n + 1)); this.hertel(nat);
   }
+
+  /** Telt opnieuw welke vakken meedoen: per hoekpunt het aantal natte vakken linksonder. Met vier getallen weet je dan of er in een rechthoek water ligt. */
+  hertel(nat: (kolom: number, rij: number) => boolean) { const { n, tel: t } = this; for (let j = 1; j <= n; j++) for (let i = 1, som = 0; i <= n; i++) { if (nat(i - 1, j - 1)) som++; t[j * (n + 1) + i] = t[(j - 1) * (n + 1) + i] + som; } }
 
   private nat(x0: number, z0: number, x1: number, z1: number) {
     const { n, vak, tel: t } = this, op = (v: number) => Math.min(n - 1, Math.max(0, Math.floor(v / vak))), a = op(x0 - RUIM - this.x), b = op(x1 + RUIM - this.x) + 1, c = op(-z1 - RUIM - this.y) * (n + 1), d = (op(-z0 + RUIM - this.y) + 1) * (n + 1); return t[d + b] - t[c + b] - t[d + a] + t[c + a] > 0;

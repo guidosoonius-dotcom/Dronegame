@@ -1,5 +1,7 @@
+import { PLAATS } from '../../plaats';
 import { gedeeld } from './gedeeld';
 
+const [GOUD, ORANJE, ROOD, KEER] = PLAATS.herfst.map(v => v.toFixed(3));
 const HASH = 'float h(float n){ return fract(sin(n*12.9898)*43758.5453); }';
 // aBoom: oost, noord, straal, soort. Elke boom krijgt een eigen draai, hoogte en kleur uit zijn plek.
 const boomMaat = /* glsl */ `float z=h(aBoom.x*.37+aBoom.y*.71), rr=aBoom.z*1.12, ds=mod(aBoom.w,2.), stam=aBoom.w<.5||ds>.5?2.5+z*1.3:.12, hoog=rr*(1.08+z*.3), dr=z*6.2831; mat2 R=mat2(cos(dr),sin(dr),-sin(dr),cos(dr));`;
@@ -8,7 +10,7 @@ const plaats = (schaduw: boolean) => /* glsl */ `
 attribute vec4 aBoom, aDeel; attribute vec3 aHoek; varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vDiep; uniform float uTijd, uSneeuw, uDun; uniform vec3 uCam;
 ${HASH}
 void main(){ ${boomMaat} float soort=aDeel.w, lot=fract(aDeel.z), ver=distance(vec2(aBoom.x,-aBoom.y),uCam.xz), maat=1.; vec3 p=position, o=aHoek, n=normal;
-  if(soort>1.5&&soort<3.5){ float deel=clamp(pow(28./max(ver,1.),1.35),.032,1.2)*(soort>2.5?1.:uDun); maat=smoothstep(deel,deel*.82,lot)*(soort>2.5?pow(deel,-.30):pow(deel,-.40)${schaduw ? '*.80' : ''})*(.92+.16*h(aDeel.z*7.+z*31.)); }${schaduw ? ' // iets kleiner, dan vallen er zonnevlekken tussen de bladeren door' : ''}
+  if(soort>1.5&&soort<3.5){ float deel=clamp(pow(28./max(ver,1.),1.35),.032,1.2)*(soort>2.5?1.:uDun); maat=smoothstep(deel,deel*.82,lot)*(soort>2.5?pow(deel,-.30):1.16*pow(deel,-.42)${schaduw ? '*.80' : ''})*(.92+.16*h(aDeel.z*7.+z*31.)); }${schaduw ? ' // iets kleiner, dan vallen er zonnevlekken tussen de bladeren door' : ''}
   else if(soort<1.5){ if(aBoom.w>1.5) maat=0.; } // een heester en een zijkruin hebben geen eigen stam
   else if(soort>3.5) maat=uSneeuw*step(z,.82)*(1.-smoothstep(92.,114.,ver)); // lampje
   if(aBoom.w>1.5&&soort>1.5&&soort<3.5) maat*=ds>.5?step(lot,.7)*1.15:step(lot,.45)*1.4; // heesters en zijkruinen doen het met minder, grotere takken
@@ -21,7 +23,7 @@ void main(){ ${boomMaat} float soort=aDeel.w, lot=fract(aDeel.z), ver=distance(v
 
 // De dekking wordt met de afstand iets ruimer genomen, anders verdampt een boom in de verte. Bij gladde randen (vier monsters) loopt de rand zacht uit.
 export const uitTak = /* glsl */ `uniform sampler2D uTak; uniform float uHard;
-vec4 takOp(vec2 u){ vec2 d=fwidth(u)*1024.; float fijn=max(0.,log2(max(max(d.x,d.y),1e-4))); vec4 t=texture(uTak,u); t.a*=1.+fijn*mix(.22,.75,uSneeuw); t.a=uHard>.5?step(.42,t.a):clamp((t.a-.42)/max(fwidth(t.a),.02)+.5,0.,1.); return t; }
+vec4 takOp(vec2 u){ vec2 d=fwidth(u)*1024.; float fijn=max(0.,log2(max(max(d.x,d.y),1e-4))); vec4 t=texture(uTak,u); t.a*=1.+fijn*mix(.36,.75,uSneeuw); t.a=uHard>.5?step(.42,t.a):clamp((t.a-.42)/max(fwidth(t.a),.02)+.5,0.,1.); return t; }
 vec4 tak(vec2 k, float zaad){ float i=floor(zaad); if(uSneeuw>.5&&i>1.5){ i-=2.; k.x=-k.x; } return takOp((vec2(mod(i,2.),floor(i*.5))+vec2(k.x*.5+.5,.5-k.y*.5))*.5); }`; // 's winters staan er twee kale takken op het blad; de onderste helft is sparrengroen
 
 export const boom = {
@@ -34,12 +36,12 @@ void main(){ vec3 p=vP, naar=p-uCam; float a=length(naar); vec3 V=naar/a;
     b=mix(b,C(240.,244.,252.),uSneeuw*smoothstep(.15,.6,normalize(vN).y+go.y*.25+(ho-.5)*.4)); vec3 v=volume(p+n*.8+vec3(0.,.4,0.)); vec4 u=af(mist(b*schijn(n,p,v,zonlicht(p,normalize(vN),.2))*(vK.y>3.?.62:1.),p),p); gl_FragColor=vec4(u.rgb,1.); return; }
   vec4 g=tak(vK,vZaad); vec3 b=uitFoto(g.rgb), rond=normalize(vN), vlak=normalize(cross(dFdx(p),dFdy(p))); if(dot(vlak,V)>0.) vlak=-vlak; g.a*=smoothstep(.10,.38,-dot(vlak,V)); if(g.a<.03) discard; else { // een vlak dat je van opzij ziet verdwijnt, anders wordt het een streep. Tussen de blaadjes door hoeft er niets uitgerekend te worden
   if(vSoort.x>2.5){ vec3 n=normalize(rond*.6+vlak*.4+vec3(0.,.35,0.)), v=volume(p+rond*.8); float wit=smoothstep(.07,.34,b.g+(rond.y*.5+.1)*.10); b=mix(mix(vec3(dot(b,vec3(.33))),b,.7)*1.25,vec3(.86,.89,.96),wit*.92); vec4 u=af(mist(b*schijn(n,p,v,zonOp(p+uZon*.25,vec3(0.),p+uZon*.8,.2))*mix(.72,1.,vDiep),p),p); gl_FragColor=vec4(u.rgb,uHard>.5?1.:g.a); return; }
-  // kleur: de meeste lindes worden geel, een enkele boom oranje, roest of nog groen; binnen een boom verschilt het per tak
-  float k=fract(vSoort.z), wat=floor(vSoort.z), eigen=h1(vZaad*3.7); vec3 tint=k<.46?vec3(1.18,1.12,.95):k<.66?vec3(1.12,.80,.62):k<.76?vec3(1.02,.62,.40):vec3(.80,1.06,1.05); if(wat>.5) tint=mod(wat,2.)>.5?vec3(.46,.25,.40):wat<3.?vec3(.34,.74,1.15):vec3(.86,.44,.62); tint=mix(tint,vec3(.92,.95,.9),.25*eigen)*(.86+.28*h1(vZaad*9.1+k)); b*=tint*.80; b=max(mix(vec3(dot(b,vec3(.3,.6,.1))),b,1.10),0.)*mix(vec3(.66,.98,.80),vec3(1.),smoothstep(.15,.85,vDiep)); // binnenin is het blad nog groener
+  // kleur: goud, oranje, rood, en wat nog groen is of net verkleurt; binnen een boom verschilt het per tak
+  float k=fract(vSoort.z), wat=floor(vSoort.z), eigen=h1(vZaad*3.7); vec3 tint=k<${GOUD}?mix(vec3(1.10,1.16,1.),vec3(.62,1.06,1.3),eigen*eigen*.8):k<${ORANJE}?vec3(1.12,.78,.60):k<${ROOD}?vec3(1.02,.50,.40):k<${KEER}?mix(vec3(.34,.86,1.5),vec3(.86,1.10,1.1),eigen*eigen):vec3(.30,.70,1.25); if(wat>.5) tint=mod(wat,2.)>.5?vec3(.46,.25,.40):wat<3.?vec3(.34,.74,1.15):vec3(.86,.44,.62); tint=mix(tint,vec3(.92,.95,.9),.25*eigen)*(.86+.28*h1(vZaad*9.1+k)); b*=tint*.80; b=max(mix(vec3(dot(b,vec3(.3,.6,.1))),b,1.10),0.)*mix(vec3(.66,.98,.80),vec3(1.),smoothstep(.15,.85,vDiep)); // binnenin is het blad nog groener
   if(uEffen>.5) b=vec3(.70,.68,.67)*(.62+1.3*dot(b,vec3(.3,.6,.1)));
-  float licht=dot(b,vec3(.3,.6,.1)), tegen=max(dot(V,uZon),0.), kant=dot(rond,uZon); vec3 n=normalize(rond*.62+vlak*.5+(g.rgb-.5).gbr*.35), v=volume(p+rond*1.5+vec3(0.,.5,0.)); float zon=zonOp(p+uZon*.30,vec3(0.),p+uZon*1.1,.2), diep=mix(.30,1.,vDiep);
-  vec3 L=b*(uZonK*zon*(max(dot(n,uZon),0.)*.72+.28*smoothstep(-.3,.7,kant))*mix(.55,1.,vDiep)+omgeving(n)*v.x*diep*(.9+.1*n.y)+uKaats*v.y*.6*diep+uKaars*v.z*.5+lampOp(n,p)*1.3);
-  vec3 door=b*mix(vec3(1.),b/max(licht,.02),.55)*vec3(1.15,1.02,.72); L+=door*uZonK*zon*(.14+.85*tegen*tegen*tegen)*smoothstep(.75,-.6,kant)*mix(.5,1.,vDiep); // blad laat licht door en gloeit als de zon erachter staat
+  float licht=dot(b,vec3(.3,.6,.1)), tegen=max(dot(V,uZon),0.), kant=dot(rond,uZon); vec3 n=normalize(rond*.86+vlak*.20+(g.rgb-vec3(.62,.44,.16)).gbr*.7), v=volume(p+rond*1.5+vec3(0.,.5,0.)); float zon=zonOp(p+uZon*.30,vec3(0.),p+uZon*1.1,.2), diep=mix(.46,1.,vDiep);
+  vec3 L=b*(uZonK*zon*(max(dot(n,uZon),0.)*.72+.28*smoothstep(-.3,.7,kant))*mix(.62,1.,vDiep)+omgeving(n)*(v.x*1.12+.05)*diep*(.9+.1*n.y)+uKaats*v.y*.6*diep+uKaars*v.z*.5+lampOp(n,p)*1.3);
+  vec3 door=b*mix(vec3(1.),b/max(licht,.02),.55)*vec3(1.15,1.02,.72); L+=door*uZonK*zon*(.20+1.15*tegen*tegen*tegen)*smoothstep(.75,-.6,kant)*mix(.5,1.,vDiep); // blad laat licht door en gloeit als de zon erachter staat
   vec4 u=af(mist(L,p),p); gl_FragColor=vec4(u.rgb,uHard>.5?1.:g.a); } }`,
 };
 

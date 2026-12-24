@@ -1,5 +1,5 @@
 // Riet en gras: foto's op rechtopstaande vlakken, die meebuigen met de wind en opgloeien als de zon erachter staat.
-import { gedeeld } from './gedeeld';
+import { gedeeld } from '../../../beeld/shaders/gedeeld';
 
 const bermOp = /* glsl */ `uniform sampler2DArray uBerm; uniform float uHard;
 vec4 bermOp(vec2 u, float l, float ruim){ vec2 d=fwidth(u)*512.; float fijn=max(0.,log2(max(max(d.x,d.y),1e-4))); vec4 t=texture(uBerm,vec3(u,l)); t.a*=1.+fijn*ruim; t.a=uHard>.5?step(.42,t.a):clamp((t.a-.42)/max(fwidth(t.a),.02)+.5,0.,1.); return t; }`;

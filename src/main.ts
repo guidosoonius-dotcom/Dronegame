@@ -469,7 +469,7 @@ async function laad() {
   draai.legUit();
   try {
     if (typeof DecompressionStream === 'undefined') throw new Error('oud');
-    await voorfilm.klaarOmTeLaden; const g = await laadStad(() => { voorfilm.naar(0.72, 3); return voorfilm.adem(); });
+    await voorfilm.klaarOmTeLaden; const g = await laadStad(bewaard.stijl, () => { voorfilm.naar(0.72, 3); return voorfilm.adem(); });
     omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); zetBaan(BANEN[0]);
     voorfilm.naar(0.95, 5); await voorfilm.adem(); beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht(); await beeld.klaar();
     mensen = g.stad.groepen.filter(x => x.loopt || x.rond || x.mens); bomen = Float32Array.from([...g.bomen].flatMap((v, i, a) => (i % 3 || boomMaat(a[i + 2]).soort % 2 < 1 && boomMaat(a[i + 2]).soort ? [] : [v / 40, -a[i + 1] / 40, boomMaat(a[i + 2]).straal]))); kwaliteit.kies(bewaard.beeld);
@@ -478,7 +478,7 @@ async function laad() {
       oren: { anders: () => kamerscherm.toon(), start: startSamen, plek: (van, d) => samen?.anderen.get(van)?.plekken(d, raceNu()), stand: (van, s, e, uit) => samen?.hoor(van, s, e, uit), dicht: () => { kamerscherm.kamer = null; if (samen) naarMenu(); else kamerscherm.toon(); } },
     });
     menubeeld.begin(true); void scores.rij(); requestAnimationFrame(nu => { vorigNu = nu; lus(nu); }); await voorfilm.land(); // achter het laadscherm draait de stad nu al
-    menubeeld.begin(true, innerWidth > innerHeight ? VERDER : 0); $('laad').hidden = true; $('menu').classList.remove('laadt'); voorfilm.weg(); klank(); geluid.muziek.kies(bewaard.stijl); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); }
+    menubeeld.begin(true, innerWidth > innerHeight ? VERDER : 0); $('laad').hidden = true; $('menu').classList.remove('laadt'); voorfilm.weg(); klank(); void beeld.vulAan(); geluid.muziek.kies(bewaard.stijl); const met = /^#race=([A-Za-z]{5})$/.exec(location.hash); if (met) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (fase === 'menu') naarKamer(met[1]); }, 0); }
   } catch (e) {
     console.error(e); voorfilm.mis((e as Error).message === 'oud' ? zeg('Deze browser is te oud voor het spel. Werk je toestel bij naar iOS 16.4 of nieuwer.', 'This browser is too old for the game. Update your device to iOS 16.4 or later.') : PLAATS.mis);
   }

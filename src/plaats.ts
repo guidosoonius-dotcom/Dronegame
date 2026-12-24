@@ -3,6 +3,10 @@ import { zeg } from './taal';
 
 export const PLAATS = {
   naam: 'Gouda',
+  /** Hoe de bomen in het gouden uur kleuren: tot het eerste getal goudgeel, daarna oranje, rood, net aan het verkleuren, en wat overblijft is nog groen. */
+  herfst: [0.46, 0.68, 0.8, 0.94],
+  /** Hoe vol de kleuren van de lucht zijn rond de zon; aan de andere kant is het 1,28. */
+  zonkleur: 1.06,
   /** Voor de kamercodes: een code uit de ene stad opent nooit een race in de andere. Gouda heeft geen voorvoegsel. */
   kanaal: '',
   mis: zeg('Gouda laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.', 'Gouda didn\'t load. Check your connection and open the page again.'),

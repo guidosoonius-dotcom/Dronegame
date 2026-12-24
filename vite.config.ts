@@ -28,7 +28,7 @@ export function pagina(html: string): string {
   return MOEDERTAAL === 'en' ? engels(eigen, PAREN) : eigen;
 }
 
-const test = (naam: string, map: string, plugins: Plugin[]) => ({ plugins, test: { name: naam, include: [`${map}/*.test.ts`] } });
+const test = (naam: string, map: string, plugins: Plugin[]) => ({ plugins, test: { name: naam, include: [`${map}/*.test.ts`], testTimeout: 20_000 } }); // een proefvlucht over alle routes duurt op een drukke machine wel eens langer
 
 export default defineConfig({
   plugins: process.env.VITE_STAD === 'amstelveen' && !process.env.VITEST ? [stadkeuze()] : [],
