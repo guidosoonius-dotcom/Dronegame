@@ -87,13 +87,13 @@ def wagen(naam): # dezelfde auto's als in Amstelveen. Lak wordt paars, ruiten bl
     return dict(bron=naam, pas=pas, half=1, vlak=[3600, 900, 240], plaat=[512, 256], laagste=-.12, verf=f, gewicht=lambda C, A: np.where((A[:, 2] < -.5) | (C[:, 2] < .28), .45, 1.))
 
 
-# half: de andere helft wordt gespiegeld (kant: welke helft de mooiste is). draai: in het spel een kwartslag linksom, zodat een boot langs x ligt. vlak: driehoeken per vorm. plaat: plaatje voor dichtbij, en één voor de rest. gewicht: wat er meer ruimte krijgt. hoek: hoe scherp een rand moet zijn om scherp te blijven. onder: wat daaronder zit zie je nooit.
+# half: de andere helft wordt gespiegeld (kant: welke helft de mooiste is). draai: in het spel een kwartslag linksom, zodat een boot langs x ligt. vlak: driehoeken per vorm. plaat: plaatje voor dichtbij, en één voor de rest. gewicht: wat er meer ruimte krijgt. hoek: hoe scherp een rand moet zijn om scherp te blijven. onder: wat daaronder zit zie je nooit. weg: wat er niet hoort (op de bloemenkar stond een plat bordje met zonnebloemen).
 W = dict(
     kaaskraam=dict(pas=kraam(.47, .975, 1.42), half=1, vlak=[7000, 2400, 700], plaat=[512, 256], laagste=-.45, verf=zeil(352), gewicht=lambda C, A: np.where(C[:, 2] > 1.9, .7, np.where(C[:, 2] > .97, 1., .75))),
     groentekraam=dict(pas=kraam(.43, .845, 1.213), half=1, vlak=[7000, 2400, 700], plaat=[512, 256], laagste=-.45, verf=zeil(155), gewicht=lambda C, A: np.where(C[:, 2] > 1.9, .7, np.where(C[:, 2] > .8, 1., .7))),
     broodkraam=dict(pas=kraam(.42, .92, 1.304), half=1, vlak=[7000, 2400, 700], plaat=[512, 256], laagste=-.45, verf=zeil(212), gewicht=lambda C, A: np.where(C[:, 2] > 1.9, .7, np.where(C[:, 2] > .97, 1., .75))),
     orgel=dict(pas=recht(2.33, 1.15, 2.25), half=1, kant=-1, vlak=[9000, 2000, 420], plaat=[512, 256], laagste=-.3, gewicht=lambda C, A: np.where((C[:, 1] < -.05) & (A[:, 1] < .3) & (C[:, 2] > .4), 1., .5)),
-    bloemenkar=dict(pas=recht(1.10, 2.35, 1.42), half=1, vlak=[9000, 2000, 420], plaat=[512, 256], laagste=-.2, hoek=180, gewicht=lambda C, A: np.where(C[:, 2] > .7, 1., .7)),
+    bloemenkar=dict(pas=recht(1.10, 2.35, 1.42), weg=lambda C: (abs(C[:, 0]) < .24) & (C[:, 1] > .10) & (C[:, 1] < .28) & (C[:, 2] > 1.2), half=1, vlak=[9000, 2000, 420], plaat=[512, 256], laagste=-.2, hoek=180, gewicht=lambda C, A: np.where(C[:, 2] > .7, 1., .7)),
     wafelkar=dict(pas=wafelkar, half=0, vlak=[7000, 1600, 380], plaat=[512, 256], laagste=-.35, verf=parasol, gewicht=lambda C, A: np.where((C[:, 2] > .9) & (C[:, 2] < 1.7), 1.25, np.where(C[:, 2] > 1.7, .6, .8))),
     tjalk=dict(pas=tjalk, half=1, draai=1, vlak=[9000, 2200, 460], plaat=[1024, 256], laagste=.0, onder=-.14, bodem=False),
     sloep=dict(pas=sloep, half=1, draai=1, binnen=True, vlak=[3200, 900, 220], plaat=[512, 256], laagste=.0, onder=-.12, bodem=False, verf=romp),
@@ -192,6 +192,18 @@ def grof(m, V, F, maas):
     o = m.ding('grof', V, F); bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o; d = o.modifiers.new('d', 'SOLIDIFY'); d.thickness = maas * .8; d.offset = 0; d.use_even_offset = False; d.use_rim = True; bpy.ops.object.modifier_apply(modifier='d'); r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = maas; r.adaptivity = 0; bpy.ops.object.modifier_apply(modifier='r'); V, F = m.los(o, 1e-5); bpy.data.objects.remove(o); return V, F
 
 
+def dicht(V, F, weg):
+    """Sluit het gat dat overblijft waar iets weggehaald is: elke open rand krijgt een punt in het midden."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); _, i, n = np.unique(np.sort(E, 1), axis=0, return_index=True, return_counts=True); E = E[i[n == 1]]; M = V[E].mean(1); E = E[np.any([weg(M + q) for q in np.array(np.meshgrid(*[[-.02, 0, .02]] * 3)).reshape(3, -1).T], 0)]
+    _, groep = connected_components(coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), (len(V), len(V))), False); g = groep[E[:, 0]]; V, F = [V], [F]; n = len(V[0])
+    for q in np.unique(g):
+        e = E[g == q]
+        if len(e) > 2: V.append(V[0][np.unique(e)].mean(0, keepdims=True)); F.append(np.stack([e[:, 1], e[:, 0], np.full(len(e), n)], 1)); n += 1
+    print('dichtgemaakt', len(V) - 1, 'gaten,', sum(len(f) for f in F[1:]), 'vlakken', flush=True); return np.concatenate(V), np.concatenate(F)
+
+
 def maak(glb, tussen, naam):
     sys.path.insert(0, os.path.join(HIER, '../amstelveen')); import modelleer as m
     from mathutils.bvhtree import BVHTree
@@ -199,7 +211,9 @@ def maak(glb, tussen, naam):
     from scipy.spatial import cKDTree
     w = W[naam]; h = 1 + w['half']; o = m.lees(f"{glb}/{w.get('bron', naam)}.glb"); V = m.punten(o); lo, hi = V.min(0), V.max(0); V = V - [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]
     if w.get('kant') == -1: V[:, 0] *= -1; o.data.flip_normals()
-    m.zet_punten(o, V); T = np.empty(len(V) * 3); o.data.vertices.foreach_get('normal', T); m.zet_punten(o, w['pas'](V, T.reshape(-1, 3))); plek, kleuren = m.kleur_per_plek(o); boompje = cKDTree(plek); V, F = m.los(o, 1.5e-4); boven = lambda V, F: F[V[F][:, :, 2].max(1) > w.get('onder', -9)]
+    m.zet_punten(o, V); T = np.empty(len(V) * 3); o.data.vertices.foreach_get('normal', T); m.zet_punten(o, w['pas'](V, T.reshape(-1, 3)))
+    if 'weg' in w: import bmesh; b = bmesh.new(); b.from_mesh(o.data); C = np.array([f.calc_center_median() for f in b.faces]); bmesh.ops.delete(b, geom=[f for f, q in zip(b.faces, w['weg'](C)) if q], context='FACES'); b.to_mesh(o.data); b.free()
+    plek, kleuren = m.kleur_per_plek(o); boompje = cKDTree(plek); V, F = m.los(o, 1.5e-4); V, F = dicht(V, F, w['weg']) if 'weg' in w else (V, F); boven = lambda V, F: F[V[F][:, :, 2].max(1) > w.get('onder', -9)]
     zie = m.zichtbaar(V, F, laagste=w['laagste'], n=60); achter = m.zichtbaar(V, F[:, ::-1], laagste=max(w['laagste'], -.1), n=60) & ~zie; HV, HF = m.schoon(V, boven(V, F[zie])); print(naam, 'van achteren te zien:', achter.sum(), flush=True)
     if w.get('binnen'): MV, MF = m.schoon(V, boven(V, F[achter | zie][:, ::-1])); binnen = m.zichtbaar(MV, MF, laagste=.0, n=60); MV, MF = m.schoon(MV, MF[binnen]); MN, _ = m.normaal(MV, MF); HV, HF = np.concatenate([HV, MV + MN * .012]), np.concatenate([HF, MF + len(HV)]) # een romp van één laag heeft ook een binnenkant nodig
     HN, _ = m.normaal(HV, HF); maat = float(np.ptp(HV, axis=0).max()); B, G = m.halveer(HV, HF, 2e-3) if w['half'] else (HV, HF); boom = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(map(int, f)) for f in F]); uit, delen = {}, []
