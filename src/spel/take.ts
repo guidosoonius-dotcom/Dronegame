@@ -1,4 +1,4 @@
-// De take: één accu van 75 seconden voor één mooi shot. Terwijl hij leegloopt zakt ook de zon.
+// De take: één accu, meestal 75 seconden, voor één mooi shot. Terwijl hij leegloopt zakt ook de zon.
 // Zuivere logica, zonder browser. Punten tellen per gevlogen meter, dus stilhangen levert niets op.
 import { Vector3 } from 'three';
 import type { Acties } from '../invoer/acties';
@@ -50,14 +50,14 @@ export class Take {
   private readonly om: Omgeving; private readonly bomen: Float32Array; readonly opdrachten: Opdracht[];
   private film: { tijd: number; t: Toestand; s: Stand }[] = [];
   private tel = 0;
-  private readonly begin = new Vector3(); private beginYaw = 0;
+  private readonly begin = new Vector3(); private beginYaw = 0; private readonly duur: number;
 
-  /** `bomen`: oost, -noord en straal per boom. */
-  constructor(om: Omgeving, bomen: Float32Array, opdrachten: Opdracht[] = []) { this.om = om; this.bomen = bomen; this.opdrachten = opdrachten; this.s.opdrachten = opdrachten.map(nieuweStand); }
+  /** `bomen`: oost, -noord en straal per boom; `duur`: hoe lang de accu van deze route meegaat. */
+  constructor(om: Omgeving, bomen: Float32Array, opdrachten: Opdracht[] = [], duur: number = T.duur) { this.duur = duur; this.om = om; this.bomen = bomen; this.opdrachten = opdrachten; this.s.opdrachten = opdrachten.map(nieuweStand); }
 
   /** 0 bij de start, 1 als de accu leeg is. */
-  get avond() { return klem(this.s.klok / T.duur, 0, 1); }
-  get over() { return Math.max(0, T.duur - this.s.klok); }
+  get avond() { return klem(this.s.klok / this.duur, 0, 1); }
+  get over() { return Math.max(0, this.duur - this.s.klok); }
 
   /** Eén simulatiestap na de vlucht. `mens`: afstand over de grond tot de dichtstbijzijnde voorbijganger. */
   stap(t: Toestand, a: Acties, dt: number, mens: number): Gebeurtenis[] {

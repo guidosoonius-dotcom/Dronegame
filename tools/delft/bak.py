@@ -148,7 +148,7 @@ for r in wp:
             if op(wat,m[0]+uit[0],m[1]+uit[1])>.5 or op(kunst,m[0],m[1])>.6: continue # grens tussen twee stukken water, of onder een brug
             quay+=[*a_,*c_]
 pak('kade',np.round(np.array(quay)*Q).astype('<i2').tobytes()); print('oever',len(quay)//4)
-DICHT=((322,113,9),(358,70,19)) # twee bruggen met een eigen model
+DICHT=((322,113,9),(358,70,19),(291,145.3,3.2)) # twee bruggen met een eigen model, en de kade voor de waterpoort: daar vlieg je laag overheen
 leun=[]; wx,kx=wat>.43,kunst>.5
 for r in dek:
     if HOOG(r): continue

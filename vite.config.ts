@@ -18,7 +18,7 @@ const SRC = fileURLToPath(new URL('./src', import.meta.url)).replaceAll('\\', '/
 export function stadkeuze(stad: Stad): Plugin {
   const EIGEN = `${SRC}/${stad}`;
   return {
-    name: 'stadkeuze', enforce: 'pre',
+    name: `stadkeuze-${stad}`, enforce: 'pre', // elke stad een eigen naam: vitest bewaart omgezette bestanden onder de namen van de plugins
     async resolveId(id, van, o) {
       if (!van || !id.startsWith('.')) return null; const r = await this.resolve(id, van, { ...o, skipSelf: true }); if (!r || r.external) return r;
       const [pad, ...vraag] = r.id.split('?'); if (!pad.startsWith(`${SRC}/`) || Object.keys(STEDEN).some(s => pad.startsWith(`${SRC}/${s}/`))) return r;

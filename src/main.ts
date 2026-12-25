@@ -131,7 +131,7 @@ function vertrek(b: Besturing, s: Soort, r: Ronde | null = null) {
 
 function startPoging() {
   zetNeer(t, baan.start.pos, baan.start.yaw); tijd = rest = 0; teller.opnieuw(); tijden.leeg(); hervat = false; versneld = 1; regie = null; kaart?.toon(false); kaart = null; beeld.schuif = 0;
-  take = soort === 'take' ? new Take(omgeving, bomen, baan.opdrachten) : null; verseBorden(); const S = baanStand(bewaard, baan.id);
+  take = soort === 'take' ? new Take(omgeving, bomen, baan.opdrachten, baan.accu) : null; verseBorden(); const S = baanStand(bewaard, baan.id);
   if (soort === 'race') {
     race = new Race(laatste!, omgeving); besteRace = S.race?.lijn === lijnNummer(laatste!) ? S.race.tijd : Infinity; rivaal = race.rivaal(besteRace);
     laatste!.op(0, geest); zetNeer(t, geest.pos, geest.yaw); beeld.zetPoorten(race.poorten, 0);
