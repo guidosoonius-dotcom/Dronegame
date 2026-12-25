@@ -217,6 +217,7 @@ def alles(rig, tussen, namen=NAMEN):
 
 
 if __name__ == '__main__':
+    from gezicht import ogen
     from inpakken import mensen
     rig, tussen = sys.argv[1:3]; os.makedirs(WAAR, exist_ok=True); F, klips, los, houd = alles(rig, tussen); [print(f'{k[0]:9} beelden {len(k[1]):3} duur {k[3]:5.2f} gang {k[4]:5.2f}') for k in klips]; print('dingen', len(los), 'vlakken', [len(d[3][1]) for d in los])
-    hoogte = lambda n, klip: round(float(houd(n, klip).plekken()[:, 0, 1].mean() - .1 * F[n].hoog / 1.75), 3); zit = {n: dict(zit=hoogte(n, 'zit'), laag=hoogte(n, 'vaar'), mond=[round(float(q), 3) for q in mond(F[n])[1:]]) for n in NAMEN}; print('zithoogte', zit); mensen(rig, tussen, NAMEN, klips, (staal(), los), WAAR, 82, zit)
+    hoogte = lambda n, klip: round(float(houd(n, klip).plekken()[:, 0, 1].mean() - .1 * F[n].hoog / 1.75), 3); zit = {n: dict(zit=hoogte(n, 'zit'), laag=hoogte(n, 'vaar'), mond=[round(float(q), 3) for q in mond(F[n])[1:]]) for n in NAMEN}; print('zithoogte', zit); mensen(rig, tussen, NAMEN, klips, (staal(), los), WAAR, 82, zit, ogen)

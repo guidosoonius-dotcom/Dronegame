@@ -55,7 +55,7 @@ export const EXTRA: Extra[] = [
   op('goud', W.oma, K.rol, -15.4, 2.7, HEEN, { bij: BIJ.rollator, lang: 6.6, vaart: 0.42 }),
   ...bijVuur(-11.6, 1.6, [W.grijs, W.muts], 1.3), ...bijVuur(7.8, 1.6, [W.parka, W.jas, W.hijab], 0.2), ...bijVuur(-12.9, -5.6, [W.wol, W.puffer], 3.4),
   // de kerstman bij zijn slee onder de boom, met kinderen die hem gezien hebben
-  op('pijpaarde', W.kerstman, K.klets, 24.4, -15.6, 2.5, { kaart: true }), op('pijpaarde', W.meisje, K.juich, 23.2, -14.5, -0.75, { kaart: true }), op('pijpaarde', W.jongen, K.kijk, 23.0, -15.7, 0.1, { kaart: true }), op('pijpaarde', W.wol, K.kijk, 21.9, -14.6, -0.4, { kaart: true }),
+  op('pijpaarde', W.kerstman, K.zwaai, 24.4, -15.6, 2.5, { kaart: true }), op('pijpaarde', W.meisje, K.juich, 23.2, -14.5, -0.75, { kaart: true }), op('pijpaarde', W.jongen, K.kijk, 23.0, -15.7, 0.1, { kaart: true }), op('pijpaarde', W.wol, K.kijk, 21.9, -14.6, -0.4, { kaart: true }),
 ];
 export const plekVan = (e: Extra): [number, number] => (e.kaart ? [e.a, e.b] : opMarkt(e.a, e.b));
 

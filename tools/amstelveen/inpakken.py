@@ -96,15 +96,15 @@ def tekst(w, h, s, kleur, achter, maat, blauw=False, vast=False):
 
 
 
-def mensen(rig, tussen, namen=None, klips=None, los=None, waar=DATA, q=84, meer={}):
-    """Alle mensen in drie vormen, hun plaatjes, en de bewegingen die ze delen: per gewricht vier getallen per beeld, en waar de heup zit. `los`: wat ze in hun handen hebben (plaatje van 256, en per ding naam, wie, tot waar je het ziet en de vorm). `meer`: wat er per figuur nog in de kop komt."""
+def mensen(rig, tussen, namen=None, klips=None, los=None, waar=DATA, q=84, meer={}, verf=None):
+    """Alle mensen in drie vormen, hun plaatjes, en de bewegingen die ze delen: per gewricht vier getallen per beeld, en waar de heup zit. `los`: wat ze in hun handen hebben (plaatje van 256, en per ding naam, wie, tot waar je het ziet en de vorm). `meer`: wat er per figuur nog in de kop komt. `verf`: werkt het kleurplaatje van een figuur nog bij."""
     from mensen import NAMEN, kleding
     from bewegingen import alle
     namen = namen or NAMEN; klips = klips or [(*k, None) for k in alle(rig)]; T, K = 512, 256; n = len(namen); lagen = n + -(-(n + bool(los)) // 4); cel = lagen + -(-lagen // 4); blad = np.zeros((-(-cel // 4) * T, T * 4, 3), np.float32); kop, delen = [], []; half = lambda a: a.reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2).mean((1, 3))
     def leg(c, a, x=0, y=0): r, k = divmod(c, 4); blad[r * T + y:r * T + y + a.shape[0], k * T + x:k * T + x + a.shape[1]] = a if a.ndim == 3 else a[..., None]
     def masker(laag, a, x=0, y=0): q = laag % 4; leg(lagen + laag // 4, a, q % 2 * K + x, q // 2 * K + y)
     for i, naam in enumerate(namen):
-        z = np.load(f'{tussen}/{naam}.npz'); w = json.load(open(f'{tussen}/{naam}.json')); l, vx, vy = n + i // 4, i % 2, i % 4 // 2; g0, stof = kleding(w, z['k0'], [0]); g1, _ = kleding(w, z['k1'], [1, 2]); leg(i, z['k0']); masker(i, half(g0)); leg(l, z['k1'], vx * K, vy * K); masker(l, half(g1), vx * K // 2, vy * K // 2); lod = []
+        z = np.load(f'{tussen}/{naam}.npz'); w = json.load(open(f'{tussen}/{naam}.json')); l, vx, vy = n + i // 4, i % 2, i % 4 // 2; g0, stof = kleding(w, z['k0'], [0]); g1, _ = kleding(w, z['k1'], [1, 2]); k0, k1 = [verf(w, z[k], v) if verf else z[k] for k, v in (('k0', [0]), ('k1', [1, 2]))]; leg(i, k0); masker(i, half(g0)); leg(l, k1, vx * K, vy * K); masker(l, half(g1), vx * K // 2, vy * K // 2); lod = []
         for j, (P, N, b, x) in enumerate(w['lod']):
             vm, ix, uv = (w['uv512'] + w['uv256'])[j]; uv = np.array(uv) if j == 0 else np.array(uv) * .5 + [vx * .5, vy * .5]; m, d = vorm(np.array(P)[vm], np.array(N)[vm], uv, np.array(ix), (np.array(b)[vm], np.array(x)[vm])); lod.append([i if j == 0 else l, *m]); delen.append(d)
         kop.append(dict(naam=naam, hoog=round(w['hoog'], 3), rust=[[round(q, 4) for q in r] for r in w['rust']], stof=stof, lod=lod) | meer.get(naam, {}))
