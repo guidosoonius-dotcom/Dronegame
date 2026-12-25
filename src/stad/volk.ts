@@ -10,8 +10,8 @@ import { POSE, type Vorm } from './mensen';
 /** De figuren in src/beeld/later/mensen.txt, in dezelfde volgorde (tools/stad/volk.py). */
 export const WIE = { blazer: 0, rugzak: 1, jas: 2, grijs: 3, hijab: 4, puffer: 5, vest: 6, trui: 7, jongen: 8, meisje: 9, kaasboer: 10, dracht: 11, ober: 12, oma: 13, muts: 14, piloot: 15, parka: 16, wol: 17, kerstman: 18 } as const;
 const W = WIE, K = KLIP;
-/** Maten van een figuur: hoe lang hij is, en hoe hoog hij zit met zijn voeten op de grond. */
-export interface Lijf { hoog: number; zit?: number }
+/** Maten van een figuur: hoe lang hij is, en hoe hoog hij zit met zijn voeten op de grond; `laag`: hetzelfde op het lage bankje van een sloep. */
+export interface Lijf { hoog: number; zit?: number; laag?: number }
 
 const kans = (n: number, k: number) => { const v = Math.sin(n * 91.7 + k * 217.3) * 43758.5453; return v - Math.floor(v); }, kies = <T,>(l: readonly T[], n: number, k: number) => l[Math.floor(kans(n, k) * l.length)], klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v)), kort = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), kwart = Math.PI / 2;
 
@@ -33,8 +33,8 @@ export const HEEFT = {
   telefoon: { goud: [W.blazer, W.vest, W.trui, W.grijs, W.hijab], pijpaarde: [W.hijab, W.jas, W.puffer, W.muts, W.grijs, W.parka, W.wol] }, krant: { goud: [W.grijs, W.vest, W.blazer], pijpaarde: [W.grijs, W.jas, W.oma, W.wol] },
 };
 
-/** Hoe iemand er in één stijl bij is. `h` en `voor`: hoeveel hoger en verder naar voren hij te zien is dan zijn plek; `staat`: of juist hier (x, z, draai); `groet`: wat hij doet als de drone langskomt. */
-interface Rolbeeld { wie: number; klip: number; rust: number; groet: number; bij?: number; stof: Stof; maat: number; h: number; voor: number; staat?: Staat; weg?: boolean }
+/** Hoe iemand er in één stijl bij is. `h`, `voor`, `zij` en `scheef`: hoeveel hoger, verder naar voren en meer naar links hij te zien is dan zijn plek, en hoeveel hij daar linksom gedraaid is; `staat`: of juist hier (x, z, draai); `groet`: wat hij doet als de drone langskomt. */
+interface Rolbeeld { wie: number; klip: number; rust: number; groet: number; bij?: number; stof: Stof; maat: number; h: number; voor: number; zij: number; scheef: number; staat?: Staat; weg?: boolean }
 interface Taak { wie?: number; klip: number; rust?: number; groet?: number; bij?: number; staat?: Staat }
 type Staat = [x: number, z: number, w: number]; type Plaats = readonly [x: number, z: number];
 /** `ritme` is waar zijn beweging op loopt: de tijd, de meters die hij liep, reed of schaatste, of de bal. */
@@ -85,8 +85,8 @@ export class Volk {
       let t!: Taak, wie = 0, kleur: Stof = null; for (let k = 0, minst = 3; k < 9 && minst; k++) { // staat er vlakbij al zo iemand, dan komt hier een ander, of dezelfde in andere kleren
         const q = n + k * 1301, u = taak(stijl, q), w = u.wie ?? kies(DRAAGT[stijl][r?.v ?? 'jack'], q, 1), s = stof(w, q), dubbel = this.dubbel(stijl, w, s, u.staat ?? plek[stijl], ik); if (dubbel < minst) { minst = dubbel; t = u; wie = w; kleur = s; }
       }
-      const kind = IS_KIND.has(wie), lijf = this.lijf[wie], maat = kind && r ? ((g.tint[i * 4 + 3] - pose) * 1.78) / lijf.hoog : 0.96 + 0.08 * kans(n, 4), bezet = t.bij !== undefined && t.bij !== BIJ.telefoon && t.bij !== BIJ.toestel;
-      const uit: Rolbeeld = { wie, klip: t.klip, rust: t.rust ?? (ritme === 'loopt' && !bezet ? K.kijk : t.klip), groet: t.groet ?? (bezet || ritme !== 'tijd' ? -1 : pose === POSE.zit ? K.zitzwaai : kind ? K.juich : K.zwaai), bij: t.bij, stof: kleur, maat, h: 0, voor: 0, staat: t.staat, weg: !!g.stijl && g.stijl !== stijl }; if (!t.staat) this.zit(uit, r?.doet, rit); return uit;
+      const kind = IS_KIND.has(wie), lijf = this.lijf[wie], maat = kind && r ? ((g.tint[i * 4 + 3] - pose) * 1.78) / lijf.hoog : ritme === 'fietst' ? 1 : 0.96 + 0.08 * kans(n, 4), bezet = t.bij !== undefined && t.bij !== BIJ.telefoon && t.bij !== BIJ.toestel;
+      const uit: Rolbeeld = { wie, klip: t.klip, rust: t.rust ?? (ritme === 'loopt' && !bezet ? K.kijk : t.klip), groet: t.groet ?? (bezet || ritme !== 'tijd' ? -1 : pose === POSE.zit ? K.zitzwaai : kind ? K.juich : K.zwaai), bij: t.bij, stof: kleur, maat, h: 0, voor: 0, zij: 0, scheef: 0, staat: t.staat, weg: !!g.stijl && g.stijl !== stijl }; if (!t.staat) this.zit(uit, r?.doet, rit); return uit;
     }, goud = maak('goud'), pijpaarde = maak('pijpaarde'), nu = goud.weg ? pijpaarde : goud;
     const m: Mens = { wie: nu.wie, stof: nu.stof, maat: nu.maat, x: 0, h: 0, z: 0, w: 0, klip: nu.klip, klok: 0, klip2: nu.rust, klok2: 0, mix: 0, trap: ritme === 'fietst' ? 0 : -1, lak: Math.floor(kans(n, 6) * 7), bij: nu.bij, bak }; this.mensen.push(m); ik = { m, g, i, plek, ritme, rit, draait, goud, pijpaarde, maak, nu, groet: 0, klaar: 0, om: 0, begin: kans(n, 5) * 30, schuw: kans(n, 9) }; this.wie.push(ik);
   }
@@ -100,7 +100,7 @@ export class Volk {
   private zit(u: Rolbeeld, doet: Rol['doet'], rit?: Rit) {
     const eigen = (this.lijf[u.wie].zit ?? 0.5) * u.maat, op = (h: number) => Math.max(h - eigen, -0.04); // liever een paar centimeter boven de zitting dan met de schoenen in de straat
     if (doet === 'bank') u.h = op(0.47); if (doet === 'terras') { u.h = op(0.46); u.voor = -0.03; } if (doet === 'vist') u.h = op(0.51);
-    if (doet === 'boot' || doet === 'roer') u.h = (IS_KIND.has(u.wie) ? 0.28 : 0.4) - eigen; if (doet === 'slee') u.h = 0.225;
+    if (doet === 'roer') { u.maat = 1; u.voor = 0.17; u.zij = 0.36; u.scheef = -0.6; } if (doet === 'boot' || doet === 'roer') u.h = Math.max(0.035, 0.4 - (this.lijf[u.wie].laag ?? 0.365) * u.maat); if (doet === 'slee') u.h = 0.225;
     if (doet === 'bak') { const achter = (rit?.voor ?? 0) < 0.8; u.h = achter ? 0.155 : 0.02; u.voor = achter ? -0.07 : -0.1; } if (doet === 'zitje') u.h = 0.38 - eigen - (0.1 * this.lijf[u.wie].hoog * u.maat) / 1.75;
   }
 
@@ -114,7 +114,7 @@ export class Volk {
       case 'terras': { const x = g.plek[i * 4], z = g.plek[i * 4 + 2], v = goud ? undefined : vuurBij(x, -z, 2); if (v) { const h = Math.atan2(x - v[0], z + v[1]); return { wie: kies(HEEFT.beker, n, 7), klip: K.slok, bij: BIJ.beker, staat: [v[0] + Math.sin(h) * 1.25, -v[1] + Math.cos(h) * 1.25, h + Math.PI] }; } } // op die plek brandt 's winters een vuur
         return d < 0.62 ? { wie: kies(HEEFT.glas[stijl], n, 7), klip: K.drink, bij: BIJ.glas } : d < 0.78 ? { wie: kies(HEEFT.krant[stijl], n, 7), klip: K.lees, bij: BIJ.krant } : { wie, klip: K.zit };
       case 'bank': return !kind && d < 0.34 ? { wie: kies(HEEFT.krant[stijl], n, 7), klip: K.lees, bij: BIJ.krant } : { wie, klip: K.zit };
-      case 'boot': return !kind && d < 0.55 ? { wie: kies(HEEFT.glas[stijl], n, 7), klip: K.drink, bij: BIJ.glas } : { wie, klip: K.zit }; case 'roer': return { wie: goud ? kies([W.vest, W.rugzak, W.grijs], n, 7) : W.parka, klip: K.zit };
+      case 'boot': return !kind && d < 0.55 ? { wie: kies(HEEFT.glas[stijl], n, 7), klip: K.proost, bij: BIJ.glas } : { wie, klip: K.vaar, groet: K.vaarzwaai }; case 'roer': return { wie: goud ? kies([W.vest, W.puffer, W.grijs], n, 7) : W.parka, klip: K.stuurt, groet: -1 };
       case 'bak': case 'slee': return { wie, klip: K.slee, groet: -1 }; case 'zitje': return { wie, klip: K.zit, bij: BIJ.zitje }; case 'bal': return goud ? { wie, klip: K.juich, groet: -1 } : { wie, klip: K.kijk, groet: K.juich };
       case 'luistert': return { wie, klip: kind ? K.juich : d < 0.34 ? K.dans : K.kijk };
       case 'praat': return !goud && d < 0.35 ? { wie: kies(HEEFT.beker, n, 7), klip: K.slok, bij: BIJ.beker } : { wie, klip: kies([K.praat, K.klets, K.klets, K.kijk], n, 8) };
@@ -141,7 +141,7 @@ export class Volk {
   stap(tijd: number, oog: Kijker | null, cam?: { x: number; z: number }) {
     const dt = klem(tijd - this.laatst, 0, 0.2); this.laatst = tijd; for (const g of this.eigen) loop(g, tijd);
     for (const b of this.wie) {
-      const { m, g, i, nu } = b; if (m.weg) continue; const p = b.rit ? g.plek : (g.beeld ?? g.plek), o = i * 4, w = p[o + 3]; m.x = p[o]; m.z = p[o + 2]; if (cam && (m.x - cam.x) ** 2 + (m.z - cam.z) ** 2 > TE_VER) continue; if (nu.voor) { m.x += Math.sin(w) * nu.voor; m.z += Math.cos(w) * nu.voor; } m.h = p[o + 1] + nu.h; m.w = w; const eigen = tijd + b.begin; if (nu.staat) { m.x = nu.staat[0]; m.z = nu.staat[1]; m.w = nu.staat[2]; m.klok = eigen; continue; }
+      const { m, g, i, nu } = b; if (m.weg) continue; const p = b.rit ? g.plek : (g.beeld ?? g.plek), o = i * 4, w = p[o + 3]; m.x = p[o]; m.z = p[o + 2]; if (cam && (m.x - cam.x) ** 2 + (m.z - cam.z) ** 2 > TE_VER) continue; if (nu.voor || nu.zij) { m.x += Math.sin(w) * nu.voor + Math.cos(w) * nu.zij; m.z += Math.cos(w) * nu.voor - Math.sin(w) * nu.zij; } m.h = p[o + 1] + nu.h; m.w = w + nu.scheef; const eigen = tijd + b.begin; if (nu.staat) { m.x = nu.staat[0]; m.z = nu.staat[1]; m.w = nu.staat[2]; m.klok = eigen; continue; }
       if (b.ritme === 'loopt') { m.klok = g.weg![i * 2]; m.klok2 = nu.rust === nu.klip ? m.klok : eigen; m.mix = nu.rust === nu.klip ? 0 : g.weg![i * 2 + 1]; continue; }
       if (b.rit && b.ritme !== 'tijd') { const af = b.rit.start + tijd * b.rit.snel; m.klok = m.trap < 0 ? af : af / TRAP; if (m.trap >= 0) m.trap = af; continue; }
       if (b.ritme === 'schaatst') { const r = g.rond!, j = i * 7; m.klok = tijd * r[j + 5] + (r[j + 6] * (r[j + 2] + r[j + 3])) / 2; continue; }

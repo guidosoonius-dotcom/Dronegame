@@ -41,7 +41,16 @@ def knik(A, B, l1, l2, heen):
     d = B - A; l = min(np.linalg.norm(d), (l1 + l2) * .999); u = d / np.linalg.norm(d); a = (l1 * l1 - l2 * l2 + l * l) / (2 * l); h = np.sqrt(max(l1 * l1 - a * a, 0)); p = heen - u * (heen @ u); return A + u * a + p / np.linalg.norm(p) * h, A + u * l
 
 
-ZADEL, STUUR, TRAP, KRUK = np.array([0, .97, -.215]), np.array([.255, 1.075, .235]), np.array([0, .30, -.12]), .165 # maten van de fiets in src/beeld/volk.ts
+een = lambda v: np.asarray(v, float) / np.linalg.norm(v)
+def om_as(u, a): u = een(u); K = np.array([[0, -u[2], u[1]], [u[2], 0, -u[0]], [-u[1], u[0], 0]]); return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K
+def assen(f, n): f = een(f); n = een(n - f * (np.asarray(n) @ f)); return np.stack([f, n, np.cross(f, n)], 1)
+def mee(R, d, hand):
+    """De onderarm (langs `d`) draait voor ruim de helft mee met de hand."""
+    q = naar_quat(hand @ R.T); return om_as(d, np.clip(2 * np.arctan2(q[:3] @ d, q[3]) * .6, -1.2, 1.2)) @ R
+
+
+ZADEL, STUUR, TRAP, KRUK = np.array([0, .97, -.215]), np.array([.268, 1.098, .10]), np.array([0, .30, -.12]), .165 # maten van de fiets in src/stad/fiets.ts; bij het stuur gaat het om de pols
+HAND = [(.41, -.86, .30), (-.66, -.10, .70)], [(-.08, -.24, .97), (-.30, -.95, -.2)] # waar de vingers en de handpalm van de linkerhand naartoe wijzen: in rust, en om het handvat
 def fietsen(rig, n=16, stil=False):
     """Rechtop op een stadsfiets. `stil`: naast het zadel, met beide voeten aan de grond."""
     g = Geraamte(f'{rig}/trui.glb'); r = g.rust[[g.namen.index(b) for b in BOT]]; I = BOT.index; Q, H = [], []; X = np.array([1., 0, 0])
@@ -53,7 +62,7 @@ def fietsen(rig, n=16, stil=False):
             t = th + (0 if kant > 0 else np.pi); pedaal = TRAP + [kant * .115, KRUK * np.cos(t), KRUK * np.sin(t)]; heen = .16 * np.sin(t) + .12; voetR = Rx(heen); enkel = pedaal + voetR @ np.array([0, .098, -.115])
             if stil: voetR = np.eye(3); enkel = np.array([kant * .19, r[I(s + 'Foot')][1], .02])
             a, b, c, d = (I(s + k) for k in ('UpLeg', 'Leg', 'Foot', 'ToeBase')); l1, l2 = np.linalg.norm(r[b] - r[a]), np.linalg.norm(r[c] - r[b]); knie, enk = knik(P[a], enkel, l1, l2, np.array([kant * .12, .3, 1.])); R[a] = as_(knie - P[a], X) @ as_(r[b] - r[a], X).T; R[b] = as_(enk - knie, X) @ as_(r[c] - r[b], X).T; R[c] = R[d] = voetR; P[b], P[c] = knie, enk
-            a, b, c = (I(s + k) for k in ('Arm', 'ForeArm', 'Hand')); l1, l2 = np.linalg.norm(r[b] - r[a]), np.linalg.norm(r[c] - r[b]); hand = STUUR * [kant, 1, 1]; el, h = knik(P[a], hand, l1, l2, np.array([kant * .75, -1., -.15])); Z = np.array([0, 0, 1.]); R[a] = as_(el - P[a], Z) @ as_(r[b] - r[a], Z).T; R[b] = as_(h - el, np.array([0, 1., .2])) @ as_(r[c] - r[b], Z).T; R[c] = R[b]; P[b], P[c] = el, h
+            a, b, c = (I(s + k) for k in ('Arm', 'ForeArm', 'Hand')); l1, l2 = np.linalg.norm(r[b] - r[a]), np.linalg.norm(r[c] - r[b]); pols = STUUR * [kant, 1, 1]; el, h = knik(P[a], pols, l1, l2, np.array([kant * .75, -1., -.3])); Z = np.array([0, 0, 1.]); rust, om = (assen(*[np.array(v) * [kant, 1, 1] for v in q]) for q in HAND); R[a] = as_(el - P[a], Z) @ as_(r[b] - r[a], Z).T; R[c] = om @ rust.T; R[b] = mee(as_(h - el, np.array([0, 1., .2])) @ as_(r[c] - r[b], Z).T, een(h - el), R[c]); P[b], P[c] = el, h
         Q.append(naar_quat(R)); H.append(heup - r[0] * [0, 1, 0])
     Q = np.array(Q); [Q.__setitem__(i, np.where((Q[i] * Q[i - 1]).sum(-1, keepdims=True) < 0, -Q[i], Q[i])) for i in range(1, n)]; return Q, np.array(H), 1., 0., r[0][1]
 

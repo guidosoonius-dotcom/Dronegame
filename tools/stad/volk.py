@@ -10,7 +10,7 @@ from houding import Ding, Figuur, Houding, LINKS, RECHTS, Rx, Ry, Rz, X, Y, Z, a
 
 WAAR = os.path.join(HIER, '../../src/beeld/later')
 NAMEN = ['blazer', 'rugzak', 'jas', 'grijs', 'hijab', 'puffer', 'vest', 'trui', 'jongen', 'meisje', 'kaasboer', 'dracht', 'ober', 'oma', 'muts', 'piloot', 'parka', 'wol', 'kerstman'] # zelfde volgorde als WIE in src/stad/volk.ts
-KLIPS = ['wandel', 'slenter', 'loop', 'app', 'ren', 'praat', 'klets', 'bel', 'kijk', 'zwaai', 'dans', 'zit', 'fiets', 'wacht', 'juich', 'huppel', 'drink', 'slok', 'draag', 'rol', 'zender', 'duw', 'trek', 'blad', 'tas', 'ballon', 'foto', 'schilder', 'veeg', 'zeem', 'trekzak', 'vis', 'lees', 'zitzwaai', 'schaats', 'slee'] # zelfde volgorde als KLIP in src/stad/mens.ts
+KLIPS = ['wandel', 'slenter', 'loop', 'app', 'ren', 'praat', 'klets', 'bel', 'kijk', 'zwaai', 'dans', 'zit', 'fiets', 'wacht', 'juich', 'huppel', 'drink', 'slok', 'draag', 'rol', 'zender', 'duw', 'trek', 'blad', 'tas', 'ballon', 'foto', 'schilder', 'veeg', 'zeem', 'trekzak', 'vis', 'lees', 'zitzwaai', 'schaats', 'slee', 'vaar', 'proost', 'vaarzwaai', 'stuurt'] # zelfde volgorde als KLIP in src/stad/mens.ts
 sin, cos, pi = np.sin, np.cos, np.pi
 SLOK = [*np.linspace(60, 96, 8), *np.linspace(96, 60, 8)[1:], *np.linspace(62, 112, 12), *np.linspace(118, 214, 12), *np.linspace(220, 231, 5)] # iets te drinken voor zich, een slok, en weer neer
 bw.KLIPS.update(juich=('jongen', 13, (1, 56), 0), huppel=('meisje', 20, (18, 62), 1), draag=('kaasboer', 14, (6, 72), 1), drink=('ober', 7, SLOK, 0), slok=('muts', 7, (1, 266), 0))
@@ -64,15 +64,30 @@ def houdingen(rig, F):
     uit['draag'] = h.armen(lambda f, u: [(P[f, s] + h.R[f, s] @ (gem * [-k, 1, 1]), bind(k, (.6, -1, -.2)), (h.R[f, s] @ [k * .05, .05, 1.], h.R[f, s] @ [0, 1., 0])) for k in (1, -1)])
     # achter een rollator: de handen blijven op de handvatten
     benen = [s + k for s in ('Left', 'Right') for k in ('UpLeg', 'Leg', 'Foot', 'ToeBase')]; h = H('oma', 'wandel', duur=1.35).kalm(.55, benen); h.H[:, [0, 2]] *= .5; h = h.gewrichten(Spine02=Rx(.13), neck=Rx(-.07)).op_de_grond().meet_gang(); uit['rol'] = h.armen(lambda f, u: [(bind(s, (.265, .845, .115)), bind(s, (.6, -.6, -1)), (bind(s, (-.12, -.12, .98)), bind(s, (-.45, -.9, 0)))) for s in (1, -1)])
+    # in een sloep zit je laag: de voeten vooruit op de vloer, en een hand die niets te doen heeft op het been
+    def sloep(wie, h, rechts=None): h, zak = laag(F[wie], h); P = h.plekken()[:, 0]; rust = lambda f, s: (P[f] + bind(s, (.165, .115, .225)), bind(s, (.8, -.6, -1)), (bind(s, (-.30, -.22, .93)), bind(s, (-.1, -.97, -.2)))); return h.armen(lambda f, u: [rust(f, 1), rechts(f, u, zak) if rechts else rust(f, -1)])
+    uit['vaar'] = sloep('grijs', H('grijs', 'zit', 'gemiddeld', n=20, duur=9).kalm(.82).gewrichten(Spine02=Rx(-.16), Head=Rx(.08))); uit['proost'] = sloep('ober', H('ober', 'drink', 'gemiddeld'), lambda f, u, zak: None)
+    uit['stuurt'] = sloep('grijs', H('grijs', 'zit', 'gemiddeld', n=20, duur=7).kalm(.86).gewrichten(Spine02=Rx(-.20), Head=Rx(.10)), lambda f, u, zak: ((-.27 + .015 * sin(2 * pi * u), .81, .355), (-.8, -1, -.3), ((-.62, -.30, .72), (-.15, -.95, -.28)))) # schuin naast de helmstok, met een hand erop
+    uit['vaarzwaai'] = sloep('trui', H('trui', 'zit', 'gemiddeld', n=20, duur=1.7).kalm(.92).gewrichten(Spine02=Rx(-.16), Head=Rx(-.10)), lambda f, u, zak: (lambda p, *meer: (np.array(p) - [0, zak, 0], *meer))(*wuif(f, u)[1]))
     uit['schaats'] = schaats(F['puffer']); uit['slee'] = slee(F['jongen'], H('jongen', 'zit', 'geen', n=16, duur=5)); return [(k, *v, dict(drink='gemiddeld', juich='laagst', huppel='laagst').get(k)) for k, v in B.items()], uit
+
+
+def been(h, f, a, enkel, heen, voet):
+    """Zet in beeld f de enkel op zijn plek, met de knie naar `heen`. `a`: de naam van de kant."""
+    r, R, P = h.fig.r, h.R[f], h.plekken()[f]; a, b, c, d = (I(a + q) for q in ('UpLeg', 'Leg', 'Foot', 'ToeBase')); l1, l2 = np.linalg.norm(r[b] - r[a]), np.linalg.norm(r[c] - r[b]); knie, e = bw.knik(P[a], np.asarray(enkel, float), l1, l2, np.asarray(heen, float)); R[a] = bw.as_(knie - P[a], X) @ bw.as_(r[b] - r[a], X).T; R[b] = bw.as_(e - knie, X) @ bw.as_(r[c] - r[b], X).T; R[c] = R[d] = voet
+
+
+def laag(fig, h, zitting=.365):
+    """Op een laag bankje: de knieën iets omhoog en de voeten een stuk naar voren, plat op de vloer. Terug: ook hoeveel lager iemand nu zit."""
+    zak = h.plekken()[:, 0, 1].mean() - zitting - .1 * fig.hoog / 1.75; h.H[:, 1] -= zak; P = h.plekken()
+    for f in range(h.n): [been(h, f, s, [k * .125, fig.r[I(s + 'Foot')][1], P[f, 0, 2] + .49 + .035 * k], (k * .2, 1, .35), Ry(k * .16)) for s, k in (LINKS, RECHTS)]
+    return h, zak
 
 
 def slee(fig, h):
     """Een kind op een slee of in een bakfiets: de benen vooruit, de handen langs de zij. Hoogte 0 is waar het op zit."""
-    r = fig.r; h.kalm(.8).gewrichten(Spine02=Rx(-.20)); h.H[:, 1] = .105 - r[0][1]; P = h.plekken()
-    for f in range(h.n):
-        R = h.R[f]
-        for s, k in (LINKS, RECHTS): a, b, c, d = (I(s + q) for q in ('UpLeg', 'Leg', 'Foot', 'ToeBase')); l1, l2 = np.linalg.norm(r[b] - r[a]), np.linalg.norm(r[c] - r[b]); knie, e = bw.knik(P[f, a], np.array([k * .10, .085, .56 + .02 * k]), l1, l2, np.array([k * .2, 1., .1])); R[a] = bw.as_(knie - P[f, a], X) @ bw.as_(r[b] - r[a], X).T; R[b] = bw.as_(e - knie, X) @ bw.as_(r[c] - r[b], X).T; R[c] = R[d] = Ry(k * .15) @ Rx(-.95)
+    h.kalm(.8).gewrichten(Spine02=Rx(-.20)); h.H[:, 1] = .105 - fig.r[0][1]
+    for f in range(h.n): [been(h, f, s, (k * .10, .085, .56 + .02 * k), (k * .2, 1., .1), Ry(k * .15) @ Rx(-.95)) for s, k in (LINKS, RECHTS)]
     return h.armen(lambda f, u: [(np.array([k * .225, .13, .10]), (k * .5, -.1, -1), ((k * .05, -.45, .9), (-k, 0, 0))) for k in (1, -1)])
 
 
@@ -82,10 +97,8 @@ def schaats(fig, n=24):
     for f in range(n):
         u = f / n; t = 2 * pi * u; R = h.R[f]; h.H[f] = [.075 * sin(t), -.115 - .02 * cos(2 * t), 0]; R[0] = Rx(.20) @ Rz(-.05 * sin(t))
         for i, a in ((1, .34), (2, .42), (3, .46), (4, .30), (5, .06), (6, .46), (10, .46)): R[i] = Ry(-.16 * sin(t)) @ Rz(-.06 * sin(t)) @ Rx(a)
-        P = h.plekken()[f]
         for s, k, fase in (('Left', 1, 0.), ('Right', -1, .5)):
-            v = (u + fase + .02) % 1; af = zacht(.46, .72, v) * (1 - zacht(.72, .98, v)); til = sin(pi * np.clip((v - .72) / .26, 0, 1)); enkel = np.array([k * (.055 + .40 * af), r[I(s + 'Foot')][1] + .13 * til, .06 - .16 * zacht(0, .46, v) - .24 * af + .10 * zacht(.72, 1., v)]); voet = Ry(k * .62 * af) @ Rz(k * .30 * af) @ Rx(.30 * til)
-            a, b, c, d = (I(s + q) for q in ('UpLeg', 'Leg', 'Foot', 'ToeBase')); l1, l2 = np.linalg.norm(r[b] - r[a]), np.linalg.norm(r[c] - r[b]); knie, e = bw.knik(P[a], enkel, l1, l2, np.array([k * .25, .2, 1.])); R[a] = bw.as_(knie - P[a], X) @ bw.as_(r[b] - r[a], X).T; R[b] = bw.as_(e - knie, X) @ bw.as_(r[c] - r[b], X).T; R[c] = R[d] = voet
+            v = (u + fase + .02) % 1; af = zacht(.46, .72, v) * (1 - zacht(.72, .98, v)); til = sin(pi * np.clip((v - .72) / .26, 0, 1)); enkel = (k * (.055 + .40 * af), r[I(s + 'Foot')][1] + .13 * til, .06 - .16 * zacht(0, .46, v) - .24 * af + .10 * zacht(.72, 1., v)); been(h, f, s, enkel, (k * .25, .2, 1.), Ry(k * .62 * af) @ Rz(k * .30 * af) @ Rx(.30 * til))
     def armen(f, u): t = 2 * pi * u; S = h.plekken_f[f]; return [(S[I(s + 'Arm')] + [k * (.09 - .07 * sin(t) * k), -.44 + .07 * abs(sin(t)), .04 - k * .36 * sin(t)], (k * .35, -.3, -1), None) for s, k in (('Left', 1), ('Right', -1))]
     h.plekken_f = h.plekken(); return h.armen(armen)
 
@@ -191,4 +204,4 @@ def alles(rig, tussen, namen=NAMEN):
 if __name__ == '__main__':
     from inpakken import mensen
     rig, tussen = sys.argv[1:3]; os.makedirs(WAAR, exist_ok=True); F, klips, los, houd = alles(rig, tussen); [print(f'{k[0]:9} beelden {len(k[1]):3} duur {k[3]:5.2f} gang {k[4]:5.2f}') for k in klips]; print('dingen', len(los), 'vlakken', [len(d[3][1]) for d in los])
-    zit = {n: dict(zit=round(float(houd(n, 'zit').plekken()[:, 0, 1].mean() - .1 * F[n].hoog / 1.75), 3)) for n in NAMEN}; print('zithoogte', {k: v['zit'] for k, v in zit.items()}); mensen(rig, tussen, NAMEN, klips, (staal(), los), WAAR, 82, zit)
+    hoogte = lambda n, klip: round(float(houd(n, klip).plekken()[:, 0, 1].mean() - .1 * F[n].hoog / 1.75), 3); zit = {n: dict(zit=hoogte(n, 'zit'), laag=hoogte(n, 'vaar')) for n in NAMEN}; print('zithoogte', zit); mensen(rig, tussen, NAMEN, klips, (staal(), los), WAAR, 82, zit)

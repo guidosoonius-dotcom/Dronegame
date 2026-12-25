@@ -3,14 +3,12 @@ import json, os, sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../amstelveen'))
-from bewegingen import as_, knik, Rx, Ry
+from bewegingen import as_, assen, een, knik, mee, om_as, Rx, Ry
 from mensen import BOT, OUDER
 from skelet import draai, naar_quat
 
 I = BOT.index; X, Y, Z = np.eye(3); LINKS, RECHTS = ('Left', 1), ('Right', -1)
-een = lambda v: np.asarray(v, float) / np.linalg.norm(v)
 def Rz(a): return np.array([[np.cos(a), -np.sin(a), 0], [np.sin(a), np.cos(a), 0], [0, 0, 1]])
-def om_as(u, a): u = een(u); K = np.array([[0, -u[2], u[1]], [u[2], 0, -u[0]], [-u[1], u[0], 0]]); return np.eye(3) + np.sin(a) * K + (1 - np.cos(a)) * K @ K
 
 
 class Figuur:
@@ -22,7 +20,6 @@ class Figuur:
             duim = breed * (1 if a.max() > -a.min() else -1); self.hand[s] = (f, een(np.cross(f, duim) * kant), float(l.max())) # de duim steekt aan één kant verder uit; daaruit volgt waar de handpalm naartoe wijst
 
 
-def assen(f, n): f = een(f); n = een(n - f * (np.asarray(n) @ f)); return np.stack([f, n, np.cross(f, n)], 1)
 def zij(d): return np.cross(d, X) if abs(een(d)[0]) < .97 else Z
 
 
@@ -44,7 +41,7 @@ class Houding:
         r, R, P = self.fig.r, self.R[f], self.plekken()[f] if self._P is None else self._P[f]; a, b, c = (I(s + k) for k in ('Arm', 'ForeArm', 'Hand')); l1, l2 = np.linalg.norm(r[b] - r[a]), np.linalg.norm(r[c] - r[b]); el, h = knik(P[a], np.asarray(pols, float), l1, l2, np.asarray(heen, float))
         R[a] = as_(el - P[a], zij(el - P[a])) @ as_(r[b] - r[a], zij(r[b] - r[a])).T; R[b] = as_(h - el, zij(h - el)) @ as_(r[c] - r[b], zij(r[c] - r[b])).T
         if hand is None: R[c] = R[b]; return
-        f0, n0, _ = self.fig.hand[s]; doel = assen(*hand) @ assen(f0, n0).T; d = een(h - el); q = naar_quat(doel @ R[b].T); t = 2 * np.arctan2(q[:3] @ d, q[3]); R[b] = om_as(d, np.clip(t * .6, -1.2, 1.2)) @ R[b]; R[c] = doel # de onderarm draait voor ruim de helft mee met de hand
+        f0, n0, _ = self.fig.hand[s]; R[c] = assen(*hand) @ assen(f0, n0).T; R[b] = mee(R[b], een(h - el), R[c])
     _P = None
     def armen(self, fn):
         """`fn(f, u)` geeft per kant (pols, heen, hand) of None om de arm te laten zoals hij was; u loopt van 0 tot 1 over de beweging."""

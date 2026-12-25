@@ -1,7 +1,7 @@
 // Wat elke stad over een mens moet weten: wie het is, wat hij doet, wat hij vasthoudt en waar. src/beeld/volk.ts tekent ze; wie er rondloopt staat per stad in stad/volk.ts.
 /** De bewegingen. De eerste veertien kent elke stad; de rest komt uit tools/stad/volk.py. */
 export const KLIP = { wandel: 0, slenter: 1, loop: 2, app: 3, ren: 4, praat: 5, klets: 6, bel: 7, kijk: 8, zwaai: 9, dans: 10, zit: 11, fiets: 12, wacht: 13,
-  juich: 14, huppel: 15, drink: 16, slok: 17, draag: 18, rol: 19, zender: 20, duw: 21, trek: 22, blad: 23, tas: 24, ballon: 25, foto: 26, schilder: 27, veeg: 28, zeem: 29, trekzak: 30, vis: 31, lees: 32, zitzwaai: 33, schaats: 34, slee: 35 } as const;
+  juich: 14, huppel: 15, drink: 16, slok: 17, draag: 18, rol: 19, zender: 20, duw: 21, trek: 22, blad: 23, tas: 24, ballon: 25, foto: 26, schilder: 27, veeg: 28, zeem: 29, trekzak: 30, vis: 31, lees: 32, zitzwaai: 33, schaats: 34, slee: 35, vaar: 36, proost: 37, vaarzwaai: 38, stuurt: 39 } as const;
 /** Wat iemand vast kan houden. */
 export const BIJ = { zitje: 0, zender: 1, blad: 2, plank: 3, rollator: 4, penseel: 5, trekker: 6, beker: 7, glas: 8, tas: 9, ballon: 10, toestel: 11, telefoon: 12, bezem: 13, trekzak: 14, krant: 15, schaatsen: 16 } as const;
 /** Zoveel meter rijdt een fiets in één omwenteling van de trappers. */

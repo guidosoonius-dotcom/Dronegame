@@ -627,9 +627,10 @@ voegt alleen korrel, voegen en reliëf toe. Elke rij stenen schuift een eigen st
 's Winters en 's avonds verlicht elke lantaarn de gevels, de sneeuw en de mensen om zich heen; `src/beeld/lampen.ts` legt daarvoor een kaart aan met de
 dichtstbijzijnde lamp per plek.
 
-**Mensen.** Negentien figuren met Higgsfield gemaakt, van kaasboer tot kerstman, met eigen kleuren per persoon en 36
-bewegingen. Hun handen zitten echt om wat ze vasthouden (`tools/stad/houding.py`), en wie naast elkaar staat lijkt nooit op elkaar. De
-stap volgt de afgelegde weg, zodat voeten niet over de straat glijden.
+**Mensen.** Negentien figuren met Higgsfield gemaakt, van kaasboer tot kerstman, met eigen kleuren per persoon en 40
+bewegingen. Hun handen zitten echt om wat ze vasthouden (`tools/stad/houding.py`), en wie naast elkaar staat lijkt nooit op elkaar. Bij
+fietsers en schippers rekent het spel per persoon uit hoe de armen en benen buigen, zodat iedereen het stuur, de trappers en de helmstok
+raakt (`src/beeld/volk.ts`). De stap volgt de afgelegde weg, zodat voeten niet over de straat glijden.
 
 ![De kaasmarkt naast het Stadhuis, met kaasdragers, kramen en een bloemenkar](concept/spel-kaasmarkt.webp)
 

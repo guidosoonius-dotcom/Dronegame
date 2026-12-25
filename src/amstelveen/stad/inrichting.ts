@@ -86,7 +86,7 @@ export function richtIn(modellen: ArrayBuffer, parkeer: Int16Array, t: Terrein, 
   const volk = new Volk(vloer, eigen, ABRI.flatMap(([x, y, h]) => [-0.9, 0.1, 0.75].map(u => [x + Math.cos(h) * u - Math.sin(h) * 0.34, y + Math.sin(h) * u + Math.cos(h) * 0.34, 0.02, h])));
   volk.kring(-5.2, -8.8, [WIE.pak, WIE.blazer, WIE.grijs]); volk.kring(9.5, -21, [WIE.jas, WIE.vest]); volk.kring(-18.5, -24, [WIE.pak, WIE.hijab, WIE.trui, WIE.rugzak], 0.85); volk.kring(-19, -14.5, [WIE.grijs, WIE.blazer]); volk.kring(88.6, -11.4, [WIE.puffer, WIE.trui]); volk.kring(-151.5, 62, [WIE.rugzak, WIE.jas, WIE.puffer], 0.8); volk.los(WIE.hijab, -1.4, -12.6, 2.2, KLIP.bel); volk.los(WIE.pak, 13.6, -25.4, -1.1, KLIP.bel);
   // voor de ingang staat een auto te wachten, met de chauffeur ernaast; op het grasveld aan de overkant is het sporten in de pauze
-  volk.los(WIE.pak, -11.6, 2.6, -2.7, KLIP.wacht, { stof: [0.012, 0.014, 0.024] }); volk.los(WIE.blazer, -4.8, 2.2, -1.9, KLIP.bel); volk.kring(-31, 11.2, [WIE.rugzak, WIE.trui]);
+  volk.los(WIE.pak, -11.6, 2.6, -2.7, KLIP.kijk, { stof: [0.012, 0.014, 0.024] }); volk.los(WIE.blazer, -4.8, 2.2, -1.9, KLIP.bel); volk.kring(-31, 11.2, [WIE.rugzak, WIE.trui]);
   volk.los(WIE.jogger, -6.4, -91.4, -kwart, KLIP.zwaai, {}, true); [[-10, -93.4], [-10.6, -91.3], [-10.1, -89.3], [-12.6, -92.4], [-12.9, -90.2]].forEach(([x, y], i) => volk.los([WIE.jogger, WIE.trui, WIE.jogger, WIE.vest, WIE.trui][i], x, y, kwart, KLIP.dans, { klok: 0.12 * i }, true));
   volk.los(WIE.zorg, 122, -86, 2.4, KLIP.kijk); { const nr = los.nr; los.nr = dek; terras(los, bots, volk); los.nr = nr; } // wat bij het gebouw hoort is geen berm: daar groeit geen gras doorheen
 
