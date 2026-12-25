@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { tempo } from '../../src/amstelveen/sim/botsing';
@@ -68,3 +69,5 @@ it('de maker zit in het pak met mensen, met de eigen bewegingen achteraan', () =
   const { klips, wie, los } = new Pakket<MensKop>(lees('mensen.txt', 'amstelveen/beeld/data')).kop; for (const [naam, nr] of Object.entries(DOET)) expect(klips[nr].naam).toBe(naam); expect(klips.length).toBe(14 + Object.keys(DOET).length); expect(wie[WIE.maker].naam).toBe('maker');
   const van = (los ?? []).filter(d => d.wie === WIE.maker).map(d => d.naam); for (const n of ['trekker', 'trekkermuts', 'zender', 'zendermuts', 'krant', 'krantmuts', 'muts']) expect(van, n).toContain(n);
 });
+
+it('het slot met het echte gezicht hoort bij dit pak: wie het pak opnieuw maakt, maakt ook het slot opnieuw', () => { const r = spawnSync(process.execPath, ['tools/amstelveen/gezicht.mjs', 'klopt'], { encoding: 'utf8' }); expect(r.stderr).toBe(''); expect(r.status).toBe(0); });

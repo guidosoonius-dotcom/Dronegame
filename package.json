@@ -6,7 +6,7 @@
   "description": "FPV-dronegame door de binnenstad van Gouda",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "node tools/amstelveen/gezicht.mjs open && tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run"
   },

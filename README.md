@@ -37,6 +37,10 @@ Deze variant is een eigen project en geen product van KPMG. De naam staat op het
 verstopte grapjes ([`src/amstelveen/spel/vondsten.ts`](src/amstelveen/spel/vondsten.ts)). Op elke route duikt ook één keer de
 maker van het spel op, in pak ([`src/amstelveen/stad/maker.ts`](src/amstelveen/stad/maker.ts)).
 
+In de repo heeft dat figuur een gemaakt gezicht. Het echte gezicht zit versleuteld in `tools/amstelveen/gezicht.slot`; op Vercel gaat het
+bij het bouwen open met `GEZICHT_SLEUTEL`. Haal je die variabele daar weg en rol je opnieuw uit, dan is het echte gezicht van de site. Hoe je
+het slot vernieuwt, staat in [`tools/amstelveen/gezicht.mjs`](tools/amstelveen/gezicht.mjs).
+
 | Map | Wat |
 |---|---|
 | `src/sim` | De vlucht, 120 stappen per seconde |
