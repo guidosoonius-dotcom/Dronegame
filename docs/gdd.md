@@ -298,6 +298,9 @@ de laatste grafsteen. De vormen van de twee beelden zijn vereenvoudigd.
 **De Sint-Jan** is opnieuw gebouwd naar foto's: de toren met zijn banden, galmgaten, klok en spits, en de hele kerk met haar kapellen,
 topgevels, steunberen en dakruiters.
 
+**De Gouwekerk** heeft rondom spitsboogramen met glas in lood, een fries van boogjes onder de dakrand en een met leien beklede
+vieringtoren met galmgaten en pinakels, ook naar foto's.
+
 **Alle andere gevels** krijgen een van vijftien bouwstijlen die bij het bouwjaar past, van renaissance met trapgevel tot
 wederopbouw. Een stijl bepaalt steen, dak, raamvorm, roeden, omlijsting, luiken, banden, kroonlijst en topgevel. Buren
 verschillen van elkaar, en minder dan een op de tien huizen is wit. Kale muren aan straten en stegen hebben ramen, deuren, muurankers en
@@ -314,8 +317,8 @@ stad en voor de pers.
 | Plek | Gouden uur | Pijpaarde |
 |---|---|---|
 | **Markt** | Weekmarkt met tien kramen, rijen Goudse kaas, bloemenkar, notenkar, draaiorgel en ballonnen | IJsbaan met schaatsers en lichtsnoeren, vijf kersthuisjes, vuurkorven en verse kerstbomen te koop. Voor het Stadhuis een kerstboom van zestien meter met cadeaus, een arrenslee en rendieren van licht |
-| **Gracht** | Eenden, roeiboten, waterlelies, reddingsboeien | Dennenslingers op de brugleuningen, lichtsnoeren met sterren van gevel tot gevel, boompjes op de sloepen |
-| **Straten** | Banken, stoepborden, fietsen met mand, katten, honden aan de lijn | Kransen op deuren en lantaarns, boompjes bij de winkels, lampjes in de bomen en onder de dakrand |
+| **Gracht en haven** | Eenden, zwanen, sloepen met opvarenden, een tjalk, waterlelies, reddingsboeien | Dennenslingers op de brugleuningen, lichtsnoeren met sterren van gevel tot gevel, boompjes op de sloepen |
+| **Straten** | Banken, stoepborden, fietsenrekken, geparkeerde auto's, katten, honden aan de lijn | Kransen op deuren en lantaarns, boompjes bij de winkels, lampjes in de bomen en onder de dakrand |
 | **Steeg en winkelstraat** | Waslijnen, en vlaggetjes waar je onderdoor vliegt | Waslijnen, en zeven lichtsnoeren met een ster |
 | **Lucht** | Twee luchtballonnen in de verte, meeuwen op nokken en lantaarns | Alleen meeuwen |
 
@@ -458,7 +461,7 @@ pijpenmakerijen draaiende hield. Verse sneeuw, blauw uur, en als enige kleur het
 
 ### Zo ziet het spel er nu uit
 
-Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Linksonder is de take bijna om: de zon staat laag boven de haven. Daaronder de route Stegen en vier bekende panden.
+Dit zijn schermbeelden uit het spel zelf, dus geen impressies. Op de tweede rij links is de take bijna om: de zon staat laag boven de haven. Daaronder de route Stegen en vier bekende panden.
 
 | | |
 |---|---|
@@ -624,8 +627,11 @@ voegt alleen korrel, voegen en reliëf toe. Elke rij stenen schuift een eigen st
 's Winters en 's avonds verlicht elke lantaarn de gevels, de sneeuw en de mensen om zich heen; `src/beeld/lampen.ts` legt daarvoor een kaart aan met de
 dichtstbijzijnde lamp per plek.
 
-**Mensen.** Acht figuren met eigen kleuren per persoon. Plooien, wol, breiwerk en huid rekent de shader uit op het lijf zelf, dus de stof loopt mee. Ze lopen, staan of zitten op het terras. De
+**Mensen.** Negentien figuren met Higgsfield gemaakt, van kaasboer tot kerstman, met eigen kleuren per persoon en 36
+bewegingen. Hun handen zitten echt om wat ze vasthouden (`tools/stad/houding.py`), en wie naast elkaar staat lijkt nooit op elkaar. De
 stap volgt de afgelegde weg, zodat voeten niet over de straat glijden.
+
+![De kaasmarkt naast het Stadhuis, met kaasdragers, kramen en een bloemenkar](concept/spel-kaasmarkt.webp)
 
 **Leven in de straten.** In de straten en langs de grachten lopen, zitten en fietsen ruim twee keer zoveel mensen als eerst: 526, waar het er
 233 waren. Er zijn fietsers en bakfietsen op vaste rondjes, varende sloepen, kinderen met een bal of een sneeuwpop, een schilder, een accordeonist,
@@ -637,7 +643,11 @@ vormen; bankjes, fietsen en bloempotten zijn per buurtje van 48 meter samengevoe
 **Het laadscherm.** Terwijl de stad laadt, zie je Gouda als papieren maquette die van links naar rechts kleur krijgt. De drone trekt de rode lijn mee met
 wat er echt binnen is, en er staat steeds een ander weetje over de stad. Het laatste beeld gaat vloeiend over in de echte stad (`src/begin.ts` en `src/scherm/voorfilm.ts`).
 
-**Kramen, dieren en straatspullen.** Zevenendertig modellen komen van Polyfork, waarvan zeventien voor de winter. `tools/stad/modellen.mjs` haalt ze op,
+**Kramen, boten en auto's.** Wat je van dichtbij ziet, komt uit Higgsfield: kaas-, groente- en broodkraam, draaiorgel, bloemenkar, wafelkar, kersthuisje,
+arrenslee, tjalk, sloep, terrasje, zwaan, eenden en vier verzonnen auto's. `tools/stad/spullen.py` geeft ze de maten van wat er al stond, dus je botst er op
+dezelfde plek tegenaan, en maakt van elk model drie vormen van fijn naar grof. De auto's staan op echte parkeervakken die je vanaf een route ziet.
+
+**Dieren en straatspullen.** Zevenendertig modellen komen van Polyfork, waarvan zeventien voor de winter. `tools/stad/modellen.mjs` haalt ze op,
 maakt ze lichter en zet ze samen in één bestand van 100 kB. Kaas, ballonnen, ijs, lichtsnoeren, vlaggetjes, sterren en vogels in de
 vlucht zijn zelf gebouwd. Kaarsen, deurkransen en lampjes onder de dakrand tekent de gevelshader, en de lampjes in de
 bomen zitten in de boom zelf; dat kost geen extra tekenopdrachten. `tools/stad/dingen.py` zoekt op de echte kaart plekken die vrij zijn van muren, looproutes en
@@ -654,11 +664,15 @@ drone ziet meer en sneller, dus we blijven eronder.
 | | Budget uit het ontwerp | Nu gemeten |
 |---|---|---|
 | Beeldsnelheid | 60 per seconde, resolutie past zich aan | 60 op een iPhone 15, gemeten vóór de grafische ronde. Daarna nog niet gemeten |
-| Tekenopdrachten | ≤ 150 | 226 tot 349 |
-| Driehoeken | ≤ 250.000 | 557.000 tot 1.076.000 op acht vaste plekken |
+| Tekenopdrachten | ≤ 150 | 149 tot 317 op elf vaste plekken |
+| Driehoeken | ≤ 250.000 | 265.000 tot 876.000 op elf vaste plekken |
 | Schaduw | Eén kaart rond de speler; de rest is ingebakken | Een scherpe kaart rond de drone, een grove voor de hele stad |
 | Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, schaduw in hoeken, spiegeling, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
-| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 5,9 MB voor alles samen |
+| Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 5,7 MB voor het menu, 11 MB samen met muziek en modellen |
+
+**Met de mensen, voorwerpen en auto's uit Amstelveen** werd een beeld niet zwaarder maar lichter: op elf vaste plekken gemiddeld 15% minder
+rekentijd dan de versie ervoor (5 tot 31% per plek), gemeten in een nagebootste grafische kaart, met 8 tot 36% minder driehoeken. Wat ver weg is, buiten beeld valt of
+niet in het water te zien kan zijn, wordt niet meer getekend. Het werkgeheugen bleef gelijk. Op een iPhone is dit nog niet gemeten.
 
 **Wat de grafische ronde kost.** Een beeld vraagt ruim twee keer zoveel tekenwerk als ervoor: 681 tegen 319 milliseconden in een
 nagebootste grafische kaart, op dezelfde acht plekken. Op een iPhone 15 verwachten we nog steeds 60 beelden per seconde, op een

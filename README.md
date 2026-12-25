@@ -64,17 +64,24 @@ In `partituur.ts` staat waar de maatstrepen liggen. Daardoor valt het thema prec
 zonder hapering rond en klinken de lichtjes in de toonsoort van de muziek. Een ander nummer erin zetten kan dus alleen
 samen met zijn maatstrepen. De muziek komt pas binnen als het menu er al staat.
 
-## Auto's, mensen en planten in Amstelveen
+## Mensen, auto's en voorwerpen
 
-De voertuigen, mensen en dieren zijn met Higgsfield gemaakt en daarna flink lichter gemaakt met de scripts in
-[`tools/amstelveen`](tools/amstelveen): `wagens.py`, `mensen.py`, `bewegingen.py` en `beelden.py`. `inpakken.py` legt ze in
-`src/amstelveen/beeld/data`. Ze worden opgehaald als het menu er al staat. Het verkeer rijdt over de echte rijstroken
-(`verkeer.py`, en daarna `bochten.py`) en stopt voor de verkeerslichten.
+Ze zijn met Higgsfield gemaakt en daarna met Blender en Python flink lichter gemaakt. De auto's zijn verzonnen modellen, zonder
+merk. Alles wordt opgehaald als het menu er al staat; tot die tijd zie je eenvoudige vormen. Waar je tegenaan botst verandert
+nooit, dus een score van voor en na het binnenkomen is even eerlijk.
 
-Om het vlot te houden tekent het spel wat ver weg is met minder punten, zoekt het vooraf uit wat er in het water te zien kan
-zijn (`waterkaart.ts`), en staat de vage lucht voor nevel en weerschijn klaar in een klein kaartje (`nevel.ts`).
+| | Gouda | Amstelveen |
+|---|---|---|
+| Mensen | negentien figuren met hun handen om wat ze vasthouden: `tools/stad/volk.py` en `houding.py` | `mensen.py` en `bewegingen.py` |
+| Voorwerpen | kramen, draaiorgel, karren, boten, zwanen, terrasjes, kersthuisjes, arrenslee: `tools/stad/spullen.py` | beelden en dieren: `beelden.py` |
+| Auto's | geparkeerd op de echte vakken langs de routes: `tools/stad/auto.py` | rijdend over de echte rijstroken, en ze stoppen voor rood: `wagens.py`, `verkeer.py`, `bochten.py` |
+| Waar het ligt | `src/beeld/later` | `src/amstelveen/beeld/data` |
 
-De beelden van het laadscherm zijn foto's van het menu zelf. Verandert de stad zichtbaar, maak ze dan opnieuw met
+Om het vlot te houden tekent het spel wat ver weg is met minder punten, en zoekt het vooraf uit wat er in het water te zien kan
+zijn (`waterkaart.ts`). Wat eenmaal op de grafische chip staat, gaat uit het werkgeheugen (`zuinig.ts`). Pakt de telefoon de
+chip af, bijvoorbeeld na lang wisselen tussen apps, dan herstart het spel zichzelf.
+
+De beelden van het laadscherm zijn foto's van het menu zelf, en het app-icoon ook. Verandert de stad zichtbaar, maak ze dan opnieuw met
 `tools/stad/laadbeeld.py`, anders verspringt het beeld als het spel klaar is met laden.
 
 ## Scorebord beheren
