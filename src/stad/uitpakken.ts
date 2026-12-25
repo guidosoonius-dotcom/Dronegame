@@ -2,11 +2,11 @@
 import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
 import type { Groep, Stijl } from './aankleding';
 import type { Dieren } from './dieren';
-import { verfVan, druk, vervalt } from './iconen';
+import { verfVan, druk, icoonVan, vervalt } from './iconen';
 import { kans, leesGevels, waar, winkelpanden, type Pand } from './gevels';
 import { kiesStijlen } from './stijlen';
 import { verrijk, type Extra } from './verrijk';
-import { Muren, type Muurstuk } from './vrij';
+import { Muren, MUUR, type Muurstuk } from './vrij';
 
 const Q = 40; // de bestanden bewaren coördinaten als 1/40 meter
 
@@ -25,7 +25,7 @@ export interface Stad {
   levend?: unknown; // wat een stad zelf laat bewegen (src/beeld/levend.ts)
 }
 
-interface Gevel { van: number; tot: number; groep: Muurstuk }
+interface Gevel { van: number; tot: number; groep: Muurstuk; kaal: boolean }
 
 
 export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra): Stad {
@@ -58,15 +58,15 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
     const { goot, soort, jaar } = panden[nr];
     let weg = soort === 1 || soort === 2; // de kerk en het Stadhuis zijn met de hand gebouwd
     if (soort === 0) weg = vervalt(nr, isMuur, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], -pos[(v0 + i) * 3 + 2], pos[(v0 + i) * 3 + 1]]));
-    let opstand = false; if (isMuur && soort === 0 && verfVan(nr) !== undefined) { let laag = 1e3; for (let i = v0; i < v; i++) laag = Math.min(laag, pos[i * 3 + 1]); opstand = laag > goot + 0.5 && oppervlak(pos, idx, k0, k) < 5; if (opstand) { nx *= 0.8; nz *= 0.8; ny = 0.6; } } // een opstandje tussen twee dakvlakken hoort bij het dak
+    let opstand = false, leien = false; const icoon = soort === 0 ? icoonVan(nr) : undefined; if (isMuur && icoon) { let laag = 1e3; for (let i = v0; i < v; i++) laag = Math.min(laag, pos[i * 3 + 1]); leien = laag > (icoon.kap ?? 1e3); opstand = !leien && laag > goot + 0.5 && oppervlak(pos, idx, k0, k) < 5; if (opstand) { nx *= 0.8; nz *= 0.8; ny = 0.6; } } // een opstandje tussen twee dakvlakken hoort bij het dak
     if (weg) k = k0; const kleur = verfVan(nr) ?? soort;
     for (let i = v0; i < v; i++) {
       nor[i * 4] = nx * 127; nor[i * 4 + 1] = ny * 127; nor[i * 4 + 2] = nz * 127;
       pand[i * 2] = nr; pand[i * 2 + 1] = kleur; muur[i * 4 + 2] = goot; muur[i * 4 + 3] = jaar;
     }
-    if (isMuur && !opstand) { // gevelstukken in hetzelfde vlak delen één raamindeling
+    if (isMuur && !opstand && !leien) { // gevelstukken in hetzelfde vlak delen één raamindeling
       const g = muren.bij(nr, soort === 0, nx, nz, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], pos[(v0 + i) * 3 + 1], pos[(v0 + i) * 3 + 2]]), soort === 1);
-      gevels.push({ van: v0, tot: v, groep: g });
+      gevels.push({ van: v0, tot: v, groep: g, kaal: !!icoon?.kaal?.([pos[v0 * 3], -pos[v0 * 3 + 2]]) });
     }
   }
   muren.beoordeel((nr, nx, nz, plek) => (voor.get(nr) ?? []).some(([a, b, c]) => a * nx + b * nz > 0.94 && Math.abs(c - plek) < 0.9));
@@ -74,7 +74,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
   for (const g of alle) if (g.straat) g.raster = muren.raster(g);
   kiesStijlen(alle, panden).forEach((s, i) => { panden[i].stijl = s; });
   for (let i = 0; i < v; i++) if (pand[i * 2 + 1] === 0) { const nr = pand[i * 2]; pand[i * 2 + 1] = panden[nr].stijl!.code; if (winkels.has(nr)) muur[i * 4 + 3] += 0.3 + 0.08 * waar(nr); } // het deel achter de komma verklapt aan de shader dat er een winkel zit, en welke
-  for (const { van, tot, groep: g } of gevels) for (let i = van; i < tot; i++) { muur[i * 4] = pos[i * 3] * g.tx + pos[i * 3 + 2] * g.tz - g.min; muur[i * 4 + 1] = g.max - g.min + g.soort; }
+  for (const { van, tot, groep: g, kaal } of gevels) for (let i = van; i < tot; i++) { muur[i * 4] = pos[i * 3] * g.tx + pos[i * 3 + 2] * g.tz - g.min; muur[i * 4 + 1] = g.max - g.min + (kaal ? MUUR.blind : g.soort); }
 
   const eindGebouw = k;
   for (let i = 0; i < nKade; i++) {

@@ -3,14 +3,14 @@
 import { BEKEND } from './bekend';
 import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
-import { wand, type Gat } from './landmarks';
+import { boogLijn, wand, type Gat } from './landmarks';
 import { BENTHEIM, DONKER, GOUD, GRIJS, IJZER, LEI, type P, type Punt, ROOD, ROOM, STAD, WIT, ZINK, balk, binnen, dubbel, hek, hoeken, kruis, lijst, luiken, om, opGevel, plak, punt, schild, spits, vaas, vlag } from './gevelhulp';
 import { tekst } from './letters';
 import { MARKTPANDEN } from './marktpanden';
 import { ARTI, arti, GASTDAK, GASTHUIS, gasthuis, JERUZALEM, jeruzalem, KAPEL, kapel, LAZARUS, LAZARUSACHTER, lazarus, MORIAAN, moriaan, visbanken, WEES, weeshuis } from './panden';
 
 /** Kleurcodes voor wat van het stadspand blijft staan: muur en dak. De shader kent ze als soort 10 tot en met 14. */
-export const VERF = { witLei: 10, geelPan: 11, roodLei: 12, grijsPan: 13, roodPan: 14, bruinGrijs: 15, witPan: 16, geelLei: 17 } as const;
+export const VERF = { witLei: 10, geelPan: 11, roodLei: 12, grijsPan: 13, roodPan: 14, bruinGrijs: 15, witPan: 16, geelLei: 17, kerk: 18 } as const;
 export interface Icoon {
   naam: string; nr: number; jaar: number; bij: Punt; // pand in de stadsdata, met het bouwjaar en een punt als controle
   verf: number;
@@ -20,6 +20,8 @@ export interface Icoon {
   rond?: { p: Punt; r: number; y: number }; // alles binnen deze cirkel en boven y vervalt
   voor?: [Punt, Punt]; // vrij zicht: bomen vlak voor deze gevel schuiven opzij
   winkel?: boolean; // een gewoon pand met een winkel eronder: geen beroemdheid, dus zonder naambordje
+  kaal?: (p: Punt) => boolean; // muren van de stad zonder huisramen, want ze krijgen hun eigen ramen
+  kap?: number; // muren die hoger beginnen dan dit zijn met leien bekleed
   bouw?: (k: Bouwer, los: Bouwer) => void;
 }
 
@@ -125,7 +127,7 @@ function agniet(k: Bouwer) {
 
 // ---------------------------------------------------------------- Gouwekerk, 1903
 const GOUWE: [Punt, Punt] = [[-72.5, -235.3], [-81.05, -243.1]], KRUISING: Punt = [-52.3, -267.1];
-function gouwekerk(k: Bouwer) {
+function gouwekerk(k: Bouwer, los: Bouwer) {
   const [A, B] = GOUWE, w = opGevel(k, A, B), Z = 0.7, m = w / 2, r = 1.72, steen: [Kleur, number] = [BRUIN, MAT.baksteen], NAT: Kleur = [206, 192, 166], SPITS: Kleur = [116, 128, 128], D8 = 0.5;
   for (const x of [0, w]) { // de twee achtkante torens
     k.verf(...steen).ring(x, 0, r, r, 0, 26.4, 8, D8).verf(NAT, MAT.steen); for (const y of [7.6, 15.4, 21.4, 26.2]) k.ring(x, 0, r + 0.16, r + 0.16, y, y + 0.34, 8, D8).ring(x, 0, r + 0.16, r, y + 0.34, y + 0.62, 8, D8).ring(x, 0, r, r + 0.16, y - 0.18, y, 8, D8);
@@ -151,8 +153,45 @@ function gouwekerk(k: Bouwer) {
   for (const s of [-1, 1]) { const a = s < 0 ? -6 : w + 1.6, b = a + 4.4; binnen(k, A, B, new Matrix4().makeTranslation(0, 0, -0.5), () => {
     const c = (a + b) / 2, P: Gat = { x: c, b: 1.9, onder: 0.1, top: 4.6, boog: 1.5, kruis: false }, R: Gat[] = [-1.05, 0, 1.05].map(d => ({ x: c + d, b: 0.62, onder: 9, top: 12.3, boog: 0.7, kruis: false }));
     wand(k, a, b, 0, 8, [P], steen, 0.5); wand(k, a, b, 8, 15.2, R, steen, 0.3, { lood: true }); k.verf([88, 46, 30]).blok(c - 0.94, 0.1, -0.5, c + 0.94, 3.1, -0.42, 'a').verf(NAT, MAT.steen); om(k, P, 0.3, 0.12); for (const g of R) om(k, g, 0.14, 0.06); k.blok(a - 0.1, 7.6, 0, b + 0.1, 7.9, 0.18, 'a').blok(a - 0.1, 14.9, -0.4, b + 0.1, 15.2, 0.25); for (let i = 0; i < 6; i++) k.verf(BRUIN, MAT.baksteen).blok(a + (i * 4.4) / 6 + 0.1, 15.2, -0.3, a + (i * 4.4) / 6 + 0.55, 15.9, 0.1).verf(NAT, MAT.steen).blok(a + (i * 4.4) / 6 + 0.05, 15.9, -0.35, a + (i * 4.4) / 6 + 0.6, 16.02, 0.15); k.verf(...steen).blok(s < 0 ? a : b - 0.05, 0, -3, s < 0 ? a + 0.05 : b, 15.2, 0); }); }
-  vieringtoren(k, NAT);
+  vieringtoren(k, NAT); omgang(los, NAT);
 }
+/** Muren rond de kerk (3DBAG), van buiten gezien van links naar rechts: begin, eind, dakrand, onder- en bovenkant van de ramen, hun breedte, en op hoeveel meter ze staan. */
+const OMGANG: [ax: number, ay: number, bx: number, by: number, rand: number, onder: number, top: number, b: number, ...x: number[]][] = [
+  [-51.6, -258.55, -71.11, -236.92, 20.95, 15.6, 19.7, 2, 2.7, 7.2, 11.7, 16.2, 20.7], [-74.88, -250.2, -64.74, -261.36, 21, 15.6, 19.7, 2, 1.6, 5.55, 9.5, 13.45], [-51.87, -275.58, -45.85, -283.24, 0, 15.4, 19.7, 1.8, 2.5, 8.2], [-46.98, -254.73, -51.63, -258.56, 21, 15.6, 19.7, 1.8, 3.2], // het schip en het koor
+  [-79.82, -253.62, -65.35, -269.5, 10.9, 5.1, 9.5, 1.8, 2.5, 7.5, 13.5, 19.2], [-47.14, -254.7, -51.62, -249.6, 0, 6.1, 9.8, 1.7, 1.6, 5.2], // de zijbeuken
+  [-64.48, -270.35, -66.24, -273.25, 20.7, 7.6, 18.6, 1.7, 1.7], [-66.5, -273.91, -65.99, -276.7, 20.7, 7.6, 18.6, 1.6, 1.42], [-65.74, -277.33, -63.76, -279.67, 20.7, 7.6, 18.6, 1.7, 1.53], [-63.13, -279.94, -60.4, -280.43, 20.7, 7.6, 18.6, 1.6, 1.39], [-59.8, -280.36, -56.83, -279.12, 20.7, 7.6, 18.6, 1.7, 1.61], // de zuidwestelijke kruisarm
+  [-43.95, -251.91, -47.13, -254.64, 20.7, 7.6, 18.6, 1.7, 2.1], [-41.17, -253.78, -43.3, -253.32, 20.7, 7.6, 18.6, 1.4, 1.09], [-38.4, -256.35, -40.37, -254.18, 20.7, 7.6, 18.6, 1.7, 1.47], [-39.06, -263.62, -37.98, -257.84, 20.7, 7.6, 18.6, 1.6, 1.6, 4.3], // de noordoostelijke
+  [-36.75, -280.95, -36.32, -276, 20.7, 7.6, 18.6, 1.7, 1.4, 3.6], [-39.05, -283.47, -36.88, -281.38, 20.7, 7.6, 18.6, 1.7, 1.51], [-44.35, -283.68, -41.7, -283.45, 20.7, 7.6, 18.6, 1.6, 1.33], // de koorsluiting
+];
+/** De omtrek van de vieringtoren onder de lantaarn, tegen de klok in. */
+const KRANS: Punt[] = [[-57.5, -267.2], [-54.7, -270.7], [-51.9, -272.1], [-48.8, -270.6], [-46.6, -267.1], [-49.5, -262.7], [-52, -262], [-55.3, -263.3], [-56.5, -265.1]];
+const TOOG: Kleur = [128, 80, 64], LOODGRIJS: Kleur = [140, 150, 156];
+/** Een spitsboograam vóór de muur: glas in lood, twee lichten met een rondje erboven, bruggen en een schuine dorpel. */
+function kerkraam(k: Bouwer, NAT: Kleur, x: number, b: number, onder: number, top: number) {
+  const g: Gat = { x, b, onder, top, boog: b * 0.95, punt: true }, h = b / 2, z = 0.05, ys = top - b * 0.95, strook = (A: [number, number][], B: [number, number][], d: number) => { for (let i = 0; i < A.length - 1; i++) k.vlak([A[i][0], A[i][1], d], [A[i + 1][0], A[i + 1][1], d], [B[i + 1][0], B[i + 1][1], d], [B[i][0], B[i][1], d]); };
+  k.verf(DONKER, MAT.lood).vlak([x - h, onder, z], [x + h, onder, z], ...boogLijn(g, 10).reverse().map(([p, q]): P => [p, q, z])).verf(TOOG, MAT.baksteen); strook(boogLijn(g, 10, 0.2), boogLijn(g, 10, 0.5), 0.05);
+  k.verf(NAT, MAT.steen); om(k, g, 0.2, 0.2); k.vlak([x - h - 0.28, onder - 0.2, 0.34], [x + h + 0.28, onder - 0.2, 0.34], [x + h, onder + 0.22, z], [x - h, onder + 0.22, z]).vlak([x - h - 0.28, onder - 0.36, 0.34], [x + h + 0.28, onder - 0.36, 0.34], [x + h + 0.28, onder - 0.2, 0.34], [x - h - 0.28, onder - 0.2, 0.34]);
+  k.blok(x - 0.07, onder, z, x + 0.07, ys + 0.12, 0.16, 'abo'); for (const s of [-1, 1]) { const d: Gat = { x: x + (s * h) / 2, b: h, onder, top: ys + h * 0.62, boog: h * 0.85, punt: true }; strook(boogLijn(d, 6, -0.1), boogLijn(d, 6), 0.15); }
+  const r = h * 0.3, y = ys + h * 1.02; for (let i = 0; i < 8; i++) { const [p, q] = [i, i + 1].map(j => (j / 8) * Math.PI * 2), c = (a: number, s: number): P => [x + Math.cos(a) * s, y + Math.sin(a) * s, 0.15]; k.vlak(c(p, r), c(p, r + 0.1), c(q, r + 0.1), c(q, r)); }
+  k.verf([54, 58, 62]); for (let v = onder + 1.25; v < ys; v += 1.25) k.vlak([x - h, v - 0.035, 0.09], [x + h, v - 0.035, 0.09], [x + h, v + 0.035, 0.09], [x - h, v + 0.035, 0.09]);
+}
+/** Alles wat er rondom aan de kerk hangt: ramen, een fries van spitse boogjes onder de dakrand, een waterlijst, en de grijze bekleding van de vieringtoren met galmgaten en pinakels. */
+function omgang(k: Bouwer, NAT: Kleur) {
+  for (const [ax, ay, bx, by, rand, onder, top, b, ...X] of OMGANG) {
+    const l = opGevel(k, [ax, ay], [bx, by]); for (const x of X) kerkraam(k, NAT, x, b, onder, top); if (!rand) continue;
+    const y0 = rand - 1.1, y1 = rand - 0.42, n = Math.max(3, Math.round(l / 0.62)), s = l / n; k.verf([178, 164, 140], MAT.pleister).vlak([0, y0, 0.03], [l, y0, 0.03], [l, y1, 0.03], [0, y1, 0.03]).verf(TOOG, MAT.baksteen);
+    for (let i = 0; i <= n; i++) { const x = i * s; k.blok(x - 0.1, y0, 0.03, x + 0.1, y1, 0.15, 'ab'); if (i < n) k.drie([x + 0.1, y1 - 0.34, 0.12], [x + s / 2, y1, 0.12], [x + 0.1, y1, 0.12]).drie([x + s - 0.1, y1 - 0.34, 0.12], [x + s - 0.1, y1, 0.12], [x + s / 2, y1, 0.12]); }
+    k.verf(NAT, MAT.steen).blok(-0.08, y1, 0, l + 0.08, rand - 0.16, 0.3, 'a'); if (onder < 9) k.blok(-0.04, onder - 0.62, 0, l + 0.04, onder - 0.36, 0.16, 'a');
+  }
+  const [mx, my] = KRUISING, n = KRANS.length, weg = ([x, y]: Punt, d: number): Punt => { const l = Math.hypot(x - mx, y - my); return [x + ((x - mx) / l) * d, y + ((y - my) / l) * d]; };
+  KRANS.forEach((p, i) => {
+    const q = KRANS[(i + 1) % n], l = opGevel(k, p, q); k.verf(LOODGRIJS).blok(-0.08, 37.4, -1.2, l + 0.08, 37.7, 0.16, 'a').blok(-0.18, 37.7, -1.2, l + 0.18, 38.1, 0.34, 'a').blok(-0.04, 31, -1, l + 0.04, 31.2, 0.1, 'a').staaf([0, 25, 0], [0, 37.4, 0], 0.1, 5);
+    if (l > 2.2) for (const x of l > 4.6 ? [l * 0.3, l * 0.7] : [l / 2]) { const g: Gat = { x, b: 0.95, onder: 32, top: 35, boog: 0.95, punt: true }; k.verf([30, 34, 38]).vlak([x - 0.48, 32, 0.05], [x + 0.48, 32, 0.05], ...boogLijn(g, 6).reverse().map(([a, b]): P => [a, b, 0.05])).verf([96, 106, 114]); for (let v = 32.2; v < 34; v += 0.36) k.vlak([x - 0.46, v, 0.16], [x + 0.46, v, 0.16], [x + 0.46, v + 0.22, 0.06], [x - 0.46, v + 0.22, 0.06]); k.verf(LOODGRIJS); om(k, g, 0.13, 0.2); balk(k, x - 0.86, 34, x, 36.1, 0.14, 0, 0.26); balk(k, x, 36.1, x + 0.86, 34, 0.14, 0, 0.26); }
+    k.zet(); const [a, b, c, d] = [weg(p, 0.3), weg(q, 0.3), weg(q, 3.3 - Math.hypot(q[0] - mx, q[1] - my)), weg(p, 3.3 - Math.hypot(p[0] - mx, p[1] - my))]; k.verf([110, 120, 128], MAT.lei).vlak([a[0], 38.1, -a[1]], [b[0], 38.1, -b[1]], [c[0], 38.85, -c[1]], [d[0], 38.85, -d[1]]); spits(k, p[0], -p[1], 0.17, 38.1, 41.6, [184, 192, 194]);
+  });
+}
+/** Hoort dit punt bij de kerk zelf, of bij de huizen ertegenaan? Dwars en diep gemeten vanaf het midden van de voorgevel. */
+const bijKerk = ([x, y]: Punt) => { const [[ax, ay], [bx, by]] = GOUWE, l = Math.hypot(bx - ax, by - ay), tx = (bx - ax) / l, ty = (by - ay) / l, px = x - (ax + bx) / 2, py = y - (ay + by) / 2, u = px * tx + py * ty, v = py * tx - px * ty; return u > -12.2 || (v > 31 && v < 43.7); };
 /** De slanke vieringtoren, tachtig meter hoog: een achtkant, een open lantaarn met pinakels en een lange spits. */
 function vieringtoren(k: Bouwer, NAT: Kleur) {
   k.zet(KRUISING[0], 0, -KRUISING[1], 0.4); const D = 0.5, hoek = (i: number, r: number): [number, number] => { const a = ((i + D) / 8) * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r]; };
@@ -168,7 +207,7 @@ export const ICONEN: Icoon[] = [
   { naam: 'De Waag', nr: 1214, jaar: 1668, bij: [68, 93], verf: VERF.grijsPan, alles: true, bouw: waag },
   { naam: 'Hotel De Zalm', nr: 1093, jaar: 1670, bij: [84, 82], verf: VERF.witLei, weg: [ZALM], strook: { a: ZALM[3], b: ZALM[4], z: -2.75, rand: 0.7 }, bouw: zalm },
   { naam: 'Agnietenkapel', nr: 1610, jaar: 1480, bij: [83, 172], verf: VERF.geelPan, weg: [[...AGNIET, AGNIET[0]]], bouw: agniet },
-  { naam: 'Gouwekerk', nr: 230, jaar: 1903, bij: [-60, -255], verf: VERF.roodLei, strook: { a: GOUWE[0], b: GOUWE[1], z: -2.2, rand: 2.4 }, rond: { p: KRUISING, r: 7, y: 30.6 }, bouw: gouwekerk },
+  { naam: 'Gouwekerk', nr: 230, jaar: 1903, bij: [-60, -255], verf: VERF.kerk, kaal: bijKerk, kap: 23.8, strook: { a: GOUWE[0], b: GOUWE[1], z: -2.2, rand: 2.4 }, rond: { p: KRUISING, r: 7, y: 30.6 }, bouw: gouwekerk },
   { naam: 'De Moriaan', nr: 170, jaar: 1625, bij: [112, -270], verf: VERF.roodPan, weg: [[...MORIAAN]], voor: MORIAAN, bouw: moriaan },
   { naam: 'Museum Gouda', nr: 653, jaar: 1619, bij: [92, -170], verf: VERF.roodPan, weg: [[...GASTHUIS]], voor: GASTHUIS, strook: { a: GASTHUIS[0], b: GASTHUIS[1], z: -9.2, rand: 2 }, bouw: gasthuis },
   { naam: 'Gasthuiskapel', nr: 654, jaar: 1443, bij: [88, -156], verf: VERF.roodLei, weg: [[...KAPEL]], voor: KAPEL, bouw: kapel },
@@ -202,7 +241,7 @@ export function druk(nr: number, pos: Float32Array, van: number, tot: number) {
   if (nr !== 653) return; const [a, b] = GASTHUIS, l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l, { goot, nok, in: i0, diep } = GASTDAK;
   for (let i = van; i < tot; i++) { const x = pos[i * 3] - a[0], y = -pos[i * 3 + 2] - a[1], u = x * tx + y * ty, z = x * ty - y * tx; if (u < -1 || u > l + 1 || z > 0.5 || z < -diep - 1.4) continue; const f = Math.min(1, (0.4 - z) / (diep / 2 + 0.4), (z + diep + 1.6) / (diep / 2 + 1.6), (u + 0.4) / (i0 + 0.4), (l + 0.4 - u) / (i0 + 0.4)); pos[i * 3 + 1] = Math.min(pos[i * 3 + 1], goot - 0.4 + (nok - goot) * Math.max(0, f)); }
 }
-export const verfVan = (nr: number) => OP_NR.get(nr)?.verf;
+export const verfVan = (nr: number) => OP_NR.get(nr)?.verf, icoonVan = (nr: number) => OP_NR.get(nr);
 
 /** Bouwt alle iconen; elk houdt zijn pandnummer voor de spiegeling in het water. */
 export function bouwIconen(k: Bouwer, los: Bouwer) { const oud = k.nr; for (const i of ICONEN) { k.nr = i.nr; i.bouw?.(k, los); } k.nr = oud; k.zet(); los.zet(); }

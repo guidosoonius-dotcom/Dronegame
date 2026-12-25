@@ -24,7 +24,8 @@ export const grond = {
   fragmentShader: gedeeld + spiegelbeeld + /* glsl */ `
 varying vec3 vP;
 vec2 draai(vec2 p, float a){ float c=cos(a), s=sin(a); return vec2(c*p.x+s*p.y,c*p.y-s*p.x); }
-void main(){ vec3 p=vP; vec2 k=kaart(p); vec3 m=texture(uGrond,k).rgb; vec2 bk=abs(k-.5); float buiten=smoothstep(.497,.503,max(bk.x,bk.y)); if(buiten>0.) m=mix(m,vec3(0.,smoothstep(.40,.52,wolk(vP.xz*.055)),1.),buiten); if(m.r>.5) discard;
+void main(){ vec3 p=vP; vec2 k=kaart(p); vec3 m=texture(uGrond,k).rgb; vec2 bk=abs(k-.5); float zoom=max(bk.x,bk.y), buiten=smoothstep(.497,.503,zoom); if(zoom>.40){ float tuin=smoothstep(.40,.52,wolk(vP.xz*.055)); m.g=max(m.g,smoothstep(.40,.415,zoom)*smoothstep(.34,.46,wolk(vP.xz*.055))*(1.-smoothstep(.05,.3,m.r+m.b))); m=mix(m,vec3(0.,tuin,1.),buiten); } // aan de lege randen van de kaart liggen tuinen
+  if(m.r>.5) discard;
   vec3 naar=p-uCam, OP=vec3(0.,1.,0.); float ver=length(naar); vec3 V=naar/ver; vec2 e=vec2(p.x,-p.z); float px=fwidth(e.x)+fwidth(e.y), dicht=smoothstep(.16,.03,px), w=wolk(e*.09), wf=wolk(e*.7);
   float weg=smoothstep(.42,.58,m.b), groen=smoothstep(.45,.6,m.g), naad=abs(m.b-.5), rand=smoothstep(.10,.03,naad)*(1.-groen);
   // de stof: klinkers in keperverband, op de stoep een halve slag gedraaid; gras waar het groen is
