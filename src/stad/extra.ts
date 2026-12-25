@@ -5,8 +5,8 @@ import { BIJ, KLIP } from './mens';
 import { WIE } from './wie';
 
 const W = WIE, K = KLIP, kwart = Math.PI / 2;
-/** Iemand die er alleen voor het oog bij is: op de strook van de Markt (a, b), of op de kaart (oost, noord). `naar`: waar hij heen kijkt of loopt, `lang`: hoeveel meter hij heen en weer loopt. */
-export interface Extra { a: number; b: number; naar: number; wie: number; klip: number; bij?: number; lang?: number; vaart?: number; stijl: Stijl; kaart?: boolean }
+/** Iemand die er alleen voor het oog bij is: op de strook van de Markt (a, b), of op de kaart (oost, noord). `naar`: waar hij heen kijkt of loopt, `lang`: hoeveel meter hij heen en weer loopt, `h`: hoe hoog hij staat. */
+export interface Extra { a: number; b: number; naar: number; wie: number; klip: number; bij?: number; lang?: number; vaart?: number; stijl: Stijl; kaart?: boolean; h?: number }
 const M = 1.279, HEEN = M, TERUG = M + Math.PI, STADHUIS = M - kwart, WEST = M + kwart; // richtingen op de strook: langs, terug, naar het Stadhuis en ervan af
 const op = (stijl: Stijl, wie: number, klip: number, a: number, b: number, naar: number, meer: Partial<Extra> = {}): Extra => ({ a, b, naar, wie, klip, stijl, ...meer });
 /** Een kringetje rond een vuurkorf, met iets warms. */

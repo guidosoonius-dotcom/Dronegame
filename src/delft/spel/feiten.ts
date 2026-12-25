@@ -19,4 +19,5 @@ export const FEITEN = {
   'Hugo de Groot': zeg('De geleerde die in een boekenkist uit de gevangenis ontsnapte. Zijn beeld staat hier sinds 1886.', 'The scholar who escaped from prison in a book chest. His statue has stood here since 1886.'),
 } as const;
 export type Pandnaam = keyof typeof FEITEN;
-export const TIPS = gewoon;
+/** In Delft verschilt de accu per route (`accu` in src/delft/route.ts). */
+export const TIPS: typeof gewoon = gewoon.map(t => t[1].includes('75') ? [t[0], zeg('Een lange route krijgt een grotere accu, maar leeg raakt hij toch. Bewaar iets moois voor het eind.', 'Longer routes get a bigger battery, but it still runs out. Save something beautiful for the end.')] : t);

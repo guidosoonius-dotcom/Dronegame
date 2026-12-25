@@ -4,11 +4,12 @@ import type { Bouwer } from '../../stad/bouwer';
 import type { Fiets } from '../../stad/fiets';
 import { groep, type Wie } from '../../stad/leven';
 import { HOOG, lantaarn, meubilair, SPUL } from './spullen';
+import { sneeuwpop } from './verstopt';
 export * from '../../stad/aankleding';
 
 export function bouwAankleding(plekken: Plek[], erbij: Wie[] = [], fietsen: Fiets[] = []): Groep[] {
   const auto = groep(LEEG, plekken.filter(p => p.soort === SPUL.auto).map(p => ({ x: p.x, y: p.y, w: p.hoek + Math.PI / 2 })), { auto: true });
-  return [...gewoon(plekken.filter(p => p.soort < 5), erbij, fietsen).map(g => (g.lamp ? { ...g, vorm: lantaarn(), ver: 230, zacht: 20 } : g)), ...meubilair(plekken), auto];
+  return [...gewoon(plekken.filter(p => p.soort < 5), erbij, fietsen).map(g => (g.lamp ? { ...g, vorm: lantaarn(), ver: 230, zacht: 20 } : g)), ...meubilair(plekken), auto, sneeuwpop()];
 }
 /** Tegen palen bots je; over prullenbakken en paaltjes vlieg je heen. */
 export function botsPlek(b: Bouwer, p: Plek) {
