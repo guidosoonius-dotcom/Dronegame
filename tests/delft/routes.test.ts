@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { nieuweActies, type Acties } from '../../src/invoer/acties';
@@ -7,6 +8,8 @@ import { rondeLijn } from '../../src/spel/gids';
 import { hangLichtjes } from '../../src/spel/lichtjes';
 import { knopTip, merken, nieuweStand } from '../../src/spel/opdrachten';
 import { LANDMARKS, vind } from '../../src/spel/panden';
+import { Race, rondeOpname } from '../../src/spel/race';
+import { startplek } from '../../src/spel/samen';
 import { Take } from '../../src/spel/take';
 import { Straatnaam } from '../../src/stad/straten';
 import { tuning } from '../../src/tuning';
@@ -15,6 +18,28 @@ import { delft as om } from './hulp';
 
 const DT = 1 / 120, niets = new Float32Array(), p = new Vector3(), q = new Vector3(), weg = new Vector3(), p3 = (x: number, y: number, h: number) => new Vector3(x, h, -y);
 const spoor = (id: string) => { const b = baanVan(id); return { b, g: rondeLijn(hangLichtjes(om, b), b) }; };
+
+describe.each(BANEN)('samen racen op $naam', baan => {
+  const g = rondeLijn(hangLichtjes(om, baan), baan), lijn = rondeOpname(g, baan), plekken = Array.from({ length: 8 }, (_, i) => startplek(i, 8, baan.start, om));
+  it('geeft acht drones een eigen plek op de start', () => { for (const [i, a] of plekken.entries()) { expect(om.afstand(a, weg)).toBeGreaterThan(0.5); for (const b of plekken.slice(i + 1)) expect(a.distanceTo(b)).toBeGreaterThan(0.5); } });
+  it('is te halen vanaf elke startplek, zonder botsing of gemiste poort', () => {
+    for (const plek of plekken) {
+      const r = new Race(lijn, om, []), t = nieuweToestand(), a = nieuweActies(12), vooruit = baan.strak ? 3.4 : 4.6; zetNeer(t, plek, baan.start.yaw, 6); let s = 0, uit: string | null = null;
+      for (let i = 0; i < 120 * 260 && uit !== 'klaar'; i++) {
+        while (s < g.lengte && g.op(s, p).distanceTo(t.pos) < vooruit) s += 0.5; g.op(Math.min(s, g.lengte), p); const w = Math.atan2(t.pos.x - p.x, t.pos.z - p.z), d = Math.atan2(Math.sin(w - t.yaw), Math.cos(w - t.yaw));
+        a.bocht = Math.max(-1, Math.min(1, -d * 2.4)); a.hoogte = Math.max(-1, Math.min(1, (p.y - t.pos.y) * 0.8)); a.rem = Math.min(1, Math.max(0, Math.abs(d) - (baan.strak ? 0.3 : 0.5)) * (baan.strak ? 2.4 : 1.6)); a.gas = !baan.strak && Math.abs(d) < 0.2 ? 1 : 0;
+        expect(stap(t, a, om, DT), `botst bij ${t.pos.toArray().map(Math.round)}`).toBeFalsy(); uit = r.stap(t, DT); expect(uit, `mist poort ${r.bij}`).not.toBe('mis');
+      }
+      expect(uit).toBe('klaar');
+    }
+  }, 40_000);
+});
+
+it('het scorebord kent elke route, met de goede lengte, de accu en het aantal plekken om te filmen', () => {
+  const map = 'supabase/migrations/', sql = readdirSync(map).sort().map(f => readFileSync(map + f, 'utf8')).filter(s => s.includes('function public.meld_score')).at(-1)!, check = sql.match(/check \(baan in \(([^)]*)\)\)/)![1], accu = sql.match(/accu double precision := case p_baan (.*) end;/)![1];
+  for (const b of BANEN) { const m = sql.match(new RegExp(`when '${b.id}' then (\\d+)`)); expect(m, b.id).not.toBeNull(); expect(Math.abs(+m![1] - spoor(b.id).g.lengte), b.id).toBeLessThan(3); expect(check).toContain(`'${b.id}'`); expect(+(accu.match(new RegExp(`when '${b.id}' then (\\d+)`))?.[1] ?? accu.match(/else (\d+)/)![1]), b.id).toBe(b.accu ?? tuning.take.duur); }
+  expect(+sql.match(/'oversteek'\) and kader > (\d+) \* 1250/)![1]).toBe(LANDMARKS.length);
+});
 
 describe.each(BANEN)('de ronde $naam', baan => {
   const lichtjes = hangLichtjes(om, baan), g = rondeLijn(lichtjes, baan);
