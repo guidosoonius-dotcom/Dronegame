@@ -33,6 +33,7 @@ import { grond, lucht, water } from './shaders/omgeving';
 import { LAAG, Spiegel } from './spiegel';
 import { laadStijl, legStof, type Stijlbron } from './stof';
 import { Vlakvuller } from './vlakvuller';
+import { beeldLos, vormLos } from './zuinig';
 
 /** Alles wat de camera nodig heeft om één beeld te tekenen. */
 export interface Oog { pos: THREE.Vector3; yaw: number; rol: number; klim: number; vaart: number; schok: number }
@@ -91,7 +92,7 @@ export class Beeld {
     (this.gl.getContext().getExtension('WEBGL_provoking_vertex') as { provokingVertexWEBGL(eerste: number): void } | null)?.provokingVertexWEBGL(0x8e4d); // voor `flat` telt het eerste hoekpunt; anders moet een iPhone elke driehoek eerst omrekenen
     const vul = new Vlakvuller(this.gl), vak = (v: unknown) => ({ value: v as never }), stof = legStof(vul, g.bronnen), hier = this.eigen[g.bronnen.stijl] = stof.leg(g.bronnen.eigen); this.leg = stof.leg;
     const palen = g.stad.groepen.find(x => x.lamp)?.plek ?? []; this.lampen = { goud: lampenkaart(palen), pijpaarde: lampenkaart([...palen, ...WINTERLICHT.flatMap(([x, y]) => [x, 0, -y, 0])]) };
-    this.nabij = new Nabij(this.gl); this.spiegel = new Spiegel(this.gl, g.grond);
+    this.nabij = new Nabij(this.gl); this.spiegel = new Spiegel(this.gl, g.grond); for (const t of [g.volume, g.grond, g.platen, g.bronnen.schemer]) beeldLos(t);
     this.u = {
       ...sfeerUniforms(), ...this.nabij.uniforms, ...this.spiegel.uniforms, uVolume: vak(g.volume), uGrond: vak(g.grond), uPlaat: vak(g.platen), uSchaduw: vak(null), uKaart: vak(null), uStof: vak(stof.stof), uGolf: vak(stof.golf), uRuis: vak(stof.ruis), uTak: vak(hier.tak), uHard: { value: 0 }, uDun: { value: 1 }, uLampT: vak(this.lampen.goud), uLucht: vak(hier.lucht), uLucht2: vak(g.bronnen.schemer), uNevel: vak(null),
       uCam: { value: new THREE.Vector3() }, uTijd: { value: 0 }, uPx: { value: 1000 }, uDirect: { value: 0 },
@@ -111,7 +112,7 @@ export class Beeld {
     this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; m.matrixAutoUpdate = true; this.drones.push(m); }
     const ring = new THREE.TorusGeometry(1, 0.045, 8, 48); for (const n of ['position', 'normal']) this.poortVorm.setAttribute(n, ring.attributes[n]); this.poortVorm.setIndex(ring.index);
     this.poortBeeld = this.zet(new THREE.Mesh(this.poortVorm, this.mat(poort, this.door)), 6); this.poortBeeld.visible = false;
-    const { dijk } = g.stad; this.laag.teken([g.stad.beeld, ...g.stad.schaduw, ...(dijk ? [dijk] : [])], this.bomen.alle, boomVormVertex);
+    const { dijk } = g.stad; vormLos(g.stad.beeld, ...g.stad.schaduw, ...huizen, ...onderdelen, ...planten, ...this.bomen.lagen, ...(dijk ? [dijk] : [])); this.laag.teken([g.stad.beeld, ...g.stad.schaduw, ...(dijk ? [dijk] : [])], this.bomen.alle, boomVormVertex);
     this.u.uKaart.value = this.laag.kaart.texture as never;
 
     const groen = this.mat(boom, { side: THREE.DoubleSide, alphaToCoverage: true });
@@ -153,10 +154,10 @@ export class Beeld {
     const s = this.mat(plak, { side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, stencilWrite: true, stencilFunc: THREE.EqualStencilFunc, stencilRef: 0, stencilZPass: THREE.IncrementStencilOp });
     for (const g of lijst) {
       if (g.volk || g.vorm === LEEG) { this.losse.push({ g, vormen: [], beelden: [] }); continue; } const v = new THREE.InstancedBufferGeometry(); for (const n in g.vorm.attributes) v.setAttribute(n, g.vorm.attributes[n]);
-      const plek = new THREE.InstancedBufferAttribute(kies ? g.plek.slice() : g.plek, 4), tint = new THREE.InstancedBufferAttribute(kies ? g.tint.slice() : g.tint, 4); v.setAttribute('aPlek', plek); v.setAttribute('aTint', tint); v.instanceCount = g.plek.length / 4;
+      const plek = new THREE.InstancedBufferAttribute(kies ? g.plek.slice() : g.plek, 4), tint = new THREE.InstancedBufferAttribute(kies ? g.tint.slice() : g.tint, 4); v.setAttribute('aPlek', plek); v.setAttribute('aTint', tint); v.instanceCount = g.plek.length / 4; vormLos(v);
       const los = { g, plek, tint, vormen: [v], beelden: g.enkelSchim ? [] : [this.zet(new THREE.Mesh(v, uitgeknipt(g.vorm.attributes.aKleur as THREE.BufferAttribute) ? gat : vol), 1)] }; if (g.schim === null || !g.schim || (g.ver ?? 280) >= 170) los.beelden[0]?.layers.enable(LAAG); if (g.spiegel) los.beelden[0]?.layers.set(g.spiegel === 'alleen' ? LAAG : 0); if (kies) { plek.setUsage(THREE.DynamicDrawUsage); tint.setUsage(THREE.DynamicDrawUsage); this.losse.push(los); }
       if (g.schim === null) continue; // sloepen liggen in het water
-      const w = g.schim ? v.clone() : v; if (g.schim) { for (const n in g.schim.attributes) w.setAttribute(n, g.schim.attributes[n]); w.setAttribute('aPlek', plek); w.setAttribute('aTint', tint); w.instanceCount = v.instanceCount; los.vormen.push(w); } los.beelden.push(this.zet(new THREE.Mesh(w, s), 3));
+      const w = g.schim ? v.clone() : v; if (g.schim) { for (const n in g.schim.attributes) w.setAttribute(n, g.schim.attributes[n]); w.setAttribute('aPlek', plek); w.setAttribute('aTint', tint); w.instanceCount = v.instanceCount; w.boundingSphere = null; vormLos(w); los.vormen.push(w); } los.beelden.push(this.zet(new THREE.Mesh(w, s), 3));
     }
   }
 

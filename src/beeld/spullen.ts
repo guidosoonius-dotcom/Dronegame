@@ -19,6 +19,7 @@ import { spul, spulSchaduw, spulVlek } from './shaders/spul';
 import { LAAG } from './spiegel';
 import { adem, warm } from './stapel';
 import { lichaam, Pakket } from './vormen';
+import { beeldLos, vormLos } from './zuinig';
 
 /** `draai`: in het spel een kwartslag linksom, zoals een boot die langs x ligt. */
 export type SpulKop = { naam: Spul; half: number; draai: number; lod: number[][] }[];
@@ -50,9 +51,9 @@ export class Spullen {
     if (this.gevraagd.has(pak) || !this.groepen.length) return; this.gevraagd.add(pak);
     try {
       const [vorm, foto] = BRON[pak], [b, f] = await Promise.all([pakUit(vorm), beeldVan(foto)]), P = new Pakket<SpulKop>(b), t = new THREE.Texture(f), p = this.p, nieuw: [Spul, Model][] = [], beelden: THREE.Mesh[] = [];
-      t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; await adem(); p.gl.initTexture(t); await adem();
+      t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; beeldLos(t); await adem(); p.gl.initTexture(t); await adem();
       for (const k of P.kop) {
-        const s = SOORT[k.naam], n = this.tel(this.groepen.filter(g => g.spul === k.naam)), g = k.lod.map(m => lichaam(P.vorm(m), k.half, P.bytes(m[0], 3))), a = g[0].attributes.position.array; if (!n) continue;
+        const s = SOORT[k.naam], n = this.tel(this.groepen.filter(g => g.spul === k.naam)), g = k.lod.map(m => lichaam(P.vorm(m), k.half, P.bytes(m[0], 3))), a = g[0].attributes.position.array; if (!n) continue; vormLos(...g);
         let straal = 0, laag = 9, top = 0; for (let i = 0; i < a.length; i += 3) { straal = Math.max(straal, Math.hypot(a[i], a[i + 2])); laag = Math.min(laag, a[i + 1]); top = Math.max(top, a[i + 1]); }
         const stof = p.mat(spul, { uniforms: { ...p.u, uSpul: { value: t }, uSoort: { value: new THREE.Vector4(s.doek ?? 99, s.glans ?? 0, s.gloed ?? 0, s.sneeuw ?? 0) } } }), plat = p.mat(spulSchaduw, { ...PLAT, ...STEMPEL }), rij = (l: number, mat: THREE.Material, orde: number, inWater = false) => { const r = new Rij(n, 8); beelden.push(this.zet(r, g[l], mat, orde, inWater)); return r; }, ver = g.slice(-2).map((_, i, l) => g.length - l.length + i);
         nieuw.push([k.naam, { s, draai: (k.draai * Math.PI) / 2, straal, midden: (laag + top) / 2, top, bol: Math.hypot(straal, (top - laag) / 2), beeld: g.map((_, l) => rij(l, stof, 1)), water: ver.map(l => rij(l, stof, 1, true)), schim: s.schim ? ver.map(l => rij(l, plat, 3)) : [] }]); await adem();

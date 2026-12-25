@@ -499,6 +499,11 @@ $('stop').onclick = $('naarmenu').onclick = $('pauzestop').onclick = $('slotstop
 $('slotverder').onclick = () => slotKlaar(false); $('nul').onclick = zetNul; $('verder').onclick = hervatten;
 $('volgende').onclick = () => { nul = null; uitlegAf = false; duimen.gebruikt = { links: false, rechts: false }; geluid.start(); startPoging(); };
 document.addEventListener('visibilitychange', () => { geluid.slaap(document.hidden); if (document.hidden) pauzeer(); });
+/** Soms pakt een telefoon de grafische chip af, bijvoorbeeld als het spel lang op de achtergrond stond. De stad is daar dan weg. Laad opnieuw zodra er weer iemand kijkt, en hooguit eens per halve minuut. */
+$('doek').addEventListener('webglcontextlost', () => {
+  const weer = () => { if (document.hidden) return; let over = 0; try { over = Number(sessionStorage.getItem('rakelings.weer')) + 30_000 - Date.now(); if (over <= 0) sessionStorage.setItem('rakelings.weer', String(Date.now())); } catch { /* privévenster: dan zonder wachten */ } if (over > 0) setTimeout(weer, over); else location.reload(); };
+  stil = true; document.addEventListener('visibilitychange', weer); weer();
+});
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => geluid.start(), { capture: true, passive: true }); // geluid mag pas na een tik; na een telefoontje is er weer een nodig
 const nieuwMoment = () => { flits(); menuLicht(); geluid.muziek.kies(bewaard.stijl); $('moment').setAttribute('aria-checked', String(bewaard.stijl === 'pijpaarde')); };
 koppelSchuif($('moment'), () => bewaard.stijl === 'pijpaarde', winter => { bewaard.stijl = winter ? 'pijpaarde' : 'goud'; bewaar(bewaard); nieuwMoment(); });
