@@ -83,8 +83,6 @@ nooit, dus een score van voor en na het binnenkomen is even eerlijk.
 | Auto's | geparkeerd op de echte vakken langs de routes: `tools/stad/auto.py` | rijdend over de echte rijstroken, en ze stoppen voor rood: `wagens.py`, `verkeer.py`, `bochten.py` |
 | Waar het ligt | `src/beeld/later` | `src/amstelveen/beeld/data` |
 
-Amstelveen haalt de Goudse beelden die daar nergens te zien zijn niet op: zie `gevelstof.ts` en `platen.ts` in `src/amstelveen/beeld`.
-
 Om het vlot te houden tekent het spel wat ver weg is met minder punten, en zoekt het vooraf uit wat er in het water te zien kan
 zijn (`waterkaart.ts`). Wat eenmaal op de grafische chip staat, gaat uit het werkgeheugen (`zuinig.ts`). Pakt de telefoon de
 chip af, bijvoorbeeld na lang wisselen tussen apps, dan herstart het spel zichzelf.
