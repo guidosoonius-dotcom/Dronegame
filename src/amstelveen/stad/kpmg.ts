@@ -2,6 +2,7 @@
 // Een vlinder: twee knopen met elk twee holle vleugels, verbonden door een gebogen middenstuk. Elke vleugel eindigt in een vin van natuursteen.
 import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from '../../stad/bouwer';
+import { ATRIUM, INGANG, KAPGAT } from './ruimte';
 import { Kromme, Schil, SOORT as S, type P2, type P4 } from './schil';
 
 /** De bovenkant van de sokkel, de eerste kantoorvloer en de hoogte van een verdieping. */
@@ -76,13 +77,13 @@ const TRAPPEN: { p: P2[]; h: number }[] = [
 ];
 
 function daken(s: Schil) {
-  const u = (k: Kromme, x: number, y: number) => k.bij(x, y), dak = (p: P2[], h: number, soort: number = S.grind) => s.plat(p, h - 1, soort);
+  const u = (k: Kromme, x: number, y: number) => k.bij(x, y), dak = (p: P2[], h: number, ...gaten: P2[][]) => s.plat(p, h - 1, S.grind, [0, 0, 0], false, gaten);
   dak([...ZW.stuk(), ...ZUID.stuk(0, u(ZUID, -111, 39.4)), [-111, 47.5], [-114, 51.5], [-120, 59.5], ...WEST.stuk(u(WEST, -120, 59.5), WEST.lang)], DAK.west);
   dak([...ZUID.stuk(u(ZUID, -111, 39.4), u(ZUID, -88.5, 49)), [-88.5, 60], [-89.5, 67], [-97, 65.3], [-104.4, 69], [-107.5, 62], [-113.5, 65.5], [-120.6, 66], [-120, 59.5], [-114, 51.5], [-111, 47.5]], DAK.knoopW);
   dak([[-104.5, 69], [-104.5, 79.8], ...N4.stuk(), ...WEST.stuk(0, u(WEST, -120.6, 66)), [-113.5, 65.5], [-107.5, 62]], DAK.nw);
   dak([...ZUID.stuk(u(ZUID, -88.5, 49), u(ZUID, -46.8, 42.9)), [-50, 53], ...N3.stuk(), [-89.5, 67], [-88.5, 60]], DAK.midW);
   dak([...ZUID.stuk(u(ZUID, -46.8, 42.9), u(ZUID, 17.4, 12)), [27.6, 17], ...N2.stuk(), [-50, 53]], DAK.mid);
-  dak([...ZUID.stuk(u(ZUID, 17.4, 12), u(ZUID, 22.4, -4)), [30, 1.5], [37, 2.5], [44.6, -9.5], ...OOST.stuk(u(OOST, 44.9, -9.5), u(OOST, 46.3, 3.4)), [41.2, 20], [41.2, 41], [27.6, 41], [27.6, 17]], DAK.hal);
+  dak([...ZUID.stuk(u(ZUID, 17.4, 12), u(ZUID, 22.4, -4)), [30, 1.5], [37, 2.5], [44.6, -9.5], ...OOST.stuk(u(OOST, 44.9, -9.5), u(OOST, 46.3, 3.4)), [41.2, 20], [41.2, 41], [27.6, 41], [27.6, 17]], DAK.hal, KAPGAT); // het gat ligt onder het glazen dak van het atrium (src/amstelveen/stad/atrium.ts)
   dak([...ZUID.stuk(u(ZUID, 22.4, -4), ZUID.lang), ...ZARM.stuk(), ...OOST.stuk(0, u(OOST, 44.9, -9.5)), [37, 2.5], [30, 1.5]], DAK.zuid);
   dak([...OOST.stuk(u(OOST, 46.3, 3.4), u(OOST, 62, 24.2)), ...N1.stuk(u(N1, 70, 46.2), N1.lang), [41.2, 20]], DAK.noordoost);
   dak([...OOST.stuk(u(OOST, 62, 24.2), OOST.lang), ...N1.stuk(0, u(N1, 70, 46.2))], DAK.top);
@@ -90,9 +91,9 @@ function daken(s: Schil) {
   const trap = (p: P2[], h0: number, h1: number, soort: number = S.metaal) => s.wand(p, h0 - 1, h1, soort);
   trap(([[-114, 51.5], [-111, 47.5], [-111, 39.4]] as P2[]).reverse(), DAK.knoopW, DAK.west, S.vlies); trap([[-120, 59.5], [-114, 51.5]], DAK.knoopW, DAK.west); trap(([[-88.5, 49], [-88.5, 60], [-89.5, 67], [-88.4, 69.6]] as P2[]).reverse(), DAK.knoopW, DAK.midW, S.vlies); trap(([[-104.5, 69], [-107.5, 62], [-113.5, 65.5], [-120.6, 66]] as P2[]).reverse(), DAK.knoopW, DAK.nw, S.vlies);
   trap(([[-46.8, 42.9], [-50, 53], [-54, 58.7]] as P2[]).reverse(), DAK.midW, DAK.mid); trap([[17.4, 12], [27.6, 17], [27.6, 44.6]], DAK.hal, DAK.mid, S.vlies); trap(([[22.4, -4], [30, 1.5], [37, 2.5], [44.6, -9.5]] as P2[]).reverse(), DAK.hal, DAK.zuid, S.vlies); trap(([[46.3, 3.4], [41.2, 20], [41.2, 44.6]] as P2[]).reverse(), DAK.hal, DAK.noordoost, S.vlies); trap(([[62, 24.2], [70, 46.2]] as P2[]).reverse(), DAK.noordoost, DAK.top);
-  // de glazen kappen boven de twee hallen
+  // de glazen kap boven de westelijke hal
   const kap = (p: P2[], h: number, nok: [P2, P2], op: number) => { const [a, b] = nok; s.vlak([[...p[0], h], [...p[1], h], [...b, h + op], [...a, h + op]], S.ruit); s.vlak([[...p[2], h], [...p[3], h], [...a, h + op], [...b, h + op]], S.ruit); s.vlak([[...p[1], h], [...p[2], h], [...b, h + op]], S.ruit); s.vlak([[...p[3], h], [...p[0], h], [...a, h + op]], S.ruit); };
-  kap([[29, 8], [40, 8], [40, 40], [29, 40]], DAK.hal - 0.4, [[34.5, 12], [34.5, 37]], 1.5); kap([[-111, 52.5], [-101, 51.5], [-99.5, 58.5], [-109, 60]], DAK.knoopW - 0.4, [[-107.5, 56], [-103, 55.2]], 1.4);
+  kap([[-111, 52.5], [-101, 51.5], [-99.5, 58.5], [-109, 60]], DAK.knoopW - 0.4, [[-107.5, 56], [-103, 55.2]], 1.4);
   // installaties op het dak
   const kist = (p: P2[], h0: number, h1: number) => s.blok(p, h0 - 1, h1, S.metaal, S.zink);
   kist([[-127, 88], [-129.5, 83.5], [-119.5, 74], [-118, 70.5], [-112.5, 66.6], [-107.6, 63], [-107.6, 77]], DAK.nw, 40.4); kist([[-142, 46], [-142, 36], [-121.5, 35.6], [-113.5, 44], [-114, 50], [-122, 49.4], [-131, 45.6]], DAK.west, 33.4); kist([[-96, 58.4], [-91, 55.6], [-66.5, 53.2], [-64.2, 57.6], [-85, 66], [-89.4, 62.6]], DAK.midW, 37.4);
@@ -132,7 +133,7 @@ export const OPRIT: P2[] = [[-99, 31], ...TERRASRAND.stuk(), [5, -4], [13, -12.6
 export const binnen = (p: readonly P2[], x: number, y: number) => { let in_ = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [ax, ay] = p[i], [bx, by] = p[j]; if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) in_ = !in_; } return in_; };
 
 function sokkel(s: Schil) {
-  const T = PEIL.tuin; s.plat(TUIN, T, S.tegels);
+  const T = PEIL.tuin; s.plat(TUIN, T, S.tegels, [0, 0, 0], false, [ATRIUM.vloer]);
   // twee lagen donkere planken; de onderste steekt aan de tuinkant een paar meter uit
   for (const k of [TUINRAND.oost, TUINRAND.west]) { s.wand(k, -1.3, 2.95, S.planken, { uit: [3.2, 3.7], maat: [1, 0, 0] }); s.wand(k, 2.7, T + 1.05, S.planken, { uit: [0, 0.65], maat: [2, 0, 0] }); const m = Math.ceil(k.lang / 3.2); for (let i = 0; i < m; i++) { const [p, q] = [k.op((k.lang * i) / m), k.op((k.lang * (i + 1)) / m)]; s.vlak([[p.x + p.nx * 3.7, p.y + p.ny * 3.7, 2.7], [q.x + q.nx * 3.7, q.y + q.ny * 3.7, 2.7], [q.x, q.y, 2.7], [p.x, p.y, 2.7]], S.beton); } }
   s.wand(TUINRAND.noord, -1.3, 2.9, S.planken, { uit: [0.5, 1], maat: [1, 0, 0] }); s.wand(TUINRAND.noord, 2.9, T + 1.05, S.planken, { uit: [0, 0.4], maat: [2, 0, 0] }); s.wand(ZUIDRAND, 0, T + 1, S.planken, { uit: [0, 0.4], maat: [1, 0, 0] }); s.wand(TERRASRAND, PEIL.oprit - 0.1, T + 0.9, S.planken, { maat: [3, 0, 0] });
@@ -153,13 +154,14 @@ function sokkel(s: Schil) {
 
 function voorplein(s: Schil, b: Bouwer) {
   const O = PEIL.oprit, T = PEIL.tuin; // de oprit ligt boven de ingang van de parkeergarage
-  const zuid: P2[] = [[-96, 14.6], [-84, 17], [-66.5, 3.2], [-58, 1], [-42, -4], [-15, -11.6], [-3.4, -14.6]]; s.plat(OPRIT, O, S.asfalt, [1, 0, 0]); s.wand(zuid, -0.2, O + 0.75, S.beton);
+  const zuid: P2[] = [[-96, 14.6], [-84, 17], [-66.5, 3.2], [-58, 1], [-42, -4], [-15, -11.6], [-3.4, -14.6]]; s.plat(OPRIT, O, S.asfalt, [1, 0, 0]);
+  const { van, tot, knik, hoog } = INGANG; s.wand([...zuid.slice(0, 3), van], -0.2, O + 0.75, S.beton); s.wand([van, ...knik, tot], hoog, O + 0.75, S.beton); s.wand([tot, ...zuid.slice(5)], -0.2, O + 0.75, S.beton); // met de open ingang van de garage ertussen
   // twee hellingen naar de weg
   s.vlak([[-117, 8.6, 0], [-96, 14.6, O], [-99, 31, O], [-117, 26, 0]], S.asfalt, [1, 0, 0]); s.vlak([[-13.6, -31.6, 0], [-1.4, -35, 0], [1, -13.4, O], [-11.6, -12.6, O]], S.asfalt, [1, 0, 0]); s.vlak([[-117, 8.6, 0], [-96, 14.6, 0], [-96, 14.6, O + 0.75], [-117, 8.6, 0.6]], S.beton); s.vlak([[-1.4, -35, 0], [1, -13.4, 0], [1, -13.4, O + 0.4], [-1.4, -35, 0.4]], S.beton); s.vlak([[-11.6, -12.6, 0], [-13.6, -31.6, 0], [-13.6, -31.6, 0.4], [-11.6, -12.6, O + 0.4]], S.beton);
   // de beplanting in het midden
   s.blok(EILAND, O - 0.1, O + 0.55, S.beton, S.perk);
-  // de donkere ingangen van de garage tussen schuine witte muren
-  for (const [a, c] of [[[-82.6, 16.2], [-68.4, 5]], [[-40, -4.8], [-16.4, -11.6]]] as [P2, P2][]) { const l = Math.hypot(c[0] - a[0], c[1] - a[1]), nx = (c[1] - a[1]) / l, ny = -(c[0] - a[0]) / l; s.vlak([[a[0] + nx * 0.12, a[1] + ny * 0.12, 0, 0], [c[0] + nx * 0.12, c[1] + ny * 0.12, 0, l], [c[0] + nx * 0.12, c[1] + ny * 0.12, 2.15, l], [a[0] + nx * 0.12, a[1] + ny * 0.12, 2.15, 0]], S.donker);
+  // aan weerskanten de dichte poorten van de garage, tussen schuine witte muren
+  for (const [a, c] of [[[-82.6, 16.2], [-68.4, 5]], [[-34.4, -6.2], [-16.4, -11.3]]] as [P2, P2][]) { const l = Math.hypot(c[0] - a[0], c[1] - a[1]), nx = (c[1] - a[1]) / l, ny = -(c[0] - a[0]) / l; s.vlak([[a[0] + nx * 0.12, a[1] + ny * 0.12, 0, 0], [c[0] + nx * 0.12, c[1] + ny * 0.12, 0, l], [c[0] + nx * 0.12, c[1] + ny * 0.12, 2.15, l], [a[0] + nx * 0.12, a[1] + ny * 0.12, 2.15, 0]], S.donker);
     for (const [p, r] of [[a, -1], [c, 1]] as const) { const e: P2 = [p[0] + nx * 9 + (r * (c[0] - a[0])) / l * 1.4, p[1] + ny * 9 + (r * (c[1] - a[1])) / l * 1.4], w = 0.28; const tx = (c[0] - a[0]) / l * w, ty = (c[1] - a[1]) / l * w; for (const k of [-1, 1]) { const q: P4[] = [[p[0] + tx * k, p[1] + ty * k, -0.1], [e[0] + tx * k, e[1] + ty * k, -0.1], [e[0] + tx * k, e[1] + ty * k, 0.5], [p[0] + tx * k, p[1] + ty * k, O + 0.95]]; s.vlak(k > 0 ? q : [...q].reverse(), S.beton, [1, 0, 0]); } s.vlak([[p[0] - tx, p[1] - ty, O + 0.95], [e[0] - tx, e[1] - ty, 0.5], [e[0] + tx, e[1] + ty, 0.5], [p[0] + tx, p[1] + ty, O + 0.95]], S.beton, [1, 0, 0]); } }
   // de hal: een front van blauw glas onder twee lagen luifels, met brede trappen ervoor
   const B = 3; s.plat([[-3, 5.5], ...SPUI.slice(1, 5), [32, -40], [22, -35], [12, -28], [7, -20], [4, -14], [-4, -6]], B, S.tegels); s.wand([[-3, 5.5], [5, -4], [13.5, -13], [17.5, -23.5], [28.5, -31], [37, -36.4]], B, 9.7, S.trap, { maat: [1, 0, 0] });

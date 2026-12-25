@@ -291,13 +291,13 @@ export class Beeld {
     this.gl.info.reset();
     if (this.schuif || this.hef) this.cam.setViewOffset(1000, 1000 / this.cam.aspect, -1000 * this.schuif, (1000 * this.hef) / this.cam.aspect, 1000, 1000 / this.cam.aspect); else if (this.cam.view?.enabled) this.cam.clearViewOffset();
     this.u.uCam.value.copy(this.cam.position); this.u.uTijd.value = tijd;
-    if (this.mooi && this.rijk) this.spiegel.zoek(this.cam); this.kies(tijd); for (const r of this.rand) r.visible = this.cam.position.y > 9; // laag tussen de huizen zie je niet zo ver
+    if (this.mooi && this.rijk) this.spiegel.zoek(this.cam, this.levend?.dicht); this.kies(tijd); for (const r of this.rand) r.visible = this.cam.position.y > 9; // laag tussen de huizen zie je niet zo ver
     if (Math.abs(this.avond - this.opKaart) > 0.004 && this.laag.zetZon(this.u.uZon.value)) { this.opKaart = this.avond; this.kaartZon.copy(this.u.uZon.value); }
     this.laag.stap(); this.u.uSchaduw.value = this.laag.schaduw as never;
     this.nevel.stap(this.u); this.u.uDirect.value = this.u.uHard.value = this.mooi ? 0 : 1;
     if (this.mooi) {
       const m = this.cam.matrixWorld.elements, l = Math.max(Math.hypot(m[8], m[10]), 0.05), u = this.u, plek = this.cam.position;
-      this.bomen.dun(SCHADUWBLAD, 'alles'); this.nabij.stap(plek, -m[8] / l, -m[10] / l, u.uZon.value); this.bomen.dun(1);
+      if (!this.levend?.dicht) { this.bomen.dun(SCHADUWBLAD, 'alles'); this.nabij.stap(plek, -m[8] / l, -m[10] / l, u.uZon.value); this.bomen.dun(1); }
       this.spiegel.teken(this.wereld, this.cam, p => { u.uCam.value.copy(p); u.uPx.value *= 0.5; u.uHard.value = 1; u.uDun.value = SPIEGELBLAD; this.bomen.dun(SPIEGELBLAD, 'water'); for (const m of this.brokken) { const { center: c } = m.geometry.boundingSphere!, { min, max } = m.geometry.boundingBox!; m.visible = (!this.fijn.has(m) || Math.hypot(c.x - plek.x, c.z - plek.z) < 84) && this.spiegelt(min.x, min.z, max.x, max.z, max.y); } }, // kleine onderdelen ver weg zie je in het water niet terug
         () => { u.uCam.value.copy(plek); u.uPx.value *= 2; u.uHard.value = 0; u.uDun.value = 1; this.bomen.dun(1); for (const m of this.brokken) m.visible = true; });
       this.na.u.uSnel.value = snel; this.na.teken(this.wereld, this.cam, this.laag.schaduw, this.u.uZon.value, tijd, uit, this.rijk); }

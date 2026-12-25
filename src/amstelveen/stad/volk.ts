@@ -51,6 +51,10 @@ export class Volk {
   /** Losse mensen met een vaste houding. */
   los(wie: number, x: number, y: number, w: number, klip: number, meer: Partial<Mens> = {}, vast = false) { return this.zet(iemand(wie, 800 + this.n, { x, z: -y, h: this.vloer(x, y), w, klip, klok: kans(this.n, 14) * 9, ...meer }), vast); }
 
+  /** Iemand die in het gebouw heen en weer loopt. `h`: hoe hoog de vloer is, of hoe hoog na zoveel meter. */
+  loop(wie: number, p: P2[], h: number | ((s: number) => number), hard = 1.2) {
+    const n = this.n++; this.loper(wie, n, p, 0, hard, kans(n, 17) * 4, 1, []); const l = this.lopers[this.lopers.length - 1]; l.hoog = Float32Array.from({ length: Math.ceil(l.lang * 2) + 1 }, (_, i) => (typeof h === 'number' ? h : h(i / 2))); l.m.binnen = true; this.plaats(l, 1); return l.m;
+  }
   /** Geeft bij elke plek de dichtstbijzijnde wandelaar een hond mee: iemand die alleen loopt, op straat en niet te hard. */
   laatUit(plekken: P2[]) {
     const vrij = this.lopers.filter(l => l.lang > 22 && l.hard < 2 && !l.zij && !l.hoog && !l.halte.length && !this.lopers.some(o => o !== l && o.n === l.n));

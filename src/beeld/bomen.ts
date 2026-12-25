@@ -15,7 +15,7 @@ export const deelOp = (ver: number) => Math.min(1.2, Math.max(0.032, Math.pow(28
 const O = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
 /** Een laag bomen: eerst het blad, dan het hout, dan de kale wintertakken, dan de lampjes. Goud tekent het eerste stuk, de winter het laatste. De takken die het eerst wegvallen staan vooraan in de lijst, dus wie met minder blad toe kan begint gewoon verderop. */
-function vorm(blad: number, kaal: number, hout: number, lampen: boolean): THREE.InstancedBufferGeometry {
+export function vorm(blad: number, kaal: number, hout: number, lampen: boolean): THREE.InstancedBufferGeometry {
   // plaats: midden van het vlak of as van het hout, in kruinmaten. hoek: van daaruit naar het hoekpunt; bij hout in meters. deel: twee maten, een lot en de soort (0 hout, 1 hout op de grond, 2 blad, 3 kaal, 4 lampje)
   const p: number[] = [], hk: number[] = [], nor: number[] = [], deel: number[] = [], vlak: number[] = []; let zaad = 7; const rnd = () => (zaad = (zaad * 16807) % 2147483647) / 2147483647;
   const punt = (a: THREE.Vector3, h: THREE.Vector3, n: THREE.Vector3, x: number, y: number, k: number, soort: number) => { p.push(a.x, a.y, a.z); hk.push(h.x, h.y, h.z); nor.push(n.x, n.y, n.z); deel.push(x, y, k, soort); };

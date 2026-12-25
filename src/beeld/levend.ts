@@ -20,8 +20,8 @@ import { Pakket } from './vormen';
 export interface Podium { gl: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera; wereld: THREE.Scene; u: Record<string, THREE.IUniform>; mat(s: { vertexShader: string; fragmentShader: string }, extra?: THREE.ShaderMaterialParameters): THREE.ShaderMaterial; zet<T extends THREE.Object3D>(o: T, volgorde?: number): T;
   /** Of iets met deze omtrek en deze top in het water te zien kan zijn (altijd nee als er geen spiegel is). */
   spiegelt(x0: number, z0: number, x1: number, z1: number, hoog: number): boolean }
-/** Mensen en verkeer die een stad zelf tekent, naast de groepen die overal hetzelfde werken. `gerommel`: hoe hard je een vliegtuig hoort, van 0 tot 1. `bewoond`: of de mensen er al zijn. `heeft`: of dit pakket met echte modellen er al is; dan wijken de eenvoudige vormen. */
-export interface Levend { stap(tijd: number, b: Blik, wie: Wie): void; sfeer(stijl: Stijl): void; heeft?(pak: Pak): boolean; readonly gerommel?: number; readonly bewoond?: boolean }
+/** Mensen en verkeer die een stad zelf tekent, naast de groepen die overal hetzelfde werken. `dicht`: je bent ergens binnen en ziet niets van buiten. `gerommel`: hoe hard je een vliegtuig hoort, van 0 tot 1. `bewoond`: of de mensen er al zijn. `heeft`: of dit pakket met echte modellen er al is; dan wijken de eenvoudige vormen. */
+export interface Levend { stap(tijd: number, b: Blik, wie: Wie): void; sfeer(stijl: Stijl): void; heeft?(pak: Pak): boolean; readonly gerommel?: number; readonly bewoond?: boolean; readonly dicht?: boolean }
 
 class Stadsleven implements Levend {
   private readonly p: Podium; private readonly groepen: Groep[]; private readonly gloed: Gloed; private readonly spullen: Spullen; private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private stijl: Stijl = 'goud';

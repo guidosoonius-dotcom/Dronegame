@@ -15,6 +15,9 @@ export const FEITEN = {
   'Atrium': zeg('Twee grote atria slingeren omhoog tot aan het dak, met een glazen kap erop.', 'Two large atriums wind their way up to the roof, each topped with glass.'),
   'Ziekenhuis Amstelland': zeg('Tijdens de bouw, in 1967, kreeg de straat zijn naam: de Laan van de Helende Meesters.', 'In 1967, as it was being built, its street was named Laan van de Helende Meesters: Healing Masters Avenue.'),
   'Viaduct': zeg('De A9 gaat hier over de Burgemeester Boersweg en wordt verbreed van drie naar vier rijstroken per richting.', 'The A9 crosses Burgemeester Boersweg here and is being widened from three to four lanes each way.'),
+  'Parkeergarage': zeg('Boven je hoofd groeit de daktuin. In het echt passen hier bijna 1700 auto\'s, verdeeld over twee lagen.', 'The roof garden grows right above your head. The real car park holds almost 1,700 cars on two floors.'),
+  'Mozaïekbar': zeg('Een ronde bar midden in de hal, met steentjes van diep blauw tot paars.', 'A round bar in the middle of the hall, clad in tiles from deep blue to purple.'),
+  'Glazen lift': zeg('Een ronde lift van glas, precies tussen de twee trappen. Wie erin staat, ziet de hele hal.', 'A round glass lift, right between the two staircases. From inside you can see the whole hall.'),
 } as const;
 export type Pandnaam = keyof typeof FEITEN;
 export const TIPS = gewoon;

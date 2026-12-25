@@ -1,6 +1,7 @@
 // De verstopte KPMG-grapjes. Waar ze staan: src/amstelveen/stad/verstopt.ts. De namen en jaartallen kloppen: KPMG ontstond in 1987 uit Klynveld Main Goerdeler en Peat Marwick International.
 import type { Vondst } from '../../spel/vondsten';
 import { zeg } from '../../taal';
+import { DRONEVAK } from '../stad/garage';
 import { TERRAS } from '../stad/terras';
 import { EENDEN, VERSTOPT as V } from '../stad/verstopt';
 
@@ -8,6 +9,7 @@ import { EENDEN, VERSTOPT as V } from '../stad/verstopt';
 export const PLEK: Record<'eenden' | 'bus', [number, number, number]> = { eenden: [V.eenden.x, -1, -V.eenden.y], bus: [0, -99, 0] };
 const op = (p: { x: number; y: number; h: number }, hoger: number): [number, number, number] => [p.x, p.h + hoger, -p.y];
 
+export const ZOEK = zeg('Kijk op het dak, in de tuin, in de garage, op het water en op de weg.', 'Look on the roof, in the garden, in the car park, on the water and on the road.');
 export const VONDSTEN: Vondst[] = [
   { id: 'eenden', kop: zeg('Vier op een rij', 'Four in a row'), tekst: zeg('Klynveld, Peat, Marwick en Goerdeler. Sinds 1987 zwemmen ze samen. Kwak.', 'Klynveld, Peat, Marwick and Goerdeler. Swimming together since 1987. Quack.'), pos: PLEK.eenden, straal: 13 },
   { id: 'kabouter', kop: zeg('Interne controle', 'Internal control'), tekst: zeg('Telt elke avond de daktuin na. Er ontbreekt nooit een spriet.', 'Recounts the roof garden every evening. Not one blade of grass is ever missing.'), pos: op(V.kabouter, 0.5), straal: 15 },
@@ -20,5 +22,6 @@ export const VONDSTEN: Vondst[] = [
   { id: 'borrel', kop: zeg('Vrijdagmiddagborrel', 'Friday drinks'), tekst: zeg('Vrijdag, 17.04 uur. De uren zijn geschreven, de bitterballen zijn warm.', 'Friday, 5:04 pm. Timesheets are in, the bitterballen are hot.'), pos: op(V.borrel, 1.4), straal: 26 },
   { id: 'schaak', kop: zeg('Vier-ogenprincipe', 'Four-eyes principle'), tekst: zeg('Elke zet wordt door een tweede paar ogen nagekeken. Het stond al mat.', 'Every move is reviewed by a second pair of eyes. It was already checkmate.'), pos: op(TERRAS.schaak, 0.6), straal: 16 },
   { id: 'pingpong', kop: zeg('Reviewronde 4', 'Review round 4'), tekst: zeg('Het stuk komt altijd terug. Met effect.', 'It always comes back. With spin.'), pos: op(TERRAS.tafeltennis, 1), straal: 14 },
+  { id: 'leasedrone', kop: zeg('De nieuwe leaseauto', 'The new company car'), tekst: zeg('Nul procent bijtelling en altijd een vak vrij. Alleen de tankpas past niet.', 'No tax on private use and always a free bay. Shame the fuel card doesn\'t fit.'), pos: op({ x: DRONEVAK[0], y: DRONEVAK[1] + 0.5, h: 0 }, 0.2), straal: 13 },
   { id: 'busyseason', kop: 'Busy season', tekst: zeg('Binnen werkt iedereen over. Buiten houdt hij het hoofd koel.', 'Everyone inside is working late. Out here he keeps a cool head.'), pos: op(V.sneeuwpop, 1.2), straal: 20, stijl: 'pijpaarde' },
 ];

@@ -3,7 +3,11 @@ import { EN } from '../../../taal';
 
 /** Wat er in lak en glas weerspiegelt: de lucht, een grillige rij bomen en gebouwen, en de straat. De rij hangt vast aan de plek, dus hij glijdt over de auto als die rijdt. */
 export const rondomGlsl = /* glsl */ `
-vec3 rondom(vec3 p, vec3 r, vec3 v, float zon, float fijn){ vec2 h=normalize(r.xz+vec2(1e-4)), q=p.xz*.35+h*46.; float top=.03+.24*smoothstep(.32,.74,ruis(q*.11)*.65+ruis(q*.37)*.35);
+vec3 rondom(vec3 p, vec3 r, vec3 v, float zon, float fijn){
+#ifdef BINNEN
+  if(binnenin(p).x>.9) return rondomGarage(p,r,.004+.012*fijn);
+#endif
+  vec2 h=normalize(r.xz+vec2(1e-4)), q=p.xz*.35+h*46.; float top=.03+.24*smoothstep(.32,.74,ruis(q*.11)*.65+ruis(q*.37)*.35);
   vec3 k=uitLucht(vec3(r.x,max(r.y,.02),r.z),fijn); if(uEffen>.5) return k; vec3 w=vec3(-h.x,.15,-h.y);
   k=mix(k,mix(C(74.,78.,50.),C(128.,112.,96.),ruis(q*.23+9.))*(omgeving(w)*v.x+uZonK*max(dot(w,uZon),0.)*.22+uKaats*v.y*.25)*(.6+.8*ruis(vec2(q.x*.9+q.y*.7,r.y*24.))),smoothstep(top+.03,top-.03,r.y)*(1.-.5*uSneeuw));
   return mix(k,mix(C(104.,102.,102.),C(214.,220.,232.),uSneeuw)*(uHemel*v.x*.9+uZonK*uZon.y*zon*.8),smoothstep(.01,-.07,r.y)); }`;

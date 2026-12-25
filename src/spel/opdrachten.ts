@@ -86,7 +86,7 @@ export function merken(o: Opdracht, s: OpStand = nieuweStand(), gefilmd: (naam: 
   const d = o.doel, open = !s.klaar, merk = (gewoon: string, i = 0) => (Array.isArray(o.merk) ? o.merk[i] : o.merk) ?? gewoon, H = o.hoog, boven = (naam: string, hoog: number) => { const l = vind(naam); return l.pos.clone().setY(l.pos.y + hoog); };
   switch (d.wat) {
     case 'iconen': return d.namen.map(naam => ({ naam, tekst: heet(naam), pos: boven(naam, vind(naam).straal * 0.5), ver: 95 + vind(naam).straal, open: open && !gefilmd(naam) }));
-    case 'stegen': return d.stegen.map((x, i) => ({ naam: x.naam, tekst: x.naam, pos: new Vector3(x.a[0], 5.2, -x.a[1]), ver: 45, open: open && s.h[i * 2] !== 9 }));
+    case 'stegen': return d.stegen.map((x, i) => ({ naam: x.naam, tekst: x.naam, pos: new Vector3(x.a[0], H ?? 5.2, -x.a[1]), ver: 45, open: open && s.h[i * 2] !== 9 }));
     case 'onder': { const v = d.vakken[1]; return [{ naam: d.plek, tekst: merk(zeg('Onder dit dak door', 'Fly under this roof')), pos: new Vector3(v.b[0], H ?? 4.4, -v.b[1]), ver: 60, open }]; }
     case 'rondje': return [{ naam: d.om, tekst: merk(zeg('Rondje om de toren', 'Circle the tower')), pos: new Vector3(d.x, H ?? 48, d.z), ver: 90, open }];
     case 'kraan': return [{ naam: d.toon, tekst: merk(zeg(`Stijg op bij de ${d.toon}`, `Climb by the ${heet(d.toon)}`)), pos: boven(d.toon, 14), ver: 100, open }];

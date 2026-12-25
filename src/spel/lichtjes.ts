@@ -7,7 +7,7 @@ import { tuning } from '../tuning';
 /** Hangt de slinger op. Een lichtje dat te dicht bij een muur hangt, schuift daar stap voor stap vandaan. */
 export function hangLichtjes(om: Omgeving, baan: Baan = BANEN[0]): Vector3[] {
   const L = tuning.lichtjes, uit: Vector3[] = [], weg = new Vector3(), opzij = new Vector3();
-  for (let s = L.eerste; s < baan.lengte; s += L.afstand) {
+  for (let s = L.eerste; s < baan.lengte; s += baan.tussen) {
     const t = s / baan.lengte, midden = baan.lijn.getPointAt(t), raak = baan.lijn.getTangentAt(t);
     opzij.set(-raak.z, 0, raak.x).normalize();
     if (baan.strak) { uit.push(midden); continue; } // in de stegen hangt elk lichtje precies in het midden

@@ -9,7 +9,7 @@ export const TRAP = 4.7;
 /** De kleur (in licht) die het bovenstuk krijgt; null is zoals hij gemaakt is. */
 export type Stof = readonly [number, number, number] | null;
 /** Iemand. `klok` is hoe ver hij in zijn beweging is: meters bij wie loopt, seconden bij wie staat, omwentelingen bij wie fietst. `mix`: hoeveel van de tweede beweging. `trap`: hoeveel meter iemand gefietst heeft, of -1 zonder fiets.
- *  `bij`: wat hij vasthoudt (BIJ). `bak`: op een bakfiets. `weg`: nu even niet te zien. */
-export interface Mens { wie: number; stof: Stof; maat: number; x: number; h: number; z: number; w: number; klip: number; klok: number; klip2: number; klok2: number; mix: number; trap: number; lak: number; bij?: number; bak?: boolean; weg?: boolean }
+ *  `bij`: wat hij vasthoudt (BIJ). `bak`: op een bakfiets. `weg`: nu even niet te zien. `binnen`: in een gebouw; dan alleen getekend als je daar binnenkijkt. */
+export interface Mens { wie: number; stof: Stof; maat: number; x: number; h: number; z: number; w: number; klip: number; klok: number; klip2: number; klok2: number; mix: number; trap: number; lak: number; bij?: number; bak?: boolean; weg?: boolean; binnen?: boolean }
 /** Waar de drone hangt: daar kijken mensen naar op. */
 export interface Kijker { x: number; y: number; z: number }

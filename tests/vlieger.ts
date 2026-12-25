@@ -19,7 +19,7 @@ export const AARD = {
 
 /** Een vlieger voor een stad en haar routes. */
 export function maakVlieger(om: Omgeving, BANEN: Baan[]) { const HANG = new Map(BANEN.map(b => [b, hangLichtjes(om, b)])); return function vlieg(aard: Aard | null, zaad: number, duur: number = tuning.proef.doel, baan: Baan = BANEN[0]) {
-  const LICHTJES = HANG.get(baan)!, { start } = baan;
+  const LICHTJES = HANG.get(baan)!, { start } = baan, haarspeld = baan.tussen < tuning.lichtjes.afstand, dichtbij = haarspeld ? 4 : 6, raak = new Vector3(); // hangen de lichtjes dicht op elkaar, dan maakt de route haarspeldbochten: een lichtje achter je is dan nog niet voorbij
   const DT = 1 / tuning.ritme.hz, r = toeval(zaad), t = nieuweToestand(), a = nieuweActies(tuning.kantel.vlot);
   const teller = new Teller(LICHTJES); zetNeer(t, start.pos, start.yaw, tuning.vlucht.kruis * 0.5);
   const wil: [number, number][] = [], doel = new Vector3(), neus = new Vector3(), dir = new Vector3(), OP = new Vector3(0, 1, 0), klem = (v: number, m: number) => Math.max(-m, Math.min(m, v));
@@ -29,7 +29,7 @@ export function maakVlieger(om: Omgeving, BANEN: Baan[]) { const HANG = new Map(
       if (i % 12 === 0) { // tien keer per seconde kijken en beslissen
         vooruit(t.yaw, neus); let bocht = 0, hoogte = 0;
         if (aard.volgtLijn) {
-          while (s < LICHTJES.length - 1 && (LICHTJES[s].distanceTo(t.pos) < 6 || doel.copy(LICHTJES[s]).sub(t.pos).dot(neus) < 2)) s++; // kijkt naar het volgende lichtje
+          while (s < LICHTJES.length - 1 && (LICHTJES[s].distanceTo(t.pos) < dichtbij || doel.copy(LICHTJES[s]).sub(t.pos).dot(haarspeld ? raak.copy(LICHTJES[s + 1]).sub(LICHTJES[s]).normalize() : neus) < 2)) s++; // kijkt naar het volgende lichtje
           doel.copy(LICHTJES[s]).sub(t.pos);
           bocht = Math.atan2(doel.x * Math.cos(t.yaw) - doel.z * Math.sin(t.yaw), doel.dot(neus)) * 1.6; hoogte = (doel.y / 12) * 4;
         } else { // vliegt waar ruimte is

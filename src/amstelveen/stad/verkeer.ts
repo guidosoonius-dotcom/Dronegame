@@ -6,7 +6,7 @@ export type Lak = readonly [number, number, number, number]; // kleur in licht, 
 export const SOORT = { suv: 0, sedan: 1, station: 2, stad: 3, hatch: 4, bestel: 5, ambulance: 6, trekker: 7, lijnbus: 8, oplegger: 9 } as const;
 /** Halve lengte per soort, zoals in tools/amstelveen/wagens.py. */
 export const HALF = [2.48, 2.4, 2.45, 1.88, 2.13, 2.98, 2.98, 2.95, 5.35, 6.15];
-export interface Wagen { soort: number; lak: Lak; plaat: number; x: number; h: number; z: number; w: number; helling: number; weg: number; stuur: number; vaart: number; rem: number; lampen: boolean; zwaai: boolean; knipper: number }
+export interface Wagen { soort: number; lak: Lak; plaat: number; x: number; h: number; z: number; w: number; helling: number; weg: number; stuur: number; vaart: number; rem: number; lampen: boolean; zwaai: boolean; knipper: number; droog?: boolean }
 
 const kans = (n: number, k: number) => { const v = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
 /** Wat er in Nederland rondrijdt: veel grijs, zwart en wit, af en toe een kleur. */

@@ -8,6 +8,8 @@ export interface Omgeving {
   afstand(p: Vector3, uit: Vector3): number;
   /** Vrije lengte in een richting, hooguit `max`. */
   kijk(p: Vector3, richting: Vector3, max: number): number;
+  /** Hoe hard je op een plek gaat, als deel van gewoon. Weglaten is overal even hard. */
+  tempo?(p: Vector3): number;
 }
 
 export interface Toestand {
@@ -68,10 +70,10 @@ export function stap(t: Toestand, a: Acties, om: Omgeving, dt: number): boolean 
     t.afrem = H.remMin + (1 - H.remMin) * (voor / H.remAfstand);
   }
 
-  const snel = (V.kruis + klem(a.gas, 0, 1) * (V.top - V.kruis) * (1 - klem(a.rem, 0, 1)) - klem(a.rem, 0, 1) * (V.kruis - V.traag)) * t.afrem;
+  const tempo = om.tempo?.(t.pos) ?? 1, snel = (V.kruis + klem(a.gas, 0, 1) * (V.top - V.kruis) * (1 - klem(a.rem, 0, 1)) - klem(a.rem, 0, 1) * (V.kruis - V.traag)) * t.afrem * tempo;
   t.yaw -= (t.bocht * V.draai * (1 + a.rem * V.remBocht) + t.hulp * H.stuur) * dt;
   vooruit(t.yaw, neus);
-  hulp.copy(neus).multiplyScalar(snel).setY(t.klim * V.klim);
+  hulp.copy(neus).multiplyScalar(snel).setY(t.klim * V.klim * tempo);
   t.vel.lerp(hulp, 1 - Math.exp(-V.grip * dt));
 
   // Muren: eerst een zachte duw, dan schampen, en pas bij een klap recht erop een crash.

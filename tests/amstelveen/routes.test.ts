@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
 import { nieuweActies, type Acties } from '../../src/invoer/acties';
 import { BANEN, baanVan } from '../../src/route';
+import { tempo } from '../../src/amstelveen/sim/botsing';
 import { nieuweToestand, stap, zetNeer, type Toestand } from '../../src/sim/vlucht';
 import { rondeLijn } from '../../src/spel/gids';
 import { hangLichtjes } from '../../src/spel/lichtjes';
@@ -21,7 +22,7 @@ describe.each(BANEN)('de ronde $naam', baan => {
   const lichtjes = hangLichtjes(om, baan), g = rondeLijn(lichtjes, baan);
   it('is gesloten, loopt nergens te krap en is overal te vliegen', () => {
     expect(g.op(0, p).distanceTo(baan.start.pos)).toBeLessThan(0.01); expect(g.op(g.lengte, p).distanceTo(baan.start.pos)).toBeLessThan(0.01);
-    for (let s = 0; s < g.lengte; s += 0.5) expect(om.afstand(g.op(s, p), weg), `op ${s} m`).toBeGreaterThan(1.5);
+    for (let s = 0; s < g.lengte; s += 0.5) expect(om.afstand(g.op(s, p), weg), `op ${s} m`).toBeGreaterThan((baan.id as string) === 'garage' ? 1.15 : 1.5); // in de garage hangt het plafond laag, maar daar vlieg je ook langzamer
     for (let s = 0; s < g.lengte; s += 4) { g.op(s, p); g.op(s + 4, q); expect(Math.abs(q.y - p.y) / Math.hypot(q.x - p.x, q.z - p.z), `op ${s} m`).toBeLessThan(0.62); }
     for (const l of lichtjes) { let d = 9; for (let s = 0; s < g.lengte; s += 0.5) d = Math.min(d, g.op(s, p).distanceTo(l)); expect(d).toBeLessThan(0.6); }
   });
@@ -59,7 +60,7 @@ const nr = (o: Take, soort: string) => o.s.opdrachten[o.opdrachten.findIndex(x =
 
 describe('de opdrachten', () => {
   it('elke route heeft er drie, van elk soort een, over plekken die bestaan', () => {
-    expect(BANEN.map(b => b.id)).toEqual(['vinnen', 'laan', 'tuinen', 'snelweg', 'kernen']); expect(new Set(LANDMARKS.map(l => l.naam)).size).toBe(LANDMARKS.length); expect(() => vind('Domtoren')).toThrow();
+    expect(BANEN.map(b => b.id)).toEqual(['vinnen', 'laan', 'tuinen', 'snelweg', 'kernen', 'garage']); expect(new Set(LANDMARKS.map(l => l.naam)).size).toBe(LANDMARKS.length); expect(() => vind('Domtoren')).toThrow();
     for (const b of BANEN) { expect(b.opdrachten.map(o => o.soort)).toEqual(['iconen', 'precies', 'film']); for (const o of b.opdrachten) for (const m of merken(o)) { expect(Number.isFinite(m.pos.x + m.pos.y + m.pos.z)).toBe(true); expect(`${m.naam} ${m.tekst} ${o.tekst}`).not.toMatch(/Markt|carillon|toren|Gouwe|Turf|dit dak/); } }
   });
   it('elk pand is op minstens één route te filmen', () => {
@@ -85,6 +86,10 @@ describe('de opdrachten', () => {
   it('Daken: de duik hoort bij de route, en met de rem erop lukt het zweven', () => {
     const { o, t, rij } = begin('kernen'); expect(vlieg(o, t, rij)).toBe(''); expect(nr(o, 'film').klaar).toBe(true); expect(nr(o, 'precies').klaar).toBe(false);
     const k = begin('kernen'), top = k.rij.findIndex(r => r.x < 66 && r.y > 50); zetNeer(k.t, k.rij[top], Math.atan2(k.rij[top].x - k.rij[top + 1].x, k.rij[top].z - k.rij[top + 1].z), 8); expect(vlieg(k.o, k.t, k.rij.slice(top, top + 18), { rem: 1 })).toBe(''); expect(nr(k.o, 'precies').klaar).toBe(true);
+  });
+  it('Garage: binnen ga je vanzelf rustiger, en wie het spoor volgt haalt de drie gangen en het filmshot', () => {
+    for (const [x, y, h, deel] of [[0, -60, 10, 1], [-46, -8, 8, 1], [-45.5, 12, 1.1, 0.6], [34.5, 30, 12, 0.6], [34.5, 20, 34, 1], [34.5, 30, 60, 1]] as const) expect(tempo(x, y, h), `${x}, ${y}, ${h}`).toBeCloseTo(deel); let was = 1; for (let y = -20; y < 6; y += 0.5) { const n = tempo(-46.5, y, 1.4); expect(n).toBeLessThanOrEqual(was); expect(was - n).toBeLessThan(0.05); was = n; } // voor de ingang remt hij geleidelijk af
+    const { o, t, rij } = begin('garage'); expect(vlieg(o, t, rij)).toBe(''); expect(nr(o, 'precies').klaar).toBe(true); expect(nr(o, 'film').klaar).toBe(true); expect(o.tijd).toBeLessThan(60);
   });
   it('de knop die je nodig hebt klopt: gas over het water, de rem tussen de liftkernen', () => {
     const t = nieuweToestand(), zet = (x: number, y: number, h: number) => { t.pos.set(x, h, -y); return t; }, vers = () => [nieuweStand(), nieuweStand(), nieuweStand()], op = (id: string) => baanVan(id).opdrachten;

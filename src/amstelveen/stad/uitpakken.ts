@@ -3,7 +3,9 @@ import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
 import { Bouwer } from '../../stad/bouwer';
 import type { Stad } from '../../stad/uitpakken';
 import { Muren, type Muurstuk } from '../../stad/vrij';
+import { bouwAtrium } from './atrium';
 import { dakwerk } from './daken';
+import { bouwGarage, garagepoort } from './garage';
 import { kruisStrepen } from './wegdek';
 import { richtIn } from './inrichting';
 import { binnen, bouwKpmg } from './kpmg';
@@ -59,14 +61,14 @@ function viaduct(s: Schil) {
 }
 
 export function bouwStad(b: Bron): Stad {
-  const { g: beeld, panden } = gebouwen(b.stad), t = new Terrein(b.dijk), dijk = t.bouw(), detail = new Bouwer(), los = new Bouwer(), palen = new Bouwer(); detail.nr = panden;
+  const { g: beeld, panden } = gebouwen(b.stad), t = new Terrein(b.dijk), dijk = t.bouw(), detail = new Bouwer(), los = new Bouwer(), palen = new Bouwer(), garage = bouwGarage(), atrium = bouwAtrium(); detail.nr = panden; garagepoort(detail);
   const s: Schil = bouwKpmg(panden, detail); s.nr = panden + 4; viaduct(s); const hard = s.driehoeken; dakwerk(detail, s, beeld); oevers(s, b.kade); strepen(s, b.strepen, t); kruisStrepen(s); const muren = s.bouw(), rijk = richtIn(b.modellen, b.parkeer, t, los, palen, panden);
-  const P = beeld.attributes.position.array as Float32Array, D = dijk.attributes.position.array as Float32Array, extra = [s.punten(0, hard), Float32Array.from(detail.punten), Float32Array.from(palen.punten)], nExtra = extra.reduce((n, a) => n + a.length / 3, 0), nP = P.length / 3, nD = D.length / 3, bi = beeld.index!, di = dijk.index!;
+  const P = beeld.attributes.position.array as Float32Array, D = dijk.attributes.position.array as Float32Array, extra = [s.punten(0, hard), Float32Array.from(detail.punten), Float32Array.from(palen.punten), Float32Array.from(garage.hard.punten), Float32Array.from(atrium.hard.punten)], nExtra = extra.reduce((n, a) => n + a.length / 3, 0), nP = P.length / 3, nD = D.length / 3, bi = beeld.index!, di = dijk.index!;
   const bp = new Float32Array((nP + nD + nExtra) * 3), idx = new Uint32Array(bi.count + di.count + nExtra); bp.set(P); bp.set(D, nP * 3); idx.set(bi.array); for (let i = 0; i < di.count; i++) idx[bi.count + i] = di.getX(i) + nP;
   let o = nP + nD, k = bi.count + di.count; for (const a of extra) { bp.set(a, o * 3); for (let i = 0; i < a.length / 3; i++) idx[k++] = o++; }
   const vorm = (p: Float32Array, i: Uint32Array) => { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setIndex(new BufferAttribute(i, 1)); return g; }, leeg = () => vorm(new Float32Array([0, -90, 0, 0.1, -90, 0, 0, -90, 0.1]), new Uint32Array([0, 1, 2])); // in beide stijlen staat hier hetzelfde
   const schim = (q: Bouwer) => { const g = new BufferGeometry(), [p, n] = q.schim(); g.setAttribute('position', new BufferAttribute(p, 3)); g.setAttribute('aPand', new BufferAttribute(n, 2)); return g; };
-  return { beeld, muren, dijk, detail: samen([detail, los]), bots: vorm(bp, idx), botsStijl: { goud: leeg(), pijpaarde: leeg() }, dieren: rijk.dieren, groepen: rijk.groepen, levend: rijk.levend, schaduw: [muren, schim(detail), schim(los)], panden, driehoeken: bi.count / 3 };
+  return { beeld, muren, dijk, detail: samen([detail, los]), bots: vorm(bp, idx), botsStijl: { goud: leeg(), pijpaarde: leeg() }, dieren: rijk.dieren, groepen: rijk.groepen, levend: { ...rijk.levend, binnen: { garage: garage.beeld.bouw(), atrium: atrium.beeld.bouw(), glas: atrium.glas.bouw() } }, schaduw: [muren, schim(detail), schim(los)], panden, driehoeken: bi.count / 3 };
 }
 
 function samen(delen: Bouwer[]): BufferGeometry {

@@ -7,8 +7,9 @@ const K = Object.entries(SOORT).map(([n, v]) => `const int S_${n.toUpperCase()}=
 
 export const gebouw = {
   vertexShader: /* glsl */ `
-attribute vec4 aMuur; attribute vec2 aPand; varying vec3 vP, vN; varying float vU; flat varying vec3 vMaat; flat varying vec2 vPand;
-void main(){ vP=position; vN=normal; vU=aMuur.x; vMaat=aMuur.yzw; vPand=aPand; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`,
+attribute vec4 aMuur; attribute vec2 aPand; varying vec3 vP, vN; varying float vU; flat varying vec3 vMaat; flat varying vec2 vPand; uniform vec3 uCam;
+void main(){ vP=position; vN=normal; vU=aMuur.x; vMaat=aMuur.yzw; vPand=aPand; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);
+  if(uCam.z>-41.&&normal.z<-.99&&abs(position.z+41.)<.02&&abs(position.x-34.4)<7.&&position.y>5.) gl_Position=vec4(2.,2.,2.,1.); }`, // wie in het atrium vliegt, kijkt door de glaswand naar buiten; die tekent src/amstelveen/beeld/binnen.ts
   fragmentShader: gedeeld + /* glsl */ `
 ${K}
 varying vec3 vP, vN; varying float vU; flat varying vec3 vMaat; flat varying vec2 vPand; uniform sampler2D uTak;

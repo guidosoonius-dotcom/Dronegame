@@ -50,8 +50,8 @@ export class Spiegel {
   raakt(oog: THREE.Vector3, x0: number, z0: number, x1: number, z1: number, hoog: number) { return this.iets && this.kaart.raakt(oog.x, oog.y - PEIL, oog.z, x0, z0, x1, z1, hoog - PEIL); }
 
   /** Zoekt uit welk water in beeld is en waar het ligt. Doe dit elk beeld eerst: `raakt` rekent ermee. */
-  zoek(cam: THREE.PerspectiveCamera) {
-    this.iets = false; if (!this.doel || cam.position.y < PEIL + 0.1) return; cam.updateMatrixWorld(); const p = cam.position, E = vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, r: Rand = [9, 9, -9, -9], binnen = (r: Rand) => r[2] > -1 && r[0] < 1 && r[3] > -1 && r[1] < 1; let stand = '';
+  zoek(cam: THREE.PerspectiveCamera, dicht = false) {
+    this.iets = false; if (!this.doel || dicht || cam.position.y < PEIL + 0.1) return; cam.updateMatrixWorld(); const p = cam.position, E = vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, r: Rand = [9, 9, -9, -9], binnen = (r: Rand) => r[2] > -1 && r[0] < 1 && r[3] > -1 && r[1] < 1; let stand = '';
     for (const t of this.tegels) {
       const m = t.proef, half = Math.max(m.scale.x, m.scale.z) / 2, h: Rand = [9, 9, -9, -9]; let in_ = Math.hypot(m.position.x - p.x, m.position.z - p.z) < VER + half; if (in_) { omlijst(E, m.position.x, m.position.z, half, h); in_ = binnen(h); }
       if (in_ && !t.in) t.gezien = Math.max(t.gezien, 6); else if (!in_) t.gezien = 0; t.in = m.visible = in_; if (!t.gezien) continue; // wat net in beeld komt telt mee tot de chip het tegendeel meldt

@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 import type { Plugin } from 'vite';
@@ -16,9 +17,9 @@ const SRC = fileURLToPath(new URL('./src', import.meta.url)).replaceAll('\\', '/
 /** Eén spel, meer steden. Gouda staat in src; bouw je met VITE_STAD=amstelveen of VITE_STAD=delft, dan gaan de bestanden uit die map in src voor. Een import van `./route` wordt dan `src/delft/route.ts`, als dat bestaat.
  *  Zo'n eigen bestand mag het gewone bestand met dezelfde naam wel zelf ophalen, om het aan te vullen. Alleen wat met een punt begint wordt omgewisseld: een vol pad vroeg iemand bewust op. */
 export function stadkeuze(stad: Stad): Plugin {
-  const EIGEN = `${SRC}/${stad}`;
+  const EIGEN = `${SRC}/${stad}`, wat = createHash('sha1').update(readdirSync(EIGEN, { recursive: true }).sort().join()).digest('hex').slice(0, 8);
   return {
-    name: `stadkeuze-${stad}`, enforce: 'pre', // elke stad een eigen naam: vitest bewaart omgezette bestanden onder de namen van de plugins
+    name: `stadkeuze-${stad}-${wat}`, enforce: 'pre', // vitest bewaart omgezette bestanden onder de namen van de plugins: elke stad een eigen naam, en een nieuwe zodra er een eigen bestand bij komt
     async resolveId(id, van, o) {
       if (!van || !id.startsWith('.')) return null; const r = await this.resolve(id, van, { ...o, skipSelf: true }); if (!r || r.external) return r;
       const [pad, ...vraag] = r.id.split('?'); if (!pad.startsWith(`${SRC}/`) || Object.keys(STEDEN).some(s => pad.startsWith(`${SRC}/${s}/`))) return r;

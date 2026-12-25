@@ -62,10 +62,10 @@ export class Schil {
       this.vlak([[a.x + a.nx * uit[0], a.y + a.ny * uit[0], h0, a.u], [b.x + b.nx * uit[0], b.y + b.ny * uit[0], h0, b.u], [b.x + b.nx * uit[1], b.y + b.ny * uit[1], h1, b.u], [a.x + a.nx * uit[1], a.y + a.ny * uit[1], h1, a.u]], soort, maat, glad ? [N(a), N(b), N(b), N(a)] : undefined); }
     return this;
   }
-  /** Een plat (of licht hellend) vlak binnen een omtrek. */
-  plat(p: readonly P2[], h: number | ((x: number, y: number) => number), soort: number, maat: N3 = [0, 0, 0], onder = false) {
+  /** Een plat (of licht hellend) vlak binnen een omtrek, eventueel met gaten erin. */
+  plat(p: readonly P2[], h: number | ((x: number, y: number) => number), soort: number, maat: N3 = [0, 0, 0], onder = false, gaten: readonly (readonly P2[])[] = []) {
     const q = p.filter((a, i) => { const b = p[(i + 1) % p.length]; return Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.05; }), pt = q.map(([x, y]) => new Vector2(x, y)); if (ShapeUtils.isClockWise(pt)) { pt.reverse(); q.reverse(); }
-    const H = typeof h === 'number' ? () => h : h; for (const [a, b, c] of ShapeUtils.triangulateShape(pt, [])) { const t = [a, b, c].map((i): P4 => [q[i][0], q[i][1], H(q[i][0], q[i][1])]), s = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]); if (s > 0 !== onder) this.vlak(t, soort, maat); else this.vlak([t[0], t[2], t[1]], soort, maat); }
+    const alle = [...q, ...gaten.flat()], H = typeof h === 'number' ? () => h : h; for (const [a, b, c] of ShapeUtils.triangulateShape(pt, gaten.map(g => g.map(([x, y]) => new Vector2(x, y))))) { const t = [a, b, c].map((i): P4 => [alle[i][0], alle[i][1], H(alle[i][0], alle[i][1])]), s = (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) - (t[1][1] - t[0][1]) * (t[2][0] - t[0][0]); if (s > 0 !== onder) this.vlak(t, soort, maat); else this.vlak([t[0], t[2], t[1]], soort, maat); }
     return this;
   }
   /** Een plaat of blok met een omtrek: bovenkant, zijkanten en als hij zweeft ook de onderkant. */

@@ -1,10 +1,10 @@
-// De vijf routes om Langerhuize, elk een ronde die eindigt waar hij begint, met drie opdrachten.
+// De zes routes om Langerhuize, elk een ronde die eindigt waar hij begint, met drie opdrachten.
 // Meters oost, noord en hoog ten opzichte van RD (120150, 478745). In three.js is dat (x, z, -y).
 import { baan, type Baan as Basis } from '../baan';
 import { zeg } from '../taal';
 
-export type BaanId = 'vinnen' | 'laan' | 'tuinen' | 'snelweg' | 'kernen';
-export const KORT: Record<BaanId, string> = { vinnen: zeg('Vinnen', 'Fins'), laan: zeg('Laan', 'Avenue'), tuinen: zeg('Tuinen', 'Gardens'), snelweg: 'A9', kernen: zeg('Daken', 'Rooftops') };
+export type BaanId = 'vinnen' | 'laan' | 'tuinen' | 'snelweg' | 'kernen' | 'garage';
+export const KORT: Record<BaanId, string> = { vinnen: zeg('Vinnen', 'Fins'), laan: zeg('Laan', 'Avenue'), tuinen: zeg('Tuinen', 'Gardens'), snelweg: 'A9', kernen: zeg('Daken', 'Rooftops'), garage: zeg('Garage', 'Car park') };
 export type Baan = Basis<BaanId>;
 
 export const BANEN: Baan[] = [
@@ -77,6 +77,21 @@ export const BANEN: Baan[] = [
       { soort: 'iconen', tekst: zeg('Film de Liftkernen, het Atrium en de Daktuin west', 'Film the Lift Towers, the Atrium and the West Roof Garden'), doel: { wat: 'iconen', namen: ['Liftkernen', 'Atrium', 'Daktuin west'] } },
       { soort: 'precies', tekst: zeg('Zweef met je rem ingedrukt vijf tellen tussen de liftkernen', 'Hold the brake and drift between the lift towers for five seconds'), merk: zeg('Rem af tussen de liftkernen', 'Brake between the lift towers'), hoog: 58, doel: { wat: 'zweef', om: 'Liftkernen', x: 36, z: -13, straal: 27, laag: 44, traag: 7.6, sec: 5 } },
       { soort: 'film', tekst: zeg('Duik van het dak de westelijke daktuin in', 'Dive from the roof into the west garden'), merk: zeg('Duik de daktuin in', 'Dive into the garden'), doel: { wat: 'duik', toon: 'Daktuin west', van: 38, tot: 25, sec: 7 } },
+    ],
+  }),
+  baan({ // binnen is het plafond ruim drie meter hoog; elk lichtje hangt precies op de lijn, midden tussen de kolommen
+    id: 'garage', naam: zeg('Door de garage', 'Through the car park'), wat: zeg('Tussen de auto\'s door, omhoog door het atrium en via het dak naar buiten', 'Between the cars, up through the atrium and out through the roof'), zwaar: zeg('Krap', 'Tight'), piloot: { x: -54.6, y: -15.6, kijkt: 1.2 }, klim: 5.6, strak: true, tussen: 6, zicht: 0.6,
+    punten: [
+      [-49.2, -20.8, 2.5], [-47.8, -11.5, 1.6], [-46.3, -3.6, 1.1], [-45.6, 4, 1.1], [-45.5, 12, 1.1], [-45.5, 21, 1.1], [-45.5, 29, 1.2], [-44, 33.3, 1.4], [-40, 35, 1.45], [-30, 35, 1.45], [-20.5, 35, 1.45], [-15.6, 36.8, 1.45], [-13.6, 41, 1.45], [-13.3, 45.6, 1.45], [-11.9, 49.4, 1.45], [-8, 51, 1.45], [2, 51, 1.45], [12, 51, 1.45], [22, 51, 1.45], [29.4, 50.8, 1.45], [33.4, 48.6, 1.45], [34.5, 44.6, 1.45],
+      [34.5, 39.6, 1.7], [34.5, 35, 3.6], [34.6, 30, 5.8], [35.2, 25.5, 7.9], [36.8, 21.2, 9.8], [37.9, 17.4, 11.2], [37, 13.9, 12.5], [34.4, 12.4, 13.6], [31.9, 13.9, 14.7], [30.8, 17.4, 16], [30.5, 22, 18.1], [30.3, 27, 20.4], [30.5, 32, 22.6], [31.8, 36, 24.2], [34.5, 37.8, 25.3], [37.2, 36, 26.4], [38.3, 32, 27.7], [37.7, 27.6, 29.2], [36.4, 23.6, 30.5], [35.2, 19.4, 32.3], [34, 15, 34.5],
+      [31, 10.4, 35.8], [24, 5.6, 35.4], [14, 0.4, 32], [3, -6, 26], [-8, -15, 19], [-19, -23.6, 12.8],
+    ],
+    terug: [[-30.5, -28.4, 7.6], [-40, -29, 4.4], [-47, -26.4, 3]],
+    haltes: [['Parkeergarage', -46.3, -3.6], ['Mozaïekbar', 34.5, 34], ['Glazen lift', 34.4, 12.4], ['Dakluik', 35.2, 19.4], ['Je piloot', -49.2, -20.8]],
+    opdrachten: [
+      { soort: 'iconen', tekst: zeg('Film de Parkeergarage, de Mozaïekbar en de Glazen lift', 'Film the Car Park, the Mosaic Bar and the Glass Lift'), doel: { wat: 'iconen', namen: ['Parkeergarage', 'Mozaïekbar', 'Glazen lift'] } },
+      { soort: 'precies', tekst: zeg('Vlieg drie gangen van de garage helemaal uit', 'Fly all the way down three lanes of the car park'), hoog: 1.9, doel: { wat: 'stegen', stegen: [{ naam: zeg('Gang A', 'Lane A'), a: [-45.5, 2], b: [-45.5, 29] }, { naam: zeg('Gang B', 'Lane B'), a: [-39, 35], b: [-20, 35] }, { naam: zeg('Gang C', 'Lane C'), a: [-7, 51], b: [29, 51] }] } },
+      { soort: 'film', tekst: zeg('Vlieg de garage uit met de Glazen lift in beeld', 'Fly out of the car park with the Glass Lift in shot'), doel: { wat: 'onthulling', steeg: { naam: zeg('Gang C', 'Lane C'), a: [-7, 51], b: [29, 51] }, toon: 'Glazen lift', sec: 5 } },
     ],
   }),
 ];

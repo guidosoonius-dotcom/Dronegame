@@ -16,6 +16,7 @@ import { PLEK } from '../spel/vondsten';
 import { balletje, TERRAS } from '../stad/terras';
 import { SOORT, type Verkeer, type Wagen } from '../stad/verkeer';
 import type { Volk } from '../stad/volk';
+import { garagewagens } from '../stad/garage';
 import { LENZEN } from '../stad/wegdek';
 import beeldenFoto from './data/beelden.webp?url';
 import beeldenUrl from './data/beelden.txt?url';
@@ -27,26 +28,27 @@ import wagensFoto from './data/wagens.webp?url';
 import wagensUrl from './data/wagens.txt?url';
 import { Beelden, type BeeldKop } from './beelden';
 import { Berm } from './berm';
+import { Binnen, overal, type Binnenwerk } from './binnen';
 import { Wagenpark, type WagenKop } from './wagenpark';
 
-/** Wat src/amstelveen/stad/inrichting.ts meegeeft. */
-export interface Inwoners { verkeer: Verkeer; volk: Volk; eenden: Float32Array }
+/** Wat src/amstelveen/stad/inrichting.ts en uitpakken.ts meegeven. */
+export interface Inwoners { verkeer: Verkeer; volk: Volk; eenden: Float32Array; binnen: Binnenwerk }
 
 const LAMP = [[9, 0.45, 0.2], [9, 4, 0.25], [0.4, 7, 3]] as const;
 
 class Straatleven implements Levend {
-  private readonly p: Podium; private readonly i: Inwoners; private readonly gloed: Gloed; private park: Wagenpark | null = null; private volk: Volkbeeld | null = null; private berm: Berm | null = null; private beelden: Beelden | null = null; private readonly bus: Wagen | undefined; private readonly blad = { value: null as THREE.Texture | null };
+  private readonly p: Podium; private readonly i: Inwoners; private readonly gloed: Gloed; private park: Wagenpark | null = null; private volk: Volkbeeld | null = null; private berm: Berm | null = null; private beelden: Beelden | null = null; private readonly bus: Wagen | undefined; private readonly binnen: Binnen; private readonly podium: Podium; private readonly blad = { value: null as THREE.Texture | null };
   private readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4();
-  constructor(p: Podium, i: Inwoners) { this.p = p; this.i = i; this.gloed = new Gloed(p); p.u.uBeelden = this.blad; this.bus = i.verkeer.wagens.find(w => w.soort === SOORT.lijnbus && w.plaat < 8); void this.haal().catch(e => console.warn('Het verkeer bleef weg:', e)); }
+  constructor(p: Podium, i: Inwoners) { this.p = p; this.i = i; this.podium = overal(p); this.binnen = new Binnen(p, new Vlakvuller(p.gl), i.binnen); this.gloed = new Gloed(p); p.u.uBeelden = this.blad; this.bus = i.verkeer.wagens.find(w => w.soort === SOORT.lijnbus && w.plaat < 8); void this.haal().catch(e => console.warn('Het verkeer bleef weg:', e)); }
 
   private async haal() {
     const vul = new Vlakvuller(this.p.gl), [plek, groen] = await Promise.all([pakUit(rietUrl), beeldVan(bermFoto)]), berm = new Berm(this.p, vul, new Int16Array(plek), groen); await warm(this.p, berm.beelden); berm.toon(); this.berm = berm;
     const [rauw, foto] = await Promise.all([pakUit(wagensUrl), beeldVan(wagensFoto)]); await adem();
     const lagen = stapel(vul, foto, 14, 512, i => (i < 8 ? [1024 + (i % 4) * 256, 1536 + (i >> 2) * 256] : [(i - 8) * 256, 2048])); await adem();
-    const park = new Wagenpark(this.p, new Pakket<WagenKop>(rauw), lagen, this.i.verkeer.wagens); await warm(this.p, park.beelden); this.park = park;
+    const park = new Wagenpark(this.podium, new Pakket<WagenKop>(rauw), lagen, [...this.i.verkeer.wagens, ...garagewagens()]); await warm(this.p, park.beelden); this.park = park;
     const [vormen, blad] = await Promise.all([pakUit(beeldenUrl), beeldVan(beeldenFoto)]), t = new THREE.Texture(blad); t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; this.blad.value = t; const beelden = new Beelden(this.p, new Pakket<BeeldKop>(vormen), this.i.eenden); await warm(this.p, beelden.beelden); beelden.toon(); this.beelden = beelden; await adem();
     const [lijven, huid] = await Promise.all([pakUit(mensenUrl), beeldVan(mensenFoto)]); await adem(); const pak = new Pakket<MensKop>(lijven), n = pak.kop.lagen, vellen = stapel(vul, huid, n, 512, i => [((n + (i >> 2)) % 4) * 512 + (i % 2) * 256, ((n + (i >> 2)) >> 2) * 512 + ((i % 4) >> 1) * 256]); await adem();
-    const volk = new Volkbeeld(this.p, pak, vellen, this.i.volk.mensen); await warm(this.p, volk.beelden); this.volk = volk;
+    const volk = new Volkbeeld(this.podium, pak, vellen, this.i.volk.mensen); await warm(this.p, volk.beelden); this.volk = volk;
   }
 
   stap(tijd: number, b: Blik, wie: Wie) {
@@ -57,10 +59,11 @@ class Straatleven implements Levend {
     }
     if (Math.hypot(cam.x - TERRAS.tafeltennis.x, cam.z + TERRAS.tafeltennis.y) < 45) { const [x, y, z] = balletje(tijd); g.zet(x, y, z, 0.034, 0.9 + donker, 0.88 + donker, 0.8 + donker, -1); }
     this.kegel.setFromProjectionMatrix(this.kijk.multiplyMatrices(this.p.cam.projectionMatrix, this.p.cam.matrixWorldInverse));
-    this.berm?.stap(b, cam); this.park?.stap(b, cam, tijd, donker, g, this.kegel); this.beelden?.stap(tijd, b, cam, donker, g); if (this.bus) { const { x, z, h, w } = this.bus; PLEK.bus[0] = x + Math.sin(w) * 5; PLEK.bus[1] = h + 2.6; PLEK.bus[2] = z + Math.cos(w) * 5; } if (this.volk) { this.i.volk.stap(tijd, klok, wie); this.volk.stap(b, cam, donker, g, this.kegel); } g.klaar();
+    this.binnen.stap(this.kegel); const { dicht, garage, atrium } = this.binnen; if (!dicht) { this.berm?.stap(b, cam); this.beelden?.stap(tijd, b, cam, donker, g); } this.park?.stap(b, cam, tijd, donker, g, this.kegel, !dicht, garage); if (this.bus) { const { x, z, h, w } = this.bus; PLEK.bus[0] = x + Math.sin(w) * 5; PLEK.bus[1] = h + 2.6; PLEK.bus[2] = z + Math.cos(w) * 5; } if (this.volk) { this.i.volk.stap(tijd, klok, wie); this.volk.stap(b, cam, donker, g, this.kegel, !dicht, garage || atrium); } g.klaar();
   }
   sfeer(_stijl: Stijl) {}
   get gerommel() { return this.beelden?.gerommel ?? 0; }
+  get dicht() { return this.binnen.dicht; }
 }
 
 export const bouwLevend = (p: Podium, s: Stad): Levend | null => new Straatleven(p, s.levend as Inwoners);

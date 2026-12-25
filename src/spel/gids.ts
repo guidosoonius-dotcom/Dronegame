@@ -3,13 +3,14 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 import type { Houding, Opname } from './opname';
 import type { Baan } from '../baan';
 import { BANEN } from '../route';
+import { tuning } from '../tuning';
 
 export interface Halte { naam: string; s: number }
 const STAP = 1; // één punt per meter
 
-/** De lijn van lichtje naar lichtje en dan weer terug naar de start. */
+/** De lijn van lichtje naar lichtje en dan weer terug naar de start. Waar de lichtjes dicht op elkaar hangen zitten haarspeldbochten; daar volgt het spoor de lijn zelf. */
 export function rondeLijn(lichtjes: Vector3[], baan: Baan = BANEN[0]): Gids {
-  const g = new Gids([baan.start.pos, baan.lijn.getPointAt(8 / baan.lengte).add(new Vector3(0, baan.til, 0)), ...lichtjes, ...baan.terug], true);
+  const heen = baan.tussen < tuning.lichtjes.afstand ? Array.from({ length: Math.floor(baan.lengte / 3) }, (_, i) => baan.lijn.getPointAt((i * 3 + 3) / baan.lengte)) : [baan.lijn.getPointAt(8 / baan.lengte).add(new Vector3(0, baan.til, 0)), ...lichtjes], g = new Gids([baan.start.pos, ...heen, ...baan.terug], true);
   g.haltes = baan.haltes.map(h => ({ naam: h.naam, s: g.dichtstOver(h.x, h.z) })); const thuis = g.haltes.at(-1)!; thuis.s = g.lengte; g.haltes.sort((a, b) => a.s - b.s); // de laatste halte is altijd je piloot
   return g;
 }

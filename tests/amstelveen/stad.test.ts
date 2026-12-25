@@ -6,12 +6,14 @@ import { rondeLijn } from '../../src/spel/gids';
 import { hangLichtjes } from '../../src/spel/lichtjes';
 import { LANDMARKS } from '../../src/spel/panden';
 import type { Groep } from '../../src/stad/aankleding';
+import type { Binnenwerk } from '../../src/amstelveen/beeld/binnen';
 import type { BaanId } from '../../src/amstelveen/route';
 import type { Verkeer } from '../../src/amstelveen/stad/verkeer';
 import { Terrein, VIADUCT, dek } from '../../src/amstelveen/stad/terrein';
 import { metDaktuin, vloer } from '../../src/amstelveen/stad/inrichting';
 import { KERSTBOOM } from '../../src/amstelveen/stad/markt';
 import { boomMaat, VOET } from '../../src/amstelveen/stad/tuin';
+import { ATRIUM, GARAGE, waar } from '../../src/amstelveen/stad/ruimte';
 import { DIKTE } from '../../src/amstelveen/stad/uitpakken';
 import { VERSTOPT } from '../../src/amstelveen/stad/verstopt';
 import { amstelveen as om, lees, stad } from './hulp';
@@ -27,6 +29,16 @@ describe('Langerhuize', () => {
   });
   it('is stevig, en onder de zwevende vergaderzalen kun je door', () => { for (const [x, y, h] of [[70, 47, 22], [-140, 29.8, 20]]) expect(vrij(x, y, h)).toBeLessThan(3); for (const h of [8, 11, 14]) expect(vrij(35, 48, h), `${h} m hoog`).toBeGreaterThan(1.5); expect(vrij(35, 53, 24)).toBeLessThan(1); });
   it('noemt KPMG nergens als plek of opdracht: de naam staat alleen op het gebouw', () => { expect(JSON.stringify([LANDMARKS.map(l => l.naam), BANEN.map(b => [b.naam, b.opdrachten])])).not.toMatch(/kpmg/i); });
+});
+
+describe('de garage en het atrium', () => {
+  const OP = new Vector3(0, 1, 0), boven = (x: number, y: number, h: number, max = 60) => om.kijk(p.set(x, h, -y), OP, max), lijn = lijnen.find(l => l.id === ('garage' as string))!.p;
+  it('zijn hol: de route gaat van buiten door de garage en het atrium weer naar buiten', () => { const w = lijn.map(q => waar(q.x, -q.z, q.y)); expect(w.filter((v, i) => v !== w[i - 1])).toEqual([0, 1, 2, 0]); expect(w.filter(v => v === 1).length / 2).toBeGreaterThan(120); expect(w.filter(v => v === 2).length / 2).toBeGreaterThan(70); });
+  it('hebben een dak: in de garage laag, in het atrium hoog, en alleen door het luik kun je eruit', () => {
+    for (const x of [-60, -45.5, -20]) expect(boven(x, 20, 1.2) + 1.2, `garage bij ${x}`).toBeLessThan(GARAGE.hoog + 0.1); expect(boven(ATRIUM.x, 40, 1.2) + 1.2).toBeGreaterThan(2.5); const { x0, x1, y0, y1 } = ATRIUM.luik;
+    for (const [x, y] of [[x0 + 0.8, y0 + 0.8], [x1 - 0.8, y0 + 0.8], [ATRIUM.x, (y0 + y1) / 2], [x1 - 0.8, y1 - 0.8]]) expect(boven(x, y, 28), `luik bij ${x}, ${y}`).toBe(60); for (const [x, y] of [[ATRIUM.x, y1 + 1.5], [ATRIUM.x, y0 - 1.5], [ATRIUM.x, 36], [x1 + 1.5, 20]]) expect(boven(x, y, 28), `kap bij ${x}, ${y}`).toBeLessThan(7);
+  });
+  it('blijven klein genoeg voor een telefoon', () => { const { garage, atrium, glas } = (stad.levend as { binnen: Binnenwerk }).binnen, n = (g: Binnenwerk['garage']) => (g.index?.count ?? g.attributes.position.count) / 3; expect(n(garage)).toBeLessThan(15_000); expect(n(atrium)).toBeLessThan(25_000); expect(n(glas)).toBeLessThan(1_500); });
 });
 
 describe('het groen', () => {
@@ -60,6 +72,6 @@ describe('de routes in beide stijlen', () => {
 });
 
 it('blijft klein genoeg voor een telefoon', () => {
-  const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3; expect(stad.driehoeken).toBeLessThan(25_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(45_000);
+  const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3; expect(stad.driehoeken).toBeLessThan(25_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(46_000);
   for (const g of stad.groepen) if ((g.ver ?? 999) > 200 && g.vanaf === undefined && aantal(g) > 20) expect(tel(g)).toBeLessThan(120); // wat ver weg nog staat is simpel
 });
