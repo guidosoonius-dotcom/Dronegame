@@ -434,6 +434,26 @@ Dichtbij draait het figuur zich naar je toe en zwaait. Zie je het even goed in b
 zes van de zes is compleet. 's Winters hoort er een kerstmuts bij. Het licht van je eigen drone valt zacht op het gezicht, zodat het ook in de schemer
 herkenbaar blijft. Voor punten maakt het niets uit.
 
+### Een derde stad: van het oude laboratorium naar de Markt in Delft
+
+Hier begin je bij een neogotisch laboratorium uit 1903 aan het Rijn-Schiekanaal, dat nu een kantoor is, en vlieg je langs het water en onder de
+Sebastiaansbrug door de oude stad in. De plattegrond is groter dan in Gouda, 896 bij 896 meter, en de routes verschillen flink in lengte. Daarom
+heeft elke route zijn eigen accu.
+
+| Route | Karakter | Lengte | Accu |
+|---|---|---|---|
+| Rond het laboratorium | Rustig: om het gebouw, langs de sterrenwacht en het water | 630 m | 75 s |
+| Naar de Oostpoort | Snel: vol gas over het kanaal en onder de brug door | 1304 m | 100 s |
+| Om de Nieuwe Kerk | Hoog: een rondje om de toren op zeventig meter | 929 m | 90 s |
+| Door de poort | Lastig: door de landpoort en de waterpoort van de Oostpoort, langs het Oosteinde | 806 m | 90 s |
+| De grote oversteek | Lang: van het laboratorium naar de Markt en over het Oosteinde terug | 2375 m | 180 s |
+
+Met de hand gebouwd, naar kaart, hoogtemetingen en openbare foto's: het laboratorium met zijn torentjes en de glazen ingang, de dynamohal, de
+sterrenwacht, de Sebastiaansbrug, de Oostpoort met de witte ophaalbrug, de Nieuwe Kerk, het Stadhuis, de Maria van Jesse, Hugo de Groot en Het
+Blauwe Hart. Tram 19 rijdt over de brug, in een eigen Delfts blauw jasje. Het verkeer laat hem voor en stopt voor rood. In de winter staat de grote
+kerstboom op de Markt. De naam van de huidige gebruiker van het laboratorium staat alleen op het gebouw en in de regel dat het spel geen product van
+hen is.
+
 ### Kaartjes
 
 Elk landmark dat je goed kadert, levert een kaartje op met jouw eigen shot, één feit en de bron. Zo leer je

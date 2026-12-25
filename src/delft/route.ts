@@ -4,7 +4,7 @@ import { baan, type Baan as Basis } from '../baan';
 import { zeg } from '../taal';
 
 export type BaanId = 'kanaalweg' | 'oostpoort' | 'markt' | 'oosteinde' | 'oversteek';
-export const KORT: Record<BaanId, string> = { kanaalweg: 'Kanaalweg', oostpoort: 'Oostpoort', markt: 'Markt', oosteinde: 'Oosteinde', oversteek: zeg('Oversteek', 'Crossing') };
+export const KORT: Record<BaanId, string> = { kanaalweg: 'Lab', oostpoort: 'Oostpoort', markt: zeg('Kerk', 'Church'), oosteinde: zeg('Poort', 'Gate'), oversteek: zeg('Oversteek', 'Crossing') };
 export type Baan = Basis<BaanId>;
 /** Punt in het stelsel van het oude laboratorium: u langs de Kanaalweg naar het oosten, v van het kanaal af. */
 const lab = (u: number, v: number, h: number): [number, number, number] => [178 + u * 0.8545 + v * 0.5195, -240 + u * 0.5195 - v * 0.8545, h];
