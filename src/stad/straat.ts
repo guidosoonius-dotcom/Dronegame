@@ -4,6 +4,7 @@ import type { Groep, Plek } from './aankleding';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { kans, type Gevel } from './gevels';
 import type { Kist } from './modellen';
+import { BUURT } from './plattegrond';
 
 /** `h` is de hoogte; wat `a` en `b` betekenen staat bij elke soort in tools/stad/dingen.py. */
 export interface Ding { soort: number; x: number; y: number; h: number; hoek: number; a: number; b: number }
@@ -31,8 +32,11 @@ export function boei(b: Bouwer) {
   b.verf(TOUW); for (let i = 0; i < 20; i++) { const T = (k: number): [number, number, number] => { const a = (k / 20) * 2 * Math.PI, q = R + r + 0.012 + 0.035 * Math.abs(Math.sin(a * 2)); return [Math.cos(a) * q, Y + Math.sin(a) * q, 0.035]; }; b.staaf(T(i), T(i + 1), 0.008, 3); }
 }
 
+/** Verdeelt wat over straat hangt in vakken van BUURT meter. */
+export const perBuurt = (l: Ding[]): Ding[][] => { const m = new Map<string, Ding[]>(); for (const d of l) { const s = `${Math.floor(d.x / BUURT)},${Math.floor(d.y / BUURT)}`; m.set(s, [...(m.get(s) ?? []), d]); } return [...m.values()]; };
+
 export function bouwStraat(k: Kist, dingen: Ding[], plekken: Plek[], gevels: Gevel[], winkels: Set<number>, los: Bouwer): Groep[] {
-  const V = dingen.find(d => d.soort === DING.vlaggen)!, vlag = new Bouwer(), drijft = new Bouwer(), schim = new Bouwer(), kwart = Math.PI / 2, schaduw = (d: { x: number; y: number }, hoek: number, ...delen: [number, number, number, number, number, number][]) => { for (const m of delen) schim.zet(d.x, 0, -d.y, hoek).blok(...m, 'o'); };
+  const buurten = perBuurt(dingen.filter(d => d.soort === DING.vlaggen)).map(l => ({ l, V: l[0], vlag: new Bouwer() })), drijft = new Bouwer(), schim = new Bouwer(), kwart = Math.PI / 2, schaduw = (d: { x: number; y: number }, hoek: number, ...delen: [number, number, number, number, number, number][]) => { for (const m of delen) schim.zet(d.x, 0, -d.y, hoek).blok(...m, 'o'); };
   const zet = (naam: string, d: Ding, draai = 0, y = d.h, maat = 1, tint?: Kleur) => k.giet(naam, los, { x: d.x, y, z: -d.y, hoek: d.hoek + draai, maat, tint });
   dingen.forEach((d, i) => {
     const r = (n: number) => kans(i, n), kies = (l: Kleur[]) => l[Math.floor(r(3) * l.length)];
@@ -46,7 +50,7 @@ export function bouwStraat(k: Kist, dingen: Ding[], plekken: Plek[], gevels: Gev
       schaduw(d, d.hoek, [-half + 0.4, h - 0.85, -0.18, half - 0.4, h - 0.15, -0.16]);
     }
     if (d.soort === DING.vlaggen) {
-      const half = d.a / 2 + 0.12, n = Math.round(half / 0.21), h = (j: number) => HANGT.vlag - 0.55 * (1 - ((j - n / 2) / (n / 2)) ** 2), x = (j: number) => -half + (j / n) * 2 * half; vlag.zet(d.x - V.x, 0, V.y - d.y, d.hoek); // in pijpaarde hangen hier lichtsnoeren
+      const { V, vlag } = buurten.find(b => b.l.includes(d))!, half = d.a / 2 + 0.12, n = Math.round(half / 0.21), h = (j: number) => HANGT.vlag - 0.55 * (1 - ((j - n / 2) / (n / 2)) ** 2), x = (j: number) => -half + (j / n) * 2 * half; vlag.zet(d.x - V.x, 0, V.y - d.y, d.hoek); // in pijpaarde hangen hier lichtsnoeren
       for (let j = 0; j < n; j++) { vlag.verf(TOUW).staaf([x(j), h(j), 0], [x(j + 1), h(j + 1), 0], 0.01, 3); if (j && j < n - 1) vlag.verf(VLAG[(j + i) % 3], MAT.vlag).drie([x(j) + 0.03, h(j), 0], [(x(j) + x(j + 1)) / 2, h(j) - 0.44, 0.03], [x(j + 1) - 0.03, h(j + 1), 0]); }
     }
   });
@@ -56,5 +60,5 @@ export function bouwStraat(k: Kist, dingen: Ding[], plekken: Plek[], gevels: Gev
     const u = 0.7 + (g.w - 1.4) * kans(g.nr, 92), uit = 1.05 + 0.4 * kans(g.nr, 93), x = g.x + g.tx * u + g.ty * uit, y = g.y + g.ty * u - g.tx * uit; if (vol.some(p => Math.hypot(p.x - x, p.y - y) < (p.soort === 4 ? 2.2 : 1.3))) continue;
     const hoek = Math.atan2(-g.tx, g.ty) + kwart + (kans(g.nr, 94) < 0.5 ? 1 : -1) * (0.9 + 0.5 * kans(g.nr, 95)); k.giet('bord', los, { x, z: -y, hoek, maat: 0.95 }); schaduw({ x, y }, hoek, [-0.3, 0.05, -0.12, 0.3, 0.95, -0.02], [-0.3, 0.05, 0.02, 0.3, 0.95, 0.12]);
   }
-  los.zet(); const tint = new Float32Array([1, 1, 1, 1]); return [{ vorm: schim.bouw(), plek: new Float32Array(4), tint, enkelSchim: true, straal: 1e4 }, { vorm: drijft.bouw(), plek: new Float32Array(4), tint, schim: null, stijl: 'goud', straal: 1e4 }, { vorm: vlag.bouw(), plek: new Float32Array([V.x, 0, -V.y, 0]), tint, schim: null, stijl: 'goud', straal: 40, ver: 150 }];
+  los.zet(); const tint = new Float32Array([1, 1, 1, 1]); return [{ vorm: schim.bouw(), plek: new Float32Array(4), tint, enkelSchim: true, straal: 1e4 }, { vorm: drijft.bouw(), plek: new Float32Array(4), tint, schim: null, stijl: 'goud', straal: 1e4 }, ...buurten.map(({ l, V, vlag }): Groep => ({ vorm: vlag.bouw(), plek: new Float32Array([V.x, 0, -V.y, 0]), tint, schim: null, stijl: 'goud', straal: Math.max(40, ...l.map(d => Math.hypot(d.x - V.x, d.y - V.y) + 8)), ver: 150 }))];
 }

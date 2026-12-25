@@ -1,8 +1,10 @@
 // Waar in Delft staat wat niet uit de kaart komt, en welke woorden er op de winkels staan. Dezelfde lijst als src/stad/plattegrond.ts.
 /** De weekmarkt ligt in de lengte van de Markt, tussen het Stadhuis en de Nieuwe Kerk. */
-export const MARKT = { x: -318, y: 241, hoek: 0.52, a: 18, b: 7.7 };
+export const MARKT = { x: -318, y: 241, hoek: 0.52, a: 34, b: 15 };
 export const KERSTBOOM = { x: -330, y: 222, maat: 1.6 }, BAAN = { a: 4, b: -3.6, lang: 24, breed: 8 };
 export const PLEIN = { x: -318, y: 243, straal: 72 };
+/** Wat er over straat hangt wordt per vak van zoveel meter samen getekend. */
+export const BUURT = 90;
 /** Winkels en cafés: rond de Markt, aan de Beestenmarkt en langs de Brabantse Turfmarkt en de Burgwal. */
 export const winkelkans = (x: number, y: number) => (Math.hypot(x - PLEIN.x, y - PLEIN.y) < 84 ? 0.82 : Math.hypot(x + 95, y - 205) < 62 ? 0.62 : x < -150 && x > -290 && y > -60 && y < 215 ? 0.5 : x < -300 && y > 60 ? 0.42 : 0.09);
 

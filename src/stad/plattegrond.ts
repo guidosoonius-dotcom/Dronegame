@@ -4,6 +4,8 @@ export const MARKT = { x: 30.3, y: 21, hoek: 1.279, a: 18, b: 7.7 };
 export const KERSTBOOM = { x: 31, y: -19, maat: 1.6 }, BAAN = { a: 4, b: -3.6, lang: 24, breed: 8 };
 /** Aan het plein: hier hangen manden met bloemen aan de lantaarns. */
 export const PLEIN = { x: 38, y: 10, straal: 76 };
+/** Wat er over straat hangt wordt per vak van zoveel meter samen getekend; in Gouda hangt alles bij elkaar. */
+export const BUURT = Infinity;
 /** Hoe groot de kans is op een winkel onder een pand op deze plek. Winkels zitten vooral aan de Markt en de Lange Tiendeweg. */
 export const winkelkans = (x: number, y: number) => (Math.hypot(x - PLEIN.x, y - PLEIN.y) < 78 ? 0.8 : x > 135 && x < 215 && y > -60 && y < 12 ? 0.72 : 0.12);
 

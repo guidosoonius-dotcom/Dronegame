@@ -38,7 +38,7 @@ export const vuurBij = (x: number, y: number, ver: number) => VUUR.map(([a, b]) 
 export const WINTERLICHT = [...VUUR, ...[-5.5, -0.7, 4.1, 8.9, 13.7].map(a => [a, 3.9] as const)].map(([a, b]) => opMarkt(a, b));
 
 /** Bouwt in kaartmeters ten opzichte van het midden van de strook. `op` zet de bouwer op een plek in de strook. */
-class Plein {
+export class Plein {
   b = new Bouwer(); schim = new Bouwer(); readonly bots = new Bouwer(); private readonly oud = { b: new Bouwer(), schim: new Bouwer() }; private readonly echt = new Map<Spul, number[][]>();
   private readonly k: Kist; readonly kazen: number[][] = []; readonly ballen: Parameters<typeof reuzenballen>[0] = [];
   constructor(k: Kist) { this.k = k; }
@@ -51,8 +51,8 @@ class Plein {
   blok(a: number, b: number, draai: number, maten: [number, number, number, number, number, number], voor = 'sb') {
     const p = this.plek(a, b, draai), [x, n] = opMarkt(a, b); if (voor.includes('s')) this.schim.zet(p.x, 0, p.z, p.hoek).blok(...maten, 'o'); if (voor.includes('b')) this.bots.zet(x, 0, -n, p.hoek).blok(...maten, 'o');
   }
-  groepen(stijl: Stijl): Groep[] {
-    const strook = { plek: new Float32Array([M.x, 0, -M.y, 0]), tint: new Float32Array([1, 1, 1, 1]), stijl, straal: 26, ver: 130 };
+  groepen(stijl: Stijl, straal = 26, ver = 130): Groep[] {
+    const strook = { plek: new Float32Array([M.x, 0, -M.y, 0]), tint: new Float32Array([1, 1, 1, 1]), stijl, straal, ver };
     return [{ ...strook, vorm: this.b.bouw(), schim: this.schim.bouw() }, { ...strook, vorm: this.oud.b.bouw(), schim: this.oud.schim.bouw(), wijkt: stijl }, ...(this.kazen.length ? [true, false].map((dicht): Groep => ({ vorm: kaasvorm(dicht), plek: Float32Array.from(this.kazen.flatMap(r => r.slice(0, 4))), tint: Float32Array.from(this.kazen.flatMap(r => r.slice(4))), stijl, schim: null, ...(dicht ? { ver: 15 } : { ver: 130, vanaf: 15 }) })) : []), ...(this.ballen.length ? [{ vorm: reuzenballen(this.ballen), plek: new Float32Array([KERSTBOOM.x, 0, -KERSTBOOM.y, 0]), tint: new Float32Array([1, 1, 1, REUS]), stijl, schim: null, straal: 6, ver: 130 }] : []), ...[...this.echt].map(([spul, l]): Groep => ({ vorm: LEEG, spul, stijl, plek: Float32Array.from(l.flatMap(r => r.slice(0, 4))), tint: Float32Array.from(l.flatMap(r => r.slice(4))) }))];
   }
 }
@@ -63,7 +63,7 @@ function kaas(b: Bouwer, x: number, y: number, z: number, r: number, h: number, 
 export const peer = (b: Bouwer, x: number, y: number, z: number, r = 0.055) => lampje(b, x, y, z, r * 0.8);
 
 /** Een kraam van twee zeilen breed, met onder het zeil twee lampen. De toonbank ligt op 1 m. */
-function kraam(p: Plein, a: number, b: number, draai: number, echt: Spul, soort: 'groente' | 'kaas' | 'brood' | 'stof' | 'manden', kleur: Kleur, nr: number) {
+export function kraam(p: Plein, a: number, b: number, draai: number, echt: Spul, soort: 'groente' | 'kaas' | 'brood' | 'stof' | 'manden', kleur: Kleur, nr: number) {
   const K = 1.15, kr = (i: number) => ((Math.sin(nr * 91.7 + i * 47.3) * 43758.5453) % 1 + 1) % 1, s = Math.cos(draai) > 0 ? 1 : -1;
   for (const kant of [-1, 1]) { const B = p.op(a + kant * 1.12 * s, b, draai); B.verf([40, 40, 44]).staaf([0, 1.96, 0.18], [0, 2.4, 0.18], 0.006, 3); peer(B, 0, 1.92, 0.18, 0.07); } p.b.zet();
   p.spul(echt, p.plek(a, b, draai), () => { for (const kant of [-1, 1]) {

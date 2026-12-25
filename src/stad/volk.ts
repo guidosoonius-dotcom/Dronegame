@@ -3,12 +3,14 @@
 import { BANEN } from '../route';
 import { LEEG, loop, zacht, type Groep, type Rol, type Stijl } from './aankleding';
 import type { Rit } from './leven';
-import { opMarkt, vuurBij } from './markt';
+import { EXTRA, plekVan } from './extra';
+import { vuurBij } from './markt';
 import { BIJ, KLIP, TRAP, type Kijker, type Mens, type Stof } from './mens';
 import { POSE, type Vorm } from './mensen';
+import { WIE } from './wie';
+export { EXTRA, plekVan, type Extra } from './extra';
+export { WIE } from './wie';
 
-/** De figuren in src/beeld/later/mensen.txt, in dezelfde volgorde (tools/stad/volk.py). */
-export const WIE = { blazer: 0, rugzak: 1, jas: 2, grijs: 3, hijab: 4, puffer: 5, vest: 6, trui: 7, jongen: 8, meisje: 9, kaasboer: 10, dracht: 11, ober: 12, oma: 13, muts: 14, piloot: 15, parka: 16, wol: 17, kerstman: 18 } as const;
 const W = WIE, K = KLIP;
 /** Maten van een figuur: hoe lang hij is, en hoe hoog hij zit met zijn voeten op de grond; `laag`: hetzelfde op het lage bankje van een sloep. */
 export interface Lijf { hoog: number; zit?: number; laag?: number }
@@ -39,25 +41,6 @@ interface Taak { wie?: number; klip: number; rust?: number; groet?: number; bij?
 type Staat = [x: number, z: number, w: number]; type Plaats = readonly [x: number, z: number];
 /** `ritme` is waar zijn beweging op loopt: de tijd, de meters die hij liep, reed of schaatste, of de bal. */
 interface Inwoner { m: Mens; g: Groep; i: number; plek: Record<Stijl, Plaats>; begin: number; schuw: number; ritme: 'tijd' | 'loopt' | 'fietst' | 'rent' | 'schaatst' | 'bal'; rit?: Rit; draait: boolean; goud: Rolbeeld; pijpaarde: Rolbeeld; maak: (stijl: Stijl) => Rolbeeld; nu: Rolbeeld; groet: number; klaar: number; om: number }
-
-/** Iemand die er alleen voor het oog bij is: op de strook van de Markt (a, b), of op de kaart (oost, noord). `naar`: waar hij heen kijkt of loopt, `lang`: hoeveel meter hij heen en weer loopt. */
-export interface Extra { a: number; b: number; naar: number; wie: number; klip: number; bij?: number; lang?: number; vaart?: number; stijl: Stijl; kaart?: boolean }
-const M = 1.279, HEEN = M, TERUG = M + Math.PI, STADHUIS = M - kwart, WEST = M + kwart; // richtingen op de strook: langs, terug, naar het Stadhuis en ervan af
-const op = (stijl: Stijl, wie: number, klip: number, a: number, b: number, naar: number, meer: Partial<Extra> = {}): Extra => ({ a, b, naar, wie, klip, stijl, ...meer });
-/** Een kringetje rond een vuurkorf, met iets warms. */
-const bijVuur = (a: number, b: number, wie: number[], van: number): Extra[] => wie.map((w, i) => { const h = van + i * 1.15; return op('pijpaarde', w, i % 3 === 1 ? K.praat : K.slok, a + Math.cos(h) * 1.15, b + Math.sin(h) * 1.15, M + Math.PI - h, i % 3 === 1 ? {} : { bij: BIJ.beker }); });
-/** De kaasmarkt en de kerstmarkt krijgen er mensen bij die daar horen. Zij staan nergens waar je laag vliegt (tests/volk.test.ts). */
-export const EXTRA: Extra[] = [
-  // kaasdragers aan weerszijden van de rijen kaas, twee boeren die het eens worden, en een vrouw in klederdracht die op de foto gaat
-  op('goud', W.kaasboer, K.draag, 9.7, -3, STADHUIS, { bij: BIJ.plank, lang: 4.8, vaart: 0.55 }), op('goud', W.kaasboer, K.draag, -1.7, 1.8, WEST, { bij: BIJ.plank, lang: 4.8, vaart: 0.5 }),
-  op('goud', W.kaasboer, K.klets, 6.35, 2.05, HEEN), op('goud', W.kaasboer, K.praat, 7.2, 2.05, TERUG), op('goud', W.dracht, K.kijk, 3.9, 2.05, WEST + 0.2), op('goud', W.blazer, K.foto, 4.0, -2.9, STADHUIS, { bij: BIJ.toestel }),
-  op('goud', W.jongen, K.juich, 2.5, -6.7, TERUG - 0.7), op('goud', W.meisje, K.ballon, 3.4, -7.4, HEEN, { bij: BIJ.ballon, lang: 6, vaart: 0.8 }),
-  op('goud', W.oma, K.rol, -15.4, 2.7, HEEN, { bij: BIJ.rollator, lang: 6.6, vaart: 0.42 }),
-  ...bijVuur(-11.6, 1.6, [W.grijs, W.muts], 1.3), ...bijVuur(7.8, 1.6, [W.parka, W.jas, W.hijab], 0.2), ...bijVuur(-12.9, -5.6, [W.wol, W.puffer], 3.4),
-  // de kerstman bij zijn slee onder de boom, met kinderen die hem gezien hebben
-  op('pijpaarde', W.kerstman, K.zwaai, 24.4, -15.6, 2.5, { kaart: true }), op('pijpaarde', W.meisje, K.juich, 23.2, -14.5, -0.75, { kaart: true }), op('pijpaarde', W.jongen, K.kijk, 23.0, -15.7, 0.1, { kaart: true }), op('pijpaarde', W.wol, K.kijk, 21.9, -14.6, -0.4, { kaart: true }),
-];
-export const plekVan = (e: Extra): [number, number] => (e.kaart ? [e.a, e.b] : opMarkt(e.a, e.b));
 
 export class Volk {
   readonly mensen: Mens[] = [];

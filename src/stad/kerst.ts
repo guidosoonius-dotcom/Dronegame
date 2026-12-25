@@ -9,7 +9,7 @@ import { KERSTBOOM, peer } from './markt';
 import { LICHTSNOER, MARKTPANDEN, snoerUit } from './marktpanden';
 import { ster } from './lichtjes';
 import { groteBoom, kleineBoom, kransen, slingerLangs } from './spar';
-import { DING, type Ding } from './straat';
+import { DING, perBuurt, type Ding } from './straat';
 
 const DEN: Kleur = [66, 104, 66], KERST = { stijl: 'pijpaarde', schim: null } as const;
 
@@ -45,8 +45,8 @@ export function bouwKerst(dingen: Ding[], plekken: Plek[], gevels: Gevel[], wink
   }
 
   // wat over straat hangt, per buurt samen in één vorm
-  const snoeren = [DING.vlaggen, DING.licht].map((soort): Groep => {
-    const l = dingen.filter(d => d.soort === soort), x = l.reduce((s, d) => s + d.x, 0) / l.length, y = l.reduce((s, d) => s + d.y, 0) / l.length, b = new Bouwer();
+  const snoeren = [DING.vlaggen, DING.licht].flatMap(soort => perBuurt(dingen.filter(d => d.soort === soort))).map((l): Groep => {
+    const x = l.reduce((s, d) => s + d.x, 0) / l.length, y = l.reduce((s, d) => s + d.y, 0) / l.length, b = new Bouwer();
     for (const d of l) { b.zet(d.x - x, 0, y - d.y, d.hoek); lichtsnoer(b, d.a, d.h); }
     return { vorm: b.bouw(), ...op([{ x, y, hoek: 0 }]), ...KERST, straal: Math.max(...l.map(d => Math.hypot(d.x - x, d.y - y))) + 8, ver: 110 };
   });

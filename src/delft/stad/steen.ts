@@ -5,7 +5,7 @@ import { boogLijn, wand, type Gat } from '../../stad/landmarks';
 
 export const STEEN: Kleur = [112, 82, 72], ORANJE: Kleur = [186, 106, 74], BAND: Kleur = [206, 194, 168], DAK: Kleur = [80, 88, 102], LOOD: Kleur = [150, 158, 166], HARDSTEEN: Kleur = [164, 168, 168], PLAT: Kleur = [104, 104, 106], ZWART: Kleur = [30, 32, 36];
 /** Stoffen die alleen Delft kent, zie src/delft/beeld/shaders/model.ts. */
-export const CORTEN = 15, PANEEL = 16, HAAG = 17, WEG = 18, ROND = 19, BLAUW = 20;
+export const CORTEN = 15, PANEEL = 16, HAAG = 17, WEG = 18, ROND = 19, BLAUW = 20, RUIT = 21;
 
 export type Raam = { x: number; b: number; y: number; t: number; licht?: number; dwars?: number; kaal?: boolean }; // midden, breedte, onder- en bovenkant, hoeveel lichten naast elkaar, hoogte van de dwarsregel
 export interface GevelOp { steen?: Muur; rand?: Kleur; lijsten?: number[]; plint?: number; diep?: number; hout?: Kleur; ver?: boolean; y0?: number }

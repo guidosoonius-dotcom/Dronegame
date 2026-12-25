@@ -1,4 +1,4 @@
-// De Goudse shader voor handgebouwde onderdelen, met zes stoffen erbij: cortenstaal, vliesgevels, heggen, wegdek, rond metselwerk en blauw glas (CORTEN, PANEEL, HAAG, WEG, ROND en BLAUW in src/delft/stad/steen.ts).
+// De Goudse shader voor handgebouwde onderdelen, met zeven stoffen erbij: cortenstaal, vliesgevels, heggen, wegdek, rond metselwerk, blauw glas en de ruiten van de tram (CORTEN, PANEEL, HAAG, WEG, ROND, BLAUW en RUIT in src/delft/stad/steen.ts).
 import { model as gouds } from '../../../beeld/shaders/model';
 import { vervang } from '../../../amstelveen/vervang';
 export { plak } from '../../../beeld/shaders/model';
@@ -10,9 +10,10 @@ zet('else if(m==2) glans=.5; else if(m==40) glans=.8;', `else if(m==15){ vec2 cs
   else if(m==17){ vec3 hq=p*2.7; float bl=ruis(hq.xz+hq.y*1.7)*.5+ruis(vec2(hq.x-hq.z,hq.y)*2.9)*.3+ruis(vec2(hq.x+hq.z,hq.y*1.3)*7.)*.2, vr=smoothstep(.5,.06,max(fw.x,fw.y)); b*=mix(.86,.34+1.05*bl,vr); n=normalize(n+vec3(ruis(p.zy*7.+3.)-.5,ruis(p.xz*7.)-.35,ruis(p.xy*7.+7.)-.5)*1.5*vr); } // een heg: plukjes blad met donkere gaten ertussen
   else if(m==18){ b*=(.80+.32*wolk(p.xz*.33))*(.90+.20*ruis(p.xz*8.)); glans=.05; }
   else if(m==2) glans=.5; else if(m==40) glans=.8;`);
-zet('else if(m!=1&&m!=5&&m!=9', 'else if(m!=1&&m!=16&&m!=20&&m!=5&&m!=9');
+zet('else if(m!=1&&m!=5&&m!=9', 'else if(m!=1&&m!=16&&m!=20&&m!=21&&m!=5&&m!=9');
 // blauw glas: je kijkt erdoorheen, het licht op tegen de zon en brandt 's winters van binnen
 zet('if(m==5||m==9||m==13){', `if(m==20){ float fb=.07+.93*pow(1.-max(-dot(V,n),0.),4.); vec3 door=b*(.62+.5*z+2.2*pow(max(dot(V,uZon),0.),5.)+4.5*uLampen); k=mix(door,inRuit(p,r,1.5),clamp(fb,0.,1.)*.85); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*5.*z; }
+  if(m==21){ float fr=.07+.93*pow(1.-max(-dot(V,n),0.),4.); k=mix(b*(.05+.85*uLampen*uLampen+.12*uLampen),inRuit(p,r,1.5),clamp(fr+.10*(1.-uLampen),0.,1.)); k+=uGloed*pow(max(dot(r,uZon),0.),140.)*6.*z; } // de ruit van een tram: 's avonds zie je binnen licht branden en wie er zit
   if(m==5||m==9||m==13||m==16){`);
 // een vliesgevel: stijlen om de 1,35 meter en een regel per verdieping, en bedrukt glas dat zelf wat licht vangt
 zet('*4.*z; } // glas in lood', '*4.*z; } // glas in lood');

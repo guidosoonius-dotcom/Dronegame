@@ -91,7 +91,7 @@ export class Beeld {
     this.gl.info.autoReset = false;
     (this.gl.getContext().getExtension('WEBGL_provoking_vertex') as { provokingVertexWEBGL(eerste: number): void } | null)?.provokingVertexWEBGL(0x8e4d); // voor `flat` telt het eerste hoekpunt; anders moet een iPhone elke driehoek eerst omrekenen
     const vul = new Vlakvuller(this.gl), vak = (v: unknown) => ({ value: v as never }), stof = legStof(vul, g.bronnen), hier = this.eigen[g.bronnen.stijl] = stof.leg(g.bronnen.eigen); this.leg = stof.leg;
-    const palen = g.stad.groepen.find(x => x.lamp)?.plek ?? []; this.lampen = { goud: lampenkaart(palen), pijpaarde: lampenkaart([...palen, ...WINTERLICHT.flatMap(([x, y]) => [x, 0, -y, 0])]) };
+    const palen = g.stad.groepen.filter(x => x.lamp).flatMap(x => [...x.plek]); this.lampen = { goud: lampenkaart(palen), pijpaarde: lampenkaart([...palen, ...WINTERLICHT.flatMap(([x, y]) => [x, 0, -y, 0])]) };
     this.nabij = new Nabij(this.gl); this.spiegel = new Spiegel(this.gl, g.grond); for (const t of [g.volume, g.grond, g.platen, g.bronnen.schemer]) beeldLos(t);
     this.u = {
       ...sfeerUniforms(), ...this.nabij.uniforms, ...this.spiegel.uniforms, uVolume: vak(g.volume), uGrond: vak(g.grond), uPlaat: vak(g.platen), uSchaduw: vak(null), uKaart: vak(null), uStof: vak(stof.stof), uGolf: vak(stof.golf), uRuis: vak(stof.ruis), uTak: vak(hier.tak), uHard: { value: 0 }, uDun: { value: 1 }, uLampT: vak(this.lampen.goud), uLucht: vak(hier.lucht), uLucht2: vak(g.bronnen.schemer), uNevel: vak(null),

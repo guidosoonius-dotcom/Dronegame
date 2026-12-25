@@ -12,8 +12,8 @@ import { FIETSENREK } from './stadhuis';
 export interface Plek { soort: number; x: number; y: number; hoek: number; extra: number }
 /** `schim` is de vorm van de slagschaduw; `null` is geen schaduw, en zonder keuze dezelfde vorm. Voorbij `ver` meter wordt niets getekend; over de laatste `zacht` meter krimpt het weg.
  *  `straal` is hoe ver één exemplaar om zijn plek heen reikt. `rond` laat iets rondjes rijden: midden x en z, halve lengte en breedte, draai, snelheid en begin. `wissel`: wie er per stijl op een andere plek staat.
- *  `rit`: wie er over een lijn rijdt, vaart of rent. `voor`: zoveel meter voor de wandelaar uit, zoals een kinderwagen. `volk`: dit zijn mensen; hier staat alleen waar ze zijn, src/stad/volk.ts en src/beeld/volk.ts tekenen ze. `beeld` en `weg`: waar een wandelaar te zien is (plek en draai) en hoe hij loopt (meters, en hoe stil hij staat). `telt`: alleen de eerste zoveel tellen mee voor het keurmerk. `mens`: iemand met iets in zijn handen, waar het toestel overheen tilt. `spiegel`: alleen in het water te zien, of juist niet. `spul`: hier staat een echt model (src/beeld/spullen.ts). `wijkt`: deze eenvoudige vorm maakt plaats zodra dat pakket met modellen binnen is. */
-export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; vanaf?: number; zacht?: number; stijl?: Stijl; straal?: number; enkelSchim?: boolean; rond?: Float32Array; wissel?: { i: number; plek: Record<Stijl, number[]> }[]; lamp?: boolean; rit?: Rit[]; voor?: number; telt?: number; mens?: boolean; spiegel?: 'alleen' | 'niet'; volk?: Rol[]; beeld?: Float32Array; weg?: Float32Array; spul?: Spul; wijkt?: Pak }
+ *  `rit`: wie er over een lijn rijdt, vaart of rent. `voor`: zoveel meter voor de wandelaar uit, zoals een kinderwagen. `volk`: dit zijn mensen; hier staat alleen waar ze zijn, src/stad/volk.ts en src/beeld/volk.ts tekenen ze. `beeld` en `weg`: waar een wandelaar te zien is (plek en draai) en hoe hij loopt (meters, en hoe stil hij staat). `telt`: alleen de eerste zoveel tellen mee voor het keurmerk. `mens`: iemand met iets in zijn handen, waar het toestel overheen tilt. `spiegel`: alleen in het water te zien, of juist niet. `spul`: hier staat een echt model (src/beeld/spullen.ts). `wijkt`: deze eenvoudige vorm maakt plaats zodra dat pakket met modellen binnen is. `auto`: hier staan geparkeerde auto's die de stad zelf tekent (src/delft/beeld/levend.ts). */
+export interface Groep { vorm: BufferGeometry; plek: Float32Array; tint: Float32Array; loopt?: Float32Array; schim?: BufferGeometry | null; ver?: number; vanaf?: number; zacht?: number; stijl?: Stijl; straal?: number; enkelSchim?: boolean; rond?: Float32Array; wissel?: { i: number; plek: Record<Stijl, number[]> }[]; lamp?: boolean; rit?: Rit[]; voor?: number; telt?: number; mens?: boolean; spiegel?: 'alleen' | 'niet'; volk?: Rol[]; beeld?: Float32Array; weg?: Float32Array; spul?: Spul; wijkt?: Pak; auto?: boolean }
 export type Stijl = 'goud' | 'pijpaarde';
 export type Spul = 'kaaskraam' | 'groentekraam' | 'broodkraam' | 'orgel' | 'bloemenkar' | 'wafelkar' | 'kerstkraam' | 'slee' | 'tjalk' | 'sloep' | 'zwaan' | 'eend' | 'eendin' | 'terras' | 'stadsauto' | 'hatchback' | 'stationwagen' | 'bestelbus';
 export type Pak = 'beide' | 'autos' | Stijl;
@@ -40,6 +40,12 @@ export function lantaarn() {
 
 /** Op de Markt hangt onder elke lantaarn een grote mand met bloemen. */
 export const opDeMarkt = (p: { x: number; y: number }) => Math.hypot(p.x - PLEIN.x, p.y - PLEIN.y) < PLEIN.straal;
+/** Waar je tegenaan vliegt: de palen van lantaarns met hun kap en bloemenmand, en de parasols. */
+export function botsPlek(b: Bouwer, p: Plek) {
+  if (p.soort === 1 && opDeMarkt(p)) b.zet(p.x, 0, -p.y).ring(0, 0, 0.52, 0.52, 2.05, 2.75, 5);
+  if (p.soort === 1) b.zet(p.x, 0, -p.y).ring(0, 0, 0.11, 0.11, 0, 3.2, 4).ring(0, 0, 0.26, 0.26, 3.2, 4.0, 4);
+  if (p.soort === 4) b.zet(p.x, 0, -p.y).ring(0, 0, 1.4, 1.4, 2.12, 2.28, 6).ring(0, 0, 1.4, 0.02, 2.28, 2.72, 6);
+}
 function bloemenmand() {
   const b = new Bouwer(), R = 0.56, bloei: Kleur[] = [[206, 44, 44], [240, 236, 224], [236, 178, 62], [226, 96, 58], [240, 236, 224], [214, 58, 92]]; let z = 7; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
   b.verf([44, 52, 44]).ring(0, 0, 0.12, 0.38, 1.94, 2.18, 8).verf([74, 104, 52]).romp([[2.08, 0.34, 0.34], [2.22, R, R], [2.48, R * 0.95, R * 0.95], [2.7, R * 0.6, R * 0.6], [2.8, 0.06, 0.06]], 9);

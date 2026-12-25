@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { Blik } from '../../beeld/keuze';
 import type { Podium } from '../../beeld/levend';
 import { LAAG } from '../../beeld/spiegel';
-import type { Wagen } from '../stad/verkeer';
+import type { Wagen } from '../../stad/rijden';
 import type { Gloed } from '../../beeld/gloed';
 import { wagen, wagenSchaduw } from './shaders/wagen';
 import { PLAT, Rij, STEMPEL } from '../../beeld/rijen';
@@ -35,10 +35,11 @@ const PER = ['aPlek', 'aLak', 'aRij', 'aLamp'], bol = new THREE.Sphere();
 export class Wagenpark {
   private readonly rijen: { rij: Rij; vorm: THREE.InstancedBufferGeometry; beeld: THREE.Mesh }[][]; private readonly spiegelt: Podium['spiegelt']; private readonly schaduw: Rij; private readonly schim: { vorm: THREE.InstancedBufferGeometry; beelden: THREE.Mesh[] };
   private readonly soorten: { lang: number; doos: number[]; kap: number[]; lampen: [voor: number[], achter: number[]] }[];
-  private readonly wagens: Wagen[]; readonly beelden: THREE.Mesh[] = [];
+  private readonly wagens: Wagen[]; private readonly ver: number; readonly beelden: THREE.Mesh[] = [];
 
-  constructor(p: Podium, pak: Pakket<WagenKop>, foto: THREE.Texture, wagens: Wagen[]) {
-    this.wagens = wagens; this.spiegelt = p.spiegelt; const m = p.mat(wagen, { side: THREE.DoubleSide, uniforms: { ...p.u, uWagen: { value: foto } } }), telt = pak.kop.map((_, i) => wagens.filter(w => w.soort === i).length), zet = (g: THREE.InstancedBufferGeometry, mat: THREE.Material, orde: number) => { const o = p.zet(new THREE.Mesh(g, mat), orde); o.visible = false; this.beelden.push(o); return o; };
+  /** `ver`: voorbij zoveel meter wordt er niets getekend. */
+  constructor(p: Podium, pak: Pakket<WagenKop>, foto: THREE.Texture, wagens: Wagen[], ver = 500) {
+    this.wagens = wagens; this.ver = ver * ver; this.spiegelt = p.spiegelt; const m = p.mat(wagen, { side: THREE.DoubleSide, uniforms: { ...p.u, uWagen: { value: foto } } }), telt = pak.kop.map((_, i) => wagens.filter(w => w.soort === i).length), zet = (g: THREE.InstancedBufferGeometry, mat: THREE.Material, orde: number) => { const o = p.zet(new THREE.Mesh(g, mat), orde); o.visible = false; this.beelden.push(o); return o; };
     this.soorten = []; this.rijen = pak.kop.map((s, i) => { const v = s.lod.map(([, ...r]) => pak.vorm(r)), g = v.map((x, j) => bouw(s, x, j, s.lod[j][0])); this.soorten.push(this.maten(s, v[0]));
       return [...g, g[2]].map((x, j) => { const rij = new Rij(telt[i], 16), vorm = rij.hang(x, PER), beeld = zet(vorm, m, 1); if (j > 2) beeld.layers.set(LAAG); return { rij, vorm, beeld }; }); }); // de vierde is wat er in het water te zien is: daar is de verste vorm goed genoeg
     this.schaduw = new Rij(wagens.length, 12); const vlak = new THREE.PlaneGeometry(2, 2), vorm = this.schaduw.hang(vlak, ['aPlek', 'aDoos', 'aKap']);
@@ -56,7 +57,7 @@ export class Wagenpark {
   stap(b: Blik, cam: THREE.Vector3, tijd: number, lampen: number, g: Gloed, kegel: THREE.Frustum, buiten = true, binnen = true) {
     for (const r of this.rijen) for (const l of r) l.rij.n = 0; const S = this.schaduw; S.n = 0; const zoom = (b.breed / 1.45) * 0.84;
     for (const w of this.wagens) {
-      if (!(w.droog ? binnen : buiten)) continue; const dx = w.x - b.x, dz = w.z - b.z, d2 = dx * dx + dz * dz; if (d2 > 250000) continue; const s = this.soorten[w.soort], marge = b.marge + s.lang, diep = dx * b.vx + dz * b.vz; if (diep < -marge || Math.abs(dx * b.vz - dz * b.vx) > Math.max(diep, 0) * b.breed + marge) continue;
+      if (!(w.droog ? binnen : buiten)) continue; const dx = w.x - b.x, dz = w.z - b.z, d2 = dx * dx + dz * dz; if (d2 > this.ver) continue; const s = this.soorten[w.soort], marge = b.marge + s.lang, diep = dx * b.vx + dz * b.vz; if (diep < -marge || Math.abs(dx * b.vz - dz * b.vx) > Math.max(diep, 0) * b.breed + marge) continue;
       const d = Math.hypot(d2 ** 0.5, w.h - cam.y), e = (d * zoom * 4.6) / Math.min(s.lang, 8), R = this.rijen[w.soort], aan = w.lampen ? 1 : 0;
       const zet = ({ rij }: { rij: Rij }) => { const a = rij.a, o = rij.n++ * 16; a[o] = w.x; a[o + 1] = w.h; a[o + 2] = w.z; a[o + 3] = w.w; a[o + 4] = w.lak[0]; a[o + 5] = w.lak[1]; a[o + 6] = w.lak[2]; a[o + 7] = w.lak[3]; a[o + 8] = w.weg % 1000; a[o + 9] = w.stuur; a[o + 10] = w.vaart; a[o + 11] = w.helling; a[o + 12] = w.rem; a[o + 13] = aan; a[o + 14] = w.droog ? 0 : aan ? 0.18 : 1; a[o + 15] = w.plaat; };
       const l = s.lang / 2; bol.center.set(w.x, w.h + 1, w.z); bol.radius = l + 1; if (kegel.intersectsSphere(bol)) { zet(R[e < TOT[0] ? 0 : e < TOT[1] ? 1 : 2]); if (d < 130 && !w.droog && this.spiegelt(w.x - l, w.z - l, w.x + l, w.z + l, w.h + s.doos[3])) zet(R[3]); } // wat net buiten beeld staat werpt alleen nog zijn schaduw erin

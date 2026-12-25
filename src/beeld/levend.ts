@@ -23,10 +23,11 @@ export interface Podium { gl: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera;
 /** Mensen en verkeer die een stad zelf tekent, naast de groepen die overal hetzelfde werken. `dicht`: je bent ergens binnen en ziet niets van buiten. `gerommel`: hoe hard je een vliegtuig hoort, van 0 tot 1. `bewoond`: of de mensen er al zijn. `heeft`: of dit pakket met echte modellen er al is; dan wijken de eenvoudige vormen. */
 export interface Levend { stap(tijd: number, b: Blik, wie: Wie): void; sfeer(stijl: Stijl): void; heeft?(pak: Pak): boolean; readonly gerommel?: number; readonly bewoond?: boolean; readonly dicht?: boolean }
 
-class Stadsleven implements Levend {
-  private readonly p: Podium; private readonly groepen: Groep[]; private readonly gloed: Gloed; private readonly spullen: Spullen; private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private stijl: Stijl = 'goud';
-  private readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4();
-  constructor(p: Podium, groepen: Groep[]) { this.p = p; this.groepen = groepen; this.gloed = new Gloed(p); this.spullen = new Spullen(p, groepen); void this.spullen.haal('beide').then(() => this.spullen.haal('autos')); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)); }
+export class Stadsleven implements Levend {
+  protected readonly p: Podium; private readonly groepen: Groep[]; private readonly gloed: Gloed; private readonly spullen: Spullen; private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private stijl: Stijl = 'goud';
+  protected readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4();
+  /** `autos`: of de geparkeerde auto's van Gouda meekomen. */
+  constructor(p: Podium, groepen: Groep[], autos = true) { this.p = p; this.groepen = groepen; this.gloed = new Gloed(p); this.spullen = new Spullen(p, groepen); void this.spullen.haal('beide').then(() => (autos ? this.spullen.haal('autos') : undefined)); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)); }
 
   private async haal() {
     const [lijven, huid] = await Promise.all([pakUit(mensenUrl), beeldVan(mensenFoto)]); await adem(); const pak = new Pakket<MensKop>(lijven), n = pak.kop.lagen, vellen = stapel(new Vlakvuller(this.p.gl), huid, n, 512, i => [((n + (i >> 2)) % 4) * 512 + (i % 2) * 256, ((n + (i >> 2)) >> 2) * 512 + ((i % 4) >> 1) * 256]); await adem();
@@ -34,9 +35,11 @@ class Stadsleven implements Levend {
   }
 
   stap(tijd: number, b: Blik, wie: Wie) {
-    const g = this.gloed; this.kegel.setFromProjectionMatrix(this.kijk.multiplyMatrices(this.p.cam.projectionMatrix, this.p.cam.matrixWorldInverse)); this.spullen.stap(b, this.p.cam.position, this.kegel, this.stijl); if (!this.volk || !this.beeld) return g.klaar();
+    const g = this.gloed; this.kegel.setFromProjectionMatrix(this.kijk.multiplyMatrices(this.p.cam.projectionMatrix, this.p.cam.matrixWorldInverse)); this.spullen.stap(b, this.p.cam.position, this.kegel, this.stijl); this.erbij(tijd, b, wie, g); if (!this.volk || !this.beeld) return g.klaar();
     this.volk.stap(tijd, wie, b); this.beeld.stap(b, this.p.cam.position, this.p.u.uLampen.value as number, g, this.kegel); g.klaar();
   }
+  /** Wat een stad zelf nog laat bewegen of oplichten, voordat de lichtjes klaargezet worden. */
+  protected erbij(_tijd: number, _b: Blik, _wie: Wie, _g: Gloed) {}
   sfeer(stijl: Stijl) { this.stijl = stijl; void this.spullen.haal(stijl); this.volk?.sfeer(stijl); }
   heeft(pak: Pak) { return this.spullen.heeft(pak); }
   get bewoond() { return !!this.volk; }

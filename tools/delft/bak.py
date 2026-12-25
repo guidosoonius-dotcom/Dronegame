@@ -169,7 +169,7 @@ for r in dek:
 lx=np.array(leun); print('brugranden',len(lx),'meters',round(np.hypot(lx[:,2]-lx[:,0],lx[:,3]-lx[:,1]).sum())); pak('leuning',np.round(lx*Q).astype('<i2').tobytes())
 
 # ---- bomen: de gemeentelijke bomen uit de kaart, met hun echte kroon uit de hoogtemeting, en daarna de bomen in tuinen en parken
-huisv=nd.distance_transform_edt(H<1.5)/PX; wegv=nd.distance_transform_edt(np.maximum(rb,rk)<.5)/PX; C=np.nan_to_num(Sm-Tv,nan=0).clip(0,34); C[huisv<1.1]=0; C[sebas>.1]=0; lijn=Image.new('L',(N,N),255); ImageDraw.Draw(lijn).line([((x-X0)*PX,(y-Y0)*PX) for x,y in json.loads(Path(__file__).with_name('langs.json').read_text())],fill=0,width=2); ver=nd.distance_transform_edt(np.asarray(lijn)>0)/PX; Cg=nd.gaussian_filter(C,.55*PX); hoogst=nd.maximum_filter(C,size=int(3.2*PX)|1); tr=[]; vrij=np.ones((N,N),bool)
+huisv=nd.distance_transform_edt(H<1.5)/PX; wegv=nd.distance_transform_edt(np.maximum(rb,rk)<.5)/PX; C=np.nan_to_num(Sm-Tv,nan=0).clip(0,34); C[huisv<1.1]=0; C[sebas>.1]=0; lijn=Image.new('L',(N,N),255); [ImageDraw.Draw(lijn).line([((x-X0)*PX,(y-Y0)*PX) for x,y in r],fill=0,width=2) for r in json.loads(Path(__file__).with_name('langs.json').read_text())]; ver=nd.distance_transform_edt(np.asarray(lijn)>0)/PX; Cg=nd.gaussian_filter(C,.55*PX); hoogst=nd.maximum_filter(C,size=int(3.2*PX)|1); tr=[]; vrij=np.ones((N,N),bool)
 def plant(x,y,r,s,h):
     tr.append((x,y,round(r*40)+1000*s,h)); q=int(max(r*1.02,1.2)*PX); i,j=px(x,y); vrij[max(0,j-q):j+q,max(0,i-q):i+q]=False
 for p,g in feats('vegetatieobject_punt'):

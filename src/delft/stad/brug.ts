@@ -33,7 +33,7 @@ export function dek(x: number, y: number): number | null {
 const ASFALT: Kleur = [96, 96, 102], FIETS: Kleur = [140, 88, 76], TEGEL: Kleur = [182, 178, 168], SPOOR: Kleur = [132, 126, 118], LIJN: Kleur = [232, 232, 226], RAIL: Kleur = [150, 150, 150], BAND: Kleur = [196, 194, 186], STAAL: Kleur = [214, 218, 220], ONDER: Kleur = [150, 158, 164], BETON: Kleur = [178, 175, 168], DONKER: Kleur = [48, 52, 58];
 /** De banen op het dek, van west naar oost, als deel van de breedte. */
 const r = (c: number): [number, number, Kleur, number][] => [[c - 0.0278, c - 0.0252, RAIL, MAT.glans], [c + 0.0252, c + 0.0278, RAIL, MAT.glans]];
-const HART = [0.6, 0.718]; // de twee tramsporen
+const HART = [0.598, 0.722]; // de twee tramsporen
 const BANEN: [number, number, Kleur, number][] = (() => {
   const L: [number, number, Kleur, number][] = [[0, 0.014, BAND, MAT.steen], [0.014, 0.086, TEGEL, WEG], [0.086, 0.092, BAND, MAT.steen], [0.092, 0.226, FIETS, WEG], [0.226, 0.232, LIJN, WEG], [0.232, 0.354, ASFALT, WEG], [0.354, 0.359, LIJN, WEG], [0.359, 0.404, ASFALT, WEG], [0.404, 0.409, LIJN, WEG], [0.409, 0.53, ASFALT, WEG], [0.53, 0.54, BAND, MAT.steen]];
   let x = 0.54; for (const [a, b, k, m] of HART.flatMap(r)) { L.push([x, a, SPOOR, WEG], [a, b, k, m]); x = b; } L.push([x, 0.776, SPOOR, WEG], [0.776, 0.786, BAND, MAT.steen], [0.786, 0.918, FIETS, WEG], [0.918, 0.924, LIJN, WEG], [0.924, 0.986, TEGEL, WEG], [0.986, 1, BAND, MAT.steen]); return L;
