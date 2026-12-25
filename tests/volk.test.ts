@@ -45,6 +45,11 @@ describe('de mensen van Gouda', () => {
   it('staan precies hetzelfde als wie te ver weg is wordt overgeslagen', () => {
     const alles = buiten('goud', 31).l, zuinig = new Volk(stad.groepen, wie, 'goud'), cam = { x: 30, z: -20 }; zuinig.stap(31, null, cam); let dicht = 0, ver = 0; zuinig.mensen.filter(m => !m.weg).forEach((m, i) => { const a = alles[i]; if (Math.hypot(a.x - cam.x, a.z - cam.z) > 211) { ver++; return; } dicht++; expect([m.x, m.h, m.z, m.w, m.klok, m.klok2, m.mix, m.trap]).toEqual([a.x, a.h, a.z, a.w, a.klok, a.klok2, a.mix, a.trap]); }); expect(dicht).toBeGreaterThan(150); expect(ver).toBeGreaterThan(150);
   });
+  it('hebben geen dubbelganger naast zich zitten of staan', () => { // wie in werkkleding bij elkaar hoort mag er wel hetzelfde uitzien
+    const werk: number[] = [WIE.kaasboer, WIE.dracht, WIE.ober];
+    for (const stijl of STIJLEN) { const eerst = buiten(stijl, 5).l.map(m => [m.x, m.z]), stil = buiten(stijl, 26).l.filter((m, i) => Math.hypot(m.x - eerst[i][0], m.z - eerst[i][1]) < 0.05 && !werk.includes(m.wie)); expect(stil.length).toBeGreaterThan(250); let zelfde = 0;
+      stil.forEach((a, i) => stil.slice(i + 1).forEach(b => { if (Math.hypot(a.x - b.x, a.z - b.z) > 3 || a.wie !== b.wie) return; zelfde++; expect(a.stof === b.stof, `${heet(a)} en ${heet(b)}`).toBe(false); })); expect(zelfde, stijl).toBeLessThan(12); }
+  });
   it('kijken op en zwaaien als de drone langskomt', () => {
     const { v, l } = buiten('goud', 5), staat = l.filter(m => m.klip === KLIP.kijk && m.trap < 0); let groet = 0; for (const m of staat.slice(0, 12)) for (let t = 0; t < 4; t += 0.1) { v.stap(100 + t, { x: m.x + 3, y: m.h + 3, z: m.z + 2 }); if (m.mix > 0.5 && (m.klip2 === KLIP.zwaai || m.klip2 === KLIP.juich)) groet++; } expect(groet).toBeGreaterThan(20);
   });

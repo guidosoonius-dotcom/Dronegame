@@ -4,7 +4,7 @@
 import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { anker, GOUD, IJZER, om, plak, venster, WIT, type Muur } from './gevelhulp';
-import { wand, type Gat } from './landmarks';
+import { boogLijn, wand, type Gat } from './landmarks';
 
 type P = [number, number, number]; type UV = [number, number];
 const KM = new Matrix4().makeRotationY(0.045).setPosition(49.3, 0, 84.9), M = new Matrix4();
@@ -115,7 +115,27 @@ function kraamvrouwen(k: Bouwer) {
   k.matrix(M.makeTranslation((u0 + u1) / 2, 0, (v0 + v1) / 2).premultiply(KM)); const R = 3.85; k.verf(LEI, MAT.lei); for (const [r0, r1, y0, y1] of [[R, 2.5, h, 7.3], [2.5, 1.35, 7.3, 8.8], [1.35, 0.12, 8.8, 10.9]]) k.ring(0, 0, r0, r1, y0, y1, 4); k.verf(LOOD, MAT.glans).ring(0, 0, 0.2, 0.14, 10.7, 11.2, 6).ring(0, 0, 0.26, 0.26, 11.2, 11.32, 6).ring(0, 0, 0.12, 0.02, 11.32, 11.95, 6);
 }
 
-export function bouwKerk(k: Bouwer) {
+/** Een zware kerkdeur die een boog precies vult: planken, smeedijzeren gehengen en een trekring; een brede deur heeft twee helften. `lijst`: zo breed is de steen eromheen, met een stoep ervoor. */
+function kerkdeur(k: Bouwer, g: Gat, z: number, kleur: Kleur, lijst = 0) {
+  const h = g.b / 2, L = boogLijn(g, 16), dubbel = g.b > 1.3, P = Math.max(5, Math.round(g.b / 0.2)), b = g.b / P, tint = (m: number): Kleur => [kleur[0] * m, kleur[1] * m, kleur[2] * m], top = (x: number) => opLijn(L, x);
+  if (lijst) { k.verf([150, 138, 114], MAT.steen); om(k, g, lijst, z + 0.1); k.blok(g.x - h - lijst - 0.08, 0, 0, g.x + h + lijst + 0.08, 0.09, 0.44, 'a'); }
+  k.verf(tint(0.42)); plak(k, [[g.x - h, g.onder], [g.x + h, g.onder], ...[...L].reverse()], 0, z, [g.x, (g.onder + g.top) / 2]);
+  for (let i = 0; i < P; i++) { const x0 = g.x - h + i * b + 0.012, x1 = x0 + b - 0.024; k.verf(tint(0.88 + 0.06 * ((i * 3) % 5))).vlak([x0, g.onder, z + 0.02], [x1, g.onder, z + 0.02], [x1, top(x1), z + 0.02], [x0, top(x0), z + 0.02]); }
+  const y0 = g.onder + (g.top - g.onder) * 0.2, y1 = g.top - (g.boog ?? 0) - 0.12, kanten = dubbel ? [-1, 1] : [-1]; if (dubbel) k.verf(tint(1.12)).blok(g.x - 0.035, g.onder, z + 0.02, g.x + 0.035, g.top - 0.02, z + 0.05, 'a');
+  k.verf(IJZER, MAT.glans); for (const s of kanten) { const l = dubbel ? h * 0.74 : g.b * 0.8, x = g.x + s * h; for (const y of [y0, y1]) { const e = x - s * l; k.blok(Math.min(x, e), y, z + 0.02, Math.max(x, e), y + 0.065, z + 0.045, 'a').rondel(e, y + 0.033, z + 0.047, 0.07, 8); for (const d of [-1, 1]) k.vlak(...([[0.34, 0.02], [0.26, 0.02], [0.2, 0.17], [0.28, 0.17]].map(([q, v]): P => [x - s * l * (1 - q), y + 0.033 + d * v, z + 0.046]) as [P, P, P, P])); } const r = g.x + (dubbel ? s * 0.15 : h * 0.62), y = (y0 + y1) / 2; k.rondel(r, y, z + 0.05, 0.085, 10); }
+  k.verf(kleur); for (const s of kanten) k.rondel(g.x + (dubbel ? s * 0.15 : h * 0.62), (y0 + y1) / 2, z + 0.054, 0.055, 10);
+}
+
+/** De vier deuren aan de straat. Ze liggen op de vorm waar je tegenaan botst, en veranderen daar niets aan. */
+function deuren(k: Bouwer) {
+  langs(k, [96.8, 18.9], [107, 18.9]); kerkdeur(k, { x: 9.05, b: 1.12, onder: 0.02, top: 2.8, boog: 0.8, punt: true }, 0.06, [92, 60, 42], 0.2);
+  langs(k, [22, 18.3], [25.8, 18.3]); kerkdeur(k, { x: 1.9, b: 1.5, onder: 0.02, top: 3.1, boog: 1.1 }, 0.06, [96, 58, 42]);
+  langs(k, [86.8, -18.6], [82, -18.6]); kerkdeur(k, { x: 2.4, b: 1.8, onder: 0.02, top: 3.6, boog: 1.4 }, 0.06, [96, 58, 42]);
+  langs(k, [15, -20], [15, -14.8]); kerkdeur(k, { x: 1.35, b: 1.95, onder: 0.02, top: 2.95, boog: 0.97, rond: true }, 0.12, [90, 54, 42]);
+}
+
+/** `los`: wat er alleen voor het oog bij komt. */
+export function bouwKerk(k: Bouwer, los: Bouwer) {
   const NOK = 27.8, GOOT = 20.8, spit = (x: number, b: number, onder: number, t: number, boog: number, n: number, vork = true): Raam => ({ x, b, onder, top: t, boog, n, vork });
   // ---- schip, dwarspand en koor
   const ruit = (a: UV, b: UV, n: number, y0: number, steen: Muur, breed: number, onder: number) => { for (let i = 0; i < n; i++) { const w = langs(k, [lerp(a[0], b[0], i / n), lerp(a[1], b[1], i / n)], [lerp(a[0], b[0], (i + 1) / n), lerp(a[1], b[1], (i + 1) / n)]); top(k, w, [GOOT, GOOT], [w / 2, GOOT], steen, { x: w / 2, b: breed, onder, top: 19.7, boog: breed * 0.56, n: 3, fijn: 3 }, { steil: false, y0 }); } const w = langs(k, a, b); k.verf([176, 172, 162]).blok(0, GOOT - 0.3, 0, w, GOOT + 0.06, 0.34, 'a'); };
@@ -169,7 +189,7 @@ export function bouwKerk(k: Bouwer) {
   // noordkant van het koor: portaal en een laag gebouwtje
   blok(82, 86.8, -18.6, -14.6, 5.4, 6.3, STEEN, LEI); blok(93, 100, -17.4, -14.6, 5.9, 7, STEEN, LEI); w = langs(k, [86.8, -18.6], [82, -18.6]); { const g: Gat = { x: 2.4, b: 1.8, onder: 0.05, top: 3.6, boog: 1.4 }; k.verf([142, 130, 108], MAT.steen); om(k, g, 0.3, 0.14); k.verf([74, 38, 30]); plak(k, [[1.5, 0.05], [3.3, 0.05], [3.3, 2.3], [2.4, 3.55], [1.5, 2.3]], 0, 0.05, [2.4, 1.6]); } w = langs(k, [100, -17.4], [93, -17.4]); for (const x of [1.6, 3.5, 5.4]) { const g: Gat = { x, b: 1, onder: 1.8, top: 4.4, boog: 0.8 }; k.verf([142, 130, 108], MAT.steen); om(k, g, 0.16, 0.06); k.verf(ZWART, MAT.lood).vlak([x - 0.5, 1.8, 0.03], [x + 0.5, 1.8, 0.03], [x + 0.5, 3.6, 0.03], [x, 4.4, 0.03], [x - 0.5, 3.6, 0.03]); }
   blok(20, 27, -19.3, -14.8, 4.6, 7.6, ROOD, LEI); vloer(k); k.verf(...STEEN).blok(80, 0, -24.7, 82, 19.6, -21.4, 'ob').verf(LEI, MAT.lei); { const y = 19.6, m: P = [81, 22, -23.05]; dak(k, [79.8, y, -24.9], [82.2, y, -24.9], m); dak(k, [82.2, y, -24.9], [82.2, y, -21.2], m); dak(k, [82.2, y, -21.2], [79.8, y, -21.2], m); }
-  zakkendragers(k); kraamvrouwen(k); vormkapel(k);
+  zakkendragers(k); kraamvrouwen(k); vormkapel(k); deuren(los);
 }
 /** De Van der Vormkapel uit 1934 in de tuin, met een lage gang naar de kerk. */
 function vormkapel(k: Bouwer) {

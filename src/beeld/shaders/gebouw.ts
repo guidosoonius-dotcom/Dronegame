@@ -12,7 +12,7 @@ varying vec3 vP, vN; varying float vU; flat varying vec3 vMaat, vVerf; flat vary
 float vak(vec2 p, vec2 h, vec2 w){ vec2 d=abs(p)-h; return (1.-smoothstep(-w.x,w.x,d.x))*(1.-smoothstep(-w.y,w.y,d.y)); }
 float lijn(float a, float dik, float w){ return 1.-smoothstep(dik-w,dik+w,abs(a)); }
 vec2 boogje(vec2 q, float bol, float breed){ float s=abs(q.x)/breed; return vec2(q.x,q.y>0.?q.y+bol*(bol>breed*.6?1.-sqrt(max(1.-s*s,0.))+max(s-1.,0.)*2.:s*s):q.y); } // een ronde bovenkant wordt zo een gewone rechthoek
-vec3 verfkleur(float z){ float a=h1(z*5.3); return a<.24?C(48.,88.,72.):a<.44?C(56.,76.,110.):a<.58?C(132.,54.,50.):a<.68?C(214.,206.,186.):a<.80?C(84.,90.,96.):a<.90?C(62.,110.,116.):C(120.,74.,48.); }
+vec3 verfkleur(float z){ float a=h1(z*5.3); return a<.24?C(48.,88.,72.):a<.44?C(56.,76.,110.):a<.58?C(124.,57.,51.):a<.68?C(214.,206.,186.):a<.80?C(84.,90.,96.):a<.90?C(62.,110.,116.):C(120.,74.,48.); }
 // Roeden en stijlen in een raam, per soort. fijn: van dichtbij zie je ook de dunne roeden.
 float roeden(vec2 g, vec2 h, int s, vec2 fw, float fijn){ vec2 f=fw*.8; float v=lijn(g.x,.022,f.x);
   if(s==0) return max(lijn(g.y-h.y*.34,.034,f.y),v*step(g.y,h.y*.34));
@@ -61,13 +61,21 @@ void main(){
       float ko=pui&&winkelpand>.5?max(1.,floor(w/2.1)):max(1.,floor(w/(1.45+float(iVak)*.15+float(iVak*iVak)*.02))), kb=w/ko; cel=vec2(floor(u/kb),floor(p.y/eh)); q=vec2(u-(cel.x+.5)*kb,p.y-(cel.y+.5)*eh);
       bool omlijst=iRand==1||iRand==2||iRand==4;
       float ok=step(cel.y+1.,et+.01)*step(cel.x+1.,ko+.01)*(zij?step(blind?2.:steeg?.42:.72,h2(cel+zaad*3.1)):1.); hs=vec2(min(iRuit==4?1.15:iRuit==5?.90:.60,kb*(iRuit==4||iRuit==5?.36:iLuik>0?.25:.31)),min(1.14,eh*(iRuit==2?.375:iRuit==3?.355:iRuit==4?.25:.34))*(cel.y>1.5?(iRuit==2?.76:.86):1.)); diepte=iRuit==4?.09:.17; q.y+=.02;
-      if(pui){ if(winkelpand>.5){ winkel=1.; hs=vec2(kb*.44,eh*.355); q.y+=eh*.055; diepte=.22; if(h1(zaad*6.3)<.34) houtk=C(236.,229.,212.); kozijn=min(houtk*1.25,vec3(.86)); if(cel.x==floor(h1(zaad*8.)*ko)&&ko>1.){ deur=1.; hs=vec2(min(.56,kb*.4),eh*.42); q.y+=eh*.03; diepte=.5; } }
+      if(pui){ if(winkelpand>.5){ winkel=1.; if(h1(zaad*6.3)<.34) houtk=C(236.,229.,212.); kozijn=min(houtk*1.25,vec3(.86)); deur=step(abs(cel.x-floor(h1(zaad*8.)*ko)),.1);
+          if(ko<1.5){ float re=step(.5,h1(zaad*8.)), db=1.42, du=re>.5?w-u:u; deur=step(du,db); kb=deur>.5?db:w-db; q.x=u-(deur>.5?(re>.5?w-db*.5:db*.5):(re>.5?kb*.5:db+kb*.5)); } // een smalle winkel: naast het raam een deur
+          if(deur>.5){ hs=vec2(min(.54,kb*.5-.18),eh*.375); q.y+=eh*.065; diepte=.5; } else { hs=vec2(kb*.5-.18,eh*.305); q.y+=eh*.005; diepte=.22; } }
         else { hs.y=min(1.0,eh*.33); if(!zij&&cel.x==floor(h1(zaad*8.)*ko)){ deur=1.; hs=vec2(min(.52,kb*.34),eh*.40); q.y+=eh*.085; diepte=.32; } } }
       if(p.y>goot&&w>3.){ q=vec2(u-w*.5,p.y-goot-1.05); hs=vec2(.42,.62); ok=zij?0.:1.; cel=vec2(0.,9.); diepte=.15; winkel=deur=0.; }
       bol=deur>.5?0.:winkel>.5?(h1(zaad*5.9)<.3?.26:0.):iBoog==1?.16:iBoog==2?hs.x*.92:iBoog==3?.06:0.;
       cz=h2(cel+zaad*7.); raam=ok; brandt=step(winkel>.5?.12:.42,cz);
-      if(winkelpand>.5&&p.y<eh*.97){ // houten pui: stijlen, panelen onder het glas en een lijst erboven
-        float pn=smoothstep(.0,.05,abs(max(abs(q.x)-hs.x*.86,abs(p.y-.34)-.17))); basis=houtk*(.74+.4*h2(floor(vec2(u*9.,1.))))*(.75+.25*txl); basis*=mix(1.,.72+.28*pn,step(p.y,.62)); basis*=.80+.20*smoothstep(.0,.06,abs(abs(q.x)-kb*.5+.09)); basis=mix(basis,C(112.,112.,110.),smoothstep(.16,.13,p.y)); }
+      if(winkelpand>.5&&p.y<eh*.97){ // geschilderde houten pui: pilasters op een voet, panelen onder en naast het glas, een fries en een kroonlijst met lood erop
+        float tp=eh*.825, pil=.125-abs(abs(q.x)-kb*.5), kr=p.y-eh*.905, rf=max(fw.x,.004); rel*=.05; basis=houtk*(.92+.16*ruis(vec2(u*43.,p.y*1.4)))*mix(.80,1.,smoothstep(.1,.8,p.y+.4*vlek));
+        vec2 pm, ph; if(p.y>tp){ pm=vec2(0.,(tp+eh*.905)*.5); ph=vec2(9.,(eh*.905-tp)*.5-.035); } else if(pil>0.){ pm=vec2(kb*.5,(tp+.42)*.5); ph=vec2(.066,(tp-.42)*.5-.13); }
+        else if(deur>.5){ float ho=step(.86,p.y); pm=vec2((kb*.5-.125+hs.x)*.5,mix(.5,(.9+tp)*.5,ho)); ph=vec2((kb*.5-.125-hs.x)*.5-.05,mix(.27,(tp-.9)*.5-.07,ho)); } else { pm=vec2(0.,eh*.095+.09); ph=vec2(kb*.5-.2,eh*.095-.14); }
+        vec2 pd=vec2(abs(q.x)-pm.x,p.y-pm.y), pa=abs(pd)-ph; float pe=ph.x<.02?9.:max(pa.x,pa.y), ring=smoothstep(-.034-rf,-.034+rf,pe)*smoothstep(rf,-rf,pe);
+        rel+=ring*(pa.x>pa.y?vec2(-sign(pd.x*q.x),0.):vec2(0.,-sign(pd.y)))*.75; ao*=1.-.38*smoothstep(.018+rf,.0,abs(pe+.034))*dicht; // de schuine kant van een paneel vangt licht of ligt in de schaduw
+        ao*=1.-.42*smoothstep(-.06,.0,pil)*step(pil,0.)*step(p.y,tp); float voet=step(p.y,.42)*step(-.02,pil); basis*=1.+.14*voet; rel.y+=.8*voet*lijn(p.y-.40,.02,fw.y)-.7*step(0.,pil)*lijn(p.y-tp+.06,.035,fw.y);
+        ao*=1.-.48*smoothstep(-.20,.0,kr)*step(kr,0.); if(kr>0.){ float tr=fract(kr/(eh*.0325)); rel.y+=mix(-.75,.35,smoothstep(.45,.6,tr)); basis*=1.06+.10*tr; } basis=mix(basis,C(150.,156.,160.)*(.8+.3*vlek),step(eh*.958,p.y)); basis=mix(basis,C(112.,112.,110.)*(.75+.35*txl),smoothstep(.16,.13,p.y)); }
       else if(ok>.5&&winkel<.5){
         vec2 qb=boogje(q,bol,hs.x); float bo=qb.y-hs.y, zijk=abs(q.x)-hs.x, naast=smoothstep(.17+fw.x,.15,zijk);
         // strek of boog boven het raam: schuin gezette stenen, bij latere gevels met witte blokken
@@ -123,7 +131,8 @@ void main(){
         float i=clamp(floor(g.x/.1+.5),-3.,3.); vec2 kq=vec2(g.x-i*.1,g.y+hg.y-.33-(3.-abs(i))*.065); float fl=max(.021,px*.6), vlam=smoothstep(1.,.1,length(kq/vec2(fl,fl*1.8)))*min(1.,.0009/(fl*fl)); float by=g.y+hg.y-.17-.195*(1.-g.x*g.x/.12);
         glasK=mix(glasK,vec3(.03,.02,.015),(1.-smoothstep(.016,.016+px,abs(by)))*step(abs(g.x),.34)); glasK=mix(glasK,C(236.,226.,204.)*(.25+uLampen),vak(kq+vec2(0.,.085),vec2(.011,.055),fw)); glasK+=C(255.,176.,84.)*(.3+uLampen)*(vlam*9.+.55*exp(-dot(kq,kq)*70.)); }
       vec3 glas=mix(glasK,spiegel,clamp(fr*1.1+.06*(1.-uLampen),0.,1.)*(glasin>.5?.55:.92));
-      vec3 hout=(deur>.5?houtk*1.25:kozijn); float dl=deur>.5?1.:raamhout; if(deur>.5){ vec2 pn=vec2(abs(g.x)-hg.x*.45,abs(g.y)-hg.y*.38); hout*=.76+.24*smoothstep(.0,.04,abs(max(abs(pn.x)-hg.x*.28,abs(pn.y)-hg.y*.26))); float bv=step(hg.y*.62,g.y); dl=mix(1.,raamhout,bv); if(winkel>.5) dl=max(raamhout,step(g.y,-hg.y*.55)); }
+      vec3 hout=(deur>.5?houtk*1.25:kozijn); float dl=deur>.5?1.:raamhout; if(deur>.5){ vec2 pn=vec2(abs(g.x)-hg.x*.45,abs(g.y)-hg.y*.38); hout*=.76+.24*smoothstep(.0,.04,abs(max(abs(pn.x)-hg.x*.28,abs(pn.y)-hg.y*.26))); float bv=step(hg.y*.62,g.y); dl=mix(1.,raamhout,bv); if(winkel>.5) dl=max(raamhout,step(g.y,-hg.y*.55));
+        float kp=winkel>.5?vak(g-vec2(hg.x-.036,-.06),vec2(.013,.12),fw):max(vak(g-vec2(hg.x-.075,-.12),vec2(.024),fw),vak(g-vec2(0.,-.02),vec2(.125,.024),fw)*step(.25,h1(zaad*3.7))); hout=mix(hout,C(214.,172.,92.),kp*zicht); } // koperen knop en brievenbus
       hout=klei(hout); vec3 feest=vec3(0.);
       if(uSneeuw>.5&&deur>.5&&h1(zaad*7.7)<.85){ // krans op de deur
         vec2 kr=g-vec2(0.,hg.y*.14); float r=length(kr), a=atan(kr.y,kr.x), ring=1.-smoothstep(-px,px,abs(r-.19)-.055-.016*sin(a*11.)-.010*sin(a*23.+1.)), strik=max(vak(vec2(abs(kr.x)-.055,kr.y+.2),vec2(.05,.032),fw),vak(vec2(abs(kr.x)-.035,kr.y+.28),vec2(.02,.07),fw));

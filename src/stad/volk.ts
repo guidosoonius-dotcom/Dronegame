@@ -36,9 +36,9 @@ export const HEEFT = {
 /** Hoe iemand er in één stijl bij is. `h` en `voor`: hoeveel hoger en verder naar voren hij te zien is dan zijn plek; `staat`: of juist hier (x, z, draai); `groet`: wat hij doet als de drone langskomt. */
 interface Rolbeeld { wie: number; klip: number; rust: number; groet: number; bij?: number; stof: Stof; maat: number; h: number; voor: number; staat?: Staat; weg?: boolean }
 interface Taak { wie?: number; klip: number; rust?: number; groet?: number; bij?: number; staat?: Staat }
-type Staat = [x: number, z: number, w: number];
+type Staat = [x: number, z: number, w: number]; type Plaats = readonly [x: number, z: number];
 /** `ritme` is waar zijn beweging op loopt: de tijd, de meters die hij liep, reed of schaatste, of de bal. */
-interface Inwoner { m: Mens; g: Groep; i: number; begin: number; schuw: number; ritme: 'tijd' | 'loopt' | 'fietst' | 'rent' | 'schaatst' | 'bal'; rit?: Rit; draait: boolean; goud: Rolbeeld; pijpaarde: Rolbeeld; nu: Rolbeeld; groet: number; klaar: number; om: number }
+interface Inwoner { m: Mens; g: Groep; i: number; plek: Record<Stijl, Plaats>; begin: number; schuw: number; ritme: 'tijd' | 'loopt' | 'fietst' | 'rent' | 'schaatst' | 'bal'; rit?: Rit; draait: boolean; goud: Rolbeeld; pijpaarde: Rolbeeld; maak: (stijl: Stijl) => Rolbeeld; nu: Rolbeeld; groet: number; klaar: number; om: number }
 
 /** Iemand die er alleen voor het oog bij is: op de strook van de Markt (a, b), of op de kaart (oost, noord). `naar`: waar hij heen kijkt of loopt, `lang`: hoeveel meter hij heen en weer loopt. */
 export interface Extra { a: number; b: number; naar: number; wie: number; klip: number; bij?: number; lang?: number; vaart?: number; stijl: Stijl; kaart?: boolean }
@@ -70,6 +70,8 @@ export class Volk {
     this.lijf = lijf; for (const g of groepen) g.volk?.forEach((r, i) => this.woont(g, i, r));
     const piloten = BANEN.map(({ piloot: p }) => ({ x: p.x, y: p.y, w: p.kijkt + kwart })), g: Groep = { vorm: LEEG, plek: Float32Array.from(piloten.flatMap(p => [p.x, 0, -p.y, p.w])), tint: Float32Array.from(piloten.flatMap(() => [1, 1, 1, 1 + POSE.doet])) }; piloten.forEach((_, i) => this.voeg(g, i, 'tijd', POSE.doet, false, () => ({ wie: W.piloot, klip: K.zender, groet: -1, bij: BIJ.zender })));
     this.eigen = EXTRA.map(e => { const [x, y] = plekVan(e), g = zacht({ vorm: LEEG, plek: new Float32Array([x, 0, -y, e.naar + kwart]), tint: new Float32Array([1, 1, 1, 1 + (e.lang ? 0 : POSE.staat)]), stijl: e.stijl, loopt: new Float32Array([x, -y, Math.cos(e.naar), -Math.sin(e.naar), e.lang ?? 0, e.vaart ?? 1, kans(x, y) * 20]) }); loop(g, 0); this.voeg(g, 0, e.lang ? 'loopt' : 'tijd', e.lang ? POSE.loopt : POSE.staat, !e.lang && e.bij === undefined, () => ({ wie: e.wie, klip: e.klip, bij: e.bij, groet: e.bij === undefined ? undefined : -1 })); return g; });
+    for (const s of ['goud', 'pijpaarde'] as const) for (const b of this.wie) { const u = b[s]; if (!u.weg && this.dubbel(s, u.wie, u.stof, u.staat ?? b.plek[s], b) === 2) b[s] = b.maak(s); } // wie eerder een plek kreeg dan zijn dubbelganger trekt nu iets anders aan
+    for (const b of this.wie) for (const u of [b.goud, b.pijpaarde]) for (const k of [u.klip, u.rust, u.groet]) if (k >= 0 && !u.weg) this.paren.push([u.wie, k]);
     this.sfeer(stijl);
   }
 
@@ -79,11 +81,19 @@ export class Volk {
   }
 
   private voeg(g: Groep, i: number, ritme: Inwoner['ritme'], pose: number, draait: boolean, taak: (stijl: Stijl, n: number) => Taak, r?: Rol, rit?: Rit) {
-    const n = this.wie.length, bak = r?.doet === 'bakfiets', maak = (stijl: Stijl): Rolbeeld => {
-      const t = taak(stijl, n), wie = t.wie ?? kies(DRAAGT[stijl][r?.v ?? 'jack'], n, 1), kind = IS_KIND.has(wie), lijf = this.lijf[wie], maat = kind && r ? ((g.tint[i * 4 + 3] - pose) * 1.78) / lijf.hoog : 0.96 + 0.08 * kans(n, 4), bezet = t.bij !== undefined && t.bij !== BIJ.telefoon && t.bij !== BIJ.toestel;
-      const uit: Rolbeeld = { wie, klip: t.klip, rust: t.rust ?? (ritme === 'loopt' && !bezet ? K.kijk : t.klip), groet: t.groet ?? (bezet || ritme !== 'tijd' ? -1 : pose === POSE.zit ? K.zitzwaai : kind ? K.juich : K.zwaai), bij: t.bij, stof: stof(wie, n), maat, h: 0, voor: 0, staat: t.staat, weg: !!g.stijl && g.stijl !== stijl }; if (!t.staat) this.zit(uit, r?.doet, rit); for (const k of [uit.klip, uit.rust, uit.groet]) if (k >= 0 && !uit.weg) this.paren.push([wie, k]); return uit;
+    const n = this.wie.length, bak = r?.doet === 'bakfiets', l = g.loopt, wissel = g.wissel?.find(q => q.i === i)?.plek, vast: Plaats = l && l[i * 7 + 4] >= 3 ? [l[i * 7], l[i * 7 + 1]] : [g.plek[i * 4], g.plek[i * 4 + 2]], waar = (stijl: Stijl): Plaats => (wissel ? [wissel[stijl][0], wissel[stijl][2]] : vast), plek = { goud: waar('goud'), pijpaarde: waar('pijpaarde') }; let ik: Inwoner | undefined; const maak = (stijl: Stijl): Rolbeeld => {
+      let t!: Taak, wie = 0, kleur: Stof = null; for (let k = 0, minst = 3; k < 9 && minst; k++) { // staat er vlakbij al zo iemand, dan komt hier een ander, of dezelfde in andere kleren
+        const q = n + k * 1301, u = taak(stijl, q), w = u.wie ?? kies(DRAAGT[stijl][r?.v ?? 'jack'], q, 1), s = stof(w, q), dubbel = this.dubbel(stijl, w, s, u.staat ?? plek[stijl], ik); if (dubbel < minst) { minst = dubbel; t = u; wie = w; kleur = s; }
+      }
+      const kind = IS_KIND.has(wie), lijf = this.lijf[wie], maat = kind && r ? ((g.tint[i * 4 + 3] - pose) * 1.78) / lijf.hoog : 0.96 + 0.08 * kans(n, 4), bezet = t.bij !== undefined && t.bij !== BIJ.telefoon && t.bij !== BIJ.toestel;
+      const uit: Rolbeeld = { wie, klip: t.klip, rust: t.rust ?? (ritme === 'loopt' && !bezet ? K.kijk : t.klip), groet: t.groet ?? (bezet || ritme !== 'tijd' ? -1 : pose === POSE.zit ? K.zitzwaai : kind ? K.juich : K.zwaai), bij: t.bij, stof: kleur, maat, h: 0, voor: 0, staat: t.staat, weg: !!g.stijl && g.stijl !== stijl }; if (!t.staat) this.zit(uit, r?.doet, rit); return uit;
     }, goud = maak('goud'), pijpaarde = maak('pijpaarde'), nu = goud.weg ? pijpaarde : goud;
-    const m: Mens = { wie: nu.wie, stof: nu.stof, maat: nu.maat, x: 0, h: 0, z: 0, w: 0, klip: nu.klip, klok: 0, klip2: nu.rust, klok2: 0, mix: 0, trap: ritme === 'fietst' ? 0 : -1, lak: Math.floor(kans(n, 6) * 7), bij: nu.bij, bak }; this.mensen.push(m); this.wie.push({ m, g, i, ritme, rit, draait, goud, pijpaarde, nu, groet: 0, klaar: 0, om: 0, begin: kans(n, 5) * 30, schuw: kans(n, 9) });
+    const m: Mens = { wie: nu.wie, stof: nu.stof, maat: nu.maat, x: 0, h: 0, z: 0, w: 0, klip: nu.klip, klok: 0, klip2: nu.rust, klok2: 0, mix: 0, trap: ritme === 'fietst' ? 0 : -1, lak: Math.floor(kans(n, 6) * 7), bij: nu.bij, bak }; this.mensen.push(m); ik = { m, g, i, plek, ritme, rit, draait, goud, pijpaarde, maak, nu, groet: 0, klaar: 0, om: 0, begin: kans(n, 5) * 30, schuw: kans(n, 9) }; this.wie.push(ik);
+  }
+
+  /** Hoe erg iemand lijkt op wie er vlak naast staat: 0 niet, 1 dezelfde persoon in andere kleren, 2 een dubbelganger. */
+  private dubbel(stijl: Stijl, wie: number, kleur: Stof, [x, z]: Plaats | Staat, zelf?: Inwoner): number {
+    let erg = 0; for (const b of this.wie) { const u = b[stijl]; if (b === zelf || u.weg || u.wie !== wie) continue; const [bx, bz] = u.staat ?? b.plek[stijl]; if ((bx - x) ** 2 + (bz - z) ** 2 < 12) erg = Math.max(erg, u.stof === kleur ? 2 : 1); } return erg;
   }
 
   /** Zet wie zit op de hoogte van zijn bankje, stoel, boot, kist of slee. */
@@ -109,7 +119,7 @@ export class Volk {
       case 'luistert': return { wie, klip: kind ? K.juich : d < 0.34 ? K.dans : K.kijk };
       case 'praat': return !goud && d < 0.35 ? { wie: kies(HEEFT.beker, n, 7), klip: K.slok, bij: BIJ.beker } : { wie, klip: kies([K.praat, K.klets, K.klets, K.kijk], n, 8) };
       case 'klant': // twaalf tot en met zeventien staan in het gouden uur achter een kraam, en achttien verkoopt ballonnen
-        if (goud && nr >= 12 && nr < 19) return { wie: [W.kaasboer, W.vest, W.oma, W.ober, W.dracht, W.ober, W.vest][nr - 12], klip: nr % 2 ? K.klets : K.praat };
+        if (goud && nr >= 12 && nr < 19) return { wie: [W.kaasboer, kies([W.vest, W.grijs, W.trui], n, 7), W.oma, W.ober, W.dracht, W.ober, kies([W.vest, W.trui, W.grijs], n, 7)][nr - 12], klip: nr % 2 ? K.klets : K.praat };
         if (goud && nr === 20) return { wie: W.kaasboer, klip: K.praat }; if (goud && nr === 21) return { wie: W.rugzak, klip: K.foto, bij: BIJ.toestel };
         if (!goud && d < 0.45) return { wie: kies(HEEFT.beker, n, 7), klip: K.slok, bij: BIJ.beker }; break;
     }
