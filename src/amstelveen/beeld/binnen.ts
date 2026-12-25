@@ -28,10 +28,12 @@ export class Binnen {
   dicht = false;
   /** Of de garage in beeld kan zijn; anders hoeven de auto's daar ook niet mee. */
   garage = false; atrium = false;
+  /** Hoe hoog de vloer van de glazen lift is; de maker (src/amstelveen/stad/maker.ts) rekent dat uit. */
+  readonly kooi = { value: 0 };
   private readonly p: Podium; private readonly hal: THREE.Mesh[]; private readonly parkeer: THREE.Mesh; private readonly ruit: THREE.Mesh; private readonly dakdicht = { value: 0 }; private readonly masker: number; private tel = 0;
 
   constructor(p: Podium, vul: Vlakvuller, w: Binnenwerk) {
-    this.p = p; this.masker = p.cam.layers.mask; const b = overal(p), vakken = beeldLos(vakkenbeeld()), zet = (g: THREE.BufferGeometry, m: THREE.Material, orde: number) => b.zet(new THREE.Mesh(g, m), orde); vormLos(w.garage, w.atrium, w.glas);
+    p.u.uKooi = this.kooi; this.p = p; this.masker = p.cam.layers.mask; const b = overal(p), vakken = beeldLos(vakkenbeeld()), zet = (g: THREE.BufferGeometry, m: THREE.Material, orde: number) => b.zet(new THREE.Mesh(g, m), orde); vormLos(w.garage, w.atrium, w.glas);
     this.parkeer = zet(w.garage, p.mat(garage, { uniforms: { ...p.u, uVakken: { value: vakken } } }), 0.5); this.hal = [zet(w.atrium, p.mat(atrium), 0.5), zet(bomen(), p.mat(kamerboom, { side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...p.u, uTwijg: { value: twijgbeeld(vul) } } }), 0.6)];
     this.ruit = zet(w.glas, p.mat(glas, { side: THREE.DoubleSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { ...p.u, uDakdicht: this.dakdicht } }), 5.5);
   }

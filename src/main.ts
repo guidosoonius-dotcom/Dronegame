@@ -16,7 +16,7 @@ import { baanStand, bewaar, lees } from './opslag';
 import { BANEN, baanVan, type Baan, type BaanId } from './route';
 import { Bordscherm } from './scherm/bord';
 import { Draai } from './scherm/draai';
-import { $, hud, lampjes, nl } from './scherm/hud';
+import { $, hud, lampjes, nl, portret } from './scherm/hud';
 import { Kaart } from './scherm/kaart';
 import { Kamerscherm } from './scherm/kamer';
 import { koppelSchuif, menuAvond, Menubeeld } from './scherm/menu';
@@ -36,10 +36,10 @@ import { hoogtepunten, punten } from './spel/kaart';
 import { knopTip, merken, SOORTNAAM, type Merk } from './spel/opdrachten';
 import { Regie } from './spel/regie';
 import { LANDMARKS, Take, type Gebeurtenis, type Reden } from './spel/take';
-import { VONDSTEN, type Vondst } from './spel/vondsten';
+import { MAKER, MAKERS, VONDSTEN, type Vondst } from './spel/vondsten';
 import { naam, toonRace, toonSamen, toonTake } from './scherm/uitslag';
 import { VERDER } from './scherm/lijn';
-import { toonVondsten } from './scherm/vondsten';
+import { hoeveel, toonVondsten } from './scherm/vondsten';
 import { voorfilm } from './scherm/voorfilm';
 import type { Groep } from './stad/aankleding';
 import { PLAATS } from './plaats';
@@ -255,14 +255,14 @@ function vlieg(dt: number) {
 }
 
 /** Vlieg je langs iets wat verstopt zit en kijk je er even naar, dan heb je het gevonden. Voor punten maakt het niet uit, en in een race leidt het niet af. */
-let ziet: Vondst | null = null, zietTijd = 0; const vondstPlek = new Vector3();
+let ziet: Vondst | null = null, zietTijd = 0; const TE_ZIEN = [...VONDSTEN, ...MAKERS], vondstPlek = new Vector3();
 function speur(dt: number) {
-  const v = VONDSTEN.find(v => {
-    if (bewaard.vondsten.includes(v.id) || (v.stijl && v.stijl !== bewaard.stijl)) return false; const d = vondstPlek.set(...v.pos).distanceTo(t.pos); if (d > v.straal) return false;
+  const v = TE_ZIEN.find(v => {
+    if (bewaard.vondsten.includes(v.id) || (v.stijl && v.stijl !== bewaard.stijl) || (v.beeld && !beeld.bewoond)) return false; const d = vondstPlek.set(...v.pos).distanceTo(t.pos); if (d > v.straal) return false;
     scherm.copy(vondstPlek).project(beeld.cam); if (scherm.z > 1 || Math.abs(scherm.x) > 0.8 || Math.abs(scherm.y) > 0.86) return false; return omgeving.kijk(t.pos, vondstPlek.sub(t.pos).divideScalar(d), d) > d - 2.5;
   }) ?? null;
-  if (v !== ziet) { ziet = v; zietTijd = 0; } if (!v || (zietTijd += dt) < 0.3) return; ziet = null;
-  bewaard.vondsten.push(v.id); bewaar(bewaard); geluid.vondst(); hud.kaartje(v.kop, v.tekst, 6.5); hud.meld(zeg(`Gevonden: ${bewaard.vondsten.length} van ${VONDSTEN.length}`, `Found: ${bewaard.vondsten.length} of ${VONDSTEN.length}`), 2.6);
+  if (v !== ziet) { ziet = v; zietTijd = 0; if (v?.beeld) portret(v.beeld[bewaard.stijl]); /* vast ophalen */ } if (!v || (zietTijd += dt) < 0.3) return; ziet = null;
+  bewaard.vondsten.push(v.id); bewaar(bewaard); geluid.vondst(); const maker = MAKERS.includes(v), rij = maker ? MAKERS : VONDSTEN, n = hoeveel(rij, bewaard.vondsten); hud.kaartje(v.kop, maker && n === rij.length ? `${v.tekst} ${MAKER.klaar}` : v.tekst, 6.5, v.beeld?.[bewaard.stijl]); hud.meld(maker ? zeg(`De maker: ${n} van ${rij.length}`, `The maker: ${n} of ${rij.length}`) : zeg(`Gevonden: ${n} van ${rij.length}`, `Found: ${n} of ${rij.length}`), 2.6);
 }
 
 function gebeurt(g: Gebeurtenis) {
@@ -420,7 +420,7 @@ const besturingNu = (): Besturing => (Kantel.mogelijk ? (bewaard.besturing ?? 'k
 function menuTekst() {
   const b = bewaard, B = $('beste'), standen = BANEN.map(x => b.banen[x.id]), n = standen.reduce((s, x) => s + (x?.gehaald.filter(Boolean).length ?? 0), 0);
   B.hidden = !b.takes; if (b.takes) { const g = document.createElement('b'); g.textContent = `${n} ${zeg('van', 'of')} ${BANEN.length * 3}`; B.replaceChildren(zeg('Opdrachten', 'Missions'), g, zeg(`${b.kaartjes.length} van ${LANDMARKS.length} kaartjes`, `${b.kaartjes.length} of ${LANDMARKS.length} cards`)); }
-  const V = $('vondstknop'); V.hidden = !b.vondsten.length; V.textContent = zeg(`${b.vondsten.length} van ${VONDSTEN.length} gevonden`, `${b.vondsten.length} of ${VONDSTEN.length} found`);
+  const V = $('vondstknop'); V.hidden = !b.vondsten.length; V.textContent = zeg(`${hoeveel(VONDSTEN, b.vondsten)} van ${VONDSTEN.length} gevonden`, `${hoeveel(VONDSTEN, b.vondsten)} of ${VONDSTEN.length} found`);
   $('sturen').hidden = !Kantel.mogelijk; for (const k of $('sturen').querySelectorAll('button')) k.setAttribute('aria-pressed', String(k.dataset.v === besturingNu()));
   $('onder').hidden = false; $('moment').setAttribute('aria-checked', String(b.stijl === 'pijpaarde'));
   const kantelt = besturingNu() === 'kantelen'; $('tip').textContent = zonderKantel || (kantelt ? (b.scherm.vast === false ? zeg('Zet je scherm vast met staandvergrendeling. Dan klapt het beeld niet om als je kantelt.', 'Turn on portrait orientation lock. Then the picture won\'t flip when you tilt.') : b.scherm.vast && (navigator as { standalone?: boolean }).standalone === false ? zeg('Zet Rakelings via Deel op je beginscherm. Dan vlieg je zonder adresbalk.', 'Add Rakelings to your home screen with Share. Then you fly without the address bar.') : zeg('Houd je telefoon straks op zijn kant, als een stuur.', 'Hold your phone on its side, like a steering wheel.')) : grof ? zeg('Links sturen, rechts gas en rem.', 'Steer on the left, gas and brake on the right.') : zeg('Pijltjes om te sturen, W voor gas, S om te remmen.', 'Arrow keys to steer, W for gas, S to brake.'));
@@ -486,7 +486,7 @@ async function laad() {
 }
 
 // ---- knoppen
-$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarKamer(); $('bordknop').onclick = () => naarBordscherm(); $('vondstknop').onclick = () => toonVondsten(bewaard.vondsten); $('plek').onclick = () => plekDoe();
+$('vliegknop').onclick = () => naarRoutes(); $('raceknop').onclick = () => naarKamer(); $('bordknop').onclick = () => naarBordscherm(); $('vondstknop').onclick = () => toonVondsten(bewaard.vondsten, bewaard.stijl); $('plek').onclick = () => plekDoe();
 $('bordvlieg').onclick = () => { zetBaan(bordscherm.baan); bewaard.baan = baan.id; bewaar(bewaard); void begin(besturingNu(), 'take'); };
 const kiesBaan = () => { zetBaan(routes.baan); bewaard.baan = baan.id; bewaar(bewaard); };
 $('routevlieg').onclick = () => { kiesBaan(); void begin(besturingNu(), 'take'); };

@@ -61,7 +61,12 @@ export const overalGlsl = noordGlsl + garageGlsl + atriumGlsl + /* glsl */ `
 vec2 gBinnen=vec2(-1.);
 // x: hoe ver in de garage, y: in het atrium
 vec2 binnenin(vec3 p){ if(gBinnen.x>=0.) return gBinnen; float N=-p.z; gBinnen=vec2(0.); if(p.x>${f(A.vloer[4][0])}&&p.x<48.7&&N>4.5&&N<${f(G.voorAtrium)}&&p.y<${f(A.dak)}) gBinnen.y=1.; else if(p.x>${f(G.west)}&&p.x<${f(G.oost)}&&N<${f(G.noord)}&&p.y<(N<laagrand(p.x)?2.45:3.35)) gBinnen.x=smoothstep(-.5,4.5,N-zuidmuur(p.x)); return gBinnen; }
-vec3 schijnB(vec3 n, vec3 p, vec3 v, float zon){ vec2 w=binnenin(p); if(w.y>.5) return atriumlicht(p,n)+atriumzon(p,n); vec3 k=w.x<.999?schijn(n,p,v,zon):vec3(0.); return w.x>0.?mix(k,garagelicht(p,n)+garagedag(p,n),w.x):k; }
+uniform float uKooi; uniform vec4 uBijlicht;
+// Je toestel schijnt de maker bij zodra je er dichtbij komt: zo is het gezicht ook in de schemering en in de schaduw te herkennen. Waar de zon al op valt, komt er bijna niets bij
+vec3 bijlicht(vec3 p, vec3 n){ vec3 d=uBijlicht.xyz-p; float q=dot(d,d); return q<9.?vec3(1.,.87,.70)*uBijlicht.w*max(dot(n,d)*inversesqrt(q)*.75+.25,0.)*(1.-q/9.)/(q+.6):vec3(0.); }
+// De lampen in het plafond van de glazen lift
+vec3 kooilicht(vec3 p, vec3 n){ vec3 d=vec3(${f(A.lift.x)},uKooi+2.3,${f(-A.lift.y)})-p; return dot(d.xz,d.xz)<1.3&&d.y>-.1&&d.y<2.4?WARM*(.72+.5*n.y+.25*n.z)*1.25:vec3(0.); }
+vec3 schijnB(vec3 n, vec3 p, vec3 v, float zon){ vec2 w=binnenin(p); if(w.y>.5) return atriumlicht(p,n)+atriumzon(p,n)+kooilicht(p,n)+bijlicht(p,n); vec3 k=w.x<.999?schijn(n,p,v,zon)+bijlicht(p,n)/(1.+uZonK.r*zon*max(dot(n,uZon),0.)*1.6):vec3(0.); return w.x>0.?mix(k,garagelicht(p,n)+garagedag(p,n),w.x):k; }
 float zonlichtB(vec3 p, vec3 n, float bias){ vec2 w=binnenin(p); return w.y>.5||w.x>.999?0.:zonlicht(p,n,bias)*(1.-w.x); }
 // Vaak gevraagd voor een plek iets naast en boven het beeldpunt: daarom ruimer, en zonder te onthouden
 vec3 volumeB(vec3 p){ float N=-p.z; return p.x>${f(G.west)}&&p.x<${f(G.oost)}&&N<${f(G.noord + 1)}&&N>zuidmuur(p.x)+1.&&p.y<4.4||p.x>${f(A.vloer[4][0])}&&p.x<48.7&&N>4.&&N<${f(G.voorAtrium)}&&p.y<${f(A.dak)}?vec3(.5,.1,.3):volume(p); }

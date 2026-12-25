@@ -6,7 +6,7 @@ import numpy as np
 HIER = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HIER)
 from skelet import Geraamte, naar_quat
 
-NAMEN = ['pak', 'blazer', 'rugzak', 'jas', 'grijs', 'hijab', 'puffer', 'jogger', 'wegwerker', 'zorg', 'vest', 'trui']
+NAMEN = ['pak', 'blazer', 'rugzak', 'jas', 'grijs', 'hijab', 'puffer', 'jogger', 'wegwerker', 'zorg', 'vest', 'trui', 'maker'] # zelfde volgorde als WIE in src/amstelveen/stad/volk.ts; de maker komt uit maker.py
 VLAK = (2300, 680, 190); HOOFD = (2.8, 2.0, 1.6); T, K = 512, 256
 # Van wie het bovenstuk een andere kleur mag krijgen: hoe ver de tint, hoe donker en hoe licht het mag afwijken, en tussen welke hoogtes (deel van de lengte).
 VERFT = {'blazer': (.045, .5, 1.15, .3, .85), 'rugzak': (.07, .5, 1.3, .3, .86), 'jas': (.1, .5, 1.5, .25, .88), 'puffer': (.07, .4, 1.6, .4, .855), 'jogger': (.1, .5, 1.4, .4, .87), 'trui': (.09, .55, 1.3, .4, .88), 'pak': (.07, .4, 2.2, .0, .88), 'grijs': (.07, .4, 2.2, .37, .88),
@@ -100,5 +100,5 @@ def zet_om(rig, tussen, naam):
 
 if __name__ == '__main__':
     rig, tussen, *wat = sys.argv[1:]
-    if wat == ['inpakken']: from inpakken import mensen; mensen(rig, tussen)
+    if wat == ['inpakken']: from houdingen import alles; from inpakken import mensen; klips, los, *_ = alles(rig, tussen); mensen(rig, tussen, NAMEN, klips, los)
     else: [zet_om(rig, tussen, n) for n in wat]

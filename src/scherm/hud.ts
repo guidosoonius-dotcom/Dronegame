@@ -8,6 +8,8 @@ export const lampjes = (n: number) => `${n} ${n === 1 ? zeg('lichtje', 'light') 
 
 /** Schrijft alleen naar het scherm als er iets verandert; dat scheelt werk in elk beeld. */
 function tekst(el: HTMLElement, t: string) { if (el.textContent !== t) el.textContent = t; }
+/** Een plaatje voor bij een naam. Wie dit alvast aanroept, haalt het vast op. */
+export const portret = (bron: string) => { const i = new Image(); i.src = bron; i.alt = ''; return i; };
 
 let meldKlok = 0, kaartKlok = 0, straatKlok = 0;
 export const hud = {
@@ -39,7 +41,8 @@ export const hud = {
   flow(f: number | null) { $('flow').hidden = f === null; if (f === null) return; tekst($('flowx'), `×${Math.floor(f)}`); $('flowbalk').style.transform = `scaleX(${(f >= 5 ? 1 : f % 1).toFixed(2)})`; $('flow').classList.toggle('vol', f >= 5); },
   /** Zoekerhoekjes om een landmark. x en y in delen van het scherm. */
   kader(x = 0, y = 0, maat = 0, deel = 0) { const k = $('kader'); k.hidden = !maat; if (!maat) return; k.style.left = `${x * 100}%`; k.style.top = `${y * 100}%`; k.style.setProperty('--m', `${maat * 100}%`); (k.lastElementChild as HTMLElement).style.transform = `scaleX(${deel.toFixed(2)})`; },
-  kaartje(kop: string, t: string, sec = 4.2) { tekst($('kaartkop'), kop); tekst($('kaarttekst'), t); const k = $('kaartje'); k.hidden = true; void k.offsetWidth; k.hidden = false; clearTimeout(kaartKlok); kaartKlok = window.setTimeout(() => { k.hidden = true; }, sec * 1000); },
+  /** `beeld`: een rond portretje ernaast. */
+  kaartje(kop: string, t: string, sec = 4.2, beeld?: string) { tekst($('kaartkop'), kop); tekst($('kaarttekst'), t); const k = $('kaartje'); k.querySelector('img')?.remove(); if (beeld) k.prepend(portret(beeld)); k.hidden = true; void k.offsetWidth; k.hidden = false; clearTimeout(kaartKlok); kaartKlok = window.setTimeout(() => { k.hidden = true; }, sec * 1000); },
   nabij(dichtst: number, kant: number, bocht: number, rustigeRand: boolean) {
     const k = Math.max(0, Math.min(1, (3 - dichtst) / 2.6)).toFixed(2);
     $('nabijL').style.opacity = kant < -0.15 ? k : '0'; $('nabijR').style.opacity = kant > 0.15 ? k : '0';

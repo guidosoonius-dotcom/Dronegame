@@ -13,6 +13,8 @@ const TEKEN: Record<string, Streep[]> = {
 };
 const breed = (l: string) => Math.max(...TEKEN[l].map(q => Math.max(q[0], q[2])));
 export const tekstBreed = (s: string, h: number, spatie = 0.32) => [...s].reduce((b, l) => b + (l === ' ' ? 0.5 : breed(l) + spatie) * h, -spatie * h);
+/** De strepen van een opschrift van `h` hoog, elk van (x0, y0) naar (x1, y1), met de linkeronderhoek op nul. */
+export function strepen(s: string, h: number, spatie = 0.32): Streep[] { const uit: Streep[] = []; let x = 0; for (const l of s) { if (l === ' ') { x += 0.5 * h; continue; } for (const [a, b, c, e] of TEKEN[l]) uit.push([x + a * h, b * h, x + c * h, e * h]); x += (breed(l) + spatie) * h; } return uit; }
 /** Schrijft `s` rond cx, onderkant op y, in het vlak z. */
 export function tekst(k: Bouwer, s: string, cx: number, y: number, z: number, h: number, spatie = 0.32, dik = 0.095) {
   let x = cx - tekstBreed(s, h, spatie) / 2; const d = h * dik;

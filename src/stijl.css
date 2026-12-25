@@ -214,6 +214,10 @@ dialog::backdrop{background:none}:root:has(dialog.vel[open]) :is(#beste,#vondstk
 /* Een weetje staat als ondertitel onder in beeld: boven de straat kijk je niet, langs de gevels wel. De straatnaam wacht zolang. */
 #kaartje{position:absolute;left:50%;bottom:calc(12px + var(--vo));transform:translateX(-50%);width:max-content;max-width:min(470px,58cqw);padding:6px 34px 8px;background:linear-gradient(90deg,transparent,rgba(var(--donker),.56) 16%,rgba(var(--donker),.56) 84%,transparent);color:#fff6e4;font-size:14px;line-height:1.35;text-align:center;text-wrap:balance;text-shadow:0 1px 4px rgba(var(--donker),.8);pointer-events:none;animation:op .4s}
 #kaartje b{font:400 17px/1.2 var(--kop);color:var(--kaars);margin-right:8px}
+/* Met een portret erbij staan naam en tekst onder elkaar, rechts ernaast. */
+#kaartje:has(img){display:grid;grid-template:auto auto/auto auto;align-items:center;column-gap:12px;padding:4px 40px 4px 26px;text-align:left}#kaartje:has(img) b{align-self:end;margin:0}#kaartje:has(img) span{align-self:start}
+#kaartje img,#vondsten img{grid-row:1/3;width:64px;height:64px;border:2px solid var(--kaars);border-radius:50%;box-shadow:0 2px 10px rgba(var(--donker),.45);animation:portret .5s cubic-bezier(.2,1.5,.4,1)}#vondsten li:has(img){grid-template-columns:auto 1fr;column-gap:calc(12*var(--u))}#vondsten li:has(img) b{align-self:end}#vondsten img{animation:none}
+@keyframes portret{from{transform:scale(.3);opacity:0}}
 #spel:has(#kaartje:not([hidden])) #straat{opacity:0}#spel:has(#meter:not([hidden])) #kaartje{bottom:calc(88px + var(--vo))}
 @keyframes in{from{transform:translateX(-24px);opacity:0}}
 @keyframes op{from{opacity:0}}

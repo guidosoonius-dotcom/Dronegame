@@ -4,10 +4,10 @@ import { licht, OVERSTEKEN, type P2 } from './kruisen';
 import { KLIP, TRAP, type Kijker, type Mens, type Stof } from '../../stad/mens';
 
 export { KLIP, type Mens };
-export const WIE = { pak: 0, blazer: 1, rugzak: 2, jas: 3, grijs: 4, hijab: 5, puffer: 6, jogger: 7, wegwerker: 8, zorg: 9, vest: 10, trui: 11 } as const;
+export const WIE = { pak: 0, blazer: 1, rugzak: 2, jas: 3, grijs: 4, hijab: 5, puffer: 6, jogger: 7, wegwerker: 8, zorg: 9, vest: 10, trui: 11, maker: 12 } as const;
 const kans = (n: number, k: number) => { const v = Math.sin(n * 91.7 + k * 217.3) * 43758.5453; return v - Math.floor(v); }, kwart = Math.PI / 2, kort = (a: number) => Math.atan2(Math.sin(a), Math.cos(a)), klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const NET: Stof[] = [null, null, null, [0.012, 0.016, 0.03], [0.022, 0.022, 0.025], [0.07, 0.07, 0.075], [0.014, 0.028, 0.02], [0.05, 0.03, 0.018], [0.16, 0.15, 0.14]], VRIJ: Stof[] = [null, null, [0.34, 0.19, 0.03], [0.26, 0.035, 0.025], [0.02, 0.1, 0.13], [0.03, 0.075, 0.03], [0.5, 0.45, 0.36], [0.016, 0.017, 0.02], [0.13, 0.22, 0.34], [0.2, 0.13, 0.26], [0.34, 0.1, 0.09]];
-const VAST = new Set<number>([WIE.hijab, WIE.wegwerker, WIE.zorg, WIE.vest]), NETJES = new Set<number>([WIE.pak, WIE.blazer, WIE.grijs]);
+const VAST = new Set<number>([WIE.hijab, WIE.wegwerker, WIE.zorg, WIE.vest, WIE.maker]), NETJES = new Set<number>([WIE.pak, WIE.blazer, WIE.grijs]);
 const stof = (wie: number, n: number): Stof => { if (VAST.has(wie)) return null; const l = NETJES.has(wie) ? NET : VRIJ; return l[Math.floor(kans(n, 3) * l.length)]; };
 const iemand = (wie: number, n: number, meer: Partial<Mens> = {}): Mens => ({ wie, stof: stof(wie, n), maat: 0.955 + 0.09 * kans(n, 4), x: 0, h: 0, z: 0, w: 0, klip: KLIP.kijk, klok: 0, klip2: KLIP.kijk, klok2: kans(n, 5) * 30, mix: 0, trap: -1, lak: Math.floor(kans(n, 6) * 7), ...meer });
 /** Hoe iemand loopt en hoe hij erbij staat als hij wacht. */

@@ -72,6 +72,6 @@ describe('de routes in beide stijlen', () => {
 });
 
 it('blijft klein genoeg voor een telefoon', () => {
-  const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3; expect(stad.driehoeken).toBeLessThan(25_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(46_000);
+  const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3; expect(stad.driehoeken).toBeLessThan(25_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(49_000); // daarvan 3.000 voor de plekken van de maker; getekend wordt alleen het vak dat in beeld is
   for (const g of stad.groepen) if ((g.ver ?? 999) > 200 && g.vanaf === undefined && aantal(g) > 20) expect(tel(g)).toBeLessThan(120); // wat ver weg nog staat is simpel
 });

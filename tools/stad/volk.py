@@ -13,14 +13,14 @@ NAMEN = ['blazer', 'rugzak', 'jas', 'grijs', 'hijab', 'puffer', 'vest', 'trui', 
 KLIPS = ['wandel', 'slenter', 'loop', 'app', 'ren', 'praat', 'klets', 'bel', 'kijk', 'zwaai', 'dans', 'zit', 'fiets', 'wacht', 'juich', 'huppel', 'drink', 'slok', 'draag', 'rol', 'zender', 'duw', 'trek', 'blad', 'tas', 'ballon', 'foto', 'schilder', 'veeg', 'zeem', 'trekzak', 'vis', 'lees', 'zitzwaai', 'schaats', 'slee', 'vaar', 'proost', 'vaarzwaai', 'stuurt'] # zelfde volgorde als KLIP in src/stad/mens.ts
 sin, cos, pi = np.sin, np.cos, np.pi
 SLOK = [*np.linspace(60, 96, 8), *np.linspace(96, 60, 8)[1:], *np.linspace(62, 112, 12), *np.linspace(118, 214, 12), *np.linspace(220, 231, 5)] # iets te drinken voor zich, een slok, en weer neer
-bw.KLIPS.update(juich=('jongen', 13, (1, 56), 0), huppel=('meisje', 20, (18, 62), 1), draag=('kaasboer', 14, (6, 72), 1), drink=('ober', 7, SLOK, 0), slok=('muts', 7, (1, 266), 0))
+ERBIJ = dict(juich=('jongen', 13, (1, 56), 0), huppel=('meisje', 20, (18, 62), 1), draag=('kaasboer', 14, (6, 72), 1), drink=('ober', 7, SLOK, 0), slok=('muts', 7, (1, 266), 0))
 G = np.radians
 
 
 # ---- houdingen ----
 def houdingen(rig, F):
     """Elke uitgerekende beweging: (naam, Houding). De naam staat ook in KLIP (src/stad/mens.ts)."""
-    B = {k: v for k, *v in bw.alle(rig)}
+    bw.KLIPS.update(ERBIJ); B = {k: v for k, *v in bw.alle(rig)}
     def H(wie, klip, voet='elk', n=None, duur=None):
         q, h, d, gang, heup = B[klip]
         if n: k = (np.arange(n) / n * len(q)).astype(int); q, h = q[k], h[k]

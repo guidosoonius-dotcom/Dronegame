@@ -34,7 +34,8 @@ Elke stad heeft een eigen Vercel-project op deze repo. Het scorebord en de limie
 routes en kamers niet.
 
 Deze variant is een eigen project en geen product van KPMG. De naam staat op het gebouw, zoals in het echt, en in een paar
-verstopte grapjes ([`src/amstelveen/spel/vondsten.ts`](src/amstelveen/spel/vondsten.ts)).
+verstopte grapjes ([`src/amstelveen/spel/vondsten.ts`](src/amstelveen/spel/vondsten.ts)). Op elke route duikt ook één keer de
+maker van het spel op, in pak ([`src/amstelveen/stad/maker.ts`](src/amstelveen/stad/maker.ts)).
 
 | Map | Wat |
 |---|---|
@@ -73,7 +74,7 @@ nooit, dus een score van voor en na het binnenkomen is even eerlijk.
 
 | | Gouda | Amstelveen |
 |---|---|---|
-| Mensen | negentien figuren met hun handen om wat ze vasthouden: `tools/stad/volk.py` en `houding.py` | `mensen.py` en `bewegingen.py` |
+| Mensen | negentien figuren met hun handen om wat ze vasthouden: `tools/stad/volk.py` en `houding.py` | `mensen.py` en `bewegingen.py`; de maker van het spel: `maker.py` en `houdingen.py` |
 | Voorwerpen | kramen, draaiorgel, karren, boten, zwanen, terrasjes, kersthuisjes, arrenslee: `tools/stad/spullen.py` | beelden en dieren: `beelden.py` |
 | Auto's | geparkeerd op de echte vakken langs de routes: `tools/stad/auto.py` | rijdend over de echte rijstroken, en ze stoppen voor rood: `wagens.py`, `verkeer.py`, `bochten.py` |
 | Waar het ligt | `src/beeld/later` | `src/amstelveen/beeld/data` |

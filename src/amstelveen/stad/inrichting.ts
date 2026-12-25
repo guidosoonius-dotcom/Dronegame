@@ -9,6 +9,7 @@ import leven from './data/leven.json';
 import { kans } from './gevels';
 import { bouwKerst } from './kerst';
 import { binnen, EILAND, KERNEN, OPRIT, PEIL, TUIN, TUINRAND, VINNEN } from './kpmg';
+import { Maker } from './maker';
 import { KERSTBOOM } from './markt';
 import type { P2 } from './schil';
 import { terras, TERRASRUIMTE } from './terras';
@@ -70,7 +71,7 @@ function portaal(b: Bouwer, x: number, y0: number, y1: number, hoek: number, t: 
 }
 
 /** `eenden`: waar elke eend zwemt (x, hoogte, z, draai); src/amstelveen/beeld/beelden.ts tekent ze. */
-export interface Inrichting { groepen: Groep[]; dieren: Dieren; levend: { verkeer: Verkeer; volk: Volk; eenden: Float32Array } }
+export interface Inrichting { groepen: Groep[]; dieren: Dieren; levend: { verkeer: Verkeer; volk: Volk; eenden: Float32Array; maker: Maker } }
 const WATER = -1.1;
 /** Bushokjes: plek en draai. */
 const ABRI = [[-100.5, 1.4, -0.27], [-98, -36.4, -0.27 + Math.PI], [140.2, 40.7, 1.27], [174.8, 2, 1.27 + Math.PI]];
@@ -99,6 +100,6 @@ export function richtIn(modellen: ArrayBuffer, parkeer: Int16Array, t: Terrein, 
   lampen.forEach((l, i) => { if (kans(i, 32) < 0.16) dingen.push({ soort: DING.meeuw, x: l.x + Math.cos(l.w) * 0.8, y: l.y + Math.sin(l.w) * 0.8, h: 5.05, hoek: kans(i, 33) * 6, a: l.x + 9 * (kans(i, 34) - 0.5), b: l.y + 14 }); });
   VINNEN.forEach((v, i) => dingen.push({ soort: DING.meeuw, x: v.x + v.dx * 9, y: v.y + v.dy * 9, h: v.h + 5.2, hoek: i, a: v.x + v.dx * 20, b: v.y + v.dy * 20 })); KERNEN.forEach((q, i) => dingen.push({ soort: DING.meeuw, x: q.naar[0], y: q.naar[1], h: q.dak + 0.05, hoek: i * 2, a: q.naar[0] + 8, b: q.naar[1] + 6 }));
   for (let i = 0; i < 14; i++) dingen.push({ soort: DING.duif, x: -8 + 9 * kans(i, 35), y: -8 + 7 * kans(i, 36), h: PEIL.oprit, hoek: kans(i, 37) * 6, a: 2, b: 2 });
-  const dieren = new Dieren(k, dingen, [], volk.laatUit([[-20, -104], [-84, -80], [20, -128], [-90, 112], [170, -40], [-215, 0], [-250, -90]])), grapjes = verstop(los, volk, staat); bezoek(volk);
-  return { dieren, levend: { verkeer: new Verkeer((x, y) => t.op(x, y), staat), volk, eenden: dieren.eend.plek }, groepen: [groep(lichtmast(), lampen, { lamp: true, ver: 260 }), groep(snelwegmast(), Array.from({ length: leven.masten.length / 3 }, (_, i) => { const [x, y, h] = leven.masten.slice(i * 3); return { x: x / 10, y: y / 10, h: t.langsDek(x / 10, y / 10), w: h / 100 }; }), { ver: 600, schim: null, straal: 14 }), ...dieren.groepen.filter(g => g !== dieren.eend), ...grapjes, ...bouwKerst()] };
+  const dieren = new Dieren(k, dingen, [], volk.laatUit([[-20, -104], [-84, -80], [20, -128], [-90, 112], [170, -40], [-215, 0], [-250, -90]])), grapjes = verstop(los, volk, staat); bezoek(volk); const nr = los.nr; los.nr = dek; const maker = new Maker(los, bots, volk); los.nr = nr;
+  return { dieren, levend: { verkeer: new Verkeer((x, y) => t.op(x, y), staat), volk, eenden: dieren.eend.plek, maker }, groepen: [groep(lichtmast(), lampen, { lamp: true, ver: 260 }), groep(snelwegmast(), Array.from({ length: leven.masten.length / 3 }, (_, i) => { const [x, y, h] = leven.masten.slice(i * 3); return { x: x / 10, y: y / 10, h: t.langsDek(x / 10, y / 10), w: h / 100 }; }), { ver: 600, schim: null, straal: 14 }), ...dieren.groepen.filter(g => g !== dieren.eend), ...grapjes, ...maker.groepen, ...bouwKerst()] };
 }

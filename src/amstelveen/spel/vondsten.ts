@@ -1,7 +1,10 @@
 // De verstopte KPMG-grapjes. Waar ze staan: src/amstelveen/stad/verstopt.ts. De namen en jaartallen kloppen: KPMG ontstond in 1987 uit Klynveld Main Goerdeler en Peat Marwick International.
 import type { Vondst } from '../../spel/vondsten';
+import goud from '../scherm/maker/goud.webp?url';
+import pijpaarde from '../scherm/maker/pijpaarde.webp?url';
 import { zeg } from '../../taal';
 import { DRONEVAK } from '../stad/garage';
+import { GEZICHT, type Plaats } from '../stad/maker';
 import { TERRAS } from '../stad/terras';
 import { EENDEN, VERSTOPT as V } from '../stad/verstopt';
 
@@ -25,3 +28,15 @@ export const VONDSTEN: Vondst[] = [
   { id: 'leasedrone', kop: zeg('De nieuwe leaseauto', 'The new company car'), tekst: zeg('Nul procent bijtelling en altijd een vak vrij. Alleen de tankpas past niet.', 'No tax on private use and always a free bay. Shame the fuel card doesn\'t fit.'), pos: op({ x: DRONEVAK[0], y: DRONEVAK[1] + 0.5, h: 0 }, 0.2), straal: 13 },
   { id: 'busyseason', kop: 'Busy season', tekst: zeg('Binnen werkt iedereen over. Buiten houdt hij het hoofd koel.', 'Everyone inside is working late. Out here he keeps a cool head.'), pos: op(V.sneeuwpop, 1.2), straal: 20, stijl: 'pijpaarde' },
 ];
+
+const zelf = (waar: Plaats, straal: number, nl: string, en: string): Vondst => ({ id: `maker-${waar}`, kop: zeg('De maker van dit spel', 'The maker of this game'), tekst: zeg(nl, en), pos: GEZICHT[waar], straal, beeld: { goud, pijpaarde } });
+/** De maker duikt op elke route één keer op, steeds in hetzelfde pak. Waar: src/amstelveen/stad/maker.ts. */
+export const MAKERS: Vondst[] = [
+  zelf('vinnen', 24, 'Transparantie begint bij een schone lens.', 'Transparency starts with a clean lens.'),
+  zelf('laan', 22, 'Elke vlucht heeft een controller nodig.', 'Every flight needs a controller.'),
+  zelf('tuinen', 24, 'Zo blijf je liquide.', 'This is how you stay liquid.'),
+  zelf('snelweg', 32, 'Kijk, een stijgende lijn. Schiphol is op de hoogte.', 'Look, an upward trend. Schiphol has been told.'),
+  zelf('kernen', 30, 'Lunchpauze op hoog niveau.', 'A high-level lunch break.'),
+  zelf('garage', 27, 'Ik zit in de lift.', 'Things are looking up.'),
+];
+export const MAKER = { zoek: zeg('Duikt op elke route één keer op.', 'Turns up once on every route.'), klaar: zeg('Zes van de zes. Goed gecontroleerd.', 'Six out of six. Thorough audit.') };

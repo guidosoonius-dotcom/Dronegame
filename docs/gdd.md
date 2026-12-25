@@ -419,6 +419,21 @@ en het open luik in het glazen dak zijn verzonnen, zodat er een vlieglijn doorhe
   een beeld buiten.
 - **Lichtjes om de zes meter** in plaats van twaalf, want in een haarspeldbocht mag het spoor de hoek niet afsnijden.
 
+**De maker van het spel** duikt op elke route één keer op, steeds in hetzelfde pak:
+
+| Route | Waar |
+|---|---|
+| Langs de vinnen | Op een hoogwerker, een schone lens aan het lappen |
+| Laan van Langerhuize | Bij een landingsplaats, met een afstandsbediening en een eigen drone |
+| Door de daktuinen | Op een opblaasflamingo in de vijver |
+| Langs de A9 | In een luchtballon die opstijgt zodra je eraan komt |
+| Over de daken | In een strandstoel op een reddingspost, met de krant |
+| Door de garage | In de glazen lift, die met je mee omhoog gaat |
+
+Dichtbij draait het figuur zich naar je toe en zwaait. Zie je het even goed in beeld, dan verschijnt een kaartje met een portretje en telt het mee:
+zes van de zes is compleet. 's Winters hoort er een kerstmuts bij. Het licht van je eigen drone valt zacht op het gezicht, zodat het ook in de schemer
+herkenbaar blijft. Voor punten maakt het niets uit.
+
 ### Kaartjes
 
 Elk landmark dat je goed kadert, levert een kaartje op met jouw eigen shot, één feit en de bron. Zo leer je

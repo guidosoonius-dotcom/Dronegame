@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { KLIP, WIE, type Mens, type Volk } from '../../src/amstelveen/stad/volk';
 import { licht, OVERSTEKEN, richting, RONDES, STOPPEN } from '../../src/amstelveen/stad/kruisen';
 import { PEIL } from '../../src/amstelveen/stad/kpmg';
+import { DOET } from '../../src/amstelveen/stad/maker';
 import { HALF, LAKKEN, SOORT, type Verkeer } from '../../src/amstelveen/stad/verkeer';
 import { Pakket } from '../../src/beeld/vormen';
 import type { MensKop } from '../../src/beeld/volk';
@@ -56,7 +57,7 @@ describe('de mensen', () => {
 
 describe('de ingepakte modellen', () => {
   it('komen heel uit de doos: mensen van gewone lengte, en elke driehoek binnen het lijf', () => {
-    const pak = new Pakket<MensKop>(lees('mensen.txt', 'amstelveen/beeld/data')), { wie, klips } = pak.kop; expect(wie.map(w => w.naam)).toEqual(Object.keys(WIE)); expect(klips.map(k => k.naam)).toEqual(Object.keys(KLIP).slice(0, 14));
+    const pak = new Pakket<MensKop>(lees('mensen.txt', 'amstelveen/beeld/data')), { wie, klips } = pak.kop; expect(wie.map(w => w.naam)).toEqual(Object.keys(WIE)); expect(klips.map(k => k.naam)).toEqual([...Object.keys(KLIP).slice(0, 14), ...Object.keys(DOET)]);
     for (const w of wie) { expect(w.hoog).toBeGreaterThan(1.55); expect(w.hoog).toBeLessThan(1.95); w.lod.forEach(([, ...m], l) => { const v = pak.vorm(m, true); expect(v.ix.length / 3).toBeLessThan([2700, 900, 260][l]); let laag = 9, hoog = -9; for (let i = 0; i < v.n; i++) { laag = Math.min(laag, v.plek[i * 3 + 1]); hoog = Math.max(hoog, v.plek[i * 3 + 1]); expect(v.bot![i * 4]).toBeLessThan(22); expect(v.bot![i * 4 + 1]).toBeLessThan(22); } expect(Math.abs(laag)).toBeLessThan(0.05); expect(Math.abs(hoog - w.hoog)).toBeLessThan(0.06); expect(Math.max(...v.ix)).toBe(v.n - 1); }); }
     for (const k of klips) for (let j = 0; j < 22 * 4 + 3; j++) expect(Math.max(...pak.twee(k.n).map(Math.abs))).toBeLessThanOrEqual(4400);
   });
