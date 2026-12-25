@@ -699,6 +699,11 @@ drone ziet meer en sneller, dus we blijven eronder.
 | Naverwerking | Geen extra renderstappen; kleur en vignet zitten in de shader | Nagloed, zonnestralen, schaduw in hoeken, spiegeling, snelheidsvervaging en filmkleur. In de stand Vlot staan ze uit |
 | Eerste vlucht | ≤ 6 MB downloaden, de rest laadt tijdens het menu | 5,7 MB voor het menu, 11 MB samen met muziek en modellen |
 
+**Amstelveen haalt alleen op wat er te zien is.** Leien, handvormsteen en het vel met etalages, kamers en planten staan alleen in Gouda; van dat vel
+gebruikt Amstelveen nog één tegel, het kroos op het water. Voor het menu komt daar nu 3,4 MB aan stadsbestanden binnen in plaats van 4,2 MB. Komt er in
+Amstelveen een leien dak of een etalage bij, dan valt `tests/amstelveen/laadscherm.test.ts` om. Haal het bestand dan terug via `src/amstelveen/beeld/gevelstof.ts` of
+`platen.ts`.
+
 **Met de mensen, voorwerpen en auto's uit Amstelveen** werd een beeld niet zwaarder maar lichter: op elf vaste plekken gemiddeld 15% minder
 rekentijd dan de versie ervoor (5 tot 31% per plek), gemeten in een nagebootste grafische kaart, met 8 tot 36% minder driehoeken. Wat ver weg is, buiten beeld valt of
 niet in het water te zien kan zijn, wordt niet meer getekend. Het werkgeheugen bleef gelijk. Op een iPhone is dit nog niet gemeten.
@@ -786,7 +791,7 @@ We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voo
 | 1. Gouda | De verrijkte stad met de Markt en bijna dertig herkenbare panden langs de routes | Het oordeel van een Gouwenaar |
 | 2. Take | Rakel, flow, kader, doorgang, eindshot, terugspoelen, accu, vier keurmerken, kaartjes | Standen Filmer en Piloot |
 | 3. Race | Poorten op je eigen lijn, je ghost, Stagiair, Piloot en Meester, herhaling met wisselende camera's | Echte ingevlogen ghosts |
-| 4. Gouden uur | Zakkende zon, hoofdstijl en pijpaarde, geluid | Muziek, vergelijking met de impressie door anderen |
+| 4. Gouden uur | Zakkende zon, hoofdstijl en pijpaarde, geluid, muziek die meebeweegt met de vlucht | Vergelijking met de impressie door anderen |
 | 6. Vijf routes | Gracht en Markt, Haven, Stegen, Turfmarkt en Gouwe, Daken en torens, elk met drie opdrachten | Kaarslicht, door het glas |
 | Extra: samen | Scorebord per route, live racen met een code | Een proef met echte telefoons |
 
