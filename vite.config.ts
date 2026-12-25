@@ -15,15 +15,15 @@ type Stad = keyof typeof STEDEN;
 const SRC = fileURLToPath(new URL('./src', import.meta.url)).replaceAll('\\', '/');
 
 /** Eén spel, meer steden. Gouda staat in src; bouw je met VITE_STAD=amstelveen of VITE_STAD=delft, dan gaan de bestanden uit die map in src voor. Een import van `./route` wordt dan `src/delft/route.ts`, als dat bestaat.
- *  Zo'n eigen bestand mag het gewone bestand met dezelfde naam wel zelf ophalen, om het aan te vullen. Alleen wat met een punt begint wordt omgewisseld: een vol pad vroeg iemand bewust op. */
+ *  Zo'n eigen bestand mag het gewone bestand met dezelfde naam wel zelf ophalen, om het aan te vullen; ook als een andere stad dat bestand weer leent. Alleen wat met een punt begint wordt omgewisseld: een vol pad vroeg iemand bewust op. */
 export function stadkeuze(stad: Stad): Plugin {
   const EIGEN = `${SRC}/${stad}`, wat = createHash('sha1').update(readdirSync(EIGEN, { recursive: true }).sort().join()).digest('hex').slice(0, 8);
   return {
     name: `stadkeuze-${stad}-${wat}`, enforce: 'pre', // vitest bewaart omgezette bestanden onder de namen van de plugins: elke stad een eigen naam, en een nieuwe zodra er een eigen bestand bij komt
     async resolveId(id, van, o) {
       if (!van || !id.startsWith('.')) return null; const r = await this.resolve(id, van, { ...o, skipSelf: true }); if (!r || r.external) return r;
-      const [pad, ...vraag] = r.id.split('?'); if (!pad.startsWith(`${SRC}/`) || Object.keys(STEDEN).some(s => pad.startsWith(`${SRC}/${s}/`))) return r;
-      const eigen = EIGEN + pad.slice(SRC.length); return existsSync(eigen) && van.split('?')[0] !== eigen ? { ...r, id: [eigen, ...vraag].join('?') } : r;
+      const [pad, ...vraag] = r.id.split('?'), los = pad.slice(SRC.length), wie = van.split('?')[0], steden = Object.keys(STEDEN).map(s => `${SRC}/${s}`); if (!pad.startsWith(`${SRC}/`) || steden.some(s => pad.startsWith(`${s}/`) || wie === s + los)) return r;
+      const eigen = EIGEN + los; return existsSync(eigen) ? { ...r, id: [eigen, ...vraag].join('?') } : r;
     },
     transformIndexHtml: { order: 'pre', handler: html => pagina(html, stad) },
   };

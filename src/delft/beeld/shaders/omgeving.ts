@@ -2,6 +2,7 @@
 import { gedeeld } from '../../../beeld/shaders/gedeeld';
 import { lucht as hemel } from '../../../beeld/shaders/omgeving';
 import { vervang } from '../../../amstelveen/vervang';
+import { FIJN } from '../../../kaart';
 import { BANEN_MARKT as B, MARKTVLAK as M, ROOS } from '../../stad/plattegrond';
 export { kaartGrootte, water } from '../../../beeld/shaders/omgeving';
 
@@ -16,7 +17,7 @@ export const grond = {
 varying vec3 vP;
 vec2 draai(vec2 p, float a){ float c=cos(a), s=sin(a); return vec2(c*p.x+s*p.y,c*p.y-s*p.x); }
 /** De kaart heeft vakjes van veertig centimeter. Dichtbij lees je er zestien tegelijk, met vloeiende gewichten: zo worden de stoepranden recht in plaats van golvend. */
-vec3 grondOp(vec2 k){ vec2 u=k*2048.-.5, i=floor(u), f=u-i, g=1.-f, w0=g*g*g/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., s0=w0+w1, s1=1.-s0, a=(i-.5+w1/s0)/2048., b=(i+1.5+w3/s1)/2048.;
+vec3 grondOp(vec2 k){ vec2 u=k*${FIJN.grond}.-.5, i=floor(u), f=u-i, g=1.-f, w0=g*g*g/6., w1=(4.-6.*f*f+3.*f*f*f)/6., w3=f*f*f/6., s0=w0+w1, s1=1.-s0, a=(i-.5+w1/s0)/${FIJN.grond}., b=(i+1.5+w3/s1)/${FIJN.grond}.;
   return s0.y*(s0.x*textureLod(uGrond,a,0.).rgb+s1.x*textureLod(uGrond,vec2(b.x,a.y),0.).rgb)+s1.y*(s0.x*textureLod(uGrond,vec2(a.x,b.y),0.).rgb+s1.x*textureLod(uGrond,b,0.).rgb); }
 void main(){ vec3 p=vP; vec2 k=kaart(p), e=vec2(p.x,-p.z); vec2 bk=abs(k-.5); float buiten=smoothstep(.497,.503,max(bk.x,bk.y)), px=fwidth(e.x)+fwidth(e.y); vec3 m=texture(uGrond,k).rgb; if(px<.2) m=mix(grondOp(k),m,smoothstep(.08,.2,px));
   if(buiten>0.) m=mix(m,vec3(0.,smoothstep(.36,.50,wolk(e*.055)),1.),buiten); // buiten de kaart: tuinen en straten door elkaar

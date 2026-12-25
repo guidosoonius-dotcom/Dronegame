@@ -4,8 +4,12 @@
 #include <math.h>
 #include <stdint.h>
 #include <stdlib.h>
-#define N 2048
-#define G 408
+#ifndef N
+#define N 2048 // beeldpunten van de hoogtekaart
+#endif
+#ifndef G
+#define G 408 // vakjes van het lichtvolume
+#endif
 #define L 16
 #ifndef MAAT
 #define MAAT 816.f // breedte van de kaart in meters

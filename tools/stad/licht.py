@@ -1,13 +1,13 @@
-"""Bakt het lichtvolume (volume.webp) uit de hoogtekaart van bak.py. Gebruik: licht.py WERKMAP UITMAP [stralen [LINKS ONDER MAAT]]; zonder die drie is het de kaart van Gouda."""
+"""Bakt het lichtvolume (volume.webp) uit de hoogtekaart van bak.py. Gebruik: licht.py WERKMAP UITMAP [stralen [LINKS ONDER MAAT [VAKJES]]]; zonder is het de kaart van Gouda, met 408 vakjes over de breedte (FIJN.licht in src/kaart.ts)."""
 import ctypes,subprocess,sys,time,zlib,base64,numpy as np
 from pathlib import Path
 from PIL import Image
 from scipy import ndimage as nd
 W,O=Path(sys.argv[1]),Path(sys.argv[2]); R=int(sys.argv[3]) if len(sys.argv)>3 else 96
-X0,Y0,MAAT=map(float,sys.argv[4:7] or (-396,-388,816)); N,G,L,PX=2048,408,16,2048/MAAT
-d=np.load(W/'city/bake.npz'); H=d['H'].astype(np.float32); Z=d['Z'].astype(np.float32)
+X0,Y0,MAAT=map(float,sys.argv[4:7] or (-396,-388,816)); G,L=int(sys.argv[7]) if len(sys.argv)>7 else 408,16
+d=np.load(W/'city/bake.npz'); H=d['H'].astype(np.float32); Z=d['Z'].astype(np.float32); N=H.shape[0]; PX=N/MAAT
 bron=Path(__file__).with_name('licht.c'); so=W/'licht.so'
-subprocess.run(['gcc','-O3','-march=native','-ffast-math','-fopenmp','-shared','-fPIC',f'-DMAAT={MAAT:.1f}f','-o',so,bron,'-lm'],check=True)
+subprocess.run(['gcc','-O3','-march=native','-ffast-math','-fopenmp','-shared','-fPIC',f'-DMAAT={MAAT:.1f}f',f'-DN={N}',f'-DG={G}','-o',so,bron,'-lm'],check=True)
 # boomkruinen als dichte wolk tussen onderkant en top
 b=np.frombuffer(zlib.decompress(base64.b64decode((O/'bomen.txt').read_bytes()),-15),'<i2').reshape(-1,3)/40
 T=np.zeros((N,N),np.float32); B=np.full((N,N),99,np.float32); y,x=np.mgrid[0:N,0:N].astype(np.float32)
