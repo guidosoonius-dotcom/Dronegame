@@ -15,7 +15,7 @@ export const VERSTOPT = {
   magneet: bij(37.5, 59.2, 0, 0.72), kamer: { x: KUBUS[0] - 0.31, y: KUBUS[1] - 0.85, h: 2.72, w: -0.352 }, bord: { x: KUBUS[0] + 0.9, y: KUBUS[1] - 2.7, h: 0, w: -0.24 }, dakterras: bij(90.7, 0.4, 15.16, ZUIDOOST),
   hamster: bij(-8.9, 26.5, 0, ZUIDOOST + Math.PI), ufo: { x: 301.68, y: -133.1, h: 28, w: 2.78 },
   hospiteren: { x: 171, y: 125.9, h: 0, w: -0.976 }, geslaagd: { x: -160.4, y: -67.1, h: 5, w: 0.366 }, zwemfiets: { x: 154.4, y: 185.2, h: -1.1, w: 2.62 }, dier: { x: 171.7, y: 22.2, h: -1.1, w: 2.3 },
-  schilder: { x: 294.4, y: 117.6, h: 0, w: 1.27 }, slak: { x: -2.9, y: -157.3, h: 0, w: 1.75 }, kist: { x: -283.2, y: 263.8, h: 0, w: 1.75 }, boven: { x: -260.4, y: 276.4, h: 37.62, w: -1.02 }, oorbel: { x: -244, y: 261.5, h: 0, w: 1.67 },
+  schilder: { x: 294.4, y: 117.6, h: 0, w: 1.27 }, slak: { x: -2.3, y: -158.0, h: 0, w: 1.75 }, kist: { x: -283.2, y: 263.8, h: 0, w: 1.75 }, boven: { x: -260.4, y: 276.4, h: 37.62, w: -1.02 }, oorbel: { x: -244, y: 261.5, h: 0, w: 1.67 },
 };
 const V = VERSTOPT, WIT: Kleur = [244, 246, 246], ZWART: Kleur = [24, 24, 28], HOUT: Kleur = [150, 104, 64], STAAL: Kleur = [188, 192, 196], BLAUW: Kleur = [34, 76, 156], GOUD: Kleur = [206, 160, 74];
 const as = new Vector3(1, 1, 1);

@@ -28,9 +28,9 @@ export const EXTRA: Extra[] = [
   op('goud', W.kaasboer, K.draag, -28, -11.6, KERK, { bij: BIJ.plank, lang: 4.8, vaart: 0.55 }), op('goud', W.kaasboer, K.draag, 23, 12.0, STADHUIS, { bij: BIJ.plank, lang: 4.8, vaart: 0.5 }),
   op('goud', W.vest, K.klets, 9.6, 2.0, KERK), op('goud', W.jas, K.praat, 10.5, 2.0, STADHUIS), op('goud', W.oma, K.rol, 1.4, 11.2, KERK, { bij: BIJ.rollator, lang: 6.6, vaart: 0.42 }),
   op('goud', W.dracht, K.zwaai, 35.6, -1.9, STADHUIS), op('goud', W.blazer, K.foto, 32.8, -1.7, KERK, { bij: BIJ.toestel }), op('goud', W.hijab, K.kijk, 32.4, -2.9, KERK - 0.2), // op de foto met de Nieuwe Kerk erachter
-  op('goud', W.jongen, K.juich, -34.9, 4.3, STADHUIS - 0.5), op('goud', W.meisje, K.ballon, -29.6, 11.6, KERK, { bij: BIJ.ballon, lang: 6, vaart: 0.8 }), op('goud', W.trui, K.drink, -32.0, 12.7, STADHUIS + 0.4, { bij: BIJ.beker }),
+  op('goud', W.jongen, K.juich, -34.9, 4.3, STADHUIS - 0.5), op('goud', W.meisje, K.ballon, -29.6, 11.6, KERK, { bij: BIJ.ballon, lang: 6, vaart: 0.8 }), op('goud', W.jas, K.slok, -32.0, 12.7, STADHUIS + 0.4, { bij: BIJ.beker }),
   // de kerstmarkt: rond elk vuur een kringetje
-  ...bijVuur(-25.9, -1.5, [W.grijs, W.muts], 1.0), ...bijVuur(-12.4, 1.4, [W.parka, W.jas], 1.05), ...bijVuur(-12.4, 1.4, [W.hijab], 4.7), ...bijVuur(0, 2.3, [W.wol, W.puffer], 1.15), ...bijVuur(-33.6, 5.4, [W.muts, W.vest, W.trui, W.parka], 0.3),
+  ...bijVuur(-25.9, -1.5, [W.grijs, W.muts], 1.0), ...bijVuur(-12.4, 1.4, [W.parka, W.jas], 1.05), ...bijVuur(-12.4, 1.4, [W.hijab], 4.7), ...bijVuur(0, 2.3, [W.wol, W.puffer], 1.15), ...bijVuur(-33.6, 5.4, [W.muts, W.vest, W.wol, W.parka], 0.3),
   // de kerstman bij zijn slee onder de boom, met kinderen die hem gezien hebben
   op('pijpaarde', W.kerstman, K.zwaai, -12.7, 8.3, NOORD + 0.15), op('pijpaarde', W.meisje, K.juich, -13.5, 6.7, ZUID + 0.4), op('pijpaarde', W.jongen, K.kijk, -12.3, 6.5, ZUID), op('pijpaarde', W.wol, K.kijk, -11.2, 5.9, ZUID - 0.5),
 ];

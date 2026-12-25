@@ -37,7 +37,7 @@ export const BANEN: Baan[] = [
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film de Oostpoort, de Witte ophaalbrug en de Sebastiaansbrug', 'Film the Eastern Gate, the White Drawbridge and the Sebastiaansbrug'), doel: { wat: 'iconen', namen: ['Oostpoort', 'Witte ophaalbrug', 'Sebastiaansbrug'] } },
       { soort: 'precies', tekst: zeg('Vlieg 150 meter aan één stuk vol gas, laag over het kanaal', 'Fly 150 metres at full throttle in one go, low over the canal'), merk: ['Rijn-Schiekanaal'], doel: { wat: 'sprint', meters: 150, snel: 16, hoog: 5, breed: 13, langs: [[[238, -148], [298, -91.5], [334, -27], [350, 38]]] } },
-      { soort: 'film', tekst: zeg('Kom onder de Sebastiaansbrug vandaan en stijg op tot het Oud laboratorium in beeld komt', 'Come out from under the Sebastiaansbrug and climb until the Old Laboratory comes into shot'), doel: { wat: 'onthulling', steeg: { naam: 'Sebastiaansbrug', a: [98, -227.4], b: [139, -198.2] }, toon: 'Oud laboratorium', sec: 7 } },
+      { soort: 'film', tekst: zeg('Duik onder de brug door en stijg tot het Oud laboratorium in beeld is', 'Fly under the bridge and climb until the Old Laboratory is in shot'), doel: { wat: 'onthulling', steeg: { naam: 'Sebastiaansbrug', a: [98, -227.4], b: [139, -198.2] }, toon: 'Oud laboratorium', sec: 7 } },
     ],
   }),
   baan({
@@ -83,7 +83,7 @@ export const BANEN: Baan[] = [
     haltes: [['Oud laboratorium', 198, -199.4], ['Sebastiaansbrug', 105.2, -194], ['Zuidpoort', 4, -150.6], ['Brabantse Turfmarkt', -239, 78], ['Stadhuis', -353, 224.6], ['Toren van de Nieuwe Kerk', -249, 256], ['Oosteinde', 98, 222], ['Oostpoort', 339, 132.5], ['Je piloot', 253.4, -241.6]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film het Oud laboratorium, het Stadhuis, de Nieuwe Kerk en de Oostpoort', 'Film the Old Laboratory, the Town Hall, the New Church and the Eastern Gate'), doel: { wat: 'iconen', namen: ['Oud laboratorium', 'Stadhuis', 'Nieuwe Kerk', 'Oostpoort'] } },
-      { soort: 'precies', tekst: zeg('Volg laag de gracht en houd 90 meter lang de toren van de Nieuwe Kerk in beeld', 'Follow the canal low and keep the New Church tower in shot for 90 metres'), merk: zeg('Houd de Nieuwe Kerk in beeld', 'Keep the New Church in shot'), doel: { wat: 'volg', toon: 'Toren van de Nieuwe Kerk', meters: 90, hoog: 8, ver: 520, langs: [[-139.6, -157], [-155, -119], [-168, -81], [-190, -24], [-203.4, 14], [-221.4, 47]], breed: 9 } },
+      { soort: 'precies', tekst: zeg('Volg laag de gracht en houd de toren van de Nieuwe Kerk 90 meter in beeld', 'Follow the canal low and keep the New Church tower in shot for 90 metres'), merk: zeg('Houd de Nieuwe Kerk in beeld', 'Keep the New Church in shot'), doel: { wat: 'volg', toon: 'Toren van de Nieuwe Kerk', meters: 90, hoog: 8, ver: 520, langs: [[-139.6, -157], [-155, -119], [-168, -81], [-190, -24], [-203.4, 14], [-221.4, 47]], breed: 9 } },
       { soort: 'film', tekst: zeg('Kom uit de Jacob Gerritstraat de Markt op, met het Stadhuis in beeld', 'Come out of Jacob Gerritstraat onto the Markt with the Town Hall in shot'), doel: { wat: 'onthulling', steeg: { naam: 'Jacob Gerritstraat', a: [-271, 153.4], b: [-300.4, 203.4] }, toon: 'Stadhuis', sec: 6 } },
     ],
   }),
