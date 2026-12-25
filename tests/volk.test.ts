@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Vector3 } from 'three';
-import type { MensKop } from '../src/beeld/volk';
+import { Quaternion, Vector3 } from 'three';
+import { choreografie, dansen, type MensKop } from '../src/beeld/volk';
 import { Pakket } from '../src/beeld/vormen';
 import { BANEN } from '../src/route';
 import { maakOmgeving } from '../src/sim/botsing';
@@ -24,6 +24,14 @@ describe('de mensen van Gouda', () => {
   });
   it('staan waar het spel ze telt, in beide stijlen', () => { // wie omkeert doet dat rustig, en een slee zwaait daarbij uit; en waar 's winters een vuur brandt staan de gasten eromheen
     for (const stijl of STIJLEN) for (const t of [3, 20, 47.3]) { const { v } = buiten(stijl, t); let k = 0; for (const g of stad.groepen) { if (!g.volk) continue; expect(g.volk.length).toBe(g.plek.length / 4); for (let i = 0; i < g.volk.length; i++) { const m = v.mensen[k++]; if (g.stijl && g.stijl !== stijl) { expect(m.weg).toBe(true); continue; } if (Math.hypot(m.x - g.plek[i * 4], m.z - g.plek[i * 4 + 2]) > (g.voor ? 1.9 : g.loopt ? 0.8 : 0.12)) expect(m.bij, heet(m)).toBe(BIJ.beker); } } expect(k).toBeGreaterThan(700); }
+  });
+  it('raken het stuur, de trappers, de helmstok en hun eigen mond', () => { // hoe lang hun armen en benen ook zijn: het spel rekent het per persoon uit
+    const p = new Pakket<MensKop>(lees('../../beeld/later/mensen.txt')); for (const w of wie) for (const [, ...m] of w.lod) p.vorm(m, true); const dans = dansen(p), groot = wie.filter(w => w.hoog > 1.5 && w.naam !== 'kerstman'), draai = new Quaternion(); expect(groot).toHaveLength(16);
+    for (const w of groot) for (const soort of [KLIP.fiets, KLIP.stuurt, KLIP.drink, KLIP.slok, KLIP.proost]) { const k = klips[soort], uit = new Float32Array(k.n * 176), heet = `${w.naam} ${k.naam}`; choreografie(k, soort, dans[soort].q, dans[soort].h, w, uit, f => f * 176);
+      for (let f = 0; f < k.n; f++) { const om = (j: number) => draai.fromArray(uit, f * 176 + j * 8), waar = (j: number) => new Vector3(...w.rust[j]).applyQuaternion(om(j)).add(new Vector3().fromArray(uit, f * 176 + j * 8 + 4)), bij = (j: number, x: number, y: number, z: number) => expect(waar(j).distanceTo(new Vector3(x, y, z)), `${heet} beeld ${f}`).toBeLessThan(0.02);
+        if (soort === KLIP.fiets) { bij(9, 0.268, 1.098, 0.1); bij(13, -0.268, 1.098, 0.1); for (const [j, kant] of [[16, 1], [20, -1]]) { const t = (f / k.n) * 2 * Math.PI, zool = new Vector3(0, -w.rust[j][1], 0.115).applyQuaternion(om(j)).add(waar(j)); expect(Math.hypot(zool.y - 0.3 - kant * 0.165 * Math.cos(t), zool.z + 0.12 - kant * 0.165 * Math.sin(t)), heet).toBeLessThan(0.05); } }
+        else if (soort === KLIP.stuurt) bij(13, -0.27, 0.845 - Math.max(0.035, 0.4 - w.laag!), 0.355);
+        else if (k.mond!.mee[f] === 1) { const { arm, bij: b } = k.mond!, [y, z] = w.mond!; bij(arm + 2, ...new Vector3(b[0], y + b[1], z + b[2]).applyQuaternion(om(5)).add(waar(5)).toArray()); } } }
   });
   it('hebben alles in hun handen wat ze horen te hebben', () => {
     const er = new Set(los.map(d => `${d.naam} ${wie[d.wie].naam}`)); for (const stijl of STIJLEN) for (const m of buiten(stijl).l) if (m.bij !== undefined) expect(er.has(`${naam(BIJ, m.bij)} ${naam(WIE, m.wie)}`), `${naam(BIJ, m.bij)} ${heet(m)}`).toBe(true);

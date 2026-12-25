@@ -11,9 +11,10 @@ import { LAAG } from './spiegel';
 import type { Pakket, Vorm } from './vormen';
 import { beeldLos } from './zuinig';
 
-interface Figuur { naam: string; hoog: number; laag?: number; rust: [number, number, number][]; stof: number[] | null; lod: number[][] }
-/** `gang`: meters per rondje, of 0 voor wie blijft staan. `voet`: wie loopt of staat heeft altijd een voet aan de grond ('elk'); 'laagst' kan ook springen, 'gemiddeld' zit, 'geen' laat alles zoals het is. */
-interface Klip { naam: string; n: number; duur: number; gang: number; heup: number; voet?: 'elk' | 'laagst' | 'gemiddeld' | 'geen' }
+/** `mond`: hoe ver boven en voor het hoofdgewricht zijn mond zit. */
+interface Figuur { naam: string; hoog: number; laag?: number; mond?: [number, number]; rust: [number, number, number][]; stof: number[] | null; lod: number[][] }
+/** `gang`: meters per rondje, of 0 voor wie blijft staan. `voet`: wie loopt of staat heeft altijd een voet aan de grond ('elk'); 'laagst' kan ook springen, 'gemiddeld' zit, 'geen' laat alles zoals het is. `mond`: wie drinkt brengt zijn pols naar `bij`, gezien vanaf zijn eigen mond; `mee`: per beeld hoe ver hij daarmee is. */
+interface Klip { naam: string; n: number; duur: number; gang: number; heup: number; voet?: 'elk' | 'laagst' | 'gemiddeld' | 'geen'; mond?: { arm: number; bij: V; mee: number[] } }
 /** `los`: wat iemand vasthoudt, gemaakt voor precies zijn handen; voorbij `ver` meter zie je het niet meer. */
 export interface MensKop { wie: Figuur[]; klips: Klip[]; lagen: number; los?: { naam: string; wie: number; ver: number; vorm: number[] }[] }
 const OUDER = [-1, 0, 1, 2, 3, 4, 3, 6, 7, 8, 3, 10, 11, 12, 0, 14, 15, 16, 0, 18, 19, 20], N = OUDER.length, TOT = [12, 42], PER = ['aPlek', 'aDans', 'aStof'], VOETEN = [[16, 17], [20, 21]];
@@ -29,11 +30,13 @@ function buig(q: Float32Array, o: number, van: THREE.Vector3, lid1: THREE.Vector
   const a = lid1.length(), b = lid2.length(), d = doel.clone().sub(van), l = Math.min(d.length(), (a + b) * 0.999), t = (a * a - b * b + l * l) / (2 * l); d.normalize(); const knik = d.clone().multiplyScalar(t).addScaledVector(heen.clone().addScaledVector(d, -heen.dot(d)).normalize(), Math.sqrt(Math.max(a * a - t * t, 0))), rest = d.multiplyScalar(l).sub(knik);
   for (const [i, lid, naar] of [[o, lid1, knik], [o + 4, lid2, rest]] as const) { const r = new THREE.Quaternion().fromArray(q, i); new THREE.Quaternion().setFromUnitVectors(lid.clone().applyQuaternion(r).normalize(), naar.clone().normalize()).multiply(r).toArray(q, i); }
 }
-/** Rekent voor één persoon één beweging uit: per beeld en per bot een draai en een verschuiving. `rij`: waar een beeld in `uit` begint. `bank`: hoe hoog hij in een sloep zit. */
-export function choreografie(k: Klip, soort: number, q: Float32Array, h: Float32Array, rust: V[], uit: Float32Array, rij: (r: number) => number, bank = 0.365) {
+/** Haalt de bewegingen uit het pakket, na de lijven: per beeld en per bot een draai, en waar de heup is. */
+export const dansen = (pak: Pakket<MensKop>) => pak.kop.klips.map(k => { const q = new Float32Array(k.n * N * 4), h = new Float32Array(k.n * 3); for (let j = 0; j < N * 4; j++) { const r = pak.twee(k.n); for (let f = 0; f < k.n; f++) q[f * N * 4 + j] = r[f] / 4000; } for (let j = 0; j < 3; j++) { const r = pak.twee(k.n); for (let f = 0; f < k.n; f++) h[f * 3 + j] = r[f] / 4000; } return { q, h }; });
+/** Rekent voor één persoon één beweging uit: per beeld en per bot een draai en een verschuiving. `rij`: waar een beeld in `uit` begint. */
+export function choreografie(k: Klip, soort: number, q: Float32Array, h: Float32Array, { rust, laag: bank = 0.365, mond = [0.045, 0.14] }: Figuur, uit: Float32Array, rij: (r: number) => number) {
   const s = rust[0][1] / k.heup, laag: number[] = [], P = new Float64Array(N * 3), d = [0, 0, 0], voet = k.voet ?? (soort === KLIP.fiets ? 'geen' : SPRINGT.has(soort) ? 'laagst' : soort === KLIP.zit ? 'gemiddeld' : 'elk');
   const draai = (o: number, x: number, y: number, z: number) => { const a = q[o], b = q[o + 1], c = q[o + 2], w = q[o + 3], u = b * z - c * y + w * x, v = c * x - a * z + w * y, t = a * y - b * x + w * z; d[0] = x + 2 * (b * t - c * v); d[1] = y + 2 * (c * u - a * t); d[2] = z + 2 * (a * v - b * u); };
-  const rijdt = soort === KLIP.fiets, fietst = rijdt || soort === KLIP.wacht, stuurt = soort === KLIP.stuurt; if (fietst || stuurt) q = q.slice(); // hoe lang iemand ook is: het zitvlak op het zadel, de handen om het stuur en de voeten op de trappers
+  const rijdt = soort === KLIP.fiets, fietst = rijdt || soort === KLIP.wacht, stuurt = soort === KLIP.stuurt; if (fietst || stuurt || k.mond) q = q.slice(); // hoe lang iemand ook is: het zitvlak op het zadel, de handen om het stuur en de voeten op de trappers
   const zet = (Q: number, j: number, doel: V, heen: V) => { const v = (i: number, o: number) => new THREE.Vector3(...rust[i]).sub(new THREE.Vector3(...rust[o])); buig(q, Q + j * 4, new THREE.Vector3().fromArray(P, j * 3), v(j + 1, j), v(j + 2, j + 1), new THREE.Vector3(...doel), new THREE.Vector3(...heen)); };
   for (let f = 0; f < k.n; f++) {
     const Q = f * N * 4, R = rij(f); P[0] = h[f * 3] * s; P[1] = rust[0][1] + h[f * 3 + 1] * s; P[2] = h[f * 3 + 2] * s; if (rijdt) { P[0] = h[f * 3]; P[1] = ZADEL[0]; P[2] = ZADEL[1]; }
@@ -41,6 +44,8 @@ export function choreografie(k: Klip, soort: number, q: Float32Array, h: Float32
       if (fietst && (j === 7 || j === 11)) { const w = j === 7 ? 1 : -1; zet(Q, j, [w * STUUR[0], STUUR[1], STUUR[2]], [w * 0.75, -1, -0.3]); }
       if (fietst && (j === 14 || j === 18)) { const w = j === 14 ? 1 : -1, t = (f / k.n) * 2 * Math.PI, enkel = rust[j + 2][1]; if (rijdt) draai(Q + (j + 2) * 4, 0, enkel + 0.011, -0.115); zet(Q, j, rijdt ? [w * 0.115 + d[0], AS[0] + w * CRANK * Math.cos(t) + d[1], AS[1] + w * CRANK * Math.sin(t) + d[2]] : [w * 0.19, enkel, 0.02], [w * 0.12, 0.3, 1]); }
       if (j === 6) { for (const [e, t] of VOETEN) { draai(Q + e * 4, 0, -rust[e][1], -0.05); l = Math.min(l, P[e * 3 + 1] + d[1]); draai(Q + t * 4, 0, -rust[t][1], 0.03); l = Math.min(l, P[t * 3 + 1] + d[1]); } laag.push(l); }
+      if (j === k.mond?.arm) { const { bij, mee } = k.mond, pols = [P[j * 3], P[j * 3 + 1], P[j * 3 + 2]]; for (const i of [j, j + 1]) { const a = rust[i], b = rust[i + 1]; draai(Q + i * 4, b[0] - a[0], b[1] - a[1], b[2] - a[2]); for (let c = 0; c < 3; c++) pols[c] += d[c]; }
+        draai(Q + 20, bij[0], mond[0] + bij[1], mond[1] + bij[2]); zet(Q, j, pols.map((p, c) => p + (P[15 + c] + d[c] - p) * mee[f]) as V, [j === 7 ? 0.7 : -0.7, -1, 0.1]); }
       if (stuurt && j === 11) zet(Q, j, [HELM[0], HELM[1] - Math.max(0.035, 0.4 - bank) + l, HELM[2]], [-0.8, -1, -0.3]);
       const a = R + j * 8, b = Q + j * 4; draai(b, r[0], r[1], r[2]); for (let i = 0; i < 4; i++) uit[a + i] = q[b + i]; for (let i = 0; i < 3; i++) uit[a + 4 + i] = P[j * 3 + i] - d[i]; }
   }
@@ -67,10 +72,10 @@ export class Volkbeeld {
   /** `paren`: wie nog meer welke beweging kan maken (wie, KLIP), voor als mensen onderweg iets anders gaan doen. */
   constructor(p: Podium, pak: Pakket<MensKop>, foto: THREE.Texture, mensen: Mens[], paren: (readonly [wie: number, klip: number])[] = []) {
     const { wie, klips, los = [] } = pak.kop, lijf = wie.map(w => w.lod.map(([laag, ...m]) => ({ laag, vorm: pak.vorm(m, true) }))); this.mensen = mensen; this.klips = klips; this.stoffen = wie.map(w => w.stof ?? [1, 1, 1]); this.schaal = wie.map(w => Float32Array.from(klips, k => w.rust[0][1] / k.heup)); // wie langere benen heeft, neemt grotere stappen
-    const dans = klips.map(k => { const q = new Float32Array(k.n * N * 4), h = new Float32Array(k.n * 3); for (let j = 0; j < N * 4; j++) { const r = pak.twee(k.n); for (let f = 0; f < k.n; f++) q[f * N * 4 + j] = r[f] / 4000; } for (let j = 0; j < 3; j++) { const r = pak.twee(k.n); for (let f = 0; f < k.n; f++) h[f * 3 + j] = r[f] / 4000; } return { q, h }; });
+    const dans = dansen(pak);
     const dingen = los.map(({ vorm: [laag, ...m] }) => ({ laag, vorm: pak.vorm(m, true) })), groot = dingen.map(d => d.vorm.ix.length > 330), { beeld, begin, maten } = lijven([...[0, 1, 2].map(l => lijf.map(w => w[l])), dingen.filter((_, i) => !groot[i]), dingen.filter((_, i) => groot[i])]);
     let rij = 0; const nodig: [wie: number, klip: number, rij: number][] = [], neem = (w: number, k: number) => { if (this.eerste.has(w * 64 + k)) return; this.eerste.set(w * 64 + k, rij); nodig.push([w, k, rij]); rij += klips[k].n; }; for (const m of mensen) for (const k of [m.klip, m.klip2, ...(m.trap < 0 && !klips[m.klip].gang ? [KLIP.zwaai] : [])]) neem(m.wie, k); for (const [w, k] of paren) neem(w, k);
-    const kolommen = Math.ceil(rij / RIJEN), breed = N * 2 * kolommen, hoog = Math.min(rij, RIJEN), b = new Float32Array(breed * hoog * 4); for (const [w, k, r] of nodig) choreografie(klips[k], k, dans[k].q, dans[k].h, wie[w].rust, b, f => { const i = r + f; return ((i % RIJEN) * breed + Math.floor(i / RIJEN) * N * 2) * 4; }, wie[w].laag); const bot = new THREE.DataTexture(b, breed, hoog, THREE.RGBAFormat, THREE.FloatType); bot.needsUpdate = true; beeldLos(bot);
+    const kolommen = Math.ceil(rij / RIJEN), breed = N * 2 * kolommen, hoog = Math.min(rij, RIJEN), b = new Float32Array(breed * hoog * 4); for (const [w, k, r] of nodig) choreografie(klips[k], k, dans[k].q, dans[k].h, wie[w], b, f => { const i = r + f; return ((i % RIJEN) * breed + Math.floor(i / RIJEN) * N * 2) * 4; }); const bot = new THREE.DataTexture(b, breed, hoog, THREE.RGBAFormat, THREE.FloatType); bot.needsUpdate = true; beeldLos(bot);
     const mat = (s: typeof mens, l: number, meer: object) => p.mat(s, { ...meer, uniforms: { ...p.u, uVolk: { value: foto }, uBot: { value: bot }, uLijf: { value: beeld }, uVak: { value: new THREE.Vector3(begin[l], maten[l], l === 2 ? 1 : 0) } } }), vol = [0, 1, 2].map(l => mat(mens, l, { side: THREE.DoubleSide })), plat = [1, 2].map(l => mat(mensSchaduw, l, { ...PLAT, ...STEMPEL })), nr = maten.map(nummers);
     const zet = (rij: Rij, g: THREE.BufferGeometry, namen: string[], mat: THREE.Material, orde: number, inWater = false) => { const v = rij.hang(g, namen); v.boundingSphere = new THREE.Sphere(); const o = p.zet(new THREE.Mesh(v, mat), orde); o.visible = false; if (inWater) o.layers.set(LAAG); this.beelden.push(o); this.aan.push({ rij, vorm: v, beeld: o }); }, n = mensen.length;
     this.spiegelt = p.spiegelt; this.rijen = [0, 1, 2, 2].map((l, i) => { const r = new Rij(n, 12); zet(r, nr[l], PER, vol[l], 1, i > 2); return r; });

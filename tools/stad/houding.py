@@ -42,7 +42,7 @@ class Houding:
         R[a] = as_(el - P[a], zij(el - P[a])) @ as_(r[b] - r[a], zij(r[b] - r[a])).T; R[b] = as_(h - el, zij(h - el)) @ as_(r[c] - r[b], zij(r[c] - r[b])).T
         if hand is None: R[c] = R[b]; return
         f0, n0, _ = self.fig.hand[s]; R[c] = assen(*hand) @ assen(f0, n0).T; R[b] = mee(R[b], een(h - el), R[c])
-    _P = None
+    _P = None; extra = {} # wat het spel verder over deze beweging moet weten
     def armen(self, fn):
         """`fn(f, u)` geeft per kant (pols, heen, hand) of None om de arm te laten zoals hij was; u loopt van 0 tot 1 over de beweging."""
         self._P = self.plekken()
@@ -69,7 +69,7 @@ class Houding:
         """Als vier getallen per gewricht, zonder sprongen van teken."""
         Q = naar_quat(self.R)
         for i in range(1, self.n): Q[i] = np.where((Q[i] * Q[i - 1]).sum(-1, keepdims=True) < 0, -Q[i], Q[i])
-        return Q, self.H, self.duur, self.gang, self.fig.heup, self.voet
+        return Q, self.H, self.duur, self.gang, self.fig.heup, self.voet, self.extra
     def naar_rust(self, f, bot, p):
         """Een punt in de wereld (beeld f) naar waar het in rust zit als het vastzit aan dit bot."""
         P = self.plekken()[f]; i = I(bot); return (np.asarray(p, float) - P[i]) @ self.R[f, i] + self.fig.r[i]

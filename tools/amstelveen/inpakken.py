@@ -109,7 +109,7 @@ def mensen(rig, tussen, namen=None, klips=None, los=None, waar=DATA, q=84, meer=
             vm, ix, uv = (w['uv512'] + w['uv256'])[j]; uv = np.array(uv) if j == 0 else np.array(uv) * .5 + [vx * .5, vy * .5]; m, d = vorm(np.array(P)[vm], np.array(N)[vm], uv, np.array(ix), (np.array(b)[vm], np.array(x)[vm])); lod.append([i if j == 0 else l, *m]); delen.append(d)
         kop.append(dict(naam=naam, hoog=round(w['hoog'], 3), rust=[[round(q, 4) for q in r] for r in w['rust']], stof=stof, lod=lod) | meer.get(naam, {}))
     dans, bij = [], []
-    for naam, r, h, duur, gang, hoog, voet in klips: r = np.round(r * 4000).astype(int); h = np.round(h * 4000).astype(int); dans.append(dict(naam=naam, n=len(r), duur=round(float(duur), 3), gang=round(float(gang), 3), heup=round(float(hoog), 4)) | (dict(voet=voet) if voet else {})); delen.append(b''.join(twee(r[:, j, c]) for j in range(r.shape[1]) for c in range(4)) + b''.join(twee(h[:, c]) for c in range(3)))
+    for naam, r, h, duur, gang, hoog, voet, *extra in klips: r = np.round(r * 4000).astype(int); h = np.round(h * 4000).astype(int); dans.append(dict(naam=naam, n=len(r), duur=round(float(duur), 3), gang=round(float(gang), 3), heup=round(float(hoog), 4)) | (dict(voet=voet) if voet else {}) | (extra[0] if extra else {})); delen.append(b''.join(twee(r[:, j, c]) for j in range(r.shape[1]) for c in range(4)) + b''.join(twee(h[:, c]) for c in range(3)))
     if los:
         l, vx, vy = n + n // 4, n % 2, n % 4 // 2; leg(l, los[0], vx * K, vy * K)
         for naam, wie, ver, (V, F, U, B, W) in los[1]: m, d = vorm(V, V * 0, U * .5 + [vx * .5, vy * .5], F, (B, W)); bij.append(dict(naam=naam, wie=wie, ver=ver, vorm=[l, *m])); delen.append(d)
