@@ -87,7 +87,13 @@ void main(){
     else if(s==S_METAAL){ float x=mod(u,.42)-.21, pl=raster(p.y,2.4,.012,fw.y); basis=C(176.,180.,186.)*(.90+.14*h1(floor(u/.42)*2.3))*(.9+.18*wv)*(1.-.4*lijn(x,.02,fw.x))*(1.-.3*pl); glans=.7; if(h1(floor(u/6.)+nr*3.)<.28){ float lv=vak(vec2(mod(u,6.)-3.,p.y-floor(p.y/4.)*4.-2.),vec2(2.1,.85),fw); basis=mix(basis,C(52.,56.,62.)*(.6+.6*smoothstep(.05,.10,abs(mod(p.y,.2)-.1))),lv); } }
     else if(s==S_LUIFEL){ basis=C(74.,80.,88.)*(.9+.15*wv)*(1.-.4*raster(u,2.4,.012,fw.x)); glans=.8; }
     else if(s==S_BETON){ basis=(vMaat.x>.5?C(214.,212.,204.):C(176.,172.,162.))*mix(vec3(1.),tx,.6)*(.84+.28*wv); basis=mix(basis,basis*.66,smoothstep(.55,.85,ruis(vec2(u*1.4,p.y*.3)))*.5); nl=normalize(n+(T*sg.x+B*sg.y)*.4); }
-    else if(s==S_DONKER){ vec2 q=vec2(u,p.y)+kijk*7.; float lp=smoothstep(.10,.05,abs(fract(q.x/5.)-.5)*5.)*step(1.7,q.y)*step(q.y,2.1), dr=lijn(mod(q.x,4.)-2.,.13,fw.x*2.); raamK=C(70.,72.,76.)*(dag*.35+.035+.16*uLampen)*(1.-.5*dr)+C(255.,238.,206.)*lp*(.35+2.4*uLampen); float hek=raster(u,6.,.10,fw.x); raamK=mix(raamK,C(210.,208.,200.)*schijn(n,p,v,zs),hek); raam=1.; }
+    else if(s==S_DONKER){ // de dichte hekken van de garage: witte spijlen, met de verlichte garage erachter
+      float ta=blik.y>0.?(2.75-p.y)/max(blik.y,1e-3):max(p.y,.01)/max(-blik.y,1e-3), tz=16./blik.z; bool op_=ta<tz; vec3 h=vec3(u,p.y,0.)+blik*min(ta,tz), k=C(150.,147.,138.)*.42;
+      if(op_&&blik.y>0.){ vec2 l=vec2(mod(h.x,4.2)-2.1,mod(h.z,5.)-2.5); k=C(128.,126.,120.)*.40+C(255.,248.,230.)*smoothstep(.8+px,.8-px,abs(l.x))*smoothstep(.14+px,.14-px,abs(l.y))*2.4; }
+      else if(op_){ vec2 l=vec2(mod(h.x,4.2)-2.1,mod(h.z,5.)-2.5); k=C(104.,106.,108.)*.44+C(255.,248.,230.)*exp(-dot(l*vec2(.8,1.6),l*vec2(.8,1.6)))*.10; }
+      vec2 q=vec2(u,p.y)+kijk*5.; float vk=floor(q.x/2.55), w=abs(fract(q.x/2.55)-.5)*2.55, lt=h1(vk*3.7+nr), wa=step(.2,lt)*step(q.y,1.5)*step(w,q.y>.86?.62+(1.5-q.y)*.35:.88)*step(q.y<.3?.55:0.,w); if(5./blik.z<min(ta,tz)) k=mix(k,(lt<.45?C(196.,198.,200.):lt<.65?C(60.,64.,72.):lt<.8?C(40.,74.,128.):C(150.,34.,32.))*(q.y>.92&&q.y<1.38?.10:.30+.16*q.y),wa);
+      vec2 z=vec2(u,p.y)+kijk*3.; if(3./blik.z<min(ta,tz)) k=mix(k,C(208.,206.,198.)*(.40+.12*sin(mod(z.x,7.6))),smoothstep(.2,.17,abs(mod(z.x,7.6)-3.8)));
+      float hek=max(raster(u,.13,.016,fw.x),max(raster(u,3.1,.05,fw.x),max(lijn(p.y-.13,.045,fw.y),lijn(p.y-2.08,.05,fw.y)))); raamK=mix(k*vec3(1.,.985,.95)*.9,C(214.,214.,208.)*schijn(n,p,v,zs),hek); raam=1.; }
     else if(s==S_GRAS||s==S_PERK||s==S_OEVER){ basis=C(112.,118.,56.)*tx*(.8+.4*wv); if(s==S_OEVER) basis=mix(basis,C(92.,80.,56.),smoothstep(-.55,-1.,p.y)); }
     else { // ---- de gebouwen uit de omgeving
       float w=max(vMaat.x,.5), goot=max(vMaat.y,2.), h=h1(nr*3.7), et, eh, mb, br, ho, D=.14; vec3 st, koz=C(222.,220.,212.); bool lint=false, balkon=false; float zij=step(w,s==S_RIJ?0.:3.);

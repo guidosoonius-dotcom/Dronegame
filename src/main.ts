@@ -68,6 +68,7 @@ let regie: { r: Regie; o: Opname; tijd: number; avond: [number, number] } | null
 let fase: Fase = 'menu', besturing: Besturing = 'duimen', ronde: Ronde | null = null, nul: Nulstand | null = null;
 let tijd = 0, rest = 0, faseTijd = 0, stilTijd = 0, rustPunt: readonly number[] = [0, 0, 0], klok = 0, vorigNu = 0, uitlegAf = false, hervat = false, zonderKantel = '', meterTijd = 0, sensorOud = 0;
 
+document.documentElement.style.setProperty('--routes', String(BANEN.length)); // zoveel haltes aan de rode lijn
 let baan: Baan = BANEN[0], rondeGids: Gids, gids: Gids | null = null, topRonden = 0, kwijt = 0, wijst = false; // het lichtspoor en de pijl aan de rand
 /** Elke route heeft zijn eigen slinger lichtjes en zijn eigen lichtspoor; die berekenen we één keer. */
 const hangt = new Map<BaanId, { teller: Teller; gids: Gids }>();
@@ -430,6 +431,7 @@ function lus(nu: number) {
   const dt = Math.min(0.1, Math.max(0, (nu - vorigNu) / 1000)); vorigNu = nu;
   if (document.hidden || stil) return;
   klok += dt; faseTijd += dt; if (wit > 0) { wit = Math.max(0, wit - dt * 1.7); beeld.flits(wit * wit); }
+  if (klok > 1 && kwaliteit.meet(dt)) maat(); // vóór het tekenen: van maat veranderen wist het beeld
   let getekend = false;
   if (fase === 'menu') { menubeeld.stap(dt, klok); getekend = true; }
   else if (fase === 'kamer' || fase === 'bord') { (fase === 'kamer' ? kamerscherm : bordscherm).kaart?.stap(dt, klok, draai.breed, draai.hoog); getekend = true; }
@@ -450,7 +452,6 @@ function lus(nu: number) {
   if (fase === 'vliegt') { const s = straten.stap(t.pos, t.vel, omgeving, dt); if (s) hud.straat(s); } else hud.straat(null);
   wijsWeg(dt); if (!getekend) beeld.teken(oog, klok, dt, bewaard.comfort); if (beeld.opgevlogen > 1 && fase === 'vliegt') geluid.wieken();
   if (samen && (fase === 'vliegt' || fase === 'start' || fase === 'aanloop')) tekenAnderen(dt); kaderStand(); bordStand();
-  if (klok > 1 && kwaliteit.meet(dt)) maat();
   meter(dt);
 }
 

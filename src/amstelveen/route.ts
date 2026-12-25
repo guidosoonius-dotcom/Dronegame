@@ -4,7 +4,7 @@ import { baan, type Baan as Basis } from '../baan';
 import { zeg } from '../taal';
 
 export type BaanId = 'vinnen' | 'laan' | 'tuinen' | 'snelweg' | 'kernen' | 'garage';
-export const KORT: Record<BaanId, string> = { vinnen: zeg('Vinnen', 'Fins'), laan: zeg('Laan', 'Avenue'), tuinen: zeg('Tuinen', 'Gardens'), snelweg: 'A9', kernen: zeg('Daken', 'Rooftops'), garage: zeg('Garage', 'Car park') };
+export const KORT: Record<BaanId, string> = { vinnen: zeg('Vinnen', 'Fins'), laan: zeg('Laan', 'Avenue'), tuinen: zeg('Tuinen', 'Gardens'), snelweg: 'A9', kernen: zeg('Daken', 'Roofs'), garage: zeg('Garage', 'Car park') };
 export type Baan = Basis<BaanId>;
 
 export const BANEN: Baan[] = [
@@ -84,9 +84,9 @@ export const BANEN: Baan[] = [
     punten: [
       [-49.2, -20.8, 2.5], [-47.8, -11.5, 1.6], [-46.3, -3.6, 1.1], [-45.6, 4, 1.1], [-45.5, 12, 1.1], [-45.5, 21, 1.1], [-45.5, 29, 1.2], [-44, 33.3, 1.4], [-40, 35, 1.45], [-30, 35, 1.45], [-20.5, 35, 1.45], [-15.6, 36.8, 1.45], [-13.6, 41, 1.45], [-13.3, 45.6, 1.45], [-11.9, 49.4, 1.45], [-8, 51, 1.45], [2, 51, 1.45], [12, 51, 1.45], [22, 51, 1.45], [29.4, 50.8, 1.45], [33.4, 48.6, 1.45], [34.5, 44.6, 1.45],
       [34.5, 39.6, 1.7], [34.5, 35, 3.6], [34.6, 30, 5.8], [35.2, 25.5, 7.9], [36.8, 21.2, 9.8], [37.9, 17.4, 11.2], [37, 13.9, 12.5], [34.4, 12.4, 13.6], [31.9, 13.9, 14.7], [30.8, 17.4, 16], [30.5, 22, 18.1], [30.3, 27, 20.4], [30.5, 32, 22.6], [31.8, 36, 24.2], [34.5, 37.8, 25.3], [37.2, 36, 26.4], [38.3, 32, 27.7], [37.7, 27.6, 29.2], [36.4, 23.6, 30.5], [35.2, 19.4, 32.3], [34, 15, 34.5],
-      [31, 10.4, 35.8], [24, 5.6, 35.4], [14, 0.4, 32], [3, -6, 26], [-8, -15, 19], [-19, -23.6, 12.8],
+      [31, 10.4, 35.8], [24, 5.6, 35.4], [14, 0, 32.4], [5, -9, 28.4], [-2, -20, 24.3], [-10, -31, 19.9],
     ],
-    terug: [[-30.5, -28.4, 7.6], [-40, -29, 4.4], [-47, -26.4, 3]],
+    terug: [[-22, -39, 15.2], [-35, -41, 10.9], [-45, -36, 7.2], [-49.5, -28.5, 4.2]], // ruim over de weg: ook met vol gas daalt de drone dan snel genoeg
     haltes: [['Parkeergarage', -46.3, -3.6], ['Mozaïekbar', 34.5, 34], ['Glazen lift', 34.4, 12.4], ['Dakluik', 35.2, 19.4], ['Je piloot', -49.2, -20.8]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film de Parkeergarage, de Mozaïekbar en de Glazen lift', 'Film the Car Park, the Mosaic Bar and the Glass Lift'), doel: { wat: 'iconen', namen: ['Parkeergarage', 'Mozaïekbar', 'Glazen lift'] } },

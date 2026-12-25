@@ -39,7 +39,7 @@ export class Binnen {
 
   /** Kijkt wat er vanuit deze camera te zien is. Doe dit na het verplaatsen van de camera en voor het tekenen. */
   stap(kegel: THREE.Frustum) {
-    const cam = this.p.cam, { x, y: h, z } = cam.position, y = -z, plek = waar(x, y, h), wit = (this.p.u.uEffen.value as number) > 0.5, ziet = (b: THREE.Box3) => kegel.intersectsBox(b), poort = ziet(POORT), dak = ziet(DAK), deur = ziet(DEUR), raam = ziet(RAAM), noord = plek === 2 && y < A.noord && ziet(NOORD), ver = Math.hypot(x - MIDDEN.x, z - MIDDEN.z), voor = (MIDDEN.x - x) * IN.x + (MIDDEN.z - z) * IN.z > -0.5, top = Math.hypot(x - A.x, h - A.dak, y - 26);
+    const cam = this.p.cam, { x, y: h, z } = cam.position, y = -z, plek = waar(x, y, h), wit = (this.p.u.uEffen.value as number) > 0.5, ziet = (b: THREE.Box3) => kegel.intersectsBox(b), poort = ziet(POORT), dak = ziet(DAK), deur = ziet(DEUR), raam = ziet(RAAM), noord = plek === 2 && y < A.noord && ziet(NOORD), ver = Math.hypot(x - MIDDEN.x, z - MIDDEN.z), voor = (MIDDEN.x - x) * IN.x + (MIDDEN.z - z) * IN.z > Math.max(-0.5, (ver - 25) * 0.3), /* van ver en schuin opzij kijk je tegen de muur, niet naar binnen */ top = Math.hypot(x - A.x, h - A.dak, y - 26);
     this.garage = plek === 1 || (plek === 2 && h < 14 && (deur || raam)) || (plek === 0 && poort && voor && ver < 85 && h < 16);
     this.atrium = plek === 2 || (plek === 1 && ((deur && y > 42) || (raam && x < A.vloer[4][0] && y > 24))) || (plek === 0 && dak && h > A.dak - 1 && top < 105);
     this.dakdicht.value = plek ? 0 : THREE.MathUtils.smoothstep(top, 62, 96); this.dicht = !wit && (plek === 1 ? !(poort && x < 22) && !(deur && dak && y < 47) : plek === 2 && !dak && !noord);

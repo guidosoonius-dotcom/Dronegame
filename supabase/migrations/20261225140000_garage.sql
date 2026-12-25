@@ -11,7 +11,7 @@ declare
   tegoed timestamptz; oud integer; beter boolean;
   -- de ronde in meters; harder dan 20 meter per seconde kan het toestel niet
   ronde double precision := case p_baan when 'gracht' then 781 when 'haven' then 692 when 'stegen' then 604 when 'turfmarkt' then 1070 when 'daken' then 737
-    when 'vinnen' then 865 when 'laan' then 763 when 'tuinen' then 776 when 'snelweg' then 975 when 'kernen' then 747 when 'garage' then 351 end;
+    when 'vinnen' then 865 when 'laan' then 763 when 'tuinen' then 776 when 'snelweg' then 975 when 'kernen' then 747 when 'garage' then 368 end;
   m double precision; rakel double precision; kader double precision; doorgang double precision; slot double precision; bonus double precision;
 begin
   if h is null or ronde is null or p_soort not in ('take', 'race') or p_waarde is null or p_duur is null or not (p_duur between 5 and 900) then return '{"ok":false,"fout":"waarde"}'; end if;

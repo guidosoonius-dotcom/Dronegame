@@ -20,6 +20,7 @@ Alle speelwaarden staan in [`src/tuning.ts`](src/tuning.ts). Kantelen werkt alle
 ## Twee steden
 
 Hetzelfde spel bestaat ook rond Langerhuize, het hoofdkantoor van KPMG in Amstelveen: <https://rakelings-amstelveen.vercel.app>.
+Daar zijn zes routes; de zesde gaat door de parkeergarage en het atrium.
 Welke stad je bouwt, bepaalt de omgevingsvariabele `VITE_STAD`. Zonder die variabele krijg je Gouda.
 
 ```

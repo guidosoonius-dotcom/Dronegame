@@ -392,7 +392,7 @@ het beeld niet met zekerheid benoemen.
 ### Een tweede stad: rond Langerhuize in Amstelveen
 
 Hetzelfde spel, een andere plek: het hoofdkantoor van KPMG, met de A9 erlangs. Het heeft een eigen site, eigen routes en een eigen
-scorebord per route. De naam KPMG staat alleen op het gebouw, zoals in het echt, en in de regel dat het spel geen product van KPMG is.
+scorebord per route. De naam KPMG staat alleen op het gebouw, zoals in het echt, in dertien verstopte grapjes en in de regel dat het spel geen product van KPMG is.
 
 | Route | Karakter | Lengte |
 |---|---|---|
@@ -401,10 +401,23 @@ scorebord per route. De naam KPMG staat alleen op het gebouw, zoals in het echt,
 | Door de daktuinen | Lastig: tussen de bomen en onder de zwevende vergaderzalen | 776 m |
 | Langs de A9 | Snel: vol gas over het water en onder het viaduct door | 975 m |
 | Over de daken | Hoog: tussen de liftkernen door en dan de tuin in | 747 m |
+| Door de garage | Krap: drie gangen tussen geparkeerde auto's, omhoog door het atrium en via het dak naar buiten | 368 m |
 
 Het gebouw is met de hand gebouwd naar kaart, hoogtemetingen en openbare foto's: zes vleugels, groen glas, baksteen, zes vinnen, liftkernen met
 schuine toppen en glazen vergaderzalen die uit de gevel hangen. De omgeving komt uit dezelfde kaarten als Gouda. De A9 en het viaduct staan
 erin zoals op de kaart; in werkelijkheid wordt daar tot ongeveer 2029 gebouwd aan een bredere weg.
+
+**De garage en het atrium** zijn nagemaakt naar foto's van binnen: betonnen kolommen, lange buislampen, een glimmende vloer, blauwe borden en
+laadvakken; daarna de hal met bomen in potten, de mozaïekbar, de dubbele trap, de glazen lift en de witte balkons. De plattegrond van de garage
+en het open luik in het glazen dak zijn verzonnen, zodat er een vlieglijn doorheen past. Afspraken voor binnen:
+
+- **Langzamer.** Binnen vliegt de drone op 60% van zijn snelheid, en hij remt al tien meter voor de ingang af. Dat staat in
+  `src/amstelveen/sim/botsing.ts`, naast de botsingen zelf.
+- **Eigen licht.** In de garage komt het licht van de buislampen, in het atrium ook van de zon, die door het glazen dak valt en strepen trekt. Het
+  wordt per plek uitgerekend, niet per lamp.
+- **Wat je niet ziet, wordt niet getekend.** Binnen staat de stad uit, buiten de garage en het atrium. Daardoor is een beeld in de garage lichter dan
+  een beeld buiten.
+- **Lichtjes om de zes meter** in plaats van twaalf, want in een haarspeldbocht mag het spoor de hoek niet afsnijden.
 
 ### Kaartjes
 
