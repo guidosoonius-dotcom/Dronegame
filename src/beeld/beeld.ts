@@ -101,14 +101,14 @@ export class Beeld {
     this.na = new Nabewerking(this.gl, vul, this.u);
     this.bomen = new Bomen(g.bomen); this.dieren = g.stad.dieren;
 
-    const steen = this.mat(gebouw, { side: THREE.DoubleSide });
-    const huizen = [...knip(g.stad.beeld), ...knip(g.stad.muren)], [blad, dicht] = splits(g.stad.detail, c => c === MAT.plant), onderdelen = knip(dicht), planten = knip(blad, 180), ookInWater = (m: THREE.Mesh) => { m.layers.enable(LAAG); this.wereld.add(m); if (m.geometry.boundingBox) this.brokken.push(m); };
+    this.wereld.matrixAutoUpdate = false; const steen = this.mat(gebouw, { side: THREE.DoubleSide });
+    const huizen = [...knip(g.stad.beeld), ...knip(g.stad.muren)], [blad, dicht] = splits(g.stad.detail, c => c === MAT.plant), onderdelen = knip(dicht), planten = knip(blad, 180), ookInWater = (m: THREE.Mesh) => { m.layers.enable(LAAG); m.matrixAutoUpdate = false; this.wereld.add(m); if (m.geometry.boundingBox) this.brokken.push(m); };
     for (const t of huizen) ookInWater(new THREE.Mesh(t, steen));
     const detail = this.mat(model, { side: THREE.DoubleSide }), plant = this.mat(model, { side: THREE.DoubleSide, defines: { GAT: 1 } });
     for (const [lijst, m] of [[onderdelen, detail], [planten, plant]] as const) for (const t of lijst) { const x = new THREE.Mesh(t, m); this.fijn.add(x); ookInWater(x); }
     this.groepen(g.stad.groepen, true); this.groepen(bouwPiloot());
     const los = this.mat(model, { side: THREE.DoubleSide, defines: { LOS: 1 } }); // eigen toestel, je vorige zelf en de rivaal
-    this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; this.drones.push(m); }
+    this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; m.matrixAutoUpdate = true; this.drones.push(m); }
     const ring = new THREE.TorusGeometry(1, 0.045, 8, 48); for (const n of ['position', 'normal']) this.poortVorm.setAttribute(n, ring.attributes[n]); this.poortVorm.setIndex(ring.index);
     this.poortBeeld = this.zet(new THREE.Mesh(this.poortVorm, this.mat(poort, this.door)), 6); this.poortBeeld.visible = false;
     const { dijk } = g.stad; this.laag.teken([g.stad.beeld, ...g.stad.schaduw, ...(dijk ? [dijk] : [])], this.bomen.alle, boomVormVertex);
@@ -118,7 +118,7 @@ export class Beeld {
     for (const b of this.bomen.lagen) this.zet(new THREE.Mesh(b, groen), 1.5).layers.enable(LAAG);
     this.nabij.voeg(huizen); this.nabij.voeg(onderdelen); // wat een scherpe schaduw werpt: huizen, onderdelen en de bomen tot 122 meter
     this.nabij.voeg(this.bomen.lagen.slice(0, 2), new THREE.ShaderMaterial({ ...boomSchaduw, side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, uniforms: { uTijd: { value: 0 }, uHard: { value: 1 }, uDun: { value: SCHADUWBLAD }, uCam: this.nabij.oog, uSneeuw: this.u.uSneeuw, uTak: this.u.uTak } }));
-    const vlak = (s: Shader, y: number, maat: number) => { const m = this.zet(new THREE.Mesh(new THREE.PlaneGeometry(maat, maat, 24, 24).rotateX(-Math.PI / 2), this.mat(s)), 2); m.position.set(KAART.x + KAART.maat / 2, y, -(KAART.y + KAART.maat / 2)); return m; };
+    const vlak = (s: Shader, y: number, maat: number) => { const m = this.zet(new THREE.Mesh(new THREE.PlaneGeometry(maat, maat, 24, 24).rotateX(-Math.PI / 2), this.mat(s)), 2); m.position.set(KAART.x + KAART.maat / 2, y, -(KAART.y + KAART.maat / 2)); m.updateMatrix(); return m; };
     vlak(grond, 0, 1900); if (dijk) { ookInWater(new THREE.Mesh(dijk, this.mat(grond))); this.nabij.voeg([dijk]); } vlak(water, -1.1, KAART.maat).renderOrder = 2.2; for (const t of this.spiegel.proeven) this.zet(t, 2.1);
     this.zet(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), this.mat(lucht, { side: THREE.BackSide, depthWrite: false })), 5).layers.enable(LAAG);
 
@@ -163,7 +163,8 @@ export class Beeld {
   // doorzichtige dingen laten de afstand in de alfa met rust
   private get door(): THREE.ShaderMaterialParameters { return { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }; }
   mat(s: Shader, extra: THREE.ShaderMaterialParameters = {}) { return new THREE.ShaderMaterial({ ...s, uniforms: this.u, ...extra }); }
-  zet<T extends THREE.Object3D>(o: T, volgorde = 0) { o.frustumCulled = false; o.renderOrder = volgorde; this.wereld.add(o); return o; }
+  /** Zet iets in de stad. Het staat stil, dus three hoeft zijn plek niet elk beeld opnieuw uit te rekenen; wat wel beweegt krijgt `matrixAutoUpdate`. */
+  zet<T extends THREE.Object3D>(o: T, volgorde = 0) { o.frustumCulled = false; o.renderOrder = volgorde; o.updateMatrix(); o.matrixAutoUpdate = false; this.wereld.add(o); return o; }
 
   /** Zet alle shaders klaar, ook van dingen die nu nog niet in beeld zijn. Anders hapert het spel zodra je voor het eerst boven de daken komt of een poort ziet. */
   klaar(): Promise<unknown> { return this.gl.compileAsync(this.wereld, this.cam); }
@@ -219,7 +220,7 @@ export class Beeld {
 
   /** De drone van een andere speler, in zijn eigen kleur. Pas gebouwd als er iemand met die kleur meevliegt. */
   zetAnder(kleur: number, h: Houding | null, maat = 1) {
-    let m = this.anderen[kleur]; if (!m) { if (!h) return; m = this.anderen[kleur] = this.zet(new THREE.Mesh(bouwDrone(KLEUREN[kleur]), this.los), 1); } m.visible = !!h; if (!h) return;
+    let m = this.anderen[kleur]; if (!m) { if (!h) return; m = this.anderen[kleur] = this.zet(new THREE.Mesh(bouwDrone(KLEUREN[kleur]), this.los), 1); m.matrixAutoUpdate = true; } m.visible = !!h; if (!h) return;
     m.position.copy(h.pos); m.rotation.set(h.klim * 0.35 - 0.16, h.yaw, -h.rol, 'YXZ'); m.scale.setScalar(maat);
   }
 

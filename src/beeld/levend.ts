@@ -35,7 +35,7 @@ class Stadsleven implements Levend {
 
   stap(tijd: number, b: Blik, wie: Wie) {
     const g = this.gloed; this.kegel.setFromProjectionMatrix(this.kijk.multiplyMatrices(this.p.cam.projectionMatrix, this.p.cam.matrixWorldInverse)); this.spullen.stap(b, this.p.cam.position, this.kegel, this.stijl); if (!this.volk || !this.beeld) return g.klaar();
-    this.volk.stap(tijd, wie); this.beeld.stap(b, this.p.cam.position, this.p.u.uLampen.value as number, g, this.kegel); g.klaar();
+    this.volk.stap(tijd, wie, b); this.beeld.stap(b, this.p.cam.position, this.p.u.uLampen.value as number, g, this.kegel); g.klaar();
   }
   sfeer(stijl: Stijl) { this.stijl = stijl; void this.spullen.haal(stijl); this.volk?.sfeer(stijl); }
   heeft(pak: Pak) { return this.spullen.heeft(pak); }

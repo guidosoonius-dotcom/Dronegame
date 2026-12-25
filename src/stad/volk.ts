@@ -38,7 +38,7 @@ interface Rolbeeld { wie: number; klip: number; rust: number; groet: number; bij
 interface Taak { wie?: number; klip: number; rust?: number; groet?: number; bij?: number; staat?: Staat }
 type Staat = [x: number, z: number, w: number];
 /** `ritme` is waar zijn beweging op loopt: de tijd, de meters die hij liep, reed of schaatste, of de bal. */
-interface Inwoner { m: Mens; g: Groep; i: number; n: number; ritme: 'tijd' | 'loopt' | 'fietst' | 'rent' | 'schaatst' | 'bal'; rit?: Rit; draait: boolean; goud: Rolbeeld; pijpaarde: Rolbeeld; nu: Rolbeeld; groet: number; klaar: number; om: number }
+interface Inwoner { m: Mens; g: Groep; i: number; begin: number; schuw: number; ritme: 'tijd' | 'loopt' | 'fietst' | 'rent' | 'schaatst' | 'bal'; rit?: Rit; draait: boolean; goud: Rolbeeld; pijpaarde: Rolbeeld; nu: Rolbeeld; groet: number; klaar: number; om: number }
 
 /** Iemand die er alleen voor het oog bij is: op de strook van de Markt (a, b), of op de kaart (oost, noord). `naar`: waar hij heen kijkt of loopt, `lang`: hoeveel meter hij heen en weer loopt. */
 export interface Extra { a: number; b: number; naar: number; wie: number; klip: number; bij?: number; lang?: number; vaart?: number; stijl: Stijl; kaart?: boolean }
@@ -83,7 +83,7 @@ export class Volk {
       const t = taak(stijl, n), wie = t.wie ?? kies(DRAAGT[stijl][r?.v ?? 'jack'], n, 1), kind = IS_KIND.has(wie), lijf = this.lijf[wie], maat = kind && r ? ((g.tint[i * 4 + 3] - pose) * 1.78) / lijf.hoog : 0.96 + 0.08 * kans(n, 4), bezet = t.bij !== undefined && t.bij !== BIJ.telefoon && t.bij !== BIJ.toestel;
       const uit: Rolbeeld = { wie, klip: t.klip, rust: t.rust ?? (ritme === 'loopt' && !bezet ? K.kijk : t.klip), groet: t.groet ?? (bezet || ritme !== 'tijd' ? -1 : pose === POSE.zit ? K.zitzwaai : kind ? K.juich : K.zwaai), bij: t.bij, stof: stof(wie, n), maat, h: 0, voor: 0, staat: t.staat, weg: !!g.stijl && g.stijl !== stijl }; if (!t.staat) this.zit(uit, r?.doet, rit); for (const k of [uit.klip, uit.rust, uit.groet]) if (k >= 0 && !uit.weg) this.paren.push([wie, k]); return uit;
     }, goud = maak('goud'), pijpaarde = maak('pijpaarde'), nu = goud.weg ? pijpaarde : goud;
-    const m: Mens = { wie: nu.wie, stof: nu.stof, maat: nu.maat, x: 0, h: 0, z: 0, w: 0, klip: nu.klip, klok: 0, klip2: nu.rust, klok2: 0, mix: 0, trap: ritme === 'fietst' ? 0 : -1, lak: Math.floor(kans(n, 6) * 7), bij: nu.bij, bak }; this.mensen.push(m); this.wie.push({ m, g, i, n, ritme, rit, draait, goud, pijpaarde, nu, groet: 0, klaar: 0, om: 0 });
+    const m: Mens = { wie: nu.wie, stof: nu.stof, maat: nu.maat, x: 0, h: 0, z: 0, w: 0, klip: nu.klip, klok: 0, klip2: nu.rust, klok2: 0, mix: 0, trap: ritme === 'fietst' ? 0 : -1, lak: Math.floor(kans(n, 6) * 7), bij: nu.bij, bak }; this.mensen.push(m); this.wie.push({ m, g, i, ritme, rit, draait, goud, pijpaarde, nu, groet: 0, klaar: 0, om: 0, begin: kans(n, 5) * 30, schuw: kans(n, 9) });
   }
 
   /** Zet wie zit op de hoogte van zijn bankje, stoel, boot, kist of slee. */
@@ -127,22 +127,24 @@ export class Volk {
   /** Wisselt van kleren als het winter wordt, en weer terug. */
   sfeer(stijl: Stijl) { for (const b of this.wie) { const u = (b.nu = b[stijl]), m = b.m; m.wie = u.wie; m.stof = u.stof; m.maat = u.maat; m.klip = u.klip; m.klip2 = u.rust; m.bij = u.bij; m.weg = u.weg; m.mix = b.groet = b.klaar = b.om = 0; } }
 
-  /** Zet iedereen op zijn plek voor dit tijdstip; de groepen zijn dan al bijgewerkt. `oog`: waar de drone hangt. */
-  stap(tijd: number, oog: Kijker | null) {
+  /** Zet iedereen op zijn plek voor dit tijdstip; de groepen zijn dan al bijgewerkt. `oog`: waar de drone hangt. `cam`: waar de camera staat; wie daar te ver vandaan is om te zien, slaat het rekenen over. */
+  stap(tijd: number, oog: Kijker | null, cam?: { x: number; z: number }) {
     const dt = klem(tijd - this.laatst, 0, 0.2); this.laatst = tijd; for (const g of this.eigen) loop(g, tijd);
     for (const b of this.wie) {
-      const { m, g, i, n, nu } = b; if (m.weg) continue; const p = b.rit ? g.plek : (g.beeld ?? g.plek), o = i * 4, w = p[o + 3], s = Math.sin(w), c = Math.cos(w); m.x = p[o] + s * nu.voor; m.h = p[o + 1] + nu.h; m.z = p[o + 2] + c * nu.voor; m.w = w; const eigen = tijd + kans(n, 5) * 30; if (nu.staat) { m.x = nu.staat[0]; m.z = nu.staat[1]; m.w = nu.staat[2]; m.klok = eigen; continue; }
+      const { m, g, i, nu } = b; if (m.weg) continue; const p = b.rit ? g.plek : (g.beeld ?? g.plek), o = i * 4, w = p[o + 3]; m.x = p[o]; m.z = p[o + 2]; if (cam && (m.x - cam.x) ** 2 + (m.z - cam.z) ** 2 > TE_VER) continue; if (nu.voor) { m.x += Math.sin(w) * nu.voor; m.z += Math.cos(w) * nu.voor; } m.h = p[o + 1] + nu.h; m.w = w; const eigen = tijd + b.begin; if (nu.staat) { m.x = nu.staat[0]; m.z = nu.staat[1]; m.w = nu.staat[2]; m.klok = eigen; continue; }
       if (b.ritme === 'loopt') { m.klok = g.weg![i * 2]; m.klok2 = nu.rust === nu.klip ? m.klok : eigen; m.mix = nu.rust === nu.klip ? 0 : g.weg![i * 2 + 1]; continue; }
       if (b.rit && b.ritme !== 'tijd') { const af = b.rit.start + tijd * b.rit.snel; m.klok = m.trap < 0 ? af : af / TRAP; if (m.trap >= 0) m.trap = af; continue; }
       if (b.ritme === 'schaatst') { const r = g.rond!, j = i * 7; m.klok = tijd * r[j + 5] + (r[j + 6] * (r[j + 2] + r[j + 3])) / 2; continue; }
       if (b.ritme === 'bal' && nu.klip === K.juich) { m.klok = (((tijd * 3.1) / BALBAAN + (i % 2 ? 0.5 : 0) + 0.5) % 1) * 1.833; continue; }
       m.klok = eigen; if (nu.groet < 0 || !oog) { if (m.mix) m.mix = 0; continue; }
       // wie de drone ziet zwaait; wie staat draait zich er ook naar om
-      const dx = oog.x - m.x, dz = oog.z - m.z, d = Math.hypot(dx, dz, oog.y - m.h - 1.6), schuw = kans(n, 9); if (b.klaar > 0) b.klaar -= dt; else if (d < 17 && schuw < 0.45 && !b.groet) { b.groet = 5.2; m.klip2 = nu.groet; m.klok2 = 0; }
+      const dx = oog.x - m.x, dz = oog.z - m.z, d = Math.hypot(dx, dz, oog.y - m.h - 1.6), { schuw } = b; if (b.klaar > 0) b.klaar -= dt; else if (d < 17 && schuw < 0.45 && !b.groet) { b.groet = 5.2; m.klip2 = nu.groet; m.klok2 = 0; }
       if (b.groet > 0) { b.groet -= dt; m.klok2 += dt; if (b.groet <= 0) { b.groet = 0; b.klaar = 20 + 30 * schuw; } } m.mix = klem(m.mix + (b.groet > 0.5 ? dt : -dt) * 2.2, 0, 1);
       if (b.draait) { b.om += ((b.groet > 0.5 ? kort(Math.atan2(dx, dz) - w) : 0) - b.om) * (1 - Math.exp(-dt * 3)); m.w = w + b.om; }
     }
   }
 }
+/** Verder dan 215 meter (in het kwadraat) wordt niemand getekend. */
+const TE_VER = 215 ** 2;
 /** Zoveel meter legt de bal heen en weer af (src/stad/leven.ts). */
 const BALBAAN = 2 * 1.7 * 0.82 * 2;

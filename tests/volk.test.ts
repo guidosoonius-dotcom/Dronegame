@@ -42,6 +42,9 @@ describe('de mensen van Gouda', () => {
   it('lopen vloeiend, ook waar ze omkeren', () => {
     for (const stijl of STIJLEN) { const { v, l } = buiten(stijl, 5), lopers = l.filter(m => m.trap < 0 && klips[m.klip].gang > 0 && m.klip !== KLIP.schaats); expect(lopers.length).toBeGreaterThan(150); let voor = lopers.map(m => [m.x, m.z]); for (let t = 5.05; t < 40; t += 0.05) { zet(stijl, t); v.stap(t, null); lopers.forEach((m, i) => { expect(Math.hypot(m.x - voor[i][0], m.z - voor[i][1]), heet(m)).toBeLessThan(m.klip === KLIP.ren ? 0.3 : 0.16); }); voor = lopers.map(m => [m.x, m.z]); } }
   });
+  it('staan precies hetzelfde als wie te ver weg is wordt overgeslagen', () => {
+    const alles = buiten('goud', 31).l, zuinig = new Volk(stad.groepen, wie, 'goud'), cam = { x: 30, z: -20 }; zuinig.stap(31, null, cam); let dicht = 0, ver = 0; zuinig.mensen.filter(m => !m.weg).forEach((m, i) => { const a = alles[i]; if (Math.hypot(a.x - cam.x, a.z - cam.z) > 211) { ver++; return; } dicht++; expect([m.x, m.h, m.z, m.w, m.klok, m.klok2, m.mix, m.trap]).toEqual([a.x, a.h, a.z, a.w, a.klok, a.klok2, a.mix, a.trap]); }); expect(dicht).toBeGreaterThan(150); expect(ver).toBeGreaterThan(150);
+  });
   it('kijken op en zwaaien als de drone langskomt', () => {
     const { v, l } = buiten('goud', 5), staat = l.filter(m => m.klip === KLIP.kijk && m.trap < 0); let groet = 0; for (const m of staat.slice(0, 12)) for (let t = 0; t < 4; t += 0.1) { v.stap(100 + t, { x: m.x + 3, y: m.h + 3, z: m.z + 2 }); if (m.mix > 0.5 && (m.klip2 === KLIP.zwaai || m.klip2 === KLIP.juich)) groet++; } expect(groet).toBeGreaterThan(20);
   });

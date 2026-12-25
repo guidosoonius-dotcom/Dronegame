@@ -13,7 +13,8 @@ export class Waterkaart {
   hertel(nat: (kolom: number, rij: number) => boolean) { const { n, tel: t } = this; for (let j = 1; j <= n; j++) for (let i = 1, som = 0; i <= n; i++) { if (nat(i - 1, j - 1)) som++; t[j * (n + 1) + i] = t[(j - 1) * (n + 1) + i] + som; } }
 
   private nat(x0: number, z0: number, x1: number, z1: number) {
-    const { n, vak, tel: t } = this, op = (v: number) => Math.min(n - 1, Math.max(0, Math.floor(v / vak))), a = op(x0 - RUIM - this.x), b = op(x1 + RUIM - this.x) + 1, c = op(-z1 - RUIM - this.y) * (n + 1), d = (op(-z0 + RUIM - this.y) + 1) * (n + 1); return t[d + b] - t[c + b] - t[d + a] + t[c + a] > 0;
+    const t = this.tel, m = this.n - 1, q = m + 2, s = 1 / this.vak; let a = ((x0 - RUIM - this.x) * s) | 0, b = ((x1 + RUIM - this.x) * s) | 0, c = ((-z1 - RUIM - this.y) * s) | 0, d = ((-z0 + RUIM - this.y) * s) | 0; // dit draait honderden keren per beeld, dus zonder hulpfuncties
+    a = a < 0 ? 0 : a > m ? m : a; b = (b < 0 ? 0 : b > m ? m : b) + 1; c = (c < 0 ? 0 : c > m ? m : c) * q; d = ((d < 0 ? 0 : d > m ? m : d) + 1) * q; return t[d + b] - t[c + b] - t[d + a] + t[c + a] > 0;
   }
 
   /** Of iets met deze omtrek en deze top in het water te zien kan zijn, gezien vanaf (ox, oz). Hoogtes zijn boven het water. Een punt vlak boven het water spiegelt aan zijn voet, en hoe hoger het zit, hoe dichter bij jou: het hele ding ligt dus op een strook, en alleen als daar water is telt het. Bij twijfel ja. */
