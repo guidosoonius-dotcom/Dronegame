@@ -5,6 +5,7 @@ import type { Groep } from './aankleding';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { kans } from './gevels';
 import type { Kist } from './modellen';
+import { BALLONNEN } from './plattegrond';
 import { DING, type Ding } from './straat';
 import { codeVan } from './tegels';
 
@@ -79,7 +80,7 @@ export class Dieren {
       this.eend.plek.set([x + e.vx * w, d.h + (r ? 0.012 * Math.sin(tijd * 2.3 + i) : 0), z + e.vz * w, Math.atan2(hx, hz)], i * 4);
     }
     this.bazen.forEach(({ g, i }, j) => { const [x, , z, h] = (g.beeld ?? g.plek).subarray(i * 4, i * 4 + 4), c = Math.cos(h), s = Math.sin(h); this.hond.plek.set([x + c * 0.62 + s * 0.3, 0, z - s * 0.62 + c * 0.3, h], j * 4); });
-    for (const i of [0, 1]) this.ballon.plek.set([i ? 330 : -120, (i ? 78 : 92) + 3 * Math.sin(tijd * 0.05 + i * 2), i ? 170 : -270, tijd * 0.03 + i], i * 4), this.ballon.plek[i * 4] += 30 * Math.sin(tijd * 0.012 + i);
+    for (const i of [0, 1]) this.ballon.plek.set([BALLONNEN[i][0], BALLONNEN[i][1] + 3 * Math.sin(tijd * 0.05 + i * 2), -BALLONNEN[i][2], tijd * 0.03 + i], i * 4), this.ballon.plek[i * 4] += 30 * Math.sin(tijd * 0.012 + i);
     return op;
   }
 

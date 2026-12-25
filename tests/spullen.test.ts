@@ -8,7 +8,7 @@ import { BANEN } from '../src/route';
 import { maakOmgeving } from '../src/sim/botsing';
 import { loop, type Pak, type Spul } from '../src/stad/aankleding';
 import { rijdRit } from '../src/stad/leven';
-import { TJALKEN, ZWANEN } from '../src/stad/water';
+import { TJALKEN, ZWANEN } from '../src/stad/plattegrond';
 import { gouda, lees, stad } from './hulp';
 
 const PAKKEN: Pak[] = ['beide', 'autos', 'goud', 'pijpaarde'], bij = (pak: Pak, wat: string) => new URL(`../src/beeld/later/spullen-${pak}.${wat}`, import.meta.url), open = (pak: Pak) => { const b = inflateRawSync(Buffer.from(readFileSync(bij(pak, 'txt'), 'utf8'), 'base64')); return new Pakket<SpulKop>(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer); };

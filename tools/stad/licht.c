@@ -7,7 +7,11 @@
 #define N 2048
 #define G 408
 #define L 16
-static const float PX = N / 816.f;
+#ifndef MAAT
+#define MAAT 816.f // breedte van de kaart in meters
+#endif
+#define CEL (MAAT / G) // breedte van een cel
+static const float PX = N / MAAT;
 static inline float laag(float k) { return .7f * k + .1f * k * k; }
 static inline float opHoogte(float y) { float k = (-.7f + sqrtf(.49f + .4f * fmaxf(y, 0))) / .2f; return k > L - 1.001f ? L - 1.001f : k; }
 static inline float tk(const float *m, float x, float y) { int i = x * PX, j = y * PX; return (i < 0 || j < 0 || i >= N || j >= N) ? 0 : m[j * N + i]; }
@@ -15,7 +19,7 @@ static inline uint32_t rnd(uint32_t *s) { *s ^= *s << 13; *s ^= *s >> 17; *s ^= 
 static inline float ru(uint32_t *s) { return (rnd(s) >> 8) * (1.f / 16777216.f); }
 
 static void lees(const float *v, float x, float y, float z, float *uit) { // drieklank uit het volume van de vorige ronde
-  float gx = x / 2 - .5f, gy = y / 2 - .5f, gz = opHoogte(z);
+  float gx = x / CEL - .5f, gy = y / CEL - .5f, gz = opHoogte(z);
   int i = gx, j = gy, k = gz; uit[0] = uit[1] = uit[2] = 0;
   if (gx < 0 || gy < 0 || i >= G - 1 || j >= G - 1) return;
   float fx = gx - i, fy = gy - j, fz = gz - k;
@@ -33,7 +37,7 @@ void bak(const float *H, const float *Z, const float *T, const float *B, const f
     uint32_t s = (j * 73856093u) ^ (i * 19349663u) ^ (k * 83492791u) ^ 0x9e3779b9u; if (!s) s = 1;
     float som[3] = {0, 0, 0}; int tel = 0, open = 0;
     for (int r = 0; r < stralen; r++) {
-      float x = (i + .1f + .8f * ru(&s)) * 2, y = (j + .1f + .8f * ru(&s)) * 2, z = laag(k) + (k ? (ru(&s) - .5f) * .5f * (.7f + .2f * k) : .15f + .3f * ru(&s));
+      float x = (i + .1f + .8f * ru(&s)) * CEL, y = (j + .1f + .8f * ru(&s)) * CEL, z = laag(k) + (k ? (ru(&s) - .5f) * .5f * (.7f + .2f * k) : .15f + .3f * ru(&s));
       if (z < tk(H, x, y) + .05f) continue;
       open++;
       float u = (r + ru(&s)) / stralen * 2 - 1, h = 6.2831853f * ru(&s), q = sqrtf(1 - u * u), dx = q * cosf(h), dy = q * sinf(h), dz = u;

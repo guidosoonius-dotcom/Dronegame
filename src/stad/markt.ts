@@ -7,9 +7,11 @@ import { POSE } from './mensen';
 import type { Kist } from './modellen';
 import { lampje, vlam } from './lichtjes';
 import { ballon, kaas as kaasvorm, REUS, reuzenballen, sneeuwpop } from './rond';
+import { BAAN, KERSTBOOM, MARKT as M } from './plattegrond';
 import { gekapt } from './spar';
+export { KERSTBOOM } from './plattegrond';
 
-const M = { x: 30.3, y: 21, hoek: 1.279, a: 18, b: 7.7 }, C = Math.cos(M.hoek), S = Math.sin(M.hoek);
+const C = Math.cos(M.hoek), S = Math.sin(M.hoek);
 /** Van de strook naar de kaart (oost, noord). */
 export const opMarkt = (a: number, b: number): [number, number] => [M.x + a * C + b * S, M.y + a * S - b * C];
 export const inMarkt = (x: number, y: number, rand = 0) => { const p = x - M.x, q = y - M.y; return Math.abs(p * C + q * S) < M.a + rand && Math.abs(p * S - q * C) < M.b + rand; };
@@ -27,7 +29,6 @@ export const KLANTEN: { goud: Plaats; pijpaarde: Plaats }[] = ([
 const HOUT: Kleur = [140, 98, 62], KAAS: Kleur[] = [[250, 192, 62], [244, 178, 46], [252, 204, 92], [214, 128, 42]], LAMP: Kleur = [255, 212, 138];
 const ZEIL: Kleur[] = [[186, 58, 48], [44, 96, 82], [50, 86, 128], [222, 150, 54]], BALLON: Kleur[] = [[222, 66, 62], [246, 196, 60], [62, 138, 178], [238, 132, 50], [98, 164, 92], [232, 120, 150], [244, 240, 232]];
 const WAAR: Kleur[] = [[176, 44, 44], [222, 176, 84], [236, 230, 218], [66, 106, 76], [92, 112, 150]];
-export const KERSTBOOM = { x: 31, y: -19, maat: 1.6 }, BAAN = { a: 4, b: -3.6, lang: 24, breed: 8 };
 
 /** De boompjes in het rek vervangen we door echte takken. */
 const GROEN = new Set(['516833', 'e9f2fc', '644024']), VUUR = [[-11.6, 1.6], [7.8, 1.6], [-12.9, -5.6]] as const;

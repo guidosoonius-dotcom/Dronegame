@@ -5,6 +5,7 @@ import { BANEN } from '../route';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { isIcoon } from './iconen';
 import { tekst, tekstBreed } from './letters';
+import { RECLAME, WAREN, winkelkans } from './plattegrond';
 import { BAKSTEEN, MUUR, PLEISTER, ramen, type Lijst, type Stijlkeuze, type Top } from './stijlen';
 
 const Q = 40;
@@ -20,13 +21,13 @@ export function leesGevels(a: Int16Array): Gevel[] {
 /** Vast toeval per pand, zodat Gouda elke keer hetzelfde is. */
 export const kans = (nr: number, k: number) => { let h = Math.imul(nr + 1, 374761393) ^ Math.imul(k + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
-/** Winkels zitten vooral aan de Markt en de Lange Tiendeweg. */
+/** Panden met een winkel eronder. Waar die vooral zitten, staat in plattegrond.ts. */
 export function winkelpanden(gevels: Gevel[]): Set<number> {
   const uit = new Set<number>();
   for (const g of gevels) {
     if (!g.straat || isIcoon(g.nr) || g.w < 3.4 || Math.min(g.links, g.rechts) < 3.6) continue;
-    const mx = g.x + (g.tx * g.w) / 2, my = g.y + (g.ty * g.w) / 2, markt = Math.hypot(mx - 38, my - 10) < 78, lang = mx > 135 && mx < 215 && my > -60 && my < 12;
-    if (kans(g.nr, 1) < (markt ? 0.8 : lang ? 0.72 : 0.12)) uit.add(g.nr);
+    const mx = g.x + (g.tx * g.w) / 2, my = g.y + (g.ty * g.w) / 2;
+    if (kans(g.nr, 1) < winkelkans(mx, my)) uit.add(g.nr);
   }
   return uit;
 }
@@ -118,7 +119,6 @@ function daklijst(b: Bouwer, s: Stijlkeuze, w: number, y: number, jaar: number, 
   }
 }
 
-const WAREN = [['KAAS', 'KAASHANDEL', 'BOTER EN KAAS', 'KAASKAMER'], ['BAKKERIJ', 'BROOD', 'STROOPWAFELS', 'BANKET'], ['BOEKEN', 'BOEKHANDEL', 'PAPIER EN INKT', 'OUDE PRENTEN'], ['KOFFIE', 'EETCAFE', 'PROEFLOKAAL', 'THEEHUIS'], ['BLOEMEN', 'PLANTEN', 'BLOEMHUIS', 'ZADEN'], ['MODE', 'STOFFEN', 'KLEERMAKER', 'WOL EN GAREN']];
 const BORD: [Kleur, Kleur][] = [[[28, 62, 50], [232, 196, 112]], [[96, 30, 36], [240, 222, 180]], [[30, 44, 72], [232, 196, 112]], [[36, 36, 40], [238, 232, 216]], [[240, 232, 212], [92, 40, 36]], [[240, 232, 212], [32, 62, 54]], [[176, 92, 44], [250, 240, 216]]];
 /** Een bord met wat er te koop is, boven de pui. Verzonnen, dus geen echte winkelnamen. */
 function naambord(b: Bouwer, g: Gevel, w: number, y: number, r: (k: number) => number) {
@@ -208,8 +208,8 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
     const r = (k: number) => kans(g.nr, k), w = g.w; if (!g.straat || isIcoon(g.nr) || winkels.has(g.nr) || w < 3 || r(30) > 0.15) continue;
     const h = Math.min(panden[g.nr].goot * 0.9, 2.6 + 3.4 * r(31)), b2 = Math.min(w * 0.42, 1.3 + 1.2 * r(32)), x = r(33) < 0.5 ? -0.04 : w - b2 + 0.04; plaats(g, los); los.plant([[x, 0, 0.05], [x + b2, 0, 0.05], [x + b2, h, 0.09], [x, h, 0.09]], 2, r(34) < 0.5);
   }
-  // verweerde muurreclames op grote zijmuren: wat Gouda door de eeuwen maakte
-  const RECLAME = [['GOUDSCHE', 'KAAS'], ['STEARINE', 'KAARSEN'], ['PIJPEN'], ['SIROOP', 'WAFELS'], ['PLATEEL'], ['GOUWE', 'BIER'], ['GAREN', 'EN TOUW'], ['KOFFIE', 'THEE'], ['TURF'], ['BOTER', 'EIEREN'], ['TABAK'], ['ZEEP'], ['SCHEEPS', 'TOUW'], ['AZIJN'], ['BROOD']]; let beurt = 0;
+  // verweerde muurreclames op grote zijmuren
+  let beurt = 0;
   for (const g of blind) {
     plaats(g, los);
     const t = RECLAME[beurt++ % RECLAME.length], c = g.w / 2, h = Math.min(0.95, (g.w - 1.4) / 7.2), top = Math.min(g.links, g.rechts) - 1, vlak: Kleur = kans(g.nr, 71) < 0.5 ? [58, 84, 92] : [150, 60, 48], b2 = Math.min(g.w * 0.46, h * 3.9), y0 = top - t.length * h * 1.5 - 0.35;

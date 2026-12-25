@@ -5,6 +5,7 @@ import { omDeBoom } from './kerst';
 import type { Rit, Wie } from './leven';
 import { inMarkt, KLANTEN, opMarkt, vuurBij } from './markt';
 import { POSE, VORMEN, type Vorm } from './mensen';
+import { PLEIN, VERZET } from './plattegrond';
 import { geparkeerd, type Fiets } from './fiets';
 import { FIETSENREK } from './stadhuis';
 
@@ -23,7 +24,6 @@ export const LEEG = new BufferGeometry();
 
 // Twee lantaarns stonden midden in de Stoofsteeg; die staan nu tegen de muur, zodat je erlangs kunt vliegen. Aan de westkant van het Stadhuis gaan een lantaarn
 // en twee wandelaars opzij voor de luifel met fietsen. Per rij: oude plek, nieuwe plek en eventueel hoe ver iemand loopt.
-const VERZET = [[127.75, 26.575, 128.65, 25.45], [151.25, 44.9, 152.3, 43.75], [36.1, 13.425, 35.345, 16.231], [34.9, 10.25, 32.594, 3.14, 26], [40.875, 29.375, 40.875, 29.375, 9]];
 export const leesPlekken = (a: Int16Array): Plek[] => Array.from({ length: a.length / 5 }, (_, i) => { const x = a[i * 5 + 1] / 40, y = a[i * 5 + 2] / 40, v = VERZET.find(v => v[0] === x && v[1] === y); return { soort: a[i * 5], x: v ? v[2] : x, y: v ? v[3] : y, hoek: a[i * 5 + 3] / 400, extra: v?.[4] ?? a[i * 5 + 4] / 40 }; });
 
 const IJZER: Kleur = [34, 44, 42], HOUT: Kleur = [150, 104, 66], VERF: Kleur = [255, 255, 255];
@@ -39,7 +39,7 @@ export function lantaarn() {
 }
 
 /** Op de Markt hangt onder elke lantaarn een grote mand met bloemen. */
-export const opDeMarkt = (p: { x: number; y: number }) => Math.hypot(p.x - 38, p.y - 10) < 76;
+export const opDeMarkt = (p: { x: number; y: number }) => Math.hypot(p.x - PLEIN.x, p.y - PLEIN.y) < PLEIN.straal;
 function bloemenmand() {
   const b = new Bouwer(), R = 0.56, bloei: Kleur[] = [[206, 44, 44], [240, 236, 224], [236, 178, 62], [226, 96, 58], [240, 236, 224], [214, 58, 92]]; let z = 7; const rnd = () => (z = (z * 16807) % 2147483647) / 2147483647;
   b.verf([44, 52, 44]).ring(0, 0, 0.12, 0.38, 1.94, 2.18, 8).verf([74, 104, 52]).romp([[2.08, 0.34, 0.34], [2.22, R, R], [2.48, R * 0.95, R * 0.95], [2.7, R * 0.6, R * 0.6], [2.8, 0.06, 0.06]], 9);

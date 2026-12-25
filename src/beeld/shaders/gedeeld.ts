@@ -1,10 +1,13 @@
 // Wat alle shaders delen: ruis, stof, lucht, licht en nevel. Er wordt gerekend met echt licht (HDR); de nabewerking maakt er schermkleur van.
+import { KAART } from '../../kaart';
 import { PLAATS } from '../../plaats';
 import { KERSTBOOM } from '../../stad/markt';
 import { REGIO } from '../kaartlaag';
 import { stofGlsl } from '../stof';
 
-export const KAART = { x: -396, y: -388, maat: 816 };
+export { KAART };
+/** Zoveel vakjes van het lichtvolume gaan er in een meter: 408 over de hele kaart. */
+const PER_METER = String(408 / KAART.maat).replace(/^0/, '');
 /** Hoe ver de horizon van het midden ligt op een helft van het nevelkaartje (src/beeld/nevel.ts). */
 export const STRAAL = '.4921875';
 const f = (v: number) => v.toFixed(3);
@@ -73,7 +76,7 @@ vec3 nevelkleur(vec3 v){ vec3 w=vec3(v.x,max(v.y,0.)+.05,v.z); w*=inversesqrt(do
 
 vec3 volLaag(vec2 g, float k){ return texture(uVolume,(vec2(mod(k,4.),floor(k*.25+.01))*408.+clamp(g,.5,407.5))/1632.).rgb; }
 // x open lucht, y weerkaatste zon, z kaarslicht; vooraf berekend door tools/stad/licht.py
-vec3 volume(vec3 p){ vec2 g=vec2(p.x-(${KAART.x}.),-p.z-(${KAART.y}.))*.5; float k=clamp((-.7+sqrt(.49+.4*max(p.y,0.)))/.2,0.,14.999), i=floor(k);
+vec3 volume(vec3 p){ vec2 g=vec2(p.x-(${KAART.x}.),-p.z-(${KAART.y}.))*${PER_METER}; float k=clamp((-.7+sqrt(.49+.4*max(p.y,0.)))/.2,0.,14.999), i=floor(k);
   vec3 v=mix(volLaag(g,i),volLaag(g,i+1.),k-i); v*=v*vec3(1.023,.25,1.05); v.x=v.x*.93+.07; return v; }
 
 vec2 kaart(vec3 p){ return vec2(p.x-(${KAART.x}.), -p.z-(${KAART.y}.))/${KAART.maat}.; }

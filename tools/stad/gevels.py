@@ -1,13 +1,13 @@
-"""Zoekt in stad.txt de gevels aan straat en de daknokken. Uitvoer: gevels.txt en nokken.txt. Gebruik: gevels.py WERKMAP UITMAP"""
+"""Zoekt in stad.txt de gevels aan straat en de daknokken. Uitvoer: gevels.txt en nokken.txt. Gebruik: gevels.py WERKMAP UITMAP [LINKS ONDER MAAT]; zonder die drie is het de kaart van Gouda."""
 import zlib,base64,struct,sys,collections,numpy as np
-W,O=sys.argv[1:3]; Q=40; N,PX=2048,2048/816
+W,O=sys.argv[1:3]; Q=40; X0,Y0,MAAT=map(float,sys.argv[3:6] or (-396,-388,816)); N,PX=2048,2048/MAAT
 d=zlib.decompress(base64.b64decode(open(O+'/stad.txt','rb').read()),-15); _,nb,nf,_=struct.unpack('<4sIII',d[:16])
 P=np.frombuffer(d,'<u2',nb*3,16).reshape(-1,3); o=16+nb*6; hd=np.frombuffer(d,np.dtype([('b','<u2'),('w','u1'),('z','u1'),('n','<u2'),('t','<u2')]),nf,o)
 V=np.frombuffer(d,'<i2',int(hd['n'].sum())*3,o+nf*8).reshape(-1,3)/Q; off=np.r_[0,np.cumsum(hd['n'].astype(int))]
 z=np.load(W+'/city/bake.npz'); H=z['H']; wat=z['wat']
 from PIL import Image
 weg=np.asarray(Image.open(W+'/city/grond.png').convert('RGB'))[...,2]
-def in_(m,x,y): return m[np.clip(((np.asarray(y)+388)*PX).astype(int),0,N-1),np.clip(((np.asarray(x)+396)*PX).astype(int),0,N-1)]
+def in_(m,x,y): return m[np.clip(((np.asarray(y)-Y0)*PX).astype(int),0,N-1),np.clip(((np.asarray(x)-X0)*PX).astype(int),0,N-1)]
 g=collections.defaultdict(list)
 for i in range(nf):
     p=V[off[i]:off[i+1]]

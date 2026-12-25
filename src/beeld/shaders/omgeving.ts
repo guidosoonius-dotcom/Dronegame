@@ -79,7 +79,7 @@ void main(){ vec3 p=vP, naar=p-uCam; float ver=length(naar); vec3 v=naar/ver; fl
   float f=.07+.93*pow(1.-max(dot(-v,n),0.),3.3);
   vec3 diep=mix(C(48.,58.,40.),C(30.,42.,62.),uSneeuw)*(uHemel*vo.x*.9+uZonK*zon*.13+uKaats*vo.y*.45);
   // kroos en blad verzamelen zich langs de kademuur
-  float kr=texture(uKaart,regio(p)).g; vec2 uk=kaart(p); float s=1.6/816., land=0.; for(int i=0;i<4;i++){ float a=float(i)*1.5708+.6; land+=1.-smoothstep(.3,.7,texture(uGrond,uk+vec2(cos(a),sin(a))*s).r); }
+  float kr=texture(uKaart,regio(p)).g; vec2 uk=kaart(p); float s=1.6/${KAART.maat}., land=0.; for(int i=0;i<4;i++){ float a=float(i)*1.5708+.6; land+=1.-smoothstep(.3,.7,texture(uGrond,uk+vec2(cos(a),sin(a))*s).r); }
   diep*=1.-.35*min(land*.4,1.); vec3 k=mix(mist(diep,p),beeld,clamp(f*1.05+.06,0.,1.)*mix(1.,.55,ijs));
   vec3 licht=schijn(vec3(0.,1.,0.),p,vo,zon);
   if(uSneeuw<.5){ vec2 drijf=vec2(t*.05,t*.03), be=e+drijf*2.; float veel=smoothstep(.5,3.,kr)*.36+min(land*.5,1.)*.30+smoothstep(.55,.75,wolk(be*.21+4.))*.25, aan=smoothstep(0.,.14,veel-ruis(be*3.7)*.45-ruis(be*1.1+3.)*.35); vec4 bl=texture(uStof,vec3(be/1.7,10.)); float blad=smoothstep(.42,.60,bl.a)*aan; k*=1.-.3*smoothstep(.05,.42,bl.a)*aan; k=mix(k,mist(uitFoto(bl.rgb)*1.15*licht,p),blad);

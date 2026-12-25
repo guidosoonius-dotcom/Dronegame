@@ -6,13 +6,10 @@ import { kans } from './gevels';
 import { BASIS, groep, LEEF, maakLijn, type Exemplaar } from './leven';
 import { lampje } from './lichtjes';
 import type { Kist } from './modellen';
+import { TJALKEN, ZWANEN } from './plattegrond';
 import { DING, type Ding } from './straat';
 
 const PEIL = -1.1, HOUT: Kleur = [150, 104, 66], TOUW: Kleur = [206, 188, 150], IJZER: Kleur = [40, 42, 44], KADE = -PEIL, BOOT: Kleur[] = [[56, 104, 142], [58, 112, 84], [176, 66, 54], [214, 158, 62]];
-/** Waar een tjalk ligt: het midden, en waar de boeg heen wijst. Links ervan is de wal. */
-export const TJALKEN = [{ x: 120.2, y: -224.8, w: -0.931 }, { x: -155.9, y: -209.3, w: 2.555 }];
-/** Waar twee zwanen samen hun rondje zwemmen: midden, richting, en hoe lang en breed het rondje is. */
-export const ZWANEN = [{ x: 169.2, y: 44.9, w: -0.998, a: 4.6, b: 0.75 }, { x: 147.3, y: -273.8, w: -1.107, a: 4.6, b: 0.75 }, { x: -130.8, y: -211.3, w: -0.546, a: 4.6, b: 0.75 }, { x: -54.3, y: 114.2, w: 0.647, a: 4.6, b: 0.8 }, { x: 80.7, y: -112.1, w: -0.189, a: 3.2, b: 0.55 }];
 
 /** Trossen naar twee bolders op de wal, en een loopplank. De boeg wijst naar +x, de wal ligt aan -z. */
 function trossen() {

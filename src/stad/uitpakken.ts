@@ -1,5 +1,6 @@
 // Leest de gebakken stad (tools/stad/bak.py) en bouwt daar de geometrie van. Zonder browser te gebruiken.
 import { BufferAttribute, BufferGeometry, Sphere, Vector3 } from 'three';
+import { KAART } from '../kaart';
 import type { Groep, Stijl } from './aankleding';
 import type { Dieren } from './dieren';
 import { verfVan, druk, icoonVan, vervalt } from './iconen';
@@ -57,7 +58,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
     let [nx, ny, nz] = normaal(pos, idx, k0, k);
     const { goot, soort, jaar } = panden[nr];
     let weg = soort === 1 || soort === 2; // de kerk en het Stadhuis zijn met de hand gebouwd
-    if (soort === 0) weg = vervalt(nr, isMuur, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], -pos[(v0 + i) * 3 + 2], pos[(v0 + i) * 3 + 1]]));
+    if (!weg) weg = vervalt(nr, isMuur, Array.from({ length: n }, (_, i) => [pos[(v0 + i) * 3], -pos[(v0 + i) * 3 + 2], pos[(v0 + i) * 3 + 1]]));
     let opstand = false, leien = false; const icoon = soort === 0 ? icoonVan(nr) : undefined; if (isMuur && icoon) { let laag = 1e3; for (let i = v0; i < v; i++) laag = Math.min(laag, pos[i * 3 + 1]); leien = laag > (icoon.kap ?? 1e3); opstand = !leien && laag > goot + 0.5 && oppervlak(pos, idx, k0, k) < 5; if (opstand) { nx *= 0.8; nz *= 0.8; ny = 0.6; } } // een opstandje tussen twee dakvlakken hoort bij het dak
     if (weg) k = k0; const kleur = verfVan(nr) ?? soort;
     for (let i = v0; i < v; i++) {
@@ -92,7 +93,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
   beeld.setAttribute('aMuur', new BufferAttribute(muur, 4));
   beeld.setAttribute('aPand', new BufferAttribute(pand, 2));
   beeld.setIndex(new BufferAttribute(idx.slice(0, k), 1));
-  beeld.boundingSphere = new Sphere(new Vector3(), 620);
+  beeld.boundingSphere = new Sphere(new Vector3(), KAART.maat * 0.76);
   const rijk = verrijk({ ...extra, kade }, panden, alle, winkels, blind), nExtra = rijk.bots.reduce((s, a) => s + a.length / 3, 0);
   const bp = new Float32Array((v + nExtra) * 3), bi = new Uint32Array(eindGebouw + nExtra);
   bp.set(pos.subarray(0, v * 3)); bi.set(idx.subarray(0, eindGebouw));

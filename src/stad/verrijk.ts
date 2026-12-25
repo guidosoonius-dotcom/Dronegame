@@ -13,6 +13,7 @@ import { bouwKerst } from './kerst';
 import { bouwMarkt } from './markt';
 import { Kist } from './modellen';
 import { bouwLeven, LEEF } from './leven';
+import { WITTE_BRUG } from './plattegrond';
 import { bouwToren } from './toren';
 import { bouwTuin, tuinBots } from './tuin';
 import { bouwStraat, DING, leesDingen } from './straat';
@@ -52,7 +53,7 @@ function bouwOevers(e: Extra, b: Bouwer) {
     const { x0, y0, l, hoek } = stuk(e.leuning, i), ver = !nabij(x0, y0, 120), n = Math.max(1, Math.round(l / (ver ? 2.3 : 1.15))); b.zet(x0, 0, -y0, hoek);
     b.verf([150, 84, 62], MAT.baksteen); const m = ver ? 6 : 12; for (let k = 0; k < m; k++) { const a = (k / m) * l, c = ((k + 1) / m) * l, boog = (v: number) => (l > 3 ? -0.34 - 0.78 * Math.abs((v / l) * 2 - 1) ** 2.2 : -0.42); b.vlak([a, boog(a), 0.05], [c, boog(c), 0.05], [c, 0.02, 0.05], [a, 0.02, 0.05]).vlak([c, boog(c), 0.05], [a, boog(a), 0.05], [a, boog(a), -1.4], [c, boog(c), -1.4]); }
     b.verf([188, 180, 168], MAT.steen).blok(0, 0, -0.3, l, 0.14, 0.12, 'o');
-    const wit = Math.hypot((e.leuning[i] + e.leuning[i + 2]) / 80 - 114.5, (e.leuning[i + 1] + e.leuning[i + 3]) / 80 - 120) < 3, bak = l > 3 && kans(i >> 3, 40) < 0.72;
+    const wit = !!WITTE_BRUG && Math.hypot((e.leuning[i] + e.leuning[i + 2]) / 80 - WITTE_BRUG.x, (e.leuning[i + 1] + e.leuning[i + 3]) / 80 - WITTE_BRUG.y) < 3, bak = l > 3 && kans(i >> 3, 40) < 0.72;
     if (bak) for (let x = 0.75 + 0.5 * kans(i, 41); x < l - 0.7; x += 1.5) { const h = 0.5 + 0.12 * kans(i + Math.round(x), 42), y = 0.66; b.plant([[x - 0.58, y, 0.05], [x + 0.58, y, 0.05], [x + 0.58, y + h, 0.09], [x - 0.58, y + h, 0.09]], 0, x % 2 < 1).plant([[x + 0.58, y, -0.2], [x - 0.58, y, -0.2], [x - 0.58, y + h, -0.24], [x + 0.58, y + h, -0.24]], 0); }
     if (wit) { // het witte bruggetje: houten staanders met een kruis ertussen
       b.verf([244, 240, 230]); const v = Math.max(3, Math.round(l / 1.35)); for (let k = 0; k <= v; k++) { const x = (k / v) * l; b.blok(x - 0.05, 0.1, -0.13, x + 0.05, 1.16, -0.03, 'o'); if (k < v) { const x1 = ((k + 1) / v) * l; b.staaf([x, 0.3, -0.08], [x1, 0.98, -0.08], 0.028, 4).staaf([x, 0.98, -0.08], [x1, 0.3, -0.08], 0.028, 4); } }
