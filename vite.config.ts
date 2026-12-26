@@ -7,14 +7,15 @@ import { MOEDERTAAL as nederlands } from './src/moedertaal';
 import { MOEDERTAAL as amstelveens } from './src/amstelveen/moedertaal';
 import * as amstelveen from './src/amstelveen/pagina';
 import * as delft from './src/delft/pagina';
+import * as waddinxveen from './src/waddinxveen/pagina';
 import { engels } from './src/pagina';
 
 /** De steden naast Gouda: hun map in src, wat er op de pagina anders staat en in welke taal ze beginnen. */
-const STEDEN = { amstelveen: { ...amstelveen, taal: amstelveens }, delft: { ...delft, taal: nederlands } };
+const STEDEN = { amstelveen: { ...amstelveen, taal: amstelveens }, delft: { ...delft, taal: nederlands }, waddinxveen: { ...waddinxveen, taal: nederlands } };
 type Stad = keyof typeof STEDEN;
 const SRC = fileURLToPath(new URL('./src', import.meta.url)).replaceAll('\\', '/');
 
-/** Eén spel, meer steden. Gouda staat in src; bouw je met VITE_STAD=amstelveen of VITE_STAD=delft, dan gaan de bestanden uit die map in src voor. Een import van `./route` wordt dan `src/delft/route.ts`, als dat bestaat.
+/** Eén spel, meer steden. Gouda staat in src; bouw je met VITE_STAD=amstelveen, delft of waddinxveen, dan gaan de bestanden uit die map in src voor. Een import van `./route` wordt dan `src/delft/route.ts`, als dat bestaat.
  *  Zo'n eigen bestand mag het gewone bestand met dezelfde naam wel zelf ophalen, om het aan te vullen; ook als een andere stad dat bestand weer leent. Alleen wat met een punt begint wordt omgewisseld: een vol pad vroeg iemand bewust op. */
 export function stadkeuze(stad: Stad): Plugin {
   const EIGEN = `${SRC}/${stad}`, wat = createHash('sha1').update(readdirSync(EIGEN, { recursive: true }).sort().join()).digest('hex').slice(0, 8);
@@ -38,5 +39,5 @@ const gekozen = process.env.VITE_STAD; if (gekozen && gekozen !== 'gouda' && !(g
 export default defineConfig({
   plugins: gekozen && gekozen in STEDEN && !process.env.VITEST ? [stadkeuze(gekozen as Stad)] : [],
   build: { target: 'safari16.4', assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
-  test: { projects: [test('gouda', 'tests', []), test('amstelveen', 'tests/amstelveen', [stadkeuze('amstelveen')]), test('delft', 'tests/delft', [stadkeuze('delft')])] },
+  test: { projects: [test('gouda', 'tests', []), test('amstelveen', 'tests/amstelveen', [stadkeuze('amstelveen')]), test('delft', 'tests/delft', [stadkeuze('delft')]), test('waddinxveen', 'tests/waddinxveen', [stadkeuze('waddinxveen')])] },
 });

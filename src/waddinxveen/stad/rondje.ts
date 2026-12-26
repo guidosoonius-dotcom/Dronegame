@@ -1,0 +1,3 @@
+// Een rond bord dat uit de muur steekt, met een rand.
+import { MAT, type Bouwer, type Kleur } from '../../stad/bouwer';
+export function schijf(k: Bouwer, x: number, y: number, z0: number, z1: number, r: number, kleur: Kleur, rand: Kleur, n = 24) { k.verf(kleur, MAT.glans).rondel(x, y, z1, r, n).verf(rand); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, b = ((i + 1) / n) * Math.PI * 2; k.vlak([x + Math.cos(a) * r, y + Math.sin(a) * r, z0], [x + Math.cos(b) * r, y + Math.sin(b) * r, z0], [x + Math.cos(b) * r, y + Math.sin(b) * r, z1], [x + Math.cos(a) * r, y + Math.sin(a) * r, z1]); } }

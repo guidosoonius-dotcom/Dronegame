@@ -1,0 +1,11 @@
+// De bomen van Waddinxveen: dezelfde als in Gouda, met zes soorten erbij voor een tuin die herkenbaar moet zijn. 10 lage goudgele acacia, 12 esdoorn van geelgroen naar oranje, 14 donkergroene dwergcipres, 16 roestgroene sneeuwbal, 18 donkerrode treuresdoorn. En 20: de knotwilgen langs de sloten, met een korte dikke stam en een rechtopstaande pruik. 22 staat op een daktuin van het Gouweplein: de stam begint op het dek; 24 en 26 zijn de struiken daar, groen en paarsbruin.
+import { boom as gewoon, boomSchaduw as schaduw, boomVormVertex as vorm } from '../../../beeld/shaders/groen';
+import { vervang } from '../../../amstelveen/vervang';
+export { uitTak } from '../../../beeld/shaders/groen';
+
+const maat = (s: string) => vervang(vervang(vervang(s, 'ds=mod(aBoom.w,2.), stam=aBoom.w<.5', 'bw=aBoom.w>9.5?(aBoom.w<10.5||(aBoom.w>19.5&&aBoom.w<23.)?0.:2.):aBoom.w, ds=mod(bw,2.), stam=bw<.5'), '?2.5+z*1.3:.12', '?(aBoom.w>21.5?6.3+z*.7:aBoom.w>9.5?1.5:2.5+z*1.3):aBoom.w>23.?4.6:aBoom.w>11.5&&aBoom.w<12.5?.8:.12'), 'hoog=rr*(1.08+z*.3)', 'hoog=rr*(1.08+z*.3)*(aBoom.w>21.5?1.:aBoom.w>19.5?1.35:aBoom.w>17.5?.58:1.)');
+const blad = (s: string) => vervang(vervang(maat(s), 'if(aBoom.w>1.5) maat=0.;', 'if(bw>1.5) maat=0.;'), 'if(aBoom.w>1.5&&soort>1.5&&soort<3.5)', 'if(bw>1.5&&soort>1.5&&soort<3.5)');
+const TINT = `if(wat>25.) tint=mix(vec3(.62,.52,.86),vec3(.94,.62,.66),eigen); else if(wat>23.) tint=mix(vec3(.42,.80,.92),vec3(.62,.92,.95),eigen); else if(wat>21.5) tint=mix(vec3(.70,1.02,1.02),vec3(1.06,.86,.80),smoothstep(.25,.9,eigen)); else if(wat>9.5) tint=wat<10.5?mix(vec3(1.04,1.18,1.),vec3(.66,1.08,1.2),eigen*eigen*.8):wat<12.5?mix(vec3(.60,.98,1.05),vec3(1.05,.66,.55),smoothstep(1.3,2.9,p.y+eigen*1.6-.8)):wat<14.5?vec3(.11,.33,.55)*(.7+.6*eigen):wat<16.5?mix(vec3(.50,.80,1.),vec3(.86,.50,.62),smoothstep(.35,.9,eigen)):wat<18.5?mix(vec3(.20,.10,.30),vec3(.32,.20,.36),eigen):mix(vec3(.40,.66,1.12),vec3(.62,.84,1.05),eigen*eigen); else `;
+export const boom = { vertexShader: blad(gewoon.vertexShader), fragmentShader: vervang(gewoon.fragmentShader, 'if(wat>.5) tint=mod(wat,2.)', TINT + 'if(wat>.5) tint=mod(wat,2.)') };
+export const boomSchaduw = { vertexShader: blad(schaduw.vertexShader), fragmentShader: schaduw.fragmentShader };
+export const boomVormVertex = maat(vorm);
