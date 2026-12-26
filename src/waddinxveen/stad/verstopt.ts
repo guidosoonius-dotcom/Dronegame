@@ -1,6 +1,6 @@
 // De verstopte grapjes van Waddinxveen: waar ze staan, en hoe ze eruitzien. Wat erbij verteld wordt staat in src/waddinxveen/spel/vondsten.ts; wie erbij staat in src/waddinxveen/stad/extra.ts.
 // De schapen bij de bushalte zijn gewone schapen uit plekken.txt (tools/waddinxveen/leven.py), het zandkasteel hoort bij het schip (schip.ts), en de trekker rijdt in het verkeer mee.
-import { Matrix4, type BufferGeometry } from 'three';
+import { Matrix4, Vector3, type BufferGeometry } from 'three';
 import { Bouwer, MAT, type Kleur } from '../../stad/bouwer';
 import { bouwDrone } from '../../stad/drone';
 import { eend, fiets, op, stand, type Plaats, type Roerend, type V3 } from '../../stad/grapvormen';
@@ -20,8 +20,8 @@ export const VERSTOPT = {
   brugwachter: brug(12.75, 14.1, HOOG - 2, -1.746), waslijn: brug(0, 0, HOOG + 37.75, BRUG.hoek), boot: { x: 174, y: 5, h: -1.1, w: 0.35 },
   ooievaar: { x: WOKKELS[0][0], y: WOKKELS[0][1], h: WOKKEL.hoog, w: 2.1 }, snack: { x: TAFEL.x, y: TAFEL.y, h: TAFEL.h, w: TAFEL.hoek }, waaier: bij(GEMAAL, -7.8, 2.4, 1.5, 0),
   eendjes: { x: 435.4, y: 171.25, h: 0, w: -1.85 }, stroop: { x: 499.9, y: 173.3, h: 0, w: 1.62 }, oma: { x: 472.125, y: 113.8, h: 0.8, w: 2.27 }, vogel: { x: 514.7, y: 121, h: 0, w: 1.95 },
-  vliegtuig: bij(SCHOOL, -14.1, 1.3, 8.35, Math.PI + 0.5), orgel: { x: 97.9, y: 222.2, h: 12.6, w: 1.25 }, jongen: { x: 56.5, y: 218.9, h: 0, w: 1.42 }, schapen: { x: 5.5, y: 226.9, h: 0, w: -1.57 },
-  kikker: { x: -365.8, y: -58.3, h: 11.05, w: 0 }, mol: { x: -311.8, y: -118, h: 4.67, w: -2.87 }, wagen: { x: -368, y: -221.2, h: 6.42, w: -2 }, curling: { x: MARKT.x + BAAN.a, y: MARKT.y - BAAN.b - BAAN.breed / 4, h: 0.05, w: 0 },
+  vliegtuig: bij(SCHOOL, -14.1, 1.3, 8.35, Math.PI + 0.5), orgel: { x: 97.9, y: 222.2, h: 12.6, w: 1.25 }, jongen: { x: 56.8, y: 220.6, h: 0, w: 1.42 }, schapen: { x: 5.5, y: 226.9, h: 0, w: -1.57 },
+  kikker: { x: -365.8, y: -58.3, h: 11.05, w: 0 }, mol: { x: -311.8, y: -118, h: 4.67, w: -2.87 }, wagen: { x: -368, y: -221.2, h: 6.42, w: -2 }, vlieger: { x: -52, y: 213.6, h: 1.15, w: 0 }, vliegertje: { x: -56.4, y: 215.6, h: 1.05, w: 0 }, curling: { x: MARKT.x + BAAN.a, y: MARKT.y - BAAN.b - BAAN.breed / 4, h: 0.05, w: 0 },
 };
 const V = VERSTOPT, WIT: Kleur = [244, 246, 246], ZWART: Kleur = [26, 26, 30], ROOD: Kleur = [200, 40, 40], GEEL: Kleur = [240, 196, 58], ORANJE: Kleur = [236, 134, 44], GOUD: Kleur = [214, 164, 62], HOUT: Kleur = [146, 104, 66], STAAL: Kleur = [178, 184, 188], STRO: Kleur = [214, 178, 96];
 const T = 2 * Math.PI, kans = (n: number, k: number) => { const v = Math.sin(n * 91.7 + k * 47.3) * 43758.5453; return v - Math.floor(v); };
@@ -170,6 +170,17 @@ const zweef = (i: number) => (t: number) => { const f = (t / 9 + i / 4) % 1, m =
 export const KAT = { x: 0, y: 0 };
 const glij = (t: number) => { const D = 11, f = (t % (2 * D)) / D, heen = f < 1, u = Math.min(1, (f % 1) / 0.72), s = (1 - (1 - u) ** 2) * 2 - 1, x = (heen ? s : -s) * (BAAN.lang / 2 - 2.6), h = (heen ? 0 : Math.PI) + Math.PI / 2 + 0.9 * u; KAT.x = V.curling.x + x; KAT.y = V.curling.y - 0.9; return stand(V.curling, x, 0, 0.9, 0, h, 0, 1.35); };
 
+/** Een ruitvlieger met een staart vol strikken, `d` van de hand die hem vasthoudt. Het draaipunt is die hand, zodat vlieger en touw samen zwieren. */
+function vlieger(d: V3, maat: number, [een, twee]: [Kleur, Kleur]): BufferGeometry {
+  const b = new Bouwer(), D = new Vector3(...d), lijn = D.clone().normalize(), op_ = new Vector3(0, 1, 0).addScaledVector(lijn, -lijn.y).normalize(), zij = new Vector3().crossVectors(op_, lijn).normalize(), p = (x: number, y: number, naar = 0): V3 => { const v = D.clone().addScaledVector(zij, x * maat).addScaledVector(op_, y * maat).addScaledVector(lijn, naar * maat); return [v.x, v.y, v.z]; };
+  const top = p(0, 0.62), voet = p(0, -1), links = p(-0.62, 0.12, -0.1), rechts = p(0.62, 0.12, -0.1), hart = p(0, 0.12, 0.08); b.zet().verf(een, MAT.doek).drie(top, links, hart).drie(voet, rechts, hart).verf(twee, MAT.doek).drie(top, hart, rechts).drie(voet, hart, links).verf(HOUT).staaf(top, voet, 0.014, 4).staaf(links, rechts, 0.012, 4);
+  const half: V3 = [d[0] * 0.52, d[1] * 0.46, d[2] * 0.52]; b.verf([236, 232, 222]).staaf([0, 0, 0], half, 0.007, 3).staaf(half, hart, 0.007, 3);
+  let q = voet; for (let i = 1; i <= 9; i++) { const n: V3 = [voet[0] + 0.34 * i * maat * 0.55, voet[1] - 0.36 * i * maat + 0.012 * i * i * maat, voet[2] + 0.16 * Math.sin(i * 1.1) * maat]; b.verf([236, 232, 222]).staaf(q, n, 0.01, 3).verf(i % 2 ? een : twee, MAT.doek); for (const s of [-1, 1]) b.drie(n, [n[0] + s * 0.17 * maat, n[1] + 0.1 * maat, n[2]], [n[0] + s * 0.17 * maat, n[1] - 0.08 * maat, n[2] + 0.04]); q = n; }
+  return b.bouw();
+}
+/** De wind trekt er zachtjes aan. */
+const zwier = (bijPlaats: Plaats, k: number) => (t: number) => stand(bijPlaats, 0, 0, 0, 0.045 * Math.sin(t * 0.71 + k), 0.1 * Math.sin(t * 0.43 + k * 2), 0.04 * Math.sin(t * 0.97 + k * 3));
+
 /** Alles wat beweegt (src/beeld/grapjes.ts tekent het). */
 export const ROEREND: Roerend[] = [
   { vorm: waslijn, bij: { ...V.waslijn, h: V.waslijn.h - 12 }, ver: 230, straal: 13, stand: t => stand(V.waslijn, 0, 0, 0, 0.16 + 0.2 * Math.sin(t * 1.1) + 0.07 * Math.sin(t * 2.9)) },
@@ -178,6 +189,7 @@ export const ROEREND: Roerend[] = [
   ...[0, 1, 2, 3].map((i): Roerend => ({ vorm: () => noot(i % 2 > 0), bij: V.orgel, ver: 130, straal: 5, stand: zweef(i) })),
   { vorm: () => bouwDrone([240, 128, 40]), bij: V.waaier, ver: 90, straal: 2, stand: drone(V.waaier, 0, 0.66, 0, 2.3, 0.03) }, { vorm: touw, bij: V.waaier, ver: 90, straal: 2, stand: drone(V.waaier, 0, 0.62, 0, 1, 0.03) },
   { vorm: () => bouwDrone([92, 190, 104]), bij: V.vogel, ver: 100, straal: 2, stand: rondvlucht }, { vorm: kraai, bij: V.vogel, ver: 100, straal: 2, stand: rondvlucht },
+  { vorm: () => vlieger([10, 18, -8.6], 1.75, [[206, 54, 44], [244, 198, 66]]), bij: V.vlieger, ver: 260, straal: 28, stand: zwier(V.vlieger, 0) }, { vorm: () => vlieger([5.4, 12.6, -8], 1.35, [[48, 104, 176], [240, 238, 230]]), bij: V.vliegertje, ver: 230, straal: 20, stand: zwier(V.vliegertje, 1.7) },
   { vorm: curlingkat, bij: V.curling, ver: 90, straal: 8, stand: glij, stijl: 'pijpaarde' },
 ];
 

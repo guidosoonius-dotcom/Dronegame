@@ -4,6 +4,7 @@ import { zeg } from '../../taal';
 
 export const FEITEN = {
   'Hefbrug': zeg('Sinds 1936, en 45 meter hoog. Het brugdek weegt 150 ton en gaat recht omhoog tussen twee torens.', 'Since 1936, and 45 metres tall. The deck weighs 150 tonnes and rises straight up between two towers.'),
+  'Gemeentehuis': zeg('Een kantoor uit 2004, verbouwd en sinds 2018 het gemeentehuis. De fontein ervoor kwam in 2022.', 'An office from 2004, converted into the town hall in 2018. The fountain in front was added in 2022.'),
   'Raadhuis': zeg('In 1911 maakte architect Stuurman van het huis van een wethouder een raadhuis.', 'In 1911 architect Stuurman turned the house of an alderman into a town hall.'),
   'Brugkerk': zeg('Kerk uit 1837, ontworpen door A. Blaauw. Het orgel is nog ouder: dat is van 1808.', 'Church from 1837, designed by A. Blaauw. The organ is even older: it dates from 1808.'),
   'Theo Thijssenschool': zeg('School uit 1926 van architect Stuurman, genoemd naar de schrijver van Kees de jongen.', 'School from 1926 by architect Stuurman, named after the author of Kees the Boy.'),

@@ -4,7 +4,9 @@ import { wilgenhuis } from './wilgenhuis';
 import { brugwegrij } from './brugwegrij';
 import { buren } from './brugwegburen';
 import nummers from './data/nummers.json';
+import { gemeentehuis } from './gemeentehuis';
 import { gouweplein } from './gouweplein';
+import { HUIZEN } from './huizen';
 import { nesse } from './nesse';
 import { villas } from './pastorie';
 import { polder } from './polder';
@@ -21,6 +23,7 @@ export const ICONEN: Icoon[] = [
   { naam: 'Oranjelaan 1', nr: N.meesterswoning, jaar: 1922, bij: [111, 392], verf: VERF.bruinGrijs, alles: true },
   { naam: 'Huis met de gele banden', nr: N['brugweg 40'], jaar: 1930, bij: [406, 181], verf: VERF.kerk, alles: true, bouw: bandenhuis },
   { naam: 'Crème huis aan de Brugweg', nr: N['brugweg 36'], jaar: 1930, bij: [394.5, 180.5], verf: VERF.wit, alles: true, bouw: buren },
+  { naam: 'Gemeentehuis', nr: N.gemeentehuis, jaar: 2004, bij: [-100, 206], verf: VERF.blok, alles: true, bouw: gemeentehuis },
   { naam: 'De Kroon', nr: N['de kroon'], jaar: 2014, bij: [-364, -61], verf: VERF.wit, alles: true, bouw: gouweplein },
   { naam: 'Woonblok met de kantelen', nr: N.kantelenblok, jaar: 2014, bij: [-386, -68], verf: VERF.rood, alles: true },
   { naam: 'Bruin huis aan de Brugweg', nr: N['brugweg 42'], jaar: 1909, bij: [412.5, 181.5], verf: VERF.bruin, alles: true },
@@ -42,5 +45,6 @@ export const ICONEN: Icoon[] = [
   { naam: 'Gemaal Van der Breggen', nr: N.gemaal, jaar: 1934, bij: [-343, -476], verf: VERF.roodPan, alles: true, bouw: polder },
   { naam: 'Boerderij aan de Kanaaldijk', nr: N['kanaaldijk 6'], jaar: 1850, bij: [-242.8, -391], verf: VERF.wit, alles: true },
   { naam: 'Mansardehuis', nr: N.trooststraat, jaar: 1928, bij: [-62, -661.6], verf: VERF.roodPan, alles: true },
+  ...HUIZEN, // de gewone huizen langs de routes, elk naar zijn eigen gevel
 ];
 export function druk(_nr: number, _pos: Float32Array, _van: number, _tot: number) {}

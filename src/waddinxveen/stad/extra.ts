@@ -32,6 +32,7 @@ export const EXTRA: Extra[] = [
   op('pijpaarde', W.kerstman, K.zwaai, -399.6, -76.6, OOST - 0.4), op('pijpaarde', W.meisje, K.juich, -397.7, -76.5, WEST + 0.1), op('pijpaarde', W.jongen, K.kijk, -397.9, -77.7, WEST - 0.4),
   // bij de verstopte grapjes: de brugwachter op zijn krukje, oma op de trampoline, Kees met zijn zwembadpas, en wie erbij staat te kijken
   ...altijd(W.grijs, W.grijs, K.vis, V.brugwachter.x, V.brugwachter.y, V.brugwachter.w - NOORD, { ...stil, h: V.brugwachter.h + 0.03 }), ...altijd(W.oma, W.oma, K.juich, V.oma.x, V.oma.y, V.oma.w - NOORD, { ...stil, h: V.oma.h + 0.02, hop: 1.15 }),
-  ...altijd(W.jongen, W.jongen, K.huppel, 49.6, 220, -0.156, { ...stil, lang: 13, vaart: 2.3 }), ...altijd(W.vest, W.parka, K.kijk, ...bijWaaier(1.9, 1.3), GEMAAL.hoek + WEST - 0.6), ...altijd(W.rugzak, W.puffer, K.foto, ...bijWaaier(0.5, 3), GEMAAL.hoek + NOORD, { bij: BIJ.toestel }), ...altijd(W.blazer, W.muts, K.foto, TAFEL.x - 2.1, TAFEL.y + 1.5, -0.6, { bij: BIJ.toestel }),
+  ...altijd(W.meisje, W.meisje, K.ballon, V.vlieger.x - 0.2, V.vlieger.y - 0.17, 0.71, { ...stil }), ...altijd(W.jongen, W.jongen, K.ballon, V.vliegertje.x - 0.14, V.vliegertje.y - 0.2, 0.98, { ...stil }), ...altijd(W.trui, W.parka, K.kijk, -53.6, 211.9, 0.9, { ...stil }),
+  ...altijd(W.jongen, W.jongen, K.huppel, 49.9, 221.7, -0.156, { ...stil, lang: 13, vaart: 2.3 }), ...altijd(W.vest, W.parka, K.kijk, ...bijWaaier(1.9, 1.3), GEMAAL.hoek + WEST - 0.6), ...altijd(W.rugzak, W.puffer, K.foto, ...bijWaaier(0.5, 3), GEMAAL.hoek + NOORD, { bij: BIJ.toestel }), ...altijd(W.blazer, W.muts, K.foto, TAFEL.x - 2.1, TAFEL.y + 1.5, -0.6, { bij: BIJ.toestel }),
 ];
 export const plekVan = (e: Extra): [number, number] => [e.a, e.b];

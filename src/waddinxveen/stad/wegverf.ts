@@ -1,5 +1,6 @@
 // Wat er op straat geschilderd staat, nagemeten op de luchtfoto: de stroken, haaientanden en blokken op het kruispunt aan de voet van de hefbrug, de strepen op de Henegouwerweg en de oprit van de Kerkweg-Oost, en het gekleurde zebrapad.
 import type { Bouwer, Kleur } from '../../stad/bouwer';
+import { strepen, tekstBreed } from '../../stad/letters';
 import { vanBrug } from './hefbrug';
 import { wegHoogte } from './kruisen';
 import { WEG } from './steen';
@@ -34,5 +35,9 @@ export function wegverf(b: Bouwer) {
   for (const [x, y, k] of [[15.4, 221.5, ROOD], [15.14, 220.4, DIEP], [14.9, 219.3, ROOD], [14.7, 218.2, LICHT], [14.17, 215.7, LICHT], [13.9, 214.6, ROOD], [13.6, 213.5, DIEP]] as [number, number, Kleur][]) { zebra(x, y, 5, 1.02, k); zebra(x, y, 4, 0.5, VERF, H + 0.008); }
   b.verf(VERF, WEG); for (const [a, z, kant] of [[[12.2, 221.25], [11.6, 218.5], -1], [[20, 219.4], [19.58, 216.8], 1], [[11.2, 216.6], [10.8, 214.5], -1], [[19.17, 214.8], [18.7, 212.3], 1]] as [P2, P2, number][]) { streep([a, z], 0.16); for (let i = 0; i < 9; i++) { const t = (i + 0.2) / 8.6, x = a[0] + (z[0] - a[0]) * t, y = a[1] + (z[1] - a[1]) * t, l = i % 2 ? 1.1 : 2.3; streep([[x, y], [x + kant * l * 0.979, y - kant * l * 0.205]], 0.11); } }
   { const q = (x: number, y: number, h: number) => p3(x, y, h); b.verf(ROOD, WEG).vlak(q(24.6, 217.3, H), q(30, 215.3, H), q(30, 217.8, H)).verf(VERF, WEG).vlak(q(25.6, 217.2, H + 0.008), q(29.75, 215.7, H + 0.008), q(29.75, 217.5, H + 0.008)); }
+  // de drempels op de Oranjelaan en de Noordkade: een dwarsstreep met om en om lange en korte toetsen, rechts van de looprichting. En bij de school drie strepen met de schoolzone erachter
+  b.verf(VERF, WEG); for (const [a, z] of [[[-8.4, 268.3], [-2.9, 266.7]], [[8.1, 292.4], [3.1, 294.8]], [[50.6, 342.95], [53.2, 338.7]], [[59.25, 353.1], [54.5, 350.6]], [[141.75, 398.3], [138.25, 400.75]]] as [P2, P2][]) { const L = Math.hypot(z[0] - a[0], z[1] - a[1]), ux = (z[0] - a[0]) / L, uy = (z[1] - a[1]) / L, n = Math.round(L / 0.31); streep([a, z], 0.16); for (let i = 0; i <= n; i++) { const x = a[0] + ((z[0] - a[0]) * i) / n, y = a[1] + ((z[1] - a[1]) * i) / n, l = i % 2 ? 1.35 : 2.8; streep([[x, y], [x + uy * l, y - ux * l]], 0.1); } }
+  for (const s of [0, 0.32, 0.64]) streep([[32.6 + s * 0.72, 330.75 + s * 0.7], [35.9 + s * 0.72, 327.05 + s * 0.7]], 0.13);
+  { const h = 0.8, t = 'SCHOOLZONE', l = tekstBreed(t, h, 0.16) / 2, [ux, uy] = [0.697, -0.717]; for (const [x0, y0, x1, y1] of strepen(t, h, 0.16)) { const q = (x: number, y: number): P2 => [35.4 + ux * (x - l) - uy * (y - h / 2) + 0.35, 329.75 + uy * (x - l) + ux * (y - h / 2) + 0.35]; streep([q(x0, y0), q(x1, y1)], 0.12); } }
   b.zweeft = was;
 }

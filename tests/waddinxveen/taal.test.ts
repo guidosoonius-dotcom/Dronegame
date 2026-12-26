@@ -14,7 +14,7 @@ describe('de pagina in twee talen', () => {
 });
 
 describe('de verstopte grapjes', () => {
-  it('hebben elk een eigen naam en staan niet boven op elkaar', () => { expect(VONDSTEN.length).toBe(20); expect(new Set(VONDSTEN.map(v => v.id)).size).toBe(20); for (const [i, a] of VONDSTEN.entries()) for (const b of VONDSTEN.slice(i + 1)) if (a.pos[1] > -50 && b.pos[1] > -50) expect(Math.hypot(a.pos[0] - b.pos[0], a.pos[2] - b.pos[2]), `${a.id} en ${b.id}`).toBeGreaterThan(4); });
+  it('hebben elk een eigen naam en staan niet boven op elkaar', () => { expect(VONDSTEN.length).toBe(21); expect(new Set(VONDSTEN.map(v => v.id)).size).toBe(21); for (const [i, a] of VONDSTEN.entries()) for (const b of VONDSTEN.slice(i + 1)) if (a.pos[1] > -50 && b.pos[1] > -50) expect(Math.hypot(a.pos[0] - b.pos[0], a.pos[2] - b.pos[2]), `${a.id} en ${b.id}`).toBeGreaterThan(4); });
 });
 
 describe('de teksten van het spel', () => {

@@ -7,6 +7,7 @@ import dektuin from './data/dektuin.json';
 import { HELLING } from './helling';
 import { VERF } from './icoon';
 import { spoordijk } from './spoor';
+import { metStraatbeeld } from './straatbeeld';
 export type { Stad };
 
 /** Zo ver ligt de voet van de slootkant in het water, en zo ver begint hij erboven in het gras. */
@@ -28,7 +29,7 @@ function kanten(g: Grond, q: Int16Array) {
 }
 
 export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra): Stad {
-  const q = new Int16Array(kadeBuf), nMuur = q[0], s = gewoon(stad, q.slice(4, 4 + nMuur * 4).buffer, extra), g = new Grond();
+  const q = new Int16Array(kadeBuf), nMuur = q[0], s = gewoon(stad, q.slice(4, 4 + nMuur * 4).buffer, metStraatbeeld(extra)), g = new Grond();
   // op de begane grond van het Gouweplein zitten overal winkels; het deel achter de komma van het jaar verklapt dat aan de shader
   const muur = s.beeld.getAttribute('aMuur').array as Float32Array, pand = s.beeld.getAttribute('aPand').array as Float32Array; for (let i = 0; i < pand.length / 2; i++) if (pand[i * 2 + 1] >= VERF.rood && pand[i * 2 + 1] <= VERF.wit) muur[i * 4 + 3] += 0.46;
   kanten(g, q.subarray(4 + nMuur * 4)); for (const v of dektuin.vlak) g.plat(v, dektuin.hoog + 0.07); const af = g.p.length / 3; for (const [a, b, c, d] of [...HELLING, ...spoordijk()]) g.vlak(1, a, b, c, d); const dijk = g.bouw();

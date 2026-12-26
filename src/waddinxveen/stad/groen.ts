@@ -16,7 +16,7 @@ export function bol(k: Bouwer, u: number, y: number, v: number, r: number, kleur
 }
 export const kegel = (k: Bouwer, u: number, v: number, h: number, r: number, kleur: Kleur = TAXUS) => k.verf(kleur, HAAG).romp([[0, r * 0.8, r * 0.8, v, u], [h * 0.18, r, r, v, u], [h * 0.6, r * 0.55, r * 0.55, v, u], [h, 0.03, 0.03, v, u]], 8);
 /** De losse blaadjes die een heg geen blok laten zijn. Koper is een beukenhaag in de herfst, klimop heeft het grootste blad. */
-export const BLAD = { koper: 0, brons: 2, paars: 4, buxus: 5, bamboe: 6, liguster: 7, klimop: 8, geelgroen: 9, rood: 10, donker: 11 } as const;
+export const BLAD = { koper: 0, brons: 2, bloesem: 3, paars: 4, buxus: 5, bamboe: 6, liguster: 7, klimop: 8, geelgroen: 9, rood: 10, donker: 11 } as const;
 /** Eén kaartje van `maat` meter met blaadjes, op plek C met de voorkant naar n. De normaal wijkt per kaartje af: de shader gebruikt hem ook als toeval. */
 function blaadje(los: Bouwer, C: P, n: P, maat: number, soort: number, kans: () => number) {
   const g = kans() * 6.283, s = maat * (0.8 + 0.5 * kans()) * 0.5, N0: P = [n[0] + (kans() - 0.5) * 0.9, n[1] + (kans() - 0.35) * 0.8, n[2] + (kans() - 0.5) * 0.9], m = Math.hypot(...N0), N: P = [N0[0] / m, N0[1] / m, N0[2] / m], t: P = Math.abs(N[0]) < 0.8 ? [1, 0, 0] : [0, 0, 1], d = t[0] * N[0] + t[1] * N[1] + t[2] * N[2], e: P = [t[0] - N[0] * d, t[1] - N[1] * d, t[2] - N[2] * d], em = Math.hypot(...e), E: P = [e[0] / em, e[1] / em, e[2] / em], F: P = [N[1] * E[2] - N[2] * E[1], N[2] * E[0] - N[0] * E[2], N[0] * E[1] - N[1] * E[0]], c = Math.cos(g) * s, q = Math.sin(g) * s;

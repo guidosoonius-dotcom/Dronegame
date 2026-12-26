@@ -9,6 +9,7 @@ const pand = (naam: Pandnaam, oost: number, noord: number, hoog: number, straal:
 export const LANDMARKS: Landmark[] = [
   pand('Hefbrug', 199, 169, 20, 26),
   pand('Raadhuis', 158.6, 80, 6.5, 10),
+  pand('Gemeentehuis', -87, 203, 4.8, 20),
   pand('Brugkerk', 99, 222, 11, 17),
   pand('Theo Thijssenschool', 56, 231, 6, 12),
   pand('De Stuurman', 76, 385, 5, 16),

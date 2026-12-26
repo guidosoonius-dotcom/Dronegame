@@ -1,0 +1,1899 @@
+# De gewone huizen langs de routes van Waddinxveen, naar open luchtfoto's (Beeldmateriaal Nederland, CC BY). Een nummer is een volgnummer in de stadsdata.
+# @nummer s=muur d=dak hout=kozijn raam=draaiend deel rand=windveer goot=bak|klos|zink|geen latei=strek|licht|wit|geen plint= luik= uit=overstek s0=waar de gevel in u begint
+# v l r a: openingen aan de voorkant, links, rechts en achter: soort x y breedte hoogte. r2 is een raam met twee lichten; b bovenlicht, t T-raam, k roeden, s zijlicht, l luiken, z zonwering, g glas in lood.
+#   d deur (dd dubbel, dg met glas), n portiek (nr deur rechts), c open carport, g garagedeur, q pui, p paneel
+# top: de bovenrand van een opgehoogde voorgevel. kap kant x y b h kolommen soort: dakkapel (p puntig, o rond). erk x b diep y0 h kolommen soort: erker (s schuin, r met hek). deel: een los bouwdeel u0 u1 v0 v1 vorm hoogten.
+
+# ---- Brugweg, noordkant, van west naar oost ----
+@1580 s=roodbruin d=dakgrijs latei=geen plint=licht
+vorm zadel-v 5.1 6.5
+wolf 0 .85
+top 0,5.3 .9,5.5 2.4,5.7 2.4,6.4 3.8,6.4 3.8,5.7 5.4,5.5 6.3,5.3
+v r1t 1.9 3.55 .85 1.7 ; r1t 3.95 3.55 .85 1.7 ; r1b 1.25 .95 1 1.85 ; r1b 3.15 .95 1.05 1.85 ; d 5.1 .3 .95 2.55 wit
+band v .85 .1 licht ; v 2.0 .1 licht ; v 3.2 .16 licht ; v 4.3 .1 licht ; v 5.25 .1 licht
+pijp -2 -3.9 .5 .5 7.2
+@1665 s=stucgrijs d=bitumen hout=antraciet rand=staal latei=geen ramen=geen
+vorm plat 3
+v g .45 .05 3.1 2.6 blauwgrijs ; g 3.95 .05 2.7 2.6 blauwgrijs
+licht -1 -.4 -14.6 -13.6 ; -1 -.4 -9 -8 ; -1 -.4 -4.6 -3.6
+@1660 s=bruin d=grind hout=wit rand=wit latei=geen ramen=geen boei=.25
+vorm plat 3
+v q4 .35 .1 3.05 2.45 bruinhout ; q4 3.75 .1 3.05 2.45 bruinhout
+deel -3.6 14.4 -26.5 -18.4 plat 4.1 s=bruin d=grind rand=wit
+v r3 8.4 1.1 2.6 1.5 ; r3 12.4 1.1 2.6 1.5 ; g 16 .1 1.7 2.6 wit
+zon -.2 10.2 -23.4 -21.2 10 2
+deel -3.6 14.4 -34.2 -26.5 plat 4.6 s=stucgrijs d=bitumen rand=staal
+aan geen
+@1601 s=stucwit d=dakgrijs raam=antraciet latei=geen plint=plint
+vorm zadel-v 4.1 6.6
+u -2.95 2.95
+top 0,5.9 1.1,5.9 1.1,7.2 4.7,7.2 4.7,5.9 5.8,5.9
+v r3 2.05 3.95 1.55 1.45 ; r2b .5 1.3 1.1 1.6 ; r2b 2.15 1.3 1.15 1.6 ; d 4.35 .4 .85 2.4 zwart
+los -.1 .1 -.1 .06 7.2 7.5 wit ; -2.95 -2.75 -.1 .06 5.9 6.15 wit ; 2.75 2.95 -.1 .06 5.9 6.15 wit
+deel 1.2 2.9 -3.6 -.7 plat 6.1 s=stucwit
+@1585 s=oranjebruin d=grind latei=geen ramen=geen
+vorm plat 8.45
+diep -11.7 -1.6
+v -
+l r2 2 1 1.6 1.4 ; r2 7 1 1.4 1.4 ; r1 3 4 .9 1.3 ; r1 7 4 .9 1.3
+a r3 .5 .7 2.2 1.7 ; r2 .8 3.7 1.6 1.4 ; r2 .8 6.2 1.6 1.4
+deel -2.25 2.25 -1.6 0 les-u 8.4 5.1 d=leien goot=zink over=.1,0,0,.1
+v c 2.3 .05 2.1 2.6 ; d .75 .1 .9 2.15 donkergroen ; r1 .15 3.3 1.5 1.3
+@1587 s=oranjebruin d=grind latei=geen ramen=geen
+vorm plat 8.45
+diep -11.6 -1.6
+v -
+a r3 .5 .7 2.2 1.7 ; r2 .8 3.7 1.6 1.4 ; r2 .8 6.2 1.6 1.4
+deel -2.25 2.25 -1.6 0 les-u 8.4 5.1 d=leien goot=zink over=.1,0,0,0
+v c .1 .05 2.6 2.6 ; d 3.1 .1 .9 2.15 donkergroen
+deel -4.35 .65 -1.9 .14 mans-v 7.35 7.95 8.2 y=2.75 f=.5 s=wit d=zinkdak over=.12,.1,0,.1 goot=geen
+v r4 .25 3.5 4.5 1.45 ; r4 .25 5.85 4.5 1.35
+los -4.6 1.75 .1 .45 2.72 2.98 wit
+staaf -1.55 0 .25 -1.55 2.75 .25 .05 wit ; 1.55 0 .25 1.55 2.75 .25 .05 wit
+@1588 s=oranjebruin d=grind latei=geen ramen=geen
+vorm plat 8.45
+diep -11.6 -1.6
+v -
+a r3 .5 .7 2.2 1.7 ; r2 .8 3.7 1.6 1.4 ; r2 .8 6.2 1.6 1.4
+deel -2.25 2.25 -1.6 0 les-u 8.4 5.1 d=leien goot=zink over=.1,0,0,0
+v c .9 .05 3.4 2.6 ; r1 .2 3.75 1 .7 ; r1 3.2 3.75 1.1 .7
+deel -.95 .75 -1.9 .14 plat 7.6 y=3.25 s=wit d=zinkdak hout=antraciet
+v r1 .18 3.5 1.34 1.7 ; r2 .18 6.1 1.34 1.2
+los -1.9 1.9 .1 .4 2.72 2.96 wit
+@1591 s=oranjebruin d=grind latei=geen ramen=geen
+vorm plat 8.45
+diep -11.6 -1.6
+v -
+a r3 .5 .7 2.2 1.7 ; r2 .8 3.7 1.6 1.4 ; r2 .8 6.2 1.6 1.4
+deel -2.25 2.25 -1.6 0 les-u 8.4 5.1 d=leien goot=zink over=.1,0,0,0
+v c 2.3 .05 2.1 2.6 ; d .75 .1 .9 2.15 donkergroen
+@1592 s=oranjebruin d=grind latei=geen ramen=geen
+vorm plat 8.45
+diep -11.6 -1.6
+v -
+r r2 1.4 1 1.4 1.4 ; r2 6 1 1.6 1.4 ; r1 3 4 .9 1.3 ; r1 7 4 .9 1.3
+a r3 .5 .7 2.2 1.7 ; r2 .8 3.7 1.6 1.4 ; r2 .8 6.2 1.6 1.4
+deel -2.25 2.25 -1.6 0 les-u 8.4 5.1 d=leien goot=zink over=.1,.1,0,0
+v c .1 .05 2.6 2.6 ; d 3.1 .1 .9 2.15 donkergroen
+deel -4.35 .65 -1.9 .14 mans-v 7.35 7.95 8.2 y=2.75 f=.5 s=wit d=zinkdak over=.12,.1,0,.1 goot=geen
+v r4 .25 3.5 4.5 1.45 ; r4 .25 5.85 4.5 1.35
+los -4.6 1.75 .1 .45 2.72 2.98 wit
+staaf -1.55 0 .25 -1.55 2.75 .25 .05 wit ; 1.55 0 .25 1.55 2.75 .25 .05 wit
+@1604 s=zalm d=dakgrijs rand=creme hout=creme s0=-6.3 latei=geen uit=.3 goot=zink
+vorm zadel-v 3.6 9.5
+u -6.3 2.1
+diep -9.9 0
+wolf 0 .4
+v r2 2.3 4.55 1.6 1.4 ; r2 5.15 4.7 1.4 1.3 ; n 5.6 .3 1.3 2.5 donkergroen
+erk 1.2 3.3 .85 .7 2.05 4 s zalm creme
+zon -1.6 -.6 -8.6 -2 1 6
+pijp .6 -6.5 .4 .4 8.6
+deel -2.1 2.1 -14.2 -9.9 les-v 9.45 3.6
+@1596 s=stucwit d=dakgrijs latei=geen plint=beton
+f .35
+top 0,5.5 .5,5.5 .5,6 .9,6 .9,6.5 1.3,6.5 1.3,7 1.7,7 1.7,7.5 3.7,7.5 3.7,7 4.1,7 4.1,6.5 4.5,6.5 4.5,6 4.9,6 4.9,5.5 5.4,5.5
+v r2z 2.05 4.3 1.5 1.65 ; r2z .5 1.35 1.5 1.75 ; r2z 2.25 1.35 1.5 1.75 ; d 4.25 .4 .85 2.7 zwart
+zon -1.3 -.25 -9.8 -.8 1 8 ; .25 1.3 -9.8 -4.6 1 5
+kap r 3.7 4.4 2 1.3 2
+@1605 s=roze d=dakgrijs latei=geen plint=beton
+vorm zadel-v 4.4 7.2
+wolf 0 .4
+top 0,6 5.8,6
+v r1k 1.95 4 .8 1.4 ; r1k 3.5 4 .8 1.4 ; r1b 2.8 1.45 .95 1.5 ; r1b 4.25 1.45 .95 1.5 ; d .75 .3 .9 2.6 donkergroen
+band v 3.2 .1 licht ; v .85 .1 licht
+los -2.95 -2.45 -.05 .1 5.15 5.95 licht ; 2.45 2.95 -.05 .1 5.15 5.95 licht
+zon -2.1 -.25 -5 -.9 2 4 ; .25 1.4 -5 -.9 1 4
+@1616 s=rood d=dakgrijs rand=antraciet uit=.3 goot=zink plint=beton
+f .3
+v r1 1.6 4.3 .85 1.25 ; r1 3.1 4.3 .85 1.25 ; r2b .75 1.5 1.15 1.8 ; r2b 2.35 1.5 1.15 1.8 ; d 4.35 .4 .95 2.6 groen
+band v 3.75 .12 licht ; v 1.2 .1 licht
+zon -1.9 -.25 -8.7 -1 2 6 ; .25 1.5 -7.5 -1.5 1 5
+kap l 3.2 4.1 3.6 1.45 3 - blauwgrijs ; r 4.2 4.1 2.7 1.45 2 - blauwgrijs
+@1603 s=roodbruin d=dakgrijs rand=bruinhout uit=.32 goot=zink s0=-2.5
+vorm mans-v 4.4 7 8.1
+u -2.5 2.4
+f .32
+v r1 1.95 4.6 .95 1.75 ; r2z .6 1.35 1.5 2.2 ; r2z 2.65 1.35 1.5 2.2
+band v 3.95 .1 licht
+zon -1.3 -.3 -8.6 -1.4 1 6
+deel 2.4 6.7 -1.7 -.1 les-u 6.8 5 goot=bak rand=wit over=.06,.06,0,0
+v d .3 .4 .85 2.5 zwart ; r2z 1.75 1.8 1.5 2.05
+kap v .8 5.25 1.3 1.4 1
+deel 2.4 6.7 -10 -1.7 plat 6.8 rand=antraciet
+zon 2.9 6.2 -9.6 -5.8 2 3 ; 2.9 6.2 -4.6 -2 2 2
+r r1 2 1.2 .8 1.2 ; r2 5 1.2 1.4 1.3 ; r1 3 4 .8 1.3
+@1620 s=zalm d=dakgrijs latei=geen
+f .28
+top 0,6.05 5.6,6.05
+v r1 1.6 4 .7 1.55 ; r1 3.05 4 .72 1.55 ; r2s .8 1.1 2.8 2.15 ; d 4.4 .4 .85 2.55 zwart
+band v 3.35 .22 licht ; v .7 .2 licht ; v 5.65 .12 licht
+los -2.85 -2.45 -.05 .1 4.85 5.7 licht ; 2.45 2.85 -.05 .1 4.85 5.7 licht
+@1607 s=roodbruin d=dakgrijs latei=geen
+f .28
+top 0,5.4 .65,5.4 .65,6.15 4.65,6.15 4.65,5.4 5.3,5.4
+v r3z 1.6 3.85 1.9 1.9 ; r3 .75 1.3 2.9 2 ; d 4.1 .3 .9 2.55 groen
+band v 1.05 .12 licht ; v 3.25 .16 licht ; v 4.1 .12 licht ; v 5.15 .1 licht
+zon -2 -.3 -12.3 -2 1 8
+los -2.65 -2.3 -.05 .1 5.4 5.7 licht ; 2.3 2.65 -.05 .1 5.4 5.7 licht
+@1613 s=roodbruin d=dakgrijs latei=geen
+vorm mans-v 4.7 6 7
+diep -10.4 0
+f .28
+top 0,5.4 .65,5.4 .65,6.15 4.65,6.15 4.65,5.4 5.3,5.4
+v r3z 1.65 3.85 1.95 1.9 ; r2 1.6 1.3 2.2 2 ; d .4 .3 .95 2.55 eiken
+band v 1.05 .12 licht ; v 3.25 .16 licht ; v 4.1 .12 licht ; v 5.15 .1 licht
+los -2.65 -2.3 -.05 .1 5.4 5.7 licht ; 2.3 2.65 -.05 .1 5.4 5.7 licht
+deel -2.6 2.6 -14.3 -10.4 mans-v 4.6 5.9 6.9 f=.28 s=stucgrijs d=zinkdak
+aan geen
+@1621 s=grijsbruin d=dakgrijs rand=bruinhout uit=.45 goot=zink
+f .4
+wolf 0 .36
+v r1 1.55 4.15 .85 .95 ; r1 3.1 4.15 .9 .95 ; r2z .65 1.3 1.35 1.75 ; r2z 2.6 1.3 1.4 1.75 ; d 4.6 .3 .9 2.3 groen
+@1628 s=grijsbruin d=dakgrijs rand=bruinhout uit=.45 goot=zink luik=donkergroen
+hg 4 6 7.2
+f .4
+wolf 0 .36
+v r1 1.6 4.15 .9 .95 ; r1 3.2 4.15 .9 .95 ; r2zl 1.65 1.1 1.05 2.3 ; r2zl 3.75 1.1 1.05 2.3
+r r1 1.3 1 .8 1.6 ; d 4 .2 .9 2.3 groen ; r2 7 1 1.2 1.5
+zon 1.2 8.3 -16.4 -13 5 2
+@1674 s=roodbruin d=dakgrijs rand=bruinhout s0=-2.8 plint=licht hout=wit
+vorm schild-u 6.7 9.8
+wolf 1 1
+u -2.8 7.1
+diep -10 0
+over .5 .5 .5 .5
+aan geen
+v r2z .8 3.9 1.35 2 ; r2z 3.9 3.9 1.35 2 ; r2z 7.1 3.9 1.35 2 ; r2b .9 .95 1.3 2 ; r2b 3.7 .95 1.3 2
+r r2z 2 3.9 1.3 2 ; r2z 6 3.9 1.3 2 ; r2b 4.4 .95 1.3 2
+erk 5.9 3.6 1.9 .85 2.1 3 sb roodbruin wit
+licht 1.4 2.2 -3 -2
+band v 3.35 .14 licht
+deel -9.4 -2.8 -18 -7.2 plat 6.2 s=stucwit d=dakwit rand=wit
+v r3 1.4 3.8 2.6 1.4
+deel -13.9 -2.8 -21.5 -7.2 plat 3.3 s=bruinhout d=dakwit rand=bruinhout
+deel -11.8 -2.8 -7.2 -1.1 plat 3.2 s=bruinhout d=dakwit rand=bruinhout
+v dg 6.6 .1 1.1 2.3 bruinhout ; r3 1.6 .9 3.4 1.6
+los -11.7 -2.9 -1.25 -1.15 3.35 4.25 bruinhout
+deel -2.8 3.7 -17.8 -10 plat 6.2 s=stucwit d=dakwit rand=wit
+a r3 1 3.8 2.6 1.4 ; r2 4.4 1 1.4 1.5
+@1635 s=rood d=dakoranje s0=-.5 plint=plint latei=geen
+vorm schild-v 5.6 9.7
+wolf 1 1
+u -.5 7
+diep -10 .1
+over .4 .4 .4 .4
+aan geen
+v r2 .9 3.65 1.5 1.5 ; r3 3.9 3.65 2.4 1.5 ; r3zb 3.95 .95 2.6 2
+licht 4.4 5.1 -4.4 -3.4
+deel -3.5 2.6 -11.4 .9 plat 3 s=rood d=bitumen rand=wit
+v g .4 .1 2.5 2.4 wit ; r2 3.6 .95 1.8 1.5
+deel 7 8.6 -11.4 -4.8 plat 3.2 s=rood d=bitumen rand=wit
+v r2b .15 .9 1.3 1.9
+@1646 s=rood d=dakoranje s0=-2.3 latei=geen goot=klos
+vorm schild-v 6.5 9.7
+wolf 1 1
+u -2.3 4.6
+diep -9.8 -1.2
+v r2b .9 3.6 1.7 1.8 ; r2b 4.2 3.6 1.7 1.8 ; r2b 4.75 1.1 1.8 1.7
+kap l 2.4 7.2 2.4 1.2 3 - antraciet ; r 3 7.2 2.4 1.2 3 - antraciet
+licht .3 .8 -6.4 -5.4 ; 1.5 2 -6.4 -5.4
+deel -2.3 2.2 -1.2 .9 plat 3 s=rood d=bitumen rand=wit
+v r4b .15 .8 4.2 1.9
+deel .3 4.4 -14 -9.8 plat 2.9 s=stucwit d=grind rand=wit
+deel .3 6.6 -23 -14 zadel-u 2.4 3.6 s=roodbruin d=dakbruin
+zon .8 6 -18 -14.6 5 2
+aan geen
+@1671 s=stucwit d=dakgrijs plint=zwart luik=zwart latei=geen goot=zink rand=wit
+hg 3.3 5.4 5.9
+f .55
+v r2l .95 .95 1.1 1.65 ; r2l 3.3 .95 1.15 1.65 ; r2l 5.6 .95 1.1 1.65
+l r1 5.4 3.35 .9 1.35 ; r1 2 1 .9 1.4 ; r1 6 1 .9 1.4
+r r1 3.2 3.35 .9 1.35 ; d 1.6 .1 1 2.3 zwart ; r1 4.6 1 .9 1.4
+kap v 2.35 3.75 3.05 1.05 3
+zon -5.8 .2 -22.5 -19 6 2
+@1640 s=beige d=dakgrijs latei=licht rand=wit goot=bak
+hg 5.5 9.1
+vorm zadel-u 5.5 9.1
+v r3 .4 3.65 3.3 1.4 ; r2 .4 1.45 3.3 1.65 ; nr 4.2 .15 1.9 2.5 eiken
+band v 3.4 .16 licht
+zon -2.9 2.1 -3.5 -1 5 2
+pijp 3 -5 .5 .8 9.6
+@1630
+= 1640 spiegel
+@3037 s=stucwit d=grind hout=zwart rand=stucwit latei=geen plint=zwart ramen=geen
+vorm plat 4.8
+v r1 .7 1.3 2.5 2.9 ; r1 7.15 1.3 .55 2.9 ; r1 8.35 1.3 .55 2.9
+l r1 6 1 .5 2.2 ; r1 7.2 1 .5 2.2 ; r1 9.6 1.8 2.2 .6
+r r1 1.2 2.2 2.8 .6 ; d 7.3 .1 1.3 2.5 zwart ; r1 10.5 2.2 2 .6
+a r4 1.4 .1 5 2.6
+zon -4.2 4.2 -12.8 -.8 4 9
+@1656 s=stucwit d=dakrood hout=wit rand=wit latei=geen s0=-4 goot=zink ramen=geen
+vorm les-u 7.5 5.2
+u -4 4.4
+diep -5.6 0
+over .2 .1 .1 .1
+v r1 .75 4 1.45 .5 ; r1 4.6 4 1.45 .5 ; r3 .6 .15 3 2.4 ; r3 4.5 .15 3 2.4
+r r1 1.5 1.2 .7 1.2 ; r1 3.6 4.1 .7 1.1
+zon -3.5 3.9 -5 -.8 4 4
+deel -4 4.4 -6.4 -5.6 plat 5.4 s=stucwit
+deel -4 4.4 -11.6 -6.4 les-u 4.9 7.3 s=stucwit over=.1,.1,.2,.1
+a r4 .6 .15 3.4 2.4 ; r2 5 .9 2 1.5 ; r2 1 3.5 1.8 .9 ; r2 5 3.5 1.8 .9
+deel -11 -4 -12.7 -1.3 plat 3 s=stucwit d=bitumen
+v r2 4.4 .9 2 1.5
+zon -10.6 -4.6 -12 -2.4 4 6
+deel -11 -6.8 -1.3 4.1 plat 3 s=stucwit d=bitumen
+v g .7 .05 2.8 2.4 grijshout
+staaf -3.6 2.5 .05 -3.6 2.5 3.4 .05 bruinhout ; -1.6 2.5 .05 -1.6 2.5 3.4 .05 bruinhout ; .4 2.5 .05 .4 2.5 3.4 .05 bruinhout ; -3.9 2.4 3.2 .8 2.4 3.2 .06 bruinhout ; -3.8 0 3.2 -3.8 2.4 3.2 .06 bruinhout ; .7 0 3.2 .7 2.4 3.2 .06 bruinhout
+aan geen
+@1666 s=stucwit d=dakoranje hout=wit rand=wit latei=geen s0=-2.8 goot=zink ramen=geen
+vorm les-u 7.5 5.2
+u -2.8 5.2
+diep -7.4 -1.8
+over .2 .1 .1 .1
+v r1 .75 4 1.4 .5 ; r1 4.4 4 1.4 .5 ; dg 6.6 .1 1 2.3 roodhout
+deel -2.8 3 -1.8 .1 les-u 3.7 2.55 s=stucwit d=dakoranje over=.2,.1,0,.1
+v r4 .2 .65 3.7 1.6
+deel -2.8 5.2 -8.2 -7.4 plat 5.4 s=stucwit
+deel -2.8 5.2 -13.4 -8.2 les-u 4.9 7.3 s=stucwit d=dakrood over=.1,.1,.2,.1
+a r4 .6 .15 3.4 2.4 ; r2 5 .9 2 1.5 ; r2 1 3.5 1.8 .9
+deel -9 -2.8 -15.1 -1.8 plat 2.8 s=stucwit d=bitumen
+v g .5 .05 2.7 2.4 grijshout ; r1 4 .9 1.4 1.4
+aan geen
+@1675 s=stucwit d=dakoranje hout=wit rand=wit latei=geen goot=zink ramen=geen
+vorm les-u 7.5 5.4
+diep -5.3 0
+over .2 .1 .1 .1
+v r3 .25 4.3 2.9 .85 ; r2 5 4.3 1.8 .85 ; r3 .5 .15 3 2.4 ; r2 4.6 .8 2.4 1.6
+l r1 1.5 1.2 .8 1.3 ; r1 3.4 4.1 .8 1.1
+deel -4 4 -6.1 -5.3 plat 5.4 s=stucwit
+deel -4 4 -9.8 -6.1 les-u 5.2 7.2 s=stucwit d=dakrood over=.1,.1,.2,.1
+deel 4 11.2 -14.1 -2 plat 2.9 s=stucwit d=bitumen
+v dg .5 .1 1 2.3 roodhout ; r2 2 .9 1.6 1.4 ; g 4.2 .05 2.6 2.4 wit
+zon 5 10.4 -8.6 -6 5 2
+deel -4 4 -14.1 -9.8 plat 2.8 s=stucwit d=bitumen
+aan geen
+@1644 s=stuccreme d=dakpaars rand=wit uit=.35 goot=zink latei=geen
+vorm zadel-v 3.4 5.6
+u -4.1 4.3
+diep -13 0
+v r2 .85 .85 1.4 1.4 ; nr 3.6 .1 2.7 2.7 eiken ; r1 7 1 .7 1.4
+los -.85 2.6 0 .55 2.95 3.12 wit
+licht 1.5 2.2 -6.4 -5.4
+deel -10.4 -6.5 -15 -5 zadel-v 2.5 3.9 d=dakpaars
+v g .6 .05 2.6 2.2 eiken
+deel -6.5 -4.1 -15 -5 plat 2.7 d=bitumen
+v dg .5 .1 1 2.2 eiken
+deel -4.1 4.3 -16.4 -13 plat 2.9 d=grind
+aan geen
+@1682 s=stucwit d=bitumen hout=wit rand=wit latei=geen boei=.2
+vorm plat 5.9
+v r4z .3 3.75 3.9 1.15 ; r3 1.3 .75 2.9 1.4 ; d .2 .15 .9 2.2 blauwgrijs
+r r2 1.4 3.8 1.4 1.1 ; r2 1.6 1 1.6 1.4 ; r2 5.8 3.8 1.4 1.1 ; dg 5.6 .1 1 2.2 blauwgrijs
+zon -3.2 3.2 -10.3 -.5 6 7
+@1683 s=bruin d=dakdonker rand=wit s0=-2.8 goot=bak
+vorm zadel-u 5 7.4
+u -2.8 5.3
+diep -7.4 -1.2
+aan geen
+v r2 1.5 3.45 1.6 1.3 ; r2 5.2 3.45 1.6 1.3 ; nr 5.4 .2 1.6 2.5 eiken
+erk 1.1 3.2 1.1 .9 1.75 3 - bruin wit
+los 2.3 4.4 -1.2 -.3 2.75 2.93 wit
+pijp 3.9 -6.6 .5 .5 8.2
+zon -2.4 4.8 -3.9 -2 7 1
+deel .2 4.5 -15.4 -7.4 zadel-v 4.6 6.7 d=dakdonker
+r r2 2.4 1 1.6 1.4 ; r1 5.6 1 .9 1.4 ; r2 3 3.1 1.2 1.1
+a r3 .8 .2 2.6 2.2 ; r2 1.2 3.4 1.6 1.2
+deel -2.7 .2 -15.4 -11.4 plat 2.8 d=bitumen
+
+# ---- Brugweg, zuidkant, van west naar oost (links aan de gevel is het oosten) ----
+@1442 s=stucwit d=dakwit hout=antraciet rand=wit latei=geen boei=.16 ramen=geen
+vorm plat 8.3
+v r1 1.15 5 1.35 2.6 ; r1 3.5 5.6 1.4 2 ; r1 5.7 5.5 .75 2.1 ; r1 1.15 1.45 1.35 2.65 ; r1 3.5 2.1 1.4 2 ; c 5.5 .05 2.6 3.85
+r r1 3.7 1.3 .5 2 ; r1 3.7 4.9 .5 2.4 ; r1 8.6 5 1.3 2.5 ; r1 10.8 5 1.3 2.5 ; r1 8.6 1.4 1.3 2.6 ; r1 10.8 1.4 1.3 2.6
+a r1 1 4.9 1.4 2.6 ; r1 3.4 4.9 1.4 2.6 ; r1 5.8 4.9 1.4 2.6 ; r1 1 1.1 1.4 2.4 ; r1 3.4 1.1 1.4 2.4 ; d 6 .1 1 2.2 antraciet
+zon -3.7 -1.7 -12.4 -2.2 2 9 ; 1.9 3.7 -12.4 -2.2 1 6
+blok -.6 -.1 -11 -3.4 8.45 8.95 staal ; .3 .8 -9.5 -4.4 8.45 8.85 staal ; -.6 .8 -11.8 -11 8.35 9.3 staal
+@1454 s=stucwit d=dakbruin hout=antraciet latei=geen plint=zwart
+vorm zadel-u 4.4 6.9
+nok -3.9
+v r1 1.4 3.05 1 .95 ; r1 3.4 3.05 1 .95 ; r1 1.9 1.15 .95 1.55 ; r1 3.7 1.15 .95 1.55 ; d .15 .25 .85 2.2 zwart
+deel -2.8 2.8 -8.1 -4.1 plat 6.7 s=stucwit rand=wit
+a r3 .6 3.9 4.4 1.7
+@1456 s=stucwit d=dakbruin hout=antraciet latei=geen plint=zwart
+vorm zadel-u 4.4 6.9
+nok -3.9
+diep -8.1 0
+v r1 1 3.05 1 .95 ; r1 3 3.05 .95 .95 ; r1 .8 1.15 .95 1.55 ; r1 2.6 1.15 1 1.55
+deel -2.1 2.1 -8.1 -4.1 plat 6.7 s=stucwit rand=wit
+a r3 .5 3.9 3.2 1.7
+zon -1.6 1.2 -7.6 -6.2 3 1
+@1457 s=rood d=dakoranje latei=geen luik=donkergroen
+vorm zadel-u 3.2 6
+u -2.8 2.7
+nok -4.6
+v r1b 1.8 .8 .95 1.7 ; r1b 3.7 .8 .95 1.7 ; d .2 .25 .9 2.2 donkergroen
+kap v 1.25 3.25 3.9 1.75 3 - antraciet wit
+@1459 s=beige d=dakoranje rand=bruinhout goot=zink uit=.3
+vorm boog-v 3.6 6.8
+v r1 1.8 3.95 .85 1.05 ; r1 3.5 3.95 .85 1.05 ; r1b .8 .85 1.05 2.15 ; r1b 2.7 .85 1.05 2.15 ; d 4.55 .25 .95 2.55 bruinhout
+pijp 1 -4 .5 .5 7.6 ; 1.6 -7.8 .5 .5 7.2
+@1460 s=stuccreme d=dakgrijs rand=wit goot=zink uit=.3 latei=geen s0=-3.3
+vorm boog-v 2.4 5.5
+u -1.8 3.3
+v r1 3.7 3.1 .95 .95 ; r1b 2.3 .85 1 1.5 ; r1b 3.9 .85 1 1.5 ; d 5.4 .1 .9 2.1 blauw
+aan geen
+deel -3.3 -1.8 -13 -.8 les-v 2.2 2.8 d=bitumen
+v d .3 .1 .9 2 wit
+deel -1.8 3.3 -13.1 -10.9 plat 2.7
+@1461 s=stuccreme d=dakoranje rand=wit goot=zink uit=.35 latei=geen plint=plint
+vorm boog-v 4.1 6.7
+v r1 1.9 3.65 .95 1.1 ; r1b .65 1.25 1 1.55 ; r1b 2.2 1.25 1 1.55 ; d 3.9 .2 .85 2.35 donkerblauw
+kap l 5.2 4.3 2.2 1.2 2 ; r 5.2 4.3 2.2 1.2 2
+pijp -1.5 -10 .45 .45 7.2
+@1462 s=roodbruin d=dakdonker rand=wit goot=zink uit=.4
+vorm boog-v 3.1 6
+v r1 1.95 3.55 .8 .95 ; r1b .5 .95 .95 1.8 ; r1b 1.95 .95 1 1.8 ; d 3.55 .2 .95 2.4 donkergroen
+zon -1.6 -.3 -6.4 -2.4 1 4
+@1463 s=roodbruin d=dakgrijs rand=wit latei=licht plint=licht
+vorm mans-v 3.8 4.9 5.7
+f .45
+diep -11 0
+top 0,3.9 .45,3.9 .45,4.45 .85,4.45 .85,4.95 1.25,4.95 1.25,5.45 1.65,5.45 1.65,6 2.85,6 2.85,5.45 3.25,5.45 3.25,4.95 3.65,4.95 3.65,4.45 4.05,4.45 4.05,3.9 4.5,3.9
+v r1 1.85 3.45 .8 1.55 ; r1b 1.65 .7 .95 2.1 ; r1b 3.1 .7 .95 2.1 ; d .25 .2 .9 2.3 groen
+band v .5 .1 licht ; v 3.1 .14 licht
+kap l 4 3.95 3 1.25 3 ; r 4 3.95 3 1.25 3
+aan geen
+deel -2.2 2.2 -16 -11 plat 2.9 s=stucwit
+@1466 s=roodbruin d=dakzalm rand=wit latei=licht
+vorm mans-v 4 6.2 7.2
+diep -10.5 0
+top 0,5.3 .5,5.3 .5,6.75 4.45,6.75 4.45,5.3 5,5.3
+v r1 1.2 3.9 .95 1.45 ; r1 2.7 3.9 .95 1.45 ; r1b 1.5 1.2 1 2.05 ; r1b 3.3 1.2 1 2.05 ; d .15 .3 .95 2.85 donkergroen
+band v 6.35 .28 wit .5 4.45 ; v 3.45 .12 licht
+aan geen
+deel -2.5 2.6 -13.3 -10.5 plat 2.9 s=roodbruin
+a r2 .6 .9 1.8 1.4 ; dg 3.4 .1 1 2.2 wit
+deel -2.5 2.7 -18.7 -13.3 zadel-u 2.5 3.8 s=bruin d=dakbruin
+@1467 s=roodbruin d=dakzalm rand=wit latei=licht
+vorm mans-v 4 6.2 7.2
+diep -10.7 0
+top 0,5.3 .5,5.3 .5,6.75 4.4,6.75 4.4,5.3 4.9,5.3
+v r1 1.2 3.9 .9 1.45 ; r1 2.7 3.9 .9 1.45 ; r1b .6 1.2 1.05 2.05 ; r1b 2.25 1.2 1 2.05 ; d 3.85 .3 .95 2.85 donkerblauw
+band v 6.35 .28 wit .5 4.4 ; v 3.45 .12 licht
+zon -1.5 -.35 -10.3 -5 1 6 ; .3 1.4 -10.3 -1.6 1 9
+aan geen
+deel -2.4 2.5 -13.3 -10.7 plat 2.9 s=roodbruin
+@1471 s=roodbruin d=dakoranje rand=wit latei=licht steek=.4
+vorm schild-v 6.9 9.5
+u -7.1 -2.3
+diep -8.5 .4
+wolf .5 1
+aan geen
+v -
+deel -6.2 -3.2 .4 1.5 plat 6.9 s=roodbruin d=zinkdak rand=wit over=.3,.3,0,.3
+v r4b .2 .85 2.6 2.1 ; r4b .2 4 2.6 1.9
+l r1b .15 .85 .8 2.1 ; r1b .15 4 .8 1.9
+r r1b .15 .85 .8 2.1 ; r1b .15 4 .8 1.9
+deel -2.3 2.2 -8.8 -1 plat 7.6 s=roodbruin rand=antraciet
+zon -1.9 1.9 -8.2 -3.4 1 4
+deel -2.3 2.2 -1 0 les-u 7.6 5.8 d=dakoranje rand=wit over=.08,.06,0,0
+v r1b 1.5 1.5 1.3 3 ; d 3.2 .25 .95 2.4 donkergroen ; r1 .3 3.6 .7 1.4
+kap v .55 6 2.9 1.25 2 - wit wit
+deel -9.5 -7.1 -4 0 les-v 3.2 6.2 d=dakoranje
+v r2 .5 .95 1.4 1.6
+deel -12 -7.1 -14.6 -4 plat 3.4 s=roodbruin
+@1473 s=roodbruin d=dakgrijs rand=wit latei=licht s0=-2.3
+vorm zadel-v 5.5 7
+u -2.3 2.9
+diep -9.6 -1
+top 0,5.9 5.2,5.9
+v d 3.95 .25 .95 2.6 donkergroen ; r1 4 3.6 .8 1.35
+aan geen
+deel -1.4 1.2 -1 0 plat 6.3 rand=wit d=zinkdak over=.25,.25,0,.25
+v r1 .35 3.55 .75 1.4 ; r1 1.5 3.55 .75 1.4 ; r3b .3 .9 2 1.95
+deel -1.2 2.4 -20.8 -9.6 plat 3.2
+@1474 s=rood d=dakrood rand=wit latei=licht s0=-2.6
+vorm mans-v 4.5 6.6 7.8
+u -2.6 3.9
+diep -9.8 -1
+top 0,5.6 .7,5.6 .7,6.6 5.8,6.6 5.8,5.6 6.5,5.6
+v d 5.15 .25 .95 2.6 roodhout ; r1b .45 .95 .8 1.9 ; r1 5.2 3.7 .85 1.4 ; r1 .45 3.7 .8 1.4
+aan geen
+deel -1.1 1.3 -1 0 plat 6.4 rand=wit d=zinkdak over=.25,.25,0,.25
+v r2b .35 .9 1.7 2 ; r2 .4 3.7 1.6 1.45
+deel .8 4 -16.1 -9.8 plat 3.1
+zon 1.1 3.7 -15.6 -10.4 1 4
+@1476 s=roodbruin d=grind rand=wit latei=licht s0=-1.7
+vorm plat 8.8
+u -1.7 3.7
+diep -10.4 -2.3
+v -
+deel -1.7 3.7 -2.3 0 les-u 8.8 5.7 d=dakzalm over=.25,.06,0,0
+v r3 .7 3.85 2.3 1.35 ; r3b .7 1.15 2.4 2.25 ; d 4 .2 .95 2.5 donkergroen ; r1 4.05 3.85 .85 1.35
+aan geen
+deel -1.7 5.7 -20.5 -10.4 plat 3.5
+zon -1.2 5.2 -19.6 -11.2 3 5
+@1477 s=roodbruin d=dakoranje rand=wit latei=licht steek=.36
+vorm schild-u 6.5 9.4
+v r3b 2.85 1.5 2.3 1.95 ; r1 .9 4.2 .95 1.6 ; r3 2.85 4.2 2.3 1.6 ; n .4 .12 1.75 2.7 donkergroen
+pijp 2.6 -4.2 .5 .9 10.1
+@1478 s=roodbruin d=dakoranje rand=wit latei=licht steek=.36
+vorm schild-u 6.4 9
+v r3b .7 1.45 2.35 1.95 ; r3 .7 4.15 2.35 1.6 ; r1 4.5 4.15 .85 1.6 ; nr 4 .12 1.8 2.7 bruinhout
+pijp -2.6 -4 .5 .9 9.8
+licht -.8 -.1 -3 -2
+@1480 s=roodbruin d=dakoranje rand=wit latei=licht steek=.36
+vorm schild-u 6.4 9
+v r3b 3.5 1.45 2.35 1.95 ; r3 3.5 4.15 2.35 1.6 ; r1 .95 4.15 .85 1.6 ; n .5 .12 1.9 2.7 blauw
+licht .4 1.1 -3 -2
+@1482 s=bruin d=dakpaars rand=wit latei=licht steek=.32
+vorm schild-u 6.2 9.6
+v r3b 1.45 1.15 2.6 1.95 ; r2 .35 4 1.2 1.65 ; r2 3.5 4 1.3 1.65 ; d .25 .2 .95 2.9 donkergroen
+kap v 2.5 6.55 2.5 1.2 3
+pijp -2.7 -4.4 .5 1.3 10.4
+@1483 s=bruin d=dakpaars rand=wit latei=licht steek=.32
+vorm schild-u 6.2 9.6
+v r3b 1.55 1.15 2.6 1.95 ; r2 .75 4 1.3 1.65 ; r2 4.05 4 1.2 1.65 ; d 4.4 .2 .95 2.9 roodhout
+kap v .7 6.55 2.5 1.2 3
+@1487 s=roodbruin d=dakgrijs rand=wit latei=licht steek=.4 s0=-2.3
+vorm schild-v 6.6 9.3
+u -2.3 4.6
+diep -9.6 -1
+wolf 1 1
+aan geen
+v r2 .9 3.95 1.8 1.6 ; r2 4.3 3.95 1.7 1.6 ; nr 4.2 .15 1.8 2.6 eiken
+erk .6 3 .9 .8 2 4 sb
+deel 4.6 6.4 -14 -4 plat 3
+v g .15 .05 1.5 2.3 wit
+deel -2.4 4.6 -14.5 -9.6 plat 3.5
+@1486 s=roodbruin d=bitumen rand=wit latei=geen boei=.3
+vorm plat 6.25
+v r1 .65 4.15 1.05 1.4 ; r1 3.1 4.15 1.1 1.4 ; r3 1.6 .95 2.35 1.9 ; d 4.35 .2 .9 2.4 donkergroen
+band v .6 .1 licht ; v 3 .12 licht
+aan geen
+deel -2.8 -.2 -21.9 -8.5 plat 3 s=roodbruin
+zon -2.5 -.5 -14 -9 1 5
+@1488 s=roodbruin d=grind rand=wit latei=geen boei=.3
+vorm plat 6.25
+v r1 .85 4.15 1.05 1.45 ; r1 3.25 4.15 1.05 1.45 ; r3 .6 1.05 2.75 1.9 ; d 4.1 .2 .92 2.55 blauw
+band v .6 .1 licht ; v 3.1 .12 licht
+@1490 s=roodbruin d=grind rand=wit latei=geen boei=.3
+vorm plat 6.25
+v r1 .7 4.3 .9 1.35 ; r1 3.1 4.3 .95 1.35 ; r3 1.6 1 2.6 1.85 ; d .2 .2 .92 2.55 roodhout
+band v .6 .1 licht ; v 3.8 .12 licht
+@1492 s=roodbruin d=daklicht rand=wit steek=.12
+vorm schild-v 7 9.3
+wolf 1 1
+v r1b .9 3.9 .95 1.85 ; r1b 3.35 3.9 .95 1.85 ; r3b .6 .95 2.8 1.9 ; d 4.05 .2 .92 2.5 zwart
+@1494 s=bruin d=dakdonker rand=wit steek=.12
+vorm schild-v 7 9.4
+wolf 1 1
+v r1 .65 4.1 1.15 1.7 ; r1 3.1 4.1 1.1 1.7 ; r3b 1.75 1.05 2.65 2 ; d .25 .2 .92 2.6 donkergroen
+@1495 s=bruin d=dakdonker rand=wit steek=.12
+vorm schild-v 7 9.4
+wolf 1 1
+v r1 .9 4.1 1.15 1.7 ; r1 3.3 4.1 1.1 1.7 ; r3b .8 1.05 2.3 2 ; d 4.05 .2 .92 2.6 bruinhout
+@1498 s=bruin d=dakoranje rand=wit latei=licht steek=.4
+vorm schild-u 6.1 9.1
+v r3b .5 .95 2.4 2 ; r2 .8 3.95 1.6 1.55 ; r1 4.1 3.95 .85 1.55 ; nr 3.75 .12 1.65 2.65 groen
+kap v .1 6.35 2.3 1.45 3 - antraciet antraciet
+licht .2 .9 -8 -7
+@1499 s=bruin d=dakoranje rand=wit latei=licht steek=.4
+vorm zadel-u 6.1 9.1
+v r1 .6 .95 2.4 2 ; r2 .8 3.95 1.6 1.55 ; r1 4.1 3.95 .85 1.55 ; nr 3.75 .12 1.65 2.65 blauw
+kap v 4 6.35 1.7 1.45 2 - antraciet antraciet
+pijp -2.6 -4.7 .5 .8 9.9 ; 2.6 -4.7 .5 .8 9.9
+licht -1.2 -.5 -7.4 -6.4
+@1500 s=bruin d=dakoranje rand=wit latei=licht steek=.4
+vorm schild-u 6.1 9.1
+v r3b .9 1.05 2.3 1.95 ; r2 1.1 3.95 1.6 1.55 ; r1 4.2 3.95 .85 1.55 ; nr 3.85 .12 1.65 2.65 groen
+@1501
+= 1502 spiegel
+@1502 s=paarsbruin d=bitumen hout=blauwgrijs rand=grijssteen latei=licht plint=plint
+vorm plat 6.3
+u -2.6 2.6
+top 0,6.95 .55,6.95 .55,6.6 4.55,6.6 5.2,7
+v r3bg .5 .95 2.7 2.1 ; r3bg .6 4.05 2.5 1.6 ; r1bg 4 4.05 .75 1.6 ; nr 3.7 .15 1.4 2.7 blauwgrijs
+zon -2.2 2.2 -8 -1.2 3 5
+@1503
+= 1504 spiegel eigen
+@1504 s=donkerbruin d=bitumen rand=wit latei=licht plint=blauwgrijs boei=.32
+vorm plat 6.2
+v r2s .75 4 2.4 1.75 ; r1 4 4.1 .8 1.6 ; r2s .7 .95 2.45 2.2 ; d 3.95 .2 .95 2.85 donkerblauw
+@1489 s=grijsbruin d=dakzalm rand=wit latei=geen goot=zink
+vorm mans-v 5.5 8.6 9.8
+u -3.4 3.4
+diep -9.3 0
+top 0,5.4 1.15,8.3 5.6,8.3 6.75,5.4
+v r2 1.6 6.75 1.2 1.15 ; r2 3.7 6.75 1.25 1.15 ; r2 .9 3.75 1.25 1.5 ; r3sS 3.1 3.6 2.6 1.75 ; r2 .95 1.05 1.2 1.5 ; r3s 3 .85 2.6 2
+r d 1.6 .15 1 2.3 donkergroen ; r1 4.4 1.1 1 1.4 ; r1 4.4 3.9 1 1.3
+@1505 s=roodbruin d=dakoranje rand=wit steek=.38
+vorm schild-u 6.1 9
+wolf 0 1
+v r2z .6 4.2 1.15 1.55 ; r2z 2.45 4.2 1.2 1.55 ; r1b 1.7 1.15 1.05 2.05 ; r1b 3.25 1.15 1.05 2.05 ; n .2 .15 1.25 2.65 groen
+pijp -2.2 -4.7 .5 .8 9.8
+licht .5 1.2 -2.9 -1.9
+band v .55 .1 licht
+@1506
+= 1505 spiegel
+@1509
+= 1505
+@1511 s=roodbruin d=dakoranje rand=wit steek=.38
+vorm schild-u 6.1 9
+wolf 1 0
+v r2 1.4 4.2 1.2 1.55 ; r2 3.3 4.2 1.15 1.55 ; r3b .75 1.05 2.65 2.1 ; nr 3.65 .15 1.3 2.65 bruinhout
+band v .55 .1 licht
+@1513 s=roodbruin d=dakoranje rand=wit latei=licht steek=.4
+vorm schild-u 6.1 9.1
+wolf 0 1
+v r2z .35 4.2 2.4 1.4 ; r2z 3.3 4.2 1.45 1.4 ; r2 1.4 1.05 2.45 1.7 ; nr 4.1 .12 1.7 2.65 groen
+kap v .35 6.35 2.4 1.5 3 - antraciet antraciet
+@1514 s=roodbruin d=dakoranje rand=wit latei=licht steek=.4
+vorm zadel-u 6.1 9.1
+u -2.6 2.6
+diep -8.6 0
+v r2z .5 4.2 1.6 1.4 ; r1z 3.3 4.2 1.1 1.4 ; r3 2 1.05 2.6 1.7 ; n .3 .12 1.45 2.65 blauw
+kap v .2 6.35 2.1 1.5 3 - antraciet antraciet
+aan geen
+deel -2.6 -.4 -20.2 -8.6 plat 3
+zon -2.3 -.7 -19 -13 1 6
+@1516 s=roodbruin d=dakoranje rand=wit latei=licht steek=.4
+vorm schild-u 6.1 9.1
+wolf 1 0
+v r2z .35 4.2 1.45 1.4 ; r2z 2.4 4.2 2.4 1.4 ; r2 2 1.05 2.45 1.7 ; n .25 .12 1.6 2.65 groen
+pijp 2.4 -3.6 .5 .8 9.9
+licht -.3 .4 -1.8 -.9
+@1517
+= 1505
+kap r 2.6 6.4 2.6 1.35 3 - antraciet antraciet
+@1518
+= 1505 spiegel
+@1519 s=roodbruin d=dakoranje rand=wit steek=.38
+vorm schild-u 6.1 9.2
+wolf 0 1
+v r2 .6 4.2 1.15 1.55 ; r2 2.6 4.2 1.2 1.55 ; r3sS 1.8 1.1 2.65 2.05 ; n .2 .15 1.25 2.65 donkerblauw
+kap v 1.25 6.35 2.4 1.5 3 - antraciet antraciet
+band v .55 .1 licht
+@1521
+= 1505 spiegel
+@1522 s=oranjebruin d=dakroodbruin rand=wit latei=licht steek=.35
+vorm zadel-u 5.5 7.7
+u -3.1 3.1
+diep -7.6 0
+v r3 2.8 3.75 2.5 1.45 ; r1 1.2 4.05 .85 1.05 ; r3 2.8 1.05 2.55 1.95 ; d 1.2 .25 .9 2.4 groen
+zon -2.8 2.6 -7.2 -5 6 1
+deel 3.1 5.3 -6.6 -1 les-v 5 3.4 d=dakroodbruin
+v d .6 .15 .95 2.2 groen
+aan geen
+deel -3 .1 -15.2 -7.6 plat 3
+zon -2.7 -.3 -14.4 -9.6 1 4
+@1523 s=oranjebruin d=dakroodbruin rand=wit latei=licht steek=.35 s0=3.5
+vorm zadel-u 5.5 7.7
+u 3.5 9.4
+diep -8 0
+v r3 .8 3.75 2.5 1.45 ; r1 4.1 4.05 .85 1.05 ; r3 .8 1.05 2.55 1.95 ; d 4 .25 .9 2.4 blauw
+zon 3.9 9 -7.6 -5 5 1
+aan geen
+deel -3.4 3.5 -8.8 -1.7 plat 3.2 s=oranjebruin
+zon -3 3 -8.2 -2.4 5 3
+deel -3.4 3.5 -1.7 0 les-u 3.35 2.5 d=dakoranje over=.45,.06,0,.12
+v g .6 .05 2.6 2.15 wit ; r3 3.9 .85 2.5 1.35
+@1525 s=bruin d=dakdonker rand=wit latei=licht steek=.4 s0=-4.6
+vorm zadel-u 5.8 8.1
+u -4.6 1.1
+diep -10.6 -1.7
+v d .5 .2 .95 2.4 donkergroen ; r1 1.7 1.2 .8 1.4 ; r2 .5 3.8 1.5 1.45
+aan geen
+deel -1.9 1.1 -1.7 .1 plat 6.5 rand=wit d=zinkdak over=.35,.35,0,.35
+v r3b .3 .75 2.4 2.1 ; r3 .3 3.8 2.4 1.7
+l r1b .3 .75 1.2 2.1 ; r1 .3 3.8 1.2 1.7
+r r1b .3 .75 1.2 2.1 ; r1 .3 3.8 1.2 1.7
+deel 1.1 6.7 -14.4 -5.8 plat 3 s=bruin rand=wit
+v g .8 .05 2.6 2.2 wit ; r2 3.8 .9 1.4 1.4
+deel -7 -4.6 -24 -10.6 zadel-v 2.7 3.9 d=dakoranje
+@1528 s=bruin d=dakdonker rand=wit latei=licht steek=.4 s0=-4.9
+vorm zadel-u 5.8 8.1
+u -4.9 1.3
+diep -10 -.7
+v d 4.75 .2 .95 2.4 roodhout ; r1 3.7 1.2 .8 1.4 ; r2 3.9 3.8 1.5 1.45
+aan geen
+deel -4.3 -1.3 -.7 1.4 plat 6.5 rand=wit d=zinkdak over=.35,.35,0,.35
+v r3b .3 .75 2.4 2.1 ; r3 .3 3.8 2.4 1.7
+l r1b .3 .75 1.4 2.1 ; r1 .3 3.8 1.4 1.7
+r r1b .3 .75 1.4 2.1 ; r1 .3 3.8 1.4 1.7
+deel -7 -4.9 -6.5 0 plat 3.1 s=bruin rand=wit
+v r1 .5 .9 1.1 1.5
+deel -8.7 1.3 -12.4 -10 plat 3.2 s=bruin
+deel -1.7 1.3 -25.8 -12.4 zadel-v 2.7 3.9 d=dakoranje
+@1526 s=oranjebruin d=dakrood rand=wit latei=licht steek=.3
+vorm zadel-u 5.9 8.2
+diep -8 -.8
+nok -5
+v r3 2.2 3.95 3 1.5 ; r3 2.2 1.1 3 1.95 ; d .6 .25 .95 2.4 bruinhout ; r1 .6 4.1 .8 1.2
+kap v 1.5 6.1 4.2 1.45 4 - antraciet antraciet
+aan geen
+deel 3 5.1 -6.4 0 plat 3.1 rand=wit
+v g .15 .05 1.8 2.3 wit
+deel -3 9.2 -13 -8 plat 3.4
+zon -2.4 3.4 -12.4 -8.8 5 2
+@1527 s=oranjebruin d=dakbruin rand=wit latei=licht steek=.3 s0=3.5
+vorm zadel-u 5.9 8.2
+u 3.5 9.4
+diep -8 0
+nok -4.4
+v r3 .7 3.95 3 1.5 ; r3 .7 1.1 3 1.95 ; d 4.4 .25 .95 2.4 groen ; r1 4.5 4.1 .8 1.2
+kap v 2.6 6.1 2.6 1.45 3 - antraciet antraciet
+aan geen
+deel -3.4 3.5 -10 0 schild-v 2.8 4.5 d=dakoranje wolf=1,1 over=.35,0,.35,.35
+v g .8 .05 2.6 2.15 wit ; r2 4.2 .85 1.9 1.4
+@1532 s=roodbruin d=dakoranje rand=wit goot=zink uit=.35 s0=-3.3
+vorm spits-v 5.7 9.3
+u -1.4 4.6
+v r1 2.6 4.15 1.15 1.45 ; r1 4.8 4.15 .8 1.45 ; r1 6 4.15 .8 1.45 ; r1 4.6 6.9 .7 .9 ; r3b 4.5 .9 2.7 2 ; n 2.4 .15 1.45 2.65 donkergroen
+licht .3 .95 -3.8 -2.8
+@1535 s=roodbruin d=dakoranje rand=wit latei=licht steek=.4 s0=-3.2
+vorm schild-u 6.2 9.1
+u -3.2 2
+diep -8.6 0
+wolf 0 1
+v r3 2.2 3.9 2.3 1.6 ; r1 .6 4 .85 1.45 ; n .35 .15 1.45 2.65 groen
+erk 2 2.6 .85 .8 2.05 4 sr
+licht -1.9 -1.2 -6.8 -5.8
+zon -2.9 -.9 -7.8 -5.4 2 1
+@1536 s=roodbruin d=dakoranje rand=wit latei=licht steek=.4 s0=-4.2
+vorm schild-u 6.2 9.1
+u -4.2 .9
+diep -8.6 0
+wolf 1 0
+v r3 2.2 3.9 2.3 1.6 ; r1 .6 4 .85 1.45 ; n .35 .15 1.45 2.65 blauw
+erk 2 2.6 .85 .8 2.05 4 sr
+pijp -3.2 -3.8 .5 .8 9.4
+zon -1.35 .65 -7.8 -5.4 2 1
+aan geen
+deel -6.5 -.6 -12 -8.6 plat 3.2
+deel -1.6 .9 -15.9 -8.6 plat 3.1
+@1540 s=roodbruin d=dakdonker rand=wit goot=zink uit=.5 latei=licht s0=-8.9
+vorm spits-v 5 9.1
+v r3 1.6 4.15 2.2 1.55 ; r2 5.1 4.15 1 1.55 ; r2 3.3 6.75 1 .95 ; r4b 1.1 .85 3.3 2.05 ; nr 5.1 .15 1.6 2.6 eiken
+kap l 3.2 5 2.8 1.3 3 ; r 4 5 2.2 1.3 2
+pijp -5.6 -3.4 .5 .8 9.9
+aan geen
+deel -1.3 1.7 -6.9 0 les-u 3 2.5 s=stuccreme d=golfplaat over=.3,.2,0,0
+v g .3 .05 2.4 2.1 wit
+deel -8.9 -3.6 -8.7 -5.8 plat 3
+@1543 s=grijsbruin d=dakdonker rand=wit steek=.6 uit=.5 goot=zink latei=geen s0=-3.8
+vorm zadel-u 3 5.8
+u -3.8 11.2
+diep -13.4 -5.3
+v r4 7.8 .35 3.8 2.05 ; d 12.3 .15 1 2.25 groen ; r1 13.7 .9 .8 1.4
+zon 5 10 -12.6 -10.2 5 1
+aan geen
+deel -3.8 2.9 -5.3 0 zadel-v 2.8 4.8 d=dakdonker over=.6,.6,0,.6
+v r4b 1.5 .35 3.7 2.4
+l r2 1.4 .9 1.8 1.4
+r r2 1.6 .9 1.6 1.4
+@1554 s=stucgrijs d=bitumen hout=antraciet rand=wit latei=geen boei=.35 ramen=geen s0=-12.9
+vorm plat 3.75
+v r6 .6 .95 9.7 1.45 ; r6 10.9 .95 9.7 1.45
+r r6 1 .95 9.4 1.45 ; r5 11.4 .95 8.4 1.45
+l r5 12 .95 8.4 1.45
+a r6 .8 .95 9.4 1.45 ; dd 11 .1 1.8 2.3 antraciet ; r5 13.6 .95 7 1.45
+aan geen
+deel -7.7 1.8 -17 -3 plat 5.7 s=stucgrijs rand=wit
+v r5 .5 4.1 8.5 1.15
+r r6 .6 4.1 12.6 1.15
+l r6 .6 4.1 12.6 1.15
+deel -25 -12.9 -15.8 -3 plat 3.7 s=bruin rand=wit
+v r5 1.2 .95 7.4 1.45
+deel -35 -12.9 -27.5 -15.8 plat 5.4 s=stucgrijs rand=wit
+v r5 1 1.6 8 1.45 ; r5 1 3.7 8 1.1
+a r6 1 1.6 9.6 1.45 ; r6 11.4 1.6 9.6 1.45
+
+# ---- Oranjelaan, zuidoostkant (voorkant naar het noordwesten; links is noordoost) ----
+@1718 s=bruin d=dakdonker latei=geen s0=-2.4
+vorm schild-u 6.6 10.2
+u -2.4 6.5
+diep -10.3 0
+wolf 0 1
+v r3 .5 4.1 2.4 1.45 ; r2 3.6 4.1 1.5 1.45 ; r3 5.9 4.1 2.4 1.45 ; q3 .35 .25 3.2 2.5 antraciet ; dg 3.9 .1 1 2.35 donkergroen ; q3 5.3 .25 3.2 2.5 antraciet
+r q4 .5 .25 4.3 2.5 antraciet ; r3 6.2 .95 2 1.5 ; r2 1.6 4.1 1.6 1.45 ; r3 6.1 4.1 2 1.45
+blok -2.4 7.2 0 .8 2.9 3.12 wit ; 6.5 7.2 -5.2 0 2.9 3.12 wit
+kap a 1 7.2 1.9 1.1 2 - antraciet antraciet ; a 4.6 7.2 1.9 1.1 2 - antraciet antraciet
+pijp -.6 -5.4 .6 .6 10.9
+aan geen
+deel -2.4 6.5 -16.1 -10.3 plat 3.8 d=bitumen
+r r2b .5 .9 2 1.9 ; dg 4.2 .1 1 2.3 wit
+blok .4 1.9 -13.4 -12 3.8 4.9 staal ; 2.2 2.6 -12.9 -12.5 3.8 5.6 staal
+@1724 s=bruin d=dakdonker latei=geen s0=-3.4
+vorm schild-u 6.6 10.2
+u -3.4 2.4
+diep -10.3 0
+wolf 1 0
+v r1b .5 4.1 .9 1.45 ; r3 2.2 4.1 2.6 1.45 ; dg .45 .1 1 2.35 donkergroen ; q4 1.8 .25 3.7 2.5 antraciet
+l r2 2.2 4.1 1.5 1.45 ; r1b 6.4 4.1 .9 1.45 ; r1 5 1.2 .9 1.3
+blok -3.4 2.4 0 .8 2.9 3.12 wit
+kap a 1.2 7.2 1.9 1.1 2 - antraciet antraciet
+aan geen
+deel -4.3 2.4 -16.1 -10.3 plat 3.8 d=bitumen
+a r2 1 .9 1.6 1.4 ; d 4.4 .1 1 2.2 grijshout
+@1738 s=bruin d=dakoranje latei=geen s0=-2.2 uit=.12
+vorm boog-v 3.4 8.2
+u -2.2 4.3
+diep -10.1 -.8
+v r3 2 4.4 2.4 1.35 ; d 4.7 .2 1 2.35 donkergroen
+l r1 .75 1.2 .9 1.15 ; r1 7.9 1.2 .9 1.15
+r r1 .9 1.2 .9 1.15 ; r1b 7.6 1.1 1 1.3
+erk .9 2.6 .8 .7 1.9 3 b
+kap r 2.7 6.1 3.3 1.55 3 - wit wit
+pijp .3 -7 .5 .5 8.9
+aan geen
+deel 3.1 4.42 -7 -3.4 plat 5.45 d=zinkdak over=0,.07,0,0
+r r3 .5 4.1 2.6 .95
+deel -2.32 -1 -7 -3.4 plat 5.45 d=zinkdak over=0,0,0,.07
+l r3 .5 4.1 2.6 .95
+deel 1.3 4.3 -13.9 -10.1 plat 3.3
+@1741 s=bruin d=dakrood latei=geen voet=vra:3.45:stucwit
+vorm zadel-u 6.6 11.2
+v r2 1 4.3 1.5 1.4 ; r3 3.9 4.3 2.2 1.4 ; r3 7.7 4.3 2.2 1.4 ; r2 11.4 4.3 1.5 1.4 ; r1 .5 .9 .75 1.7 ; r2b 2.1 .6 2.6 2.2 ; r2b 5.4 .5 3.2 2.3 ; r2b 9.2 .6 2.6 2.2 ; d 12.5 .1 1 2.4 wit
+band v 3.4 .14 wit
+r r2 .9 4.1 1.2 1.35 ; r1 4.6 4.1 .8 1.35 ; r2 7.2 4 1.3 1.4 ; r2 2.6 6.7 1.3 1.25 ; r1 6 6.7 .9 1.2 ; g .9 .05 2.6 2.3 wit ; d 8 .1 1 2.3 groen
+kap v 2.3 7.6 9.9 1.35 9 - wit wit ; a 1.5 8 10 1.3 8 - antraciet antraciet
+licht -3 -2 -4.4 -3.4 ; -.8 .2 -4.4 -3.4 ; 1.4 2.4 -4.4 -3.4
+aan geen
+deel -7 7 -13.2 -9.5 plat 3.4 s=roze
+@1744 s=donkerbruin d=dakgrijs latei=geen s0=-2.5 uit=.2
+vorm zadel-v 4.6 7.8
+u -2.5 4.1
+diep -10 -.5
+v r3 1.9 3.8 2.6 1.4 ; d 5.2 .2 1 2.35 blauw
+erk .5 3.2 .5 .6 2 3 b
+band v 2.95 .14 licht
+@1747 s=roodbruin d=bitumen latei=geen ramen=geen
+vorm plat 2.8
+v r3b .35 .8 3.1 1.75 ; d 4.4 .15 1 2.35 donkergroen
+r r1 2.5 1.2 .9 1.3 ; r1b 6 1.1 1 1.4
+aan geen
+deel -3.2 3.2 -8.4 0 schild-u 7.3 9.7 y=2.8 s=dakoranje d=dakoranje wolf=.6,1 over=.2,.2,.1,0 goot=bak
+r r2 3 4.2 1.4 1.4
+a r2 1 4 1.5 1.4 ; r2 4 4 1.5 1.4
+deel -1.95 1.15 -1 .16 plat 6.1 y=3.7 s=dakoranje d=dakwit over=.1,.1,0,.1
+v r2 .2 4.05 2.7 1.75
+deel -3.2 3 -11.2 -8.4 plat 3.2
+@1748 s=roodbruin d=dakoranje latei=geen
+vorm zadel-u 6.4 8
+diep -8.6 0
+v r2 .8 4.4 1.4 1.45 ; r2 3.2 4.4 1.8 1.45 ; r3b 2.8 .9 2.5 1.75 ; d .9 .15 1 2.4 groen
+licht .6 1.3 -5.6 -4.7
+aan geen
+deel -3.1 3.1 -11 -8.6 plat 3.1
+@1750 s=roodbruin d=dakrood latei=geen
+vorm zadel-u 6.3 8
+v r3b 1.7 4.35 2.6 1.45 ; r2b .6 .9 2.2 1.8 ; d 4.2 .15 1 2.4 donkergroen
+kap v .5 6.55 5.3 1.25 5 - wit wit ; a .4 6.55 5.5 1.25 5 - antraciet antraciet
+@1752 s=roodbruin d=bitumen latei=geen ramen=geen
+vorm plat 2.75
+v r2b .4 .9 2.2 1.7 ; r2b 3.9 .9 1.9 1.7
+l d 3.2 .15 1 2.3 groen ; r1 6 1.2 .9 1.3
+aan geen
+deel -3.2 3.2 -8.7 0 schild-u 6.2 8.2 y=2.75 s=dakoranje d=dakoranje wolf=1,0 over=.2,0,.1,.2 goot=bak
+v r3 1.7 4.2 2.8 1.5
+l r2 3.4 4 1.5 1.4
+a r2 1 3.8 1.4 1.4 ; r2 4 3.8 1.4 1.4
+licht -1.9 -1.3 -4.2 -3.5 ; -1.9 -1.3 -3.2 -2.5
+pijp 1.3 -3 .6 .5 8.9 schoorsteen
+deel -4.6 .1 -18.5 -8.7 plat 3.2 s=grijsbruin
+@1756 s=donkerbruin d=dakzwart latei=geen s0=-4.3
+vorm schild-v 5.9 9.2
+u -4.3 2.1
+diep -12.1 -.5
+wolf 0 1
+v r4b .5 .9 3 1.8 ; d 4.6 .15 1 2.4 donkergroen ; r3 .7 3.95 2.4 1.45 ; r2 4 3.95 1.5 1.45
+a r1 2.2 6.6 .8 .8 ; r1 3.4 6.6 .8 .8 ; r1 2.2 4.6 .8 .9 ; r1 3.4 4.6 .8 .9
+kap r 4.2 6.6 2.6 1.5 2 - antraciet antraciet ; l 4.5 6.6 2.6 1.5 2 - antraciet antraciet
+blok -4.3 2.1 -.5 .35 2.95 3.1 wit
+aan geen
+@1759 s=roodbruin d=dakroodbruin latei=licht
+vorm schild-v 6.2 8.9
+wolf 0 1
+v r2b .6 4 1.3 1.75 ; r2b 3.1 4 1.6 1.75 ; n .35 .15 1.6 2.6 groen ; r2b 2.6 .9 2.6 1.9
+kap v 2.2 6.9 1.9 1.1 2 - wit wit ; r 6 6.9 2.6 1.3 2 - wit wit ; l .8 6.9 2.8 1.3 2 - wit wit
+aan geen
+deel -3 2.1 -12.9 -9.7 plat 3.3
+@1763 s=bruin d=dakgrijs latei=geen s0=-1.7
+vorm schild-u 6.3 8.9
+u -1.7 4.4
+diep -8.2 .3
+wolf 0 1
+v r3b 1.2 .9 2.5 1.9 ; d 4.5 .15 1 2.4 donkergroen ; r2 .6 4.1 1.5 1.5 ; r2 3.6 4.1 1.6 1.5
+kap v .3 6.9 3.4 1.3 4 - wit wit
+zon 2.6 4 -6.5 -2.5 2 4
+@1767 s=bruin d=dakgrijs latei=geen s0=-4.2
+vorm schild-u 6.5 8.9
+u -4.2 1.9
+diep -8.2 0
+wolf 1 0
+v r3b 2.3 .9 2.5 1.9 ; d .6 .15 1 2.4 blauw ; r2 .8 4.1 1.6 1.5 ; r2 3.9 4.1 1.5 1.5
+kap l 2.2 6.9 3.2 1.4 3 - antraciet antraciet
+@1769 s=donkerbruin d=dakzwart latei=geen s0=-4.3 uit=.25
+vorm boog-v 5.4 8.1
+u -4.3 2.1
+diep -9.4 -.8
+v d .7 .15 1 2.4 zwart ; r2 .9 3.9 1.3 1.5 ; r2 3.6 3.9 1.5 1.5
+erk 2.6 2.7 .8 .7 1.9 3 s
+a r2 1 3.9 1.4 1.4 ; r3 3.5 .8 2.2 1.8
+@1771 s=bruin d=dakrood latei=licht
+vorm schild-u 6.9 9.7
+wolf 0 1
+v r3b 2.6 .9 2.4 1.9 ; n .3 .15 1.6 2.6 groen ; r2b .6 4.3 1.4 1.7 ; r2b 3.4 4.3 1.6 1.7
+kap v .02 7.5 1.7 1.2 2 - grijshout grijshout
+@1774
+= 1771 spiegel eigen
+@1775 s=bruin d=dakrood latei=licht
+vorm schild-v 6.7 9.2
+wolf 1 1
+v r3b .8 .9 2.4 2 ; d 4.6 .15 1 2.4 donkergroen ; r3b .9 4.1 2.2 1.75 ; r1b 4.6 4.1 1 1.75
+kap r 2.3 7.1 3.1 1.6 3 - antraciet grijshout ; l 2.9 7.1 3.1 1.6 3 - antraciet grijshout
+aan geen
+deel -3.3 3.5 -13 -8.3 plat 3.5 d=grind
+@1778
+= 1771 eigen
+@1779
+= 1771 spiegel eigen
+@1782 s=bruin d=dakgrijs latei=licht
+vorm schild-v 7.4 9.9
+wolf 1 1
+v r3b .5 .9 2.9 2.1 ; r3b 4.9 .9 2.9 2.1 ; d 3.7 .15 1 2.45 donkergroen ; r2b 1 4.5 1.7 1.7 ; r2b 5.7 4.5 1.7 1.7
+blok -4.2 4.2 0 .5 3.35 3.5 wit
+kap v 2.7 7.6 3 1.5 3 - antraciet grijshout ; r 3.3 7.6 2.8 1.5 3 - antraciet grijshout ; l 3.3 7.6 2.8 1.5 3 - antraciet grijshout ; a 2.7 7.6 3 1.5 3 - antraciet grijshout
+
+# ---- Oranjelaan, noordwestkant (voorkant naar het zuidoosten; links is zuidwest) ----
+@1757 s=beige d=golfplaat latei=geen ramen=geen
+vorm zadel-v 4.5 8
+v p .35 0 .9 4.2 roodband ; r3 1.5 1.2 2.4 1.2 ; p 4 0 1.4 4.5 roodband ; r4 5.6 1.2 4.2 2.8 ; p 10 0 1 4.6 roodband ; dd 11.4 .1 2 2.5 wit ; r2 11.4 2.9 2 1.3 ; p 13.9 0 .6 4.6 roodband ; r2 14.6 1.2 1.8 3.1 ; p 16.6 0 .6 4.4 roodband ; r2 17.4 1.2 1.6 3 ; p 19.2 0 1.3 4.2 roodband
+l r8 2 2 9 1.6 ; r8 13 2 9 1.6 ; r8 24 2 9 1.6 ; r8 35 2 9 1.6
+r r8 2 2 9 1.6 ; r8 13 2 9 1.6 ; r8 24 2 9 1.6 ; r8 35 2 9 1.6
+licht -6 -4.8 -13 -11.8 ; 4.8 6 -13 -11.8 ; -6 -4.8 -19 -17.8 ; 4.8 6 -19 -17.8 ; -6 -4.8 -25 -23.8 ; 4.8 6 -25 -23.8 ; -6 -4.8 -31 -29.8 ; 4.8 6 -31 -29.8 ; -6 -4.8 -37 -35.8 ; 4.8 6 -37 -35.8 ; -8.5 -1 -47.5 -43.5
+deel -10.3 10.3 -.3 .05 zadel-v 4.6 8 y=4.6 s=stucwit d=golfplaat
+@1751 s=stucwit d=dakrood latei=geen s0=-2.2
+vorm zadel-u 4.6 7.3
+u -2.2 8.8
+diep -4.6 0
+wolf 0 1
+v r1 .7 1.3 1.1 1.9 ; r1 2.8 1.3 1.1 1.9
+l dd 1.5 .15 1.6 2.2 zwart ; r2 1.4 4.3 1.7 1.1
+aan geen
+deel 4.4 8.8 -2 3.3 schild-v 4.6 6.6 wolf=0,1
+v r2b 1.2 1.2 2 1.5
+l d 3.6 .1 .95 2.2 zwart
+r r2 2 1.2 1.6 1.5
+deel -2.2 10.7 -8.8 -4.6 plat 4.4 d=bitumen rand=antraciet
+licht -1.5 -.3 -8 -5.5 ; .3 1.5 -8 -5.5 ; 2.1 3.3 -8 -5.5
+@1755 s=zalm d=dakgrijs latei=geen uit=.12
+vorm zadel-v 4.3 7.9
+v r1k 2.2 4.2 .95 1.7 ; r1k 3.7 4.2 .95 1.7 ; r3b 1.2 .9 2.2 1.9 ; d 4.6 .2 1.1 2.5 wit
+@1758 s=roodbruin d=dakbruin latei=geen s0=-1.9
+vorm mans-v 4 6.4 7.8
+f .25
+u -1.9 5.9
+v r2 1.3 4.4 1.1 1.6 ; r1 .8 1.3 .9 1.5 ; r1 2.2 1.3 .9 1.5 ; r1 3.9 1.3 .9 1.5 ; d 5.9 .2 1 2.4 groen ; r2 4 4.3 1.2 1.5
+@1764 s=bruin d=dakbruin uit=.25 latei=geen
+vorm mans-v 4.2 6.3 7.3
+f .35
+v r1b 1.2 4.3 .95 1.4 ; r1b 3.3 4.3 .95 1.4 ; r3b 2.5 .9 2.8 2.1 ; d .45 .15 1 2.9 zwart
+@1772 s=zalm d=dakbruin latei=geen
+vorm mans-v 5.7 8.5 8.7
+f .68
+v r1 2.7 6.5 .8 1.4 ; r1 3.9 6.5 .8 1.4 ; r1 1 4 .9 1.4 ; r1 2.1 4 .9 1.4 ; r1 4.1 4 .9 1.4 ; r1 5.2 4 .9 1.4 ; c .35 .05 2.6 2.6 ; r1 3.9 1.2 .8 1.4 ; r1 5.1 1.2 .8 1.4 ; r1 6.3 1.2 .9 1.4
+aan geen
+deel -2.8 3.8 -15.5 -10.3 schild-u 4.5 6.8 wolf=1,1 d=dakdonker
+@1784 s=bruin d=leien latei=geen
+vorm schild-u 7 12
+diep -8.7 0
+wolf 1 1
+v r2 1.8 4.2 1.5 2.1 ; r2 3.9 4.2 1.5 2.1 ; r4 8.4 4.9 2.6 1.4 ; r1 .6 1.3 .9 1.2 ; r3 2.4 1 2.4 1.6 ; r1 5.6 1.3 .9 1.2 ; n 7 .1 2 2.6 donkergroen ; r3b 10.2 .9 2.6 1.9
+blok -6.9 -.3 0 .55 3.05 3.2 licht ; 2.6 6.9 0 .55 3.05 3.2 licht
+kap v 4.7 8.6 4.4 1.6 4 - leien wit
+aan geen
+deel -8.4 8.8 -17 -8.7 plat 7.6 d=grind rand=antraciet
+deel -8.8 10 -33.5 -17 plat 3.4 d=grind rand=antraciet
+@1788 s=zalm d=golfplaat latei=geen
+vorm zadel-u 6 7.2
+v r2 2 4.5 1.3 1 ; r2 4.2 4.5 1.3 1 ; g 1 .05 3 2.6 grijshout ; g 5 .05 3 2.6 grijshout ; d 9.3 .05 1 2.3 grijshout ; r2 11 1 1.8 1.3
+blok -7 7 0 2.8 2.9 3.1 antraciet
+@1804 s=stucwit d=bitumen latei=geen
+vorm plat 5.5
+v r2 5 3.9 1.3 1 ; r2 8 3.9 1.3 1 ; r2 5 1.5 1.3 1.3 ; r2 8 1.5 1.3 1.3 ; d .8 .15 1 2.3 grijshout ; r3 1 3.9 2.4 1.2 ; r3 2.3 1 2.2 1.5
+aan geen
+deel -8.3 1.3 -14 -6.6 plat 6.2
+
+# ---- Kerkweg-Oost, zuidkant (voorkant naar het noorden; links is oost) ----
+@1645 s=stucwit d=bitumen hout=antraciet latei=geen ramen=geen s0=-2.5
+vorm plat 6.9
+u -2.5 3.7
+diep -21.3 0
+top 0,7.3 .45,7.3 .45,6.9 1.75,6.9 1.75,7.3 2.2,7.3 2.2,6.9 3.6,6.9 3.6,7.3 4.05,7.3 4.05,6.9 5.75,6.9 5.75,7.3 6.2,7.3
+v r1 .5 4.2 1 1.9 ; r1 3.2 4.2 1 1.9 ; q3 .6 .3 3.9 2.7 antraciet
+r r1 1.5 4.3 1 1.8 ; r1 5 4.3 1 1.8 ; r4 9 4.2 3.5 1.5 ; r4 14.5 4.2 3.5 1.5 ; q2 2 .4 2.4 2.5 antraciet ; d 7 .1 1 2.3 zwart
+aan geen
+deel -10 -2.5 -21.3 -11.4 plat 6.5
+deel -10 3.7 -38 -21.3 plat 4.6
+deel -9.6 -.8 -54 -38 plat 4.2
+@1641 s=stucwit d=bitumen hout=antraciet latei=geen ramen=geen
+vorm plat 6.9
+top 0,7.3 .5,7.3 .5,6.9 1.9,6.9 1.9,7.3 2.35,7.3 2.35,6.9 3.9,6.9 3.9,7.3 4.35,7.3 4.35,6.9 6.2,6.9 6.2,7.3 6.7,7.3
+v r1 1.5 4.2 1 1.9 ; r1 4.3 4.2 1 1.9 ; q3 .5 .3 3.5 2.7 antraciet ; d 4.9 .15 1.1 3 zwart
+pijp 1.9 -8 .9 .7 8
+aan geen
+deel -4.3 .6 -17.2 -11.4 plat 6.5
+@2732 s=roodbruin d=bitumen latei=geen ramen=geen
+vorm plat 7.1
+u -2.7 3.1
+diep -12.3 -.3
+v r1 1.4 4.6 .9 1.5 ; r1 3 4.6 .9 1.5 ; q3 .5 .3 4.4 2.6 antraciet
+l r1 1.5 4.5 1 1.5 ; r1 5.5 4.5 1 1.5 ; r1 9.5 4.5 1 1.5 ; r1 1.5 1 1 1.7 ; r1 5.5 1 1 1.7 ; q2 8.6 .3 2.4 2.6 antraciet
+zon -2 2.2 -11.5 -2 4 6
+aan geen
+deel -2.7 3.1 -21.3 -12.3 mans-v 3.3 7 7.2 f=.25 d=dakzwart
+l r1b .8 .9 1 1.9 ; r1b 2.9 .9 1 1.9 ; r1b 5 .9 1 1.9 ; r1b 7.1 .9 1 1.9
+deel -2.7 3.1 -27.3 -21.3 plat 7 s=stucwit
+l r1b .6 .9 1 1.9 ; r1b 2.5 .9 1 1.9 ; r1b 4.4 .9 1 1.9 ; r1 .6 4.2 1 1.6 ; r1 2.5 4.2 1 1.6 ; r1 4.4 4.2 1 1.6
+deel -2.7 3.1 -37.3 -27.3 mans-v 3.3 7 7.2 f=.25 s=stucwit d=dakzwart
+l r1b .7 .9 1 1.9 ; r1b 2.6 .9 1 1.9 ; r1b 4.5 .9 1 1.9 ; r1b 6.4 .9 1 1.9 ; r1b 8.3 .9 1 1.9
+deel -2.9 3.1 -46.6 -37.3 plat 7 s=stucwit
+l r2 1 1 1.6 1.7 ; r2 3.9 1 1.6 1.7 ; r2 6.8 1 1.6 1.7 ; r2 1 4.2 1.6 1.5 ; r2 3.9 4.2 1.6 1.5 ; r2 6.8 4.2 1.6 1.5
+deel -2.9 3.1 -53.9 -46.6 plat 3.2 s=stucwit
+
+# ---- NESSE (front oost, links is zuid) ----
+@1589 s=roodbruin d=dakroodbruin latei=strek hout=wit ramen=geen
+v r2 .55 3.7 1.15 2 ; r2 2.75 3.7 1.15 2 ; q3 .4 .3 2.6 2.4 donkerblauw ; d 3.35 .1 1 2.4 donkerblauw
+band v 3 .16 licht
+aan geen
+deel -2.42 -2.02 -11.2 -.02 plat 6.12 s=stucwit goot=geen over=0,0,0,0
+l r2 1.4 3.9 1.2 1.3 ; r2 4.2 3.9 1.2 1.3 ; r2 7 3.9 1.2 1.3 ; r1 2.6 1.2 .9 1.2 ; r2 7.4 1.2 1.4 1.3
+deel -2.4 1.5 -17.9 -11.2 plat 3.3 d=bitumen
+@1615 s=roodbruin d=dakroodbruin latei=strek hout=wit
+v r2 .45 3.7 1.2 2.1 ; r2 2.9 3.7 1.2 2.1 ; dd .8 .05 3 2.65 zwart
+band v 2.95 .22 licht
+@178 s=geel d=dakdonker latei=geen s0=-5.2
+vorm boog-v 4.6 9.6
+u -1.5 5.2
+v r2 4.6 3.9 1.5 1.5 ; r2 7.4 3.9 1.5 1.5 ; r1 6.6 6.7 .9 1.2 ; r3b 4.8 .9 2.4 1.8 ; d 8.4 .1 1 2.3 donkergroen
+l r5 1.6 3.4 4.4 .8
+r r5 3.4 3.4 4.4 .8
+@2536 o=127.7,198.73,-.2675 j=1900 L=6.6 s=beige d=dakdonker latei=geen rand=wit
+vorm zadel-v 4.6 8.1
+u -3.3 3.3
+diep -8.5 0
+v r2 1 2.9 1.2 1 ; r2 4.3 2.9 1.2 1 ; r1 2.9 5.2 .8 1 ; r2 .9 .9 1.6 1.2 ; dg 3.6 .1 1 2.2 wit
+@1658 s=donkerbruin d=dakoranje latei=geen s0=-3.1 rand=wit ramen=geen voet=v:3.1:stucwit
+vorm schild-v 4.3 9.2
+u -3 3.1
+diep -13 0
+wolf 0 .6
+top 0,3.8 .3,3.9 .65,4.4 .85,5.3 1,6.9 4.9,6.9 5.05,6.1 5.3,5.6 5.7,5.3 6.1,5.2
+v r4k 1.4 3.9 1.4 1.9 ; r4k 3.7 3.9 1.4 1.9 ; q3 .7 .3 2.5 2.3 zwart ; dd 3.7 .1 1.6 2.4 zwart
+aan geen
+deel -5.5 -3 -6.7 0 plat 3.4 s=stucwit
+v d .8 .1 1 2.3 zwart
+deel -2.8 3 -30 -13 plat 3.4 d=bitumen
+doek v .5 2.7 3.15 2.65 1 zwart
+@1662 s=grijsbruin d=leien latei=geen ramen=geen rand=zwart hout=wit
+vorm zadel-v 4.3 7.4
+u -2.1 2.7
+diep -22 0
+top 0,6.6 4.8,7
+v r3 1.2 4 2.8 1.6 ; q2 .3 .3 1.35 2.1 wit ; dg 1.85 .1 1 2.3 zwart ; q3 3 .3 1.6 2.1 wit
+kap l 14 5.1 2.6 1.25 3 - donkerbruin wit ; l 17.4 5.1 2.2 1.25 2 - donkerbruin wit
+doek v .15 4.5 3.3 2.45 1.1 donkerbruin
+@1689 s=donkerbruin d=dakoranje latei=geen rand=wit ramen=geen s0=-7.3 hout=wit
+vorm schild-v 5.6 9.8
+u -1.8 7.3
+diep -12.5 0
+wolf 1.6 1.6
+top 5.5,7 14.6,7
+v r2 6.1 4.3 1.3 1.7 ; r2 9.2 4.3 1.3 1.7 ; r2 12.3 4.3 1.3 1.7 ; q3 6 .3 2.6 2.4 wit ; dg 8.9 .1 1 2.4 zwart ; q4 10.2 .3 3.4 2.4 wit
+band v 3.05 .2 licht
+kap l 4.5 6.4 1.5 1.3 2 - wit wit
+licht 5.6 6.2 -1.9 -1.2
+doek v 6 1.5 6.2 5.7 .6 zwart ; v 9.1 1.5 6.2 5.7 .6 zwart ; v 12.2 1.5 6.2 5.7 .6 zwart ; v 5.8 3 3 2.5 1.2 donkerbruin ; v 10 3.8 3 2.5 1.2 zwart
+aan geen
+deel -7.3 -1.8 -22 0 plat 4.2 d=bitumen rand=wit goot=geen
+top 0,4.6 4.2,4.6 4.8,4.8 5.2,5.5 5.4,6.4 5.5,7
+v d .5 .1 1 2.4 bruinhout ; q3 2 .3 3.2 2.3 wit
+deel -1.8 7.3 -30 -12.5 plat 4 s=stucwit d=bitumen
+blok -5 -3.6 -14 -12.8 4.2 5.1 staal
+blok 1 2.6 -20 -18.8 4 4.9 staal
+blok 4 5.2 -25 -23.6 4 4.8 staal
+@3046 s=paarsbruin d=dakzwart hout=wit raam=donkerblauw rand=wit goot=klos latei=strek luik=paarsgrijs s0=-5.5
+vorm zadel-u 6.1 10.1
+u -1.6 5.5
+v r2k 6.1 3.6 2 1.7 ; r1k 9.3 3.6 1 1.6 ; r3k 4.6 .8 2.7 1.75 ; d 8.9 .05 1 2.4 paarsgrijs
+kap v 6 6.9 2 1.5 2 k wit wit
+zon -1 5 -10 -6 6 3
+los 3.2 4.6 0 .9 2.6 2.75 wit
+@3045 s=rood d=dakzwart hout=wit raam=donkergroen rand=licht goot=geen latei=strek ramen=geen voet=v:3.1:stucwit
+vorm zadel-v 6.35 10
+diep -5.5 -.02
+top 0,6.3 .3,6.6 2.3,10 2.3,10.9 3.4,10.9 3.4,10 5.4,6.6 5.7,6.3
+v r1b .9 4 .95 1.7 ; r1b 2.4 4 .95 1.7 ; r1b 3.9 4 .95 1.7 ; r1b 2.4 6.9 .9 1.6 ; r1b .8 .8 .95 1.7 ; r1b 2.3 .8 .95 1.7 ; d 3.9 .05 1 2.4 donkergroen
+band v 3.06 .12 wit
+aan geen
+deel -2.9 2.8 -11 -.4 zadel-u 6.4 10.1 d=dakzwart over=0,0,.06,0 goot=zink
+a r3 .7 .1 2.6 2.4 ; r2 .8 3.9 1.4 1.4 ; r2 3.5 3.9 1.4 1.4
+deel -2.9 2.8 -13.4 -11 plat 3 d=bitumen
+@3044 s=rood d=dakzwart hout=wit raam=donkergroen rand=licht goot=geen latei=strek ramen=geen voet=v:3.1:stucwit
+vorm zadel-v 6.35 10
+diep -5.5 -.02
+top 0,6.3 .3,6.6 2.3,10 2.3,10.9 3.4,10.9 3.4,10 5.4,6.6 5.7,6.3
+v r1b .9 4 .95 1.7 ; r1b 2.4 4 .95 1.7 ; r1b 3.9 4 .95 1.7 ; r1b 2.4 6.9 .9 1.6 ; d .8 .05 1 2.4 donkergroen ; r1b 2.4 .8 .95 1.7 ; r1b 3.9 .8 .95 1.7
+band v 3.06 .12 wit
+aan geen
+deel -2.9 2.8 -11 -.4 zadel-u 6.4 10.1 d=dakzwart over=0,0,.06,0 goot=zink
+a r3 .7 .1 2.6 2.4 ; r2 .8 3.9 1.4 1.4 ; r2 3.5 3.9 1.4 1.4
+deel -2.9 2.8 -13.4 -11 plat 3 d=bitumen
+@3043 s=stucwit d=dakzwart hout=wit raam=donkerblauw rand=wit goot=klos latei=geen plint=donkerband luik=paarsgrijs
+v r2k .7 3.5 1.9 1.6 ; r1k 3.9 3.5 .95 1.6 ; r2kl .95 .85 1.8 1.6 ; d 3.9 .05 1 2.4 paarsgrijs
+los .9 2.2 0 .85 2.6 2.74 wit
+@3042 s=stucwit d=dakzwart hout=wit raam=donkerblauw rand=wit goot=klos latei=geen plint=donkerband luik=paarsgrijs
+v r2k .7 3.5 1.9 1.6 ; r1k 3.9 3.5 .95 1.6 ; r2kl .95 .85 1.8 1.6 ; d 3.9 .05 1 2.4 paarsgrijs
+los .9 2.2 0 .85 2.6 2.74 wit
+licht -1.6 -.8 -2.6 -1.5
+zon .2 2.2 -3.4 -1.8 2 1
+@3038 s=rood d=grind hout=antraciet rand=wit latei=geen boei=.25 plint=hardsteen
+vorm plat 9.2
+v r2 .8 6.6 1.5 1.9 ; r2 3.1 6.6 1.5 1.9 ; r2 .8 3.6 1.5 1.9 ; r2 3.1 3.6 1.5 1.9 ; r2 .8 .6 1.5 2 ; dg 3.4 .05 1.1 2.6 antraciet
+band v 8.55 .18 geelband .8 2.3 ; v 8.55 .18 geelband 3.1 4.6 ; v 5.55 .18 geelband .8 2.3 ; v 5.55 .18 geelband 3.1 4.6 ; v 2.7 .18 geelband .3 5.4 ; v 7.5 .12 geelband 0 .5 ; v 4.5 .12 geelband 0 .5
+zon -2.2 2.2 -9 -5 4 2
+licht -.6 .6 -3.6 -2.6
+@3041 s=rood d=grind hout=antraciet rand=wit latei=geen boei=.25 plint=hardsteen
+vorm plat 9.2
+v r2 1.1 6.6 1.5 1.9 ; r2 3.4 6.6 1.5 1.9 ; r2 1.1 3.6 1.5 1.9 ; r2 3.4 3.6 1.5 1.9 ; r2 3.4 .6 1.5 2 ; dg 1.2 .05 1.1 2.6 antraciet
+band v 8.55 .18 geelband 1.1 2.6 ; v 8.55 .18 geelband 3.4 4.9 ; v 5.55 .18 geelband 1.1 2.6 ; v 5.55 .18 geelband 3.4 4.9 ; v 2.7 .18 geelband .3 5.4 ; v 7.5 .12 geelband 5.2 5.7 ; v 4.5 .12 geelband 5.2 5.7
+zon -2.2 2.2 -9 -5 4 2
+licht -.6 .6 -3.6 -2.6
+@3040 s=donkerbruin d=dakzwart hout=wit raam=donkerblauw rand=wit goot=klos latei=strek
+vorm zadel-u 5.7 9.9
+v r1k .7 3.6 .9 1.6 ; r1k 2.3 3.6 .9 1.6 ; r1k 3.9 3.6 .9 1.6 ; r2k .8 .8 1.6 1.7 ; d 3.8 .05 1 2.4 paarsgrijs
+kap v 2 6.5 2 1.4 2 k wit wit
+@3039 s=oranjebruin d=dakzwart hout=wit raam=donkergroen luik=groen rand=licht goot=geen latei=strek
+vorm zadel-v 5.65 9.8
+diep -5.5 -.02
+top 0,5.6 .3,5.9 2.35,9.8 2.35,10.7 3.45,10.7 3.45,9.8 5.5,5.9 5.8,5.6
+v r1kl 1 3.6 .9 1.6 ; r1kl 3.9 3.6 .9 1.6 ; r1kl 2.45 6.4 .9 1.5 ; r1kl 1 .8 .9 1.7 ; d 3.8 .05 1 2.4 donkergroen
+r -
+aan geen
+deel -2.9 2.9 -12.2 -.4 zadel-u 5.7 9.9 d=dakzwart over=0,.12,.06,0 goot=zink
+r r1k 5.7 3.6 .9 1.6 ; r1k 8.6 3.6 .9 1.6 ; r2k 6.6 .8 1.6 1.7 ; r1k 5.7 7 .9 1.2
+a r3 .7 .1 2.6 2.4 ; r2 .8 3.9 1.4 1.3 ; r2 3.5 3.9 1.4 1.3
+
+# ---- NOORDKADE (front oostzuidoost) ----
+@1805 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+v r3 .5 3.9 2.6 1.4 ; r2 4.1 3.9 2 1.4 ; r3b 1.3 .8 2.6 1.7 ; d 5 .15 1 2.3 bruinhout
+l r2 5.4 .9 2 1.4 ; r1 3.2 6.3 .6 .8 ; r1 4.8 6.3 .6 .8
+kap v .9 6.2 5.1 1.6 5 - grijshout wit ; a .9 6.2 5.1 1.6 5 - grijshout wit
+pijp 3.05 -4.3 .6 .6 .9 pijpwit
+@1811 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+v r3 .5 3.9 2.6 1.4 ; r2 4.1 3.9 2 1.4 ; r3b 1.3 .8 2.6 1.7 ; d 5 .15 1 2.3 donkergroen
+r r1 3.9 6.4 .6 .8
+kap v .9 6.4 5.1 1.6 5 - grijshout wit ; a .9 6.4 5.1 1.6 5 - grijshout wit
+pijp 3 -4.3 .6 .6 .9 schoorsteen
+@1814 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+v r3 .5 3.9 2.6 1.4 ; r2 4.1 3.9 2 1.4 ; r3b 1.3 .8 2.6 1.7 ; d 5 .15 1 2.3 blauw
+l r1 4 5 .6 .9 ; r1 4 7.1 .6 .9
+kap v 1.2 6.3 2 1.4 2 - wit wit ; a 2 6.3 2 1.3 2 - wit wit
+licht 1.4 2.1 -2.4 -1.5
+pijp .4 -3.2 .6 .6 1.1 schoorsteen
+@1820 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+v r3 .5 3.9 2.6 1.4 ; r2 4.1 3.9 2 1.4 ; r3b 1.3 .8 2.6 1.7 ; d 5 .15 1 2.3 roodhout
+kap a .9 6.2 4.9 1.5 4 - grijshout wit
+pijp .3 -2.6 .6 .6 1.2 schoorsteen
+@1832 s=beige d=dakbruin latei=geen goot=bak rand=wit
+v r4 1.2 .8 3.4 1.9 ; r3 1.4 3.7 2.8 1.4 ; d 6 .15 1 2.2 bruinhout 
+l r4 3.6 .8 4 1.6
+kap l 3.4 5.2 3.6 1.5 4 - grijshout wit ; r 3.4 5.2 3 1.5 3 - grijshout wit
+@2837 s=beige d=daklicht latei=geen boei=.2 rand=wit
+v g .6 0 2.6 2.2 wit ; r3 3.8 .7 2.4 1.7
+licht -1.6 -.8 -5 -4.2 ; .4 1.2 -7.4 -6.6 ; -1.4 -.6 -10 -9.2
+@1834 s=stuccreme d=daklicht latei=geen boei=.2 rand=wit
+v r4 .7 .6 3.4 1.8 ; dg 5.2 .1 1 2.3 bruinhout
+@1802 o=123.5,413.1,1.327 j=1970 L=3 s=beige d=bitumen latei=geen
+vorm plat 2.7
+u -1.5 1.5
+diep -9.8 0
+v g .3 0 2.4 2.1 wit
+@3096 s=bruin d=bitumen latei=geen rand=wit
+v g .3 0 2.2 2.1 antraciet ; g 2.9 0 2.2 2.1 antraciet
+
+# ---- HOEK NESSE ----
+@1761 o=153.69,328.57,1.4678 j=1930 L=10.84 s=roodbruin d=dakoranje latei=strek hout=wit rand=wit goot=bak ramen=geen s0=-3.4      # vierkant huis met schilddak, voorkant naar het oosten
+vorm schild-u 8.3 11
+u -3.4 5.4
+diep -9.8 .2
+wolf 1 1
+v r2 5.6 6.75 1.3 1.2 ; r2 1 6.75 1.3 1.2 ; r2 3.3 6.75 1.3 1.2
+l r2 1.2 5.2 1.3 1.6 ; dg 4.2 4.1 1 2.2 wit ; dg 5.8 4.1 1 2.2 wit ; r2 8.2 5.2 1.3 1.6
+a r2 1 4 1.4 1.6 ; r2 3.7 4 1.4 1.6 ; r2 6.4 4 1.4 1.6 ; r2 1 .9 1.4 1.7 ; d 4 .1 1 2.3 groen ; r2 6.4 .9 1.4 1.7 ; r1 1.2 6.8 .8 1.1 ; r1 6.6 6.8 .8 1.1
+r r2 1.5 4 1.4 1.6 ; r2 6.8 4 1.4 1.6 ; r2 1.5 .9 1.4 1.7 ; r2 6.8 .9 1.4 1.7
+pijp 1 -5 1 .7 1.3
+zon -2.6 -.8 -7.6 -2.2 1 5 ; -.4 2.6 -9.2 -7.8 3 1
+aan geen
+deel -5.4 -3.38 -2.6 0 plat 6.8 rand=wit
+l r2 .6 4 1.4 1.6 ; r2 .6 .9 1.4 1.7
+deel -5.4 -3.38 -9.9 -7.4 plat 6.8 rand=wit
+l r2 .5 4 1.4 1.6 ; r2 .5 .9 1.4 1.7
+deel -5.4 -3.38 -7.4 -2.6 plat 4.05 rand=wit d=eiken
+l r3 .8 .8 2.6 1.9
+hek -5.35 -7.4 -5.35 -2.6 4.1 1 staal
+@1761b o=166.95,324.87,2.1944 L=5.6 s=stucwit d=daklicht rand=zink latei=geen hout=wit      # laag deel langs de bocht, met winkelpuien en bandramen
+poly 6.5 -2.8,0 2.8,0 14.8,-5 6.7,-12.2 5.1,-13.6 boei=.16 vast=2,4
+0 q3 .4 .3 2.9 2.6 wit ; dg 3.8 .1 1.2 2.5 wit ; r4 .5 3.9 4.5 1.7
+1 q5 .6 .3 4.4 2.6 wit ; dg 5.5 .1 1.2 2.5 wit ; q5 7.2 .3 5 2.6 wit ; r5 .6 3.9 5 1.7 ; r5 6.6 3.9 5.4 1.7
+band 0 3.1 .35 licht ; 1 3.1 .35 licht
+@1785 s=stuccreme d=dakbruin latei=geen rand=wit goot=zink uit=.4 steek=.5
+v r3 1 .6 2.4 1.9 ; dg 4.4 .1 1.1 2.3 wit ; r3 6.6 .6 2.4 1.9 ; r3 3.7 3.4 2.4 1.6
+l r4 2 .3 3.4 2.2 ; r3 8 .8 2.4 1.5
+pijp 2.2 -6 .8 .8 1.1 zwart
+aan geen
+deel 4.8 14.1 -10.5 -2 zadel-u 3.6 6.4 d=dakbruin over=.5,.4,.5,0
+v r3 1.4 .5 2.6 2 ; r2 5.6 .9 1.8 1.4
+r r3 3 .5 2.6 2 ; r2 3.4 3.4 1.6 1.2
+doek l 1.8 3.8 2.9 2.4 1.4 creme
+licht 6.4 7.4 -4 -2.9 #1
+@1800 s=bruin d=dakdonker latei=geen rand=wit goot=zink steek=.5 uit=.4
+v r3 2 .6 2.8 1.9 ; dg 6 .1 1.1 2.3 bruinhout ; r3 8.6 .6 2.8 1.9 ; r2 13 .8 1.8 1.6
+@214 o=195.3,292.3,1.698 j=1900 L=6 s=stucwit d=dakwit latei=geen rand=wit
+vorm plat 2.7
+u -3 3
+diep -5.5 0
+v q3 .5 .6 3 1.7 wit ; dg 4 .1 1 2.2 wit
+l r2 1.4 .9 1.6 1.3
+
+# ---- BLOK AAN DE NESSE: drie panden onder een mansarde, scheef op de straat ----
+weg 1719 1731
+@1726 o=177.1,257.8,1.6585 j=1900 L=16.9 s=roodbruin d=dakgrijsbruin pl=bitumen hout=zwart rand=zink latei=geen
+poly 6.3 -8.52,0 -2.72,0 1.61,-12.85 -3.6,-14.6 vast=1,2
+vlak -8.52,0,6.3 -2.72,0,6.3 -5,-1,8.2
+vlak -8.52,0,6.3 -5.15,-10,6.3 -7.52,0,8.2
+vlak -2.72,0,6.3 .65,-10,6.3 -3.72,0,8.2
+vlak 0,0,9.4 1,0,9.4 0,1,9.4
+0 r1 1.35 3.6 .85 2.1 ; r1 3.1 3.6 .85 2.1 ; q3 .3 .2 2.5 2.4 zwart ; dg 3.1 .05 1.2 2.4 zwart ; q1 4.55 .2 1 2.4 zwart
+3 r2 1.2 1 1.6 1.4 ; r2 5 1 1.6 1.4
+kap v 3.1 6.65 1.5 2.45 1 - zink zwart
+polydeel 6.3 -2.72,0 8.35,0 11.85,-10.4 1.9,-13.75 vast=2,3 d=dakgrijsbruin pl=bitumen hout=zwart rand=zink latei=geen
+vlak -2.72,0,6.3 8.35,0,6.3 0,-1,8.2
+vlak -2.72,0,6.3 .65,-10,6.3 -1.72,0,8.2
+vlak 8.35,0,6.3 11.72,-10,6.3 7.35,0,8.2
+vlak 0,0,9.4 1,0,9.4 0,1,9.4
+0 r1 1.7 3.6 1.1 2.1 ; r1 5 3.6 1.1 2.1 ; r1 8.3 3.6 1.1 2.1 ; q4 .5 .2 3.6 2.4 zwart ; dg 4.4 .05 1.3 2.4 zwart ; q3 6 .2 3.3 2.4 zwart ; dg 9.6 .05 1.2 2.4 zwart
+1 r1 2 3.7 .9 1.4 ; r1 6 3.7 .9 1.4
+kap v 5.4 6.65 3.7 2.45 2 - zink zwart
+doek v 1.62 1.26 5.72 5.42 .35 oranje ; v 4.92 1.26 5.72 5.42 .35 oranje ; v 8.22 1.26 5.72 5.42 .35 oranje
+polydeel 4.1 -3.6,-14.6 1.61,-12.85 11.85,-10.4 17.9,-32.7 10.2,-35.1 4,-36.6 1.1,-28.2 vast=0,1 d=bitumen rand=zink
+2 r2 3 .9 1.6 1.4 ; d 7 .1 1 2.2 antraciet ; r2 11 .9 1.6 1.4 ; r2 17 .9 1.6 1.4
+4 r2 2 .9 1.6 1.4
+6 r2 3 1 1.6 1.4 ; r2 8 1 1.6 1.4
+blok -6.1 8.35 0 1.15 2.7 3.45 antraciet
+los 3.4 8.2 1.15 1.18 2.82 3.33 wit
+hek 3.4 -16 12.9 -13.6 4.2 1 staal
+hek 12.9 -13.6 14.6 -20 4.2 1 staal
+hek 14.6 -20 5.2 -21.8 4.2 1 staal
+blok 6 8 -24 -22.6 4.1 5 staal
+blok 9.5 10.6 -27 -26 4.1 4.8 staal
+@1726b o=172.23,250.89,.0877 L=15.4 s=taupe d=bitumen rand=zink hout=zwart latei=geen ramen=geen goot=geen s0=-4.1     # de lange kapel aan de zuidkant
+vorm plat 9.25
+u -4.1 3.4
+diep -2.6 -.45
+y 6.5
+v r2 .3 7.35 2.1 1.25 ; r1 2.75 7.35 1.1 1.25 ; r1 4.05 7.35 .65 1.25 ; r2 4.95 7.35 2.3 1.25
+
+# ---- KERKWEG-OOST ZUIDKANT ----
+@2535 s=roodbruin d=bitumen hout=wit rand=wit latei=geen
+vorm plat 6.5
+top 0,7 .45,7 .45,6.7 2.3,6.75 2.9,7.05 3.55,7.35 4.2,7.05 4.8,6.75 6.65,6.7 6.65,7 7.1,7
+v r3 1.4 3.9 4.2 1.6 ; q4 .7 .3 4.4 2.75 wit ; dg 5.3 .1 1 2.55 wit
+band v 3.2 .3 wit
+licht -2.4 -1.2 -3.4 -2.4
+blok 1.4 2.6 -8 -7 6.5 7.2 staal
+@2544 s=bruin d=bitumen hout=wit rand=wit latei=geen boei=.14
+vorm plat 6.1
+v r3 .8 3.8 2.6 1.5 ; r3 5.2 3.8 2.6 1.5 ; q3 .4 .3 3 2.6 wit ; dg 3.8 .1 1 2.5 wit ; q3 5.2 .3 3 2.6 wit
+band v 3.05 .3 wit
+blok -4.2 -3.8 -.4 0 6.1 6.6 wit
+blok -1 -.6 -.4 0 6.1 6.6 wit
+blok .6 1 -.4 0 6.1 6.6 wit
+blok 3.8 4.2 -.4 0 6.1 6.6 wit
+staaf 2 6 -5 2 8.2 -5 .3 staal
+@1610 s=grijsbruin d=bitumen hout=wit rand=zink latei=geen
+vorm plat 6.2
+v r1 .6 3.9 .8 1.4 ; r2 2.1 3.9 1.6 1.4 ; r1 4.4 3.9 .8 1.4 ; q3 .3 .3 2.6 2.45 zwart ; dg 3.1 .1 1 2.4 zwart ; q1 4.3 .3 1.2 2.45 zwart
+doek v .2 5.4 3.3 2.75 1 blauwgrijs
+zon -2.7 2.5 -16 -6 5 6
+@1600 s=bruin d=dakbruin hout=antraciet rand=wit latei=geen ramen=geen
+vorm plat 6.3
+u -1.9 2.2
+v r3 .5 3.8 3.1 1.6 ; q4 .3 .3 2.6 2.5 antraciet ; dg 3 .1 1 2.4 antraciet
+band v 3 .3 licht
+r r2 3 3.8 1.4 1.4 ; r2 8 3.8 1.4 1.4
+deel -2.2 -1.88 -16.4 0 plat 6.5 s=stuccreme rand=wit goot=geen over=0,0,0,0
+l r2 4 3.8 1.4 1.4 ; r2 10 3.8 1.4 1.4 ; d 13 .1 1 2.3 zwart ; r2 6 1 1.6 1.4
+@1623 s=roodbruin d=bitumen hout=wit rand=wit latei=geen
+vorm plat 6.2
+v r2 1 3.9 1.4 1.5 ; r2 3.4 3.9 1.4 1.5 ; r2 5.8 3.9 1.4 1.5 ; q3 .5 .3 3 2.5 wit ; dg 3.8 .1 1 2.4 wit ; q2 5.2 .3 2.2 2.5 wit
+@1569 s=paarsbruin d=grind hout=zwart rand=zeegroen latei=geen ramen=geen boei=.3 s0=-14.1
+vorm plat 13.6
+u -14.1 10
+diep -6.5 0
+v r2 .8 6 1.4 1.7 ; r2 3.1 6 1.4 1.7 ; r2 5.9 6 1.4 1.7 ; r2 8.2 6 1.4 1.7 ; r2 12.2 6 1.4 1.7 ; r2 14.4 6 1.4 1.7 ; r2 17.3 6 1.4 1.7 ; r2 19.5 6 1.4 1.7 ; r2 .8 8.6 1.4 1.7 ; r2 3.1 8.6 1.4 1.7 ; r2 5.9 8.6 1.4 1.7 ; r2 8.2 8.6 1.4 1.7 ; r2 12.2 8.6 1.4 1.7 ; r2 14.4 8.6 1.4 1.7 ; r2 17.3 8.6 1.4 1.7 ; r2 19.5 8.6 1.4 1.7 ; r2 .8 11.2 1.4 1.7 ; r2 3.1 11.2 1.4 1.7 ; r2 5.9 11.2 1.4 1.7 ; r2 8.2 11.2 1.4 1.7 ; r2 12.2 11.2 1.4 1.7 ; r2 14.4 11.2 1.4 1.7 ; r2 17.3 11.2 1.4 1.7 ; r2 19.5 11.2 1.4 1.7 ; q5 .5 .3 5 3 donkerblauw ; dg 5.8 .1 1.2 2.7 donkerblauw ; q4 7.3 .3 4 3 donkerblauw ; q5 12 .3 5 3 donkerblauw ; dg 17.3 .1 1.2 2.7 donkerblauw ; q4 18.8 .3 4.4 3 donkerblauw
+l r2 1 6 1.4 1.7 ; r2 4 6 1.4 1.7 ; r2 1 8.6 1.4 1.7 ; r2 4 8.6 1.4 1.7 ; r2 1 11.2 1.4 1.7 ; r2 4 11.2 1.4 1.7
+a r2 2 8.8 1.6 1.6 ; r2 7 8.8 1.6 1.6 ; r2 12 8.8 1.6 1.6 ; r2 17 8.8 1.6 1.6 ; r2 2 11.3 1.6 1.6 ; r2 7 11.3 1.6 1.6 ; r2 12 11.3 1.6 1.6 ; r2 17 11.3 1.6 1.6 ; dg 4.6 5.6 1 2.2 wit ; dg 9.6 5.6 1 2.2 wit ; dg 14.6 5.6 1 2.2 wit
+r r2 1 11.2 1.4 1.7 ; r2 4 11.2 1.4 1.7
+blok -14.1 10 0 .9 3.95 4.6 wit
+staaf -3.3 4.6 .08 -3.3 13.4 .08 .16 wit
+staaf 8.2 4.6 .08 8.2 13.4 .08 .16 wit
+staaf -4 13.6 -3 -4 17.4 -3 .14 staal
+staaf -9 13.6 -4.5 -9 16.6 -4.5 .12 staal
+staaf 4.5 13.6 -3 4.5 16.8 -3 .12 staal
+blok 0 2.6 -4.4 -2.6 13.6 14.6 staal
+aan geen
+deel 10 14.1 -3.8 0 plat 10.9 d=grind rand=zeegroen hout=zwart over=.3,0,.1,0
+v r2 1.2 6 1.5 1.7 ; r2 1.2 8.6 1.5 1.7 ; q3 .3 .3 3.4 3 donkerblauw
+deel 14 31.4 -3.8 2.6 plat 10.9 d=grind rand=zeegroen hout=zwart over=.3,.1,.1,.1
+v r2 1 6 1.5 1.7 ; r2 3.5 6 1.5 1.7 ; r2 7 6 1.5 1.7 ; r2 9.5 6 1.5 1.7 ; r2 13 6 1.5 1.7 ; r2 15.4 6 1.4 1.7 ; r2 1 8.6 1.5 1.7 ; r2 3.5 8.6 1.5 1.7 ; r2 7 8.6 1.5 1.7 ; r2 9.5 8.6 1.5 1.7 ; r2 13 8.6 1.5 1.7 ; r2 15.4 8.6 1.4 1.7 ; q5 .5 .3 5 3 donkerblauw ; dg 5.8 .1 1.2 2.7 donkerblauw ; q4 7.4 .3 4 3 donkerblauw ; q4 12.4 .3 4.4 3 donkerblauw
+r r2 1.4 8.9 1.5 1.5
+blok 14 31.4 2.6 3.5 3.95 4.6 wit
+deel 10 31.4 -6.5 -3.8 plat 7.8 d=grind rand=zeegroen over=0,0,.1,0
+deel -14.1 31.4 -12.5 -6.5 plat 5.5 d=eiken rand=zeegroen over=0,.1,0,.1 s=paarsbruin
+l r2 2 1 1.6 1.5 ; r2 2 3.6 1.6 1.4
+deel -14.1 31.4 -17.6 -12.5 plat 10.9 d=grind rand=wit s=roze hout=donkerbruin over=.1,.25,.25,.25
+a r3 1.2 5 1.8 1.6 ; r3 5 5 1.8 1.6 ; r3 9 5 1.8 1.6 ; r3 13 5 1.8 1.6 ; r3 17 5 1.8 1.6 ; r3 21 5 1.8 1.6 ; r3 25 5 1.8 1.6 ; r3 29 5 1.8 1.6 ; r3 33 5 1.8 1.6 ; r3 37 5 1.8 1.6 ; r3 41.4 5 1.8 1.6 ; r3 1.2 8 1.8 1.6 ; r3 5 8 1.8 1.6 ; r3 9 8 1.8 1.6 ; r3 13 8 1.8 1.6 ; r3 17 8 1.8 1.6 ; r3 21 8 1.8 1.6 ; r3 25 8 1.8 1.6 ; r3 29 8 1.8 1.6 ; r3 33 8 1.8 1.6 ; r3 37 8 1.8 1.6 ; r3 41.4 8 1.8 1.6 ; q5 1 .3 6 2.9 wit ; q5 9 .3 6 2.9 blauw ; q5 17 .3 6 2.9 wit ; q5 25 .3 6 2.9 wit ; q5 33 .3 6 2.9 blauw
+v dg 3 5.6 1 2.2 wit ; r2 4.6 6.4 1.4 1.4 ; dg 9 5.6 1 2.2 wit ; r2 10.6 6.4 1.4 1.4 ; dg 15 5.6 1 2.2 wit ; r2 16.6 6.4 1.4 1.4 ; dg 21 5.6 1 2.2 wit ; r2 22.6 6.4 1.4 1.4 ; dg 27 5.6 1 2.2 wit ; r2 28.6 6.4 1.4 1.4 ; dg 33 5.6 1 2.2 wit ; r2 34.6 6.4 1.4 1.4 ; dg 39 5.6 1 2.2 wit ; r2 40.6 6.4 1.4 1.4
+l r2 1.6 5 1.6 1.6 ; r2 1.6 8 1.6 1.6
+@1497 s=bruin d=dakoranje hout=wit rand=wit latei=strek goot=bak ramen=geen s0=-3.4     # villa met samengesteld schilddak
+vorm schild-v 7.5 12.9
+u -4.6 3.5
+diep -11.6 0
+nok -.6
+wolf .9 1
+v r2 1.4 4 1.4 1.9 ; r2 4.6 4 1.4 1.9 ; r2 1.4 .9 1.4 1.9 ; d 3.6 .1 1 2.4 groen ; r2 5.2 .9 1.4 1.9
+r r2 1.4 4 1.3 1.8 ; r2 5 4 1.3 1.8 ; r2 8.6 4 1.3 1.8 ; r2 1.4 .9 1.3 1.8 ; r2 5 .9 1.3 1.8
+l r2 1 4 1.3 1.8 ; r2 8 4 1.3 1.8 ; r2 8 .9 1.3 1.8
+kap r 1 8.6 4.6 1.5 5 - grijshout wit ; r 6.4 8.6 4 1.5 4 - grijshout wit
+pijp 2 -2.6 .8 .6 1.3 creme ; 2.4 -8 .8 .6 1.3 creme
+licht -3.6 -2.8 -3 -2
+aan geen
+deel -7 0 -11.6 -5.4 schild-u 7.5 12.7 wolf=1,0 over=.1,.1,.1,.1
+v r2 1 4 1.3 1.8 ; r2 1 .9 1.3 1.8
+l r3 1.6 4 2 1.8 ; r3 1.6 .9 2.2 1.9
+a r2 4 4 1.3 1.8
+kap a 1.6 8.7 3 1.5 3 - wit wit
+pijp -2.6 -8.4 .9 .6 1.4 creme
+licht -4.3 -3.6 -7.2 -6.4
+@1447 s=stuccreme d=bitumen hout=wit rand=wit latei=geen ramen=geen boei=.16 s0=-11.3
+vorm plat 6.05
+u -11.3 3.2
+diep -7.7 .1
+l q3 .4 .3 3 2.6 wit ; dg 3.7 .1 1 2.4 wit ; q2 5 .3 2.4 2.6 wit ; r3 .6 3.8 2.6 1.5 ; r3 4.4 3.8 2.6 1.5
+doek l .3 3.3 3.35 2.7 1.4 creme ; l 4.2 3.3 3.35 2.7 1.4 creme
+a r3 2 3.8 2.4 1.5 ; r3 7 3.8 2.4 1.5 ; r2 11 3.8 1.6 1.5 ; r3 3 .8 2.4 1.7
+zon -10.6 -7.2 -2.2 -.4 4 1 ; -10.6 -6 -4.8 -2.8 5 1 ; -10.6 -7.2 -7.2 -5.4 4 1
+licht -5 -3.6 -2.4 -.9 ; -5 -4 -5.6 -4.6
+aan geen
+deel 3.2 11 -7.7 .1 plat 3.9 d=sedum rand=wit
+a r3 2 .8 2.4 1.7
+deel 11 16 -7.7 0 plat 2.9 d=eiken rand=wit
+
+# ---- KERKWEG-OOST NOORDKANT ----
+@1702 s=paarsbruin d=zinkdak pl=grind hout=antraciet rand=zink latei=geen ramen=geen goot=zink s0=-5.5 steek=.35      # stenen penanten met glas ertussen onder een zinken mansarde
+vorm mans-u 6.1 9 9.1
+u -6.6 5.6
+diep -7.5 0
+f .3
+wolf 3.2 3.2
+v q1 .68 .35 1.15 2.7 antraciet ; q1 2.58 .35 1.25 2.7 antraciet ; q1 4.68 .35 1.05 2.7 antraciet ; dg 6.58 .05 1.35 2.9 antraciet ; q1 8.68 .35 1.25 2.7 antraciet ; r1 .68 3.45 1.15 2.2 ; r1 2.58 3.45 1.25 2.2 ; r1 4.68 3.45 1.05 2.2 ; r1 6.58 3.45 1.35 2.2 ; r1 8.68 3.45 1.25 2.2
+r r2 2 3.6 1.6 1.7 ; r2 2 .9 1.6 1.7
+l r2 3 3.6 1.6 1.7 ; r2 3 .9 1.6 1.7
+blok -5.5 -4.9 0 .4 0 5.9 grijssteen
+blok -3.6 -3 0 .4 0 5.9 grijssteen
+blok -1.6 -.9 0 .4 0 5.9 grijssteen
+blok .3 1 0 .4 0 5.9 grijssteen
+blok 2.5 3.1 0 .4 0 5.9 grijssteen
+blok 4.5 5.1 0 .4 0 5.9 grijssteen
+los -5.4 5 .05 .16 3.05 3.42 antraciet
+pijp 2.6 -2.4 .5 .5 .9 staal ; -.4 -3 .5 .5 .7 staal
+aan geen
+deel -3.6 5.6 -13.3 -7.5 plat 6.7 d=grind rand=zink
+a r3 1.4 3.6 2.4 1.7 ; r3 5.4 3.6 2.4 1.7 ; r3 1.4 .9 2.4 1.7 ; dg 5.8 .1 1.1 2.3 antraciet
+blok -2.4 -1.4 -10.6 -9.6 6.7 7.5 staal
+blok -.6 .4 -10.6 -9.6 6.7 7.5 staal
+blok 1.2 2.2 -10.6 -9.6 6.7 7.5 staal
+blok 3 4 -10.6 -9.6 6.7 7.5 staal
+deel -6.8 -3.6 -13.3 -7.5 plat 3.8 d=bitumen rand=zink
+@1723 s=roodbruin d=dakgrijsbruin pl=bitumen hout=wit rand=zink latei=geen ramen=geen boei=.18 s0=-6.7
+poly 7.3 -6.7,0 2.2,0 2.2,-9.4 -6.7,-9.4 vast=2 boei=.18
+vlak -6.7,0,7.3 2.2,0,7.3 0,-1,9.3
+vlak 0,0,10.7 1,0,10.7 0,1,10.7
+0 r2b .5 4.2 1.7 2.4 ; r2b 2.85 4.2 1.5 2.4 ; r2b 5 4.2 1.6 2.4 ; r2b 7.1 4.2 1.6 2.4 ; d .7 .1 1.3 2.7 donkergroen ; r2b 2.85 .8 1.5 2.4 ; r2b 5 .8 1.6 2.4 ; r2b 7.1 .8 1.6 2.4
+3 r2 2 4.2 1.4 1.8 ; r2 6 4.2 1.4 1.8 ; r2 4 1 1.4 1.8
+band 0 3.35 .5 wit
+licht -5.3 -4.3 -1.3 -.5 ; -2.5 -1.5 -1.3 -.5 ; .4 1.4 -1.3 -.5
+aan geen
+deel 2.2 6.7 -15.7 0 plat 7.7 d=sedum rand=wit
+v r1b .6 4.2 1.05 2.2 ; r1b 1.9 4.2 1.05 2.2 ; r1b 3.2 4.2 1.05 2.2 ; r1b .6 .9 1.05 2.2 ; r1b 1.9 .9 1.05 2.2 ; r1b 3.2 .9 1.05 2.2
+r r2 3 4.2 1.4 1.8 ; r2 9 4.2 1.4 1.8 ; r2 6 1 1.4 1.8
+deel -6.7 2.2 -15.7 -9.4 plat 7.6 d=bitumen rand=zink
+l r2 2 4.2 1.6 1.8
+deel -6.7 3.2 -34.7 -15.7 plat 4.3 d=bitumen rand=zink
+l r3 3 1.4 2.4 1.6 ; r3 9 1.4 2.4 1.6 ; r3 14 1.4 2.4 1.6
+r r3 3 1.4 2.4 1.6 ; r3 9 1.4 2.4 1.6 ; r3 14 1.4 2.4 1.6
+@2546 s=roodbruin d=dakroodbruin pl=bitumen hout=wit rand=wit latei=geen ramen=geen goot=bak      # schoolgebouw uit 1937 met een steile pannenrand om het platte dak
+vorm mans-u 7 9.95 10.15
+f .2
+wolf 4 4
+v r2b .15 1.3 1.3 2.5 ; r2b 1.8 1.3 1.3 2.5 ; r2b 4.6 1.3 1.3 2.5 ; r2b 7.5 1.3 1.3 2.5 ; r2b 9.15 1.3 1.3 2.5 ; r2b .15 4.9 1.3 1.9 ; r2b 1.8 4.9 1.3 1.9 ; r2b 4.6 4.9 1.3 1.9 ; r2b 7.5 4.9 1.3 1.9 ; r2b 9.15 4.9 1.3 1.9
+r r2b 2 4.9 1.3 1.9 ; r2b 3.7 4.9 1.3 1.9 ; r2b 5.4 4.9 1.3 1.9 ; r2b 7.1 4.9 1.3 1.9 ; r2b 2 1.3 1.3 2.5 ; r2b 3.7 1.3 1.3 2.5 ; r2b 5.4 1.3 1.3 2.5 ; r2b 7.1 1.3 1.3 2.5
+l r2b 3 4.9 1.3 1.9 ; r2b 6 4.9 1.3 1.9
+licht -3.2 -2.1 -.8 -.25 ; -.6 .5 -.8 -.25 ; 2.2 3.3 -.8 -.25 ; 1 1.9 -5.4 -4.5
+pijp -1.6 -5.6 .9 .7 1
+aan geen
+deel -1.2 2.2 -12.6 -8.4 plat 10.9 d=dakbruin rand=wit
+a r2 1 5 1.4 1.4 ; r2 1 8 1.4 1.4
+deel -5.3 2 -15.7 -10.1 plat 3.3 d=bitumen rand=wit
+a r2 1 1 1.6 1.4 ; d 4.4 .1 1 2.2 groen
+@3208 o=-52.06,251.01,-.267 j=2023 L=12.5 s=witsteen d=dakzwart pl=bitumen hout=wit rand=wit goot=klos latei=geen plint=plint ramen=geen steek=.42 s0=-3.2      # dubbel huis: witte steen, zwarte mansarde, tegels onder de goot
+vorm mans-u 6 9.2 9.3
+u -3.2 9.3
+diep -11.3 -.2
+f .33
+wolf 2.9 2.9
+v r1b .35 .75 .7 2 ; r3b 1.7 3.9 2.3 1.4 ; p 1.7 2.9 2.3 .75 turquoise ; r3b 1.6 .5 2.5 2 ; d 4.9 .1 1 2.5 turquoise ; r1b 11.4 .75 .7 2 ; r1b 11.4 3.6 .7 1.7 ; r3b 7.9 3.7 2.2 1.7 ; p .15 5.42 .48 .46 turquoise ; p .75 5.42 .48 .46 turquoise ; p 4.6 5.42 .48 .46 turquoise ; p 5.2 5.42 .48 .46 turquoise ; p 5.8 5.42 .48 .46 turquoise ; p 11.2 5.42 .48 .46 turquoise ; p 11.8 5.42 .48 .46 turquoise
+band v 5.35 .25 roodband 1.4 4.3 ; v 3.65 .2 roodband 1.4 4.3 ; v 2.78 .2 roodband .25 1.15 ; v 2.78 .2 roodband 11.3 12.2
+los -1.8 -1.52 -.2 -.14 3.65 5.6 roodband
+los .82 1.1 -.2 -.14 3.65 5.6 roodband
+l r1b 2 3.6 .8 1.7 ; r1b 7 3.6 .8 1.7 ; r2b 4 .8 1.6 1.9
+r r1b 2 3.6 .8 1.7 ; r1b 7 3.6 .8 1.7 ; r2b 4 .8 1.6 1.9
+a r3b 1 3.6 2.2 1.7 ; r3b 8.6 3.6 2.2 1.7 ; r2b 5.3 3.6 1.6 1.7 ; r4b .8 .1 3.4 2.4 ; r4b 8 .1 3.4 2.4
+kap v 2 6.7 2.1 1.6 2 - daklicht wit ; a 2 6.7 2.1 1.6 2 - daklicht wit ; a 8 6.7 2.1 1.6 2 - daklicht wit
+zon -1.4 2.2 -9 -2.6 4 4 ; 3.6 7.4 -9.2 -2.4 4 4
+aan geen
+deel 4.1 7.3 -3.4 -.14 zadel-v 6.1 9 y=5.4 s=witsteen d=dakzwart over=.2,.1,0,.1 goot=geen rand=zink
+v r2 .85 6.5 1.5 1.3
+staaf 4.6 6 -.1 4.6 6.9 -.1 .12 roodband
+staaf 6.8 6 -.1 6.8 6.9 -.1 .12 roodband
+staaf 5.3 7.9 -.1 5.3 8.2 -.1 .12 roodband
+staaf 6.1 7.9 -.1 6.1 8.2 -.1 .12 roodband
+deel 3.3 7.7 -.2 1.7 plat 2.95 s=wit d=bitumen rand=wit over=.3,.2,0,.2
+v r4b .15 .3 4.1 2.4
+l r2b .1 .3 1.7 2.4
+r r2b .1 .3 1.7 2.4
+weg 3209
+@3206 o=-33.53,246.04,-.2706 j=2023 L=6.5 s=witsteen d=dakzwart pl=bitumen hout=wit rand=wit goot=klos latei=geen plint=plint ramen=geen steek=.42 s0=-3.2
+vorm mans-u 6 9.2 9.3
+u -3.2 3.25
+diep -12.2 -1.1
+f .33
+wolf 2.9 2.9
+v r1b .3 .75 .7 2 ; r1b 5.5 .75 .7 2 ; p .1 5.42 .48 .46 turquoise ; p .68 5.42 .48 .46 turquoise ; p 5.3 5.42 .48 .46 turquoise ; p 5.88 5.42 .48 .46 turquoise
+l r1b 2 3.6 .8 1.7 ; r1b 7 3.6 .8 1.7 ; r2b 4 .8 1.6 1.9 ; p .1 5.42 .48 .46 turquoise ; p .68 5.42 .48 .46 turquoise ; p 9.9 5.42 .48 .46 turquoise ; p 10.48 5.42 .48 .46 turquoise
+r r1b 2 3.6 .8 1.7 ; r1b 7 3.6 .8 1.7 ; r2b 4 .8 1.6 1.9
+a r2b .8 3.6 1.4 1.7 ; r2b 4.1 3.6 1.4 1.7 ; r4b .8 .1 3.4 2.4 ; d 4.9 .1 1 2.4 turquoise
+kap a 2.3 6.7 1.9 1.6 2 - daklicht wit
+zon -1.15 1.15 -10 -4.2 2 4
+aan geen
+deel -2 2 -1.12 0 plat 3 s=wit d=bitumen rand=wit over=.12,.12,0,.12
+v r4b .15 .3 3.7 2.4
+l r1b .08 .3 .95 2.4
+r r1b .08 .3 .95 2.4
+balkon v .1 3.8 3.12 .02 .95 turquoise
+hek -1.9 -1.05 -1.9 -.04 3.12 .95 turquoise
+hek 1.9 -1.05 1.9 -.04 3.12 .95 turquoise
+deel -1.95 1.95 -4 -.82 zadel-v 6 10 y=3 s=witsteen d=dakzwart over=.2,.1,0,.1 goot=geen rand=zink
+top 0,6.1 .95,9.3 2.95,9.3 3.9,6.1
+v o2k .95 3.15 2 2.5 roodband ; r1 1.55 6.7 .8 1.5
+staaf -1.3 6.2 -.78 -1.3 7.6 -.78 .12 roodband
+staaf -.75 6.2 -.78 -.75 9.1 -.78 .12 roodband
+staaf .75 6.2 -.78 .75 9.1 -.78 .12 roodband
+staaf 1.3 6.2 -.78 1.3 7.6 -.78 .12 roodband
+@3210 o=-24.9,245.49,-.2679 j=2023 L=6.4 s=witsteen d=dakzwart pl=bitumen hout=wit rand=wit goot=klos latei=geen plint=plint ramen=geen steek=.42 s0=-3.2
+vorm mans-u 6 9.2 9.3
+u -3.2 3.25
+diep -11.1 0
+f .33
+wolf 2.9 2.9
+v r1b .4 .75 .65 2 ; r1b 5.35 .75 .65 2 ; r3b 1.7 3.5 3 1.85 ; p .1 5.42 .48 .46 turquoise ; p .68 5.42 .48 .46 turquoise ; p 5.25 5.42 .48 .46 turquoise ; p 5.83 5.42 .48 .46 turquoise
+erk 1.6 3.2 .28 .7 1.95 3 b witsteen wit
+band v 2.78 .22 roodband .3 1.15 ; v 2.78 .22 roodband 5.25 6.1 ; v 5.37 .26 roodband 1.6 4.8
+r r1b .9 3.5 .6 1.9 ; r1b 9.4 3.5 .6 1.9 ; p .1 5.42 .48 .46 turquoise ; p .68 5.42 .48 .46 turquoise ; p 1.26 5.42 .48 .46 turquoise ; p 1.84 5.42 .48 .46 turquoise ; p 8.4 5.42 .48 .46 turquoise ; p 8.98 5.42 .48 .46 turquoise ; p 9.56 5.42 .48 .46 turquoise ; p 10.14 5.42 .48 .46 turquoise ; d 9 .1 1 2.4 turquoise
+a r2b .8 3.6 1.4 1.7 ; r2b 4.1 3.6 1.4 1.7 ; r4b .8 .1 3.4 2.4 ; d 4.9 .1 1 2.4 turquoise
+l r1b 3 3.6 .8 1.7
+kap v 2.15 6.7 2.1 1.6 2 - daklicht wit
+zon -1.15 1.15 -9 -2.2 2 5
+aan geen
+deel 3.2 4.4 -7.2 -3.1 plat 2.95 s=wit d=bitumen rand=wit over=.12,.2,.12,0
+r r4b .15 .3 3.8 2.4
+v r1b .1 .3 1 2.4
+a r1b .1 .3 1 2.4
+deel .6 3.55 -6.9 -3.5 zadel-u 6 9.9 y=3 s=witsteen d=dakzwart over=0,.2,0,0 goot=geen rand=zink
+r r1 1.3 6.4 .8 1.7 ; r2 1.1 3.9 1.2 1
+staaf 3.6 6.2 -6.3 3.6 7.4 -6.3 .12 roodband
+staaf 3.6 6.2 -5.85 3.6 8.6 -5.85 .12 roodband
+staaf 3.6 6.2 -4.55 3.6 8.6 -4.55 .12 roodband
+staaf 3.6 6.2 -4.1 3.6 7.4 -4.1 .12 roodband
+los 3.55 3.59 -6 -4.4 3.2 6.2 roodband
+deel -5.5 -3.18 -10.1 -1.4 plat 5.7 s=witsteen d=grind rand=wit over=.1,0,.1,.1
+v d .7 .1 1 2.5 turquoise ; r1b .8 3.5 .8 1.7
+a r1b .8 3.5 .8 1.7
+
+# ---- KERKWEG-OOST, het blok met de zinken daken ----
+@2983 o=91.12,188.33,2.8542 j=2019 L=13.4 s=roodbruin d=dakzwart pl=grind hout=wit rand=zink latei=geen ramen=geen goot=bak s0=-6.7
+poly 6.3 -6.7,0 6.75,0 6.75,-20 -6.2,-20 vast=1,3 boei=.16
+vlak -6.7,0,6.3 6.7,0,6.3 0,-1,8.3
+vlak 0,0,9.65 1,0,9.65 0,1,9.65
+0 r2 .9 3.9 1.4 1.7 ; r1 2.7 3.9 1 1.7 ; r2 8.8 3.9 1.6 1.7 ; r1 11 3.9 .9 1.7 ; r2 .9 .8 1.4 1.8 ; r1 2.7 .8 1 1.8 ; r1 4.4 .8 1.1 1.8 ; dd 5.9 .05 1.7 2.5 antraciet ; r2 8.8 .8 1.6 1.8 ; r1 11 .8 .9 1.8
+kap v 1.9 6.6 2.4 1.8 2 - daklicht wit ; v 4.7 6.6 2.7 1.9 3 - antraciet antraciet ; v 8.6 6.6 2.4 1.8 2 - daklicht wit
+licht 4.6 5.6 -1.3 -.5
+zon -5.2 5.6 -18.6 -3.4 5 9
+band 0 3.05 .16 donkerband
+polydeel 9.65 -3,-20 6.9,-20 6.9,-54 -3,-54 vast=0,2 y=3.05 s=witsteen d=grind rand=zink
+1 r2 3 6.6 1.6 1.8 ; r2 8 6.6 1.6 1.8 ; r2 13 6.6 1.6 1.8 ; r2 18 6.6 1.6 1.8 ; r2 23 6.6 1.6 1.8 ; r2 28 6.6 1.6 1.8 ; r2 3 3.8 1.6 1.8 ; r2 8 3.8 1.6 1.8 ; r2 13 3.8 1.6 1.8 ; r2 18 3.8 1.6 1.8 ; r2 23 3.8 1.6 1.8 ; r2 28 3.8 1.6 1.8
+3 r2 5 6.6 1.6 1.8 ; r2 11 6.6 1.6 1.8 ; r2 17 6.6 1.6 1.8 ; r2 23 6.6 1.6 1.8 ; r2 29 6.6 1.6 1.8 ; r2 5 3.8 1.6 1.8 ; r2 11 3.8 1.6 1.8 ; r2 17 3.8 1.6 1.8 ; r2 23 3.8 1.6 1.8 ; r2 29 3.8 1.6 1.8
+zon -1.4 5.4 -52.4 -21.4 3 15
+deel -3.04 6.94 -54 -20.1 plat 3.1 s=roodbruin over=0,0,0,0 goot=geen
+r r2 3 .8 1.6 1.7 ; r2 8 .8 1.6 1.7 ; r2 13 .8 1.6 1.7 ; r2 18 .8 1.6 1.7 ; r2 23 .8 1.6 1.7 ; d 28 .1 1 2.3 antraciet
+deel 6.72 11.5 -25.2 .2 zadel-v 6.4 10.1 s=roodbruin d=dakzwart over=.2,.12,.15,0 rand=wit
+v r3 1.35 3.9 2.1 1.9 ; r1 2.15 7.4 .5 1.1 ; r3 1.35 .7 2.1 1.9
+balkon v .8 3.2 3.4 1.2 1 staal
+r r2 2.8 3.9 1.6 1.7 ; r1 6.6 3.9 .9 1.7 ; r2 10.3 3.9 1.6 1.7 ; r1 14.2 3.9 .9 1.7 ; r2 17.8 3.9 1.6 1.7 ; r1 21.8 3.9 .9 1.7 ; r2 2.8 .8 1.6 1.8 ; r1 6.6 .8 .9 1.8 ; r2 10.3 .8 1.6 1.8 ; d 14.1 .1 1 2.3 antraciet ; r2 17.8 .8 1.6 1.8 ; r1 21.8 .8 .9 1.8
+a r3 1.35 3.9 2.1 1.9 ; r3 1.35 .7 2.1 1.9 ; r1 2.15 7.4 .5 1.1
+kap r 2.4 6.7 2.2 1.8 2 - daklicht wit ; r 9.9 6.7 2.2 1.8 2 - daklicht wit ; r 17.4 6.7 2.2 1.8 2 - daklicht wit
+licht 10.1 10.9 -7.6 -6.6 ; 10.1 10.9 -15 -14 ; 10.1 10.9 -22.6 -21.6
+deel -9.5 -2.98 -73.3 -44.6 zadel-v 8.4 11.1 y=3.05 s=witsteen d=zinkdak over=.2,.1,.25,.25 goot=zink
+l r2 2 6.4 1.6 1.6 ; r2 7 6.4 1.6 1.6 ; r2 12 6.4 1.6 1.6 ; r2 17 6.4 1.6 1.6 ; r2 22 6.4 1.6 1.6 ; r2 2 3.6 1.6 1.8 ; r2 7 3.6 1.6 1.8 ; r2 12 3.6 1.6 1.8 ; r2 17 3.6 1.6 1.8 ; r2 22 3.6 1.6 1.8
+v r2 1 6.4 1.4 1.8 ; r2 1 3.6 1.4 1.8
+deel -2.98 16 -73.3 -66.8 zadel-u 8.4 11.8 y=3.05 s=witsteen d=zinkdak over=0,.2,.25,0 goot=zink
+a r3 1.6 6.4 2 1.7 ; dg 5 6.2 1 2.1 wit ; r1 6.2 6.4 .8 1.7 ; r3 8.4 6.4 2 1.7 ; dg 12 6.2 1 2.1 wit ; r1 13.2 6.4 .8 1.7 ; r3 15.6 6.4 2 1.7 ; r3 1.6 3.6 2 1.8 ; dg 5 3.4 1 2.1 wit ; r1 6.2 3.6 .8 1.8 ; r3 8.4 3.6 2 1.8 ; dg 12 3.4 1 2.1 wit ; r1 13.2 3.6 .8 1.8 ; r3 15.6 3.6 2 1.8
+balkon a 4.4 3.4 6.1 1.3 1 staal ; a 11.4 3.4 6.1 1.3 1 staal ; a 4.4 3.4 3.3 1.3 1 staal ; a 11.4 3.4 3.3 1.3 1 staal
+deel -2.98 16 -66.8 -54 plat 9.65 y=3.05 d=grind s=witsteen over=0,.1,0,0
+zon -1.6 14.6 -65.4 -55.4 7 5
+deel 16 27.9 -83.6 -54 plat 9.65 y=3.05 d=grind s=witsteen over=.1,.1,0,0
+zon 17.6 26.4 -82 -56 4 12
+r r2 3 6.4 1.6 1.8 ; r2 9 6.4 1.6 1.8 ; r2 15 6.4 1.6 1.8 ; r2 21 6.4 1.6 1.8 ; r2 27 6.4 1.6 1.8 ; r2 3 3.6 1.6 1.8 ; r2 9 3.6 1.6 1.8 ; r2 15 3.6 1.6 1.8 ; r2 21 3.6 1.6 1.8 ; r2 27 3.6 1.6 1.8
+deel 16 27.9 -90.1 -83.6 zadel-u 8.4 11 y=3.05 s=witsteen d=zinkdak over=0,.2,.25,.2 goot=zink
+a r2 2 6.4 1.6 1.7 ; r2 8 6.4 1.6 1.7 ; r2 2 3.6 1.6 1.8 ; r2 8 3.6 1.6 1.8
+l r2 2 6 1.4 1.9 ; r2 2 3.3 1.4 1.9
+deel -9.54 27.94 -73.34 -53.96 plat 3.1 s=roodbruin over=0,0,0,0 goot=geen
+a r3 1.6 .3 2.4 2.3 ; r3 6 .3 2.4 2.3 ; r3 12.6 .3 2.4 2.3 ; r3 17 .3 2.4 2.3 ; r3 22 .3 2.4 2.3 ; r3 27 .3 2.4 2.3 ; d 32 .1 1 2.3 antraciet
+l r2 2 .8 1.6 1.7 ; r2 8 .8 1.6 1.7 ; r2 14 .8 1.6 1.7
+deel -9.54 -2.96 -53.96 -44.56 plat 3.1 s=roodbruin over=0,0,0,0 goot=geen
+l r2 2 .8 1.6 1.7 ; r2 6.4 .8 1.6 1.7
+v r2 1 .8 1.4 1.7 ; r2 4 .8 1.4 1.7
+deel 15.96 27.94 -90.14 -73.34 plat 3.1 s=roodbruin over=0,0,0,0 goot=geen
+a r2 2 .8 1.6 1.7 ; r2 8 .8 1.6 1.7
+r r2 3 .8 1.6 1.7 ; r2 9 .8 1.6 1.7
+l r2 3 .8 1.6 1.7 ; d 9 .1 1 2.3 antraciet
+
+# ---- JULIANASTRAAT oostkant (front west, links is noord) ----
+@2534 s=roodbruin d=dakwijn hout=wit rand=wit latei=strek ramen=geen s0=-6.4
+poly 5.9 -6.4,0 6.6,0 6.6,-7.2 -7.8,-7.2 -7.8,-1.4 boei=.2
+vlak 0,0,5.9 1,0,5.9 0,-1,6.95
+vlak 0,-7.2,5.9 1,-7.2,5.9 0,-6.2,6.95
+vlak 6.6,0,5.9 6.6,-1,5.9 5.6,0,6.95
+vlak -7.8,0,5.9 -7.8,-1,5.9 -6.8,0,6.95
+0 r2 1.2 3.4 1.1 1.7 ; r2 5 3.4 1.1 1.7 ; r2 7.2 3.4 1.1 1.7 ; r2 9.4 3.4 2 1.7 ; q3 .6 .3 3.2 2.5 donkergroen ; d 4.6 .1 1 2.4 donkergroen ; r3 6.6 .8 2.4 1.7 ; d 10.4 .1 1 2.4 donkergroen
+3 q3 .5 .3 3.4 2.5 donkergroen ; r2 1.6 3.4 1.4 1.7
+4 dg .4 .1 1.1 2.4 donkergroen ; r1 .5 3.4 .9 1.7
+1 r2 3 3.4 1.3 1.6 ; r2 3 .9 1.3 1.6
+2 r2 2 3.4 1.3 1.6 ; r2 6 3.4 1.3 1.6 ; r2 10 3.4 1.3 1.6
+kap v 4.1 7 5.3 1.15 5 - daklicht wit ; a 4.6 7 5.6 1.15 5 - daklicht wit
+@2380 s=bruin d=bitumen hout=wit rand=wit latei=strek
+vorm plat 6.5
+v r2 3.8 4 1.8 1.6 ; r1 .8 4 .9 1.6 ; r1 2 .9 1 1.9 ; r1 3.8 .9 1 1.9 ; d .4 .1 1 2.3 donkergroen
+blok -1.8 -.8 -4 -3 6.5 7.2 staal
+@1566 s=bruin d=daklicht hout=wit rand=wit latei=strek
+vorm plat 6.5
+v r2 3.2 4.1 1.6 1.7 ; r1 .8 4.1 .9 1.7 ; r1 2.4 1 1 1.9 ; r1 4.1 1 1 1.9 ; d .4 .1 1 2.3 roodhout
+@1555 s=donkerbruin d=bitumen hout=wit rand=wit latei=strek
+vorm plat 6.5
+v r2 2.6 3.9 1.6 1.7 ; r1 .8 3.9 .9 1.7 ; r1 1.9 .8 1 2.1 ; r1 3.6 .8 1 2.1 ; d .4 .1 1 2.3 blauw
+@1542 s=roodbruin d=daklicht hout=wit rand=wit latei=strek
+vorm plat 6.5
+v r1 2.2 4.1 1 1.7 ; r1 3.8 4.1 1 1.7 ; r1 1.9 1.1 1 2 ; r1 3.6 1.1 1 2 ; d .4 .1 1 2.3 groen
+@1524 s=bruin d=bitumen hout=wit rand=wit latei=strek voet=r:6.5:stucwit
+vorm plat 6.5
+v r1 2.4 4.1 1 1.7 ; r1 4 4.1 1 1.7 ; r1 1.9 1.1 1 2 ; r1 3.6 1.1 1 2 ; d .4 .1 1 2.3 donkerblauw
+r r1 6 4 .7 1
+
+# ---- SOUBURGHLAAN, rij schuin achter de school (front noordwest) ----
+@1830 s=beige d=dakdonker latei=geen goot=bak rand=wit
+vorm zadel-u 5.8 9.2
+v r3 3.3 3.9 2.9 1.4 ; r3 3.2 .8 3 1.6 ; d 1.1 .1 1 2.3 bruinhout
+a r3 1.4 3.9 2.6 1.6 ; r2 5 3.9 1.3 1.4 ; r3 1.2 .3 3 2.3 ; r2 5 1 1.3 1.4
+@1829 s=beige d=dakdonker latei=geen goot=bak rand=wit
+v r3 .4 3.9 2.9 1.4 ; r3 .3 .9 3.3 1.5 ; d 5.2 .1 1 2.3 donkergroen
+a r2 .9 3.9 1.4 1.4 ; r3 3.2 3.9 2.8 1.6 ; r3 3 .3 3 2.3 ; r2 .9 1 1.4 1.4
+licht -1 0 -6.4 -5.4
+@1825 s=beige d=dakdonker latei=geen goot=bak rand=wit
+vorm zadel-u 5.8 9.3
+v r3 3.6 3.9 2.9 1.4 ; r3 3.2 .7 3.4 1.8 ; d 1.2 .1 1 2.3 blauw
+a r3 .8 3.9 2.8 1.6 ; r2 4.8 3.9 1.4 1.4 ; r3 .8 .3 3.2 2.3 ; r2 5 1 1.3 1.4
+@1821 s=beige d=dakdonker latei=geen goot=bak rand=wit
+v r3 .9 3.9 2.8 1.5 ; r3 .6 .8 3.2 1.7 ; d 5 .1 1 2.3 roodhout
+a r2 .9 3.9 1.4 1.4 ; r3 3.2 3.9 2.8 1.6 ; r3 3 .3 3 2.3
+kap v 1 6.4 2.8 1.6 3 - grijshout wit
+licht .6 1.8 -7 -5.8
+@1818 s=beige d=dakdonker latei=geen goot=bak rand=wit s0=-2.8
+v r3 .7 .8 2.6 1.6 ; d 4.2 .1 1 2.3 bruinhout ; g 6 0 2.4 2.1 wit
+kap v .8 4.7 3.6 1.6 4 - grijshout wit ; a 1.5 4.7 5 1.6 5 - grijshout wit
+@1816 s=beige d=dakdonker latei=geen goot=bak rand=wit s0=-6.5
+v g .6 0 2.4 2.1 wit ; d 4 .1 1 2.3 donkergroen ; r3 5.8 .8 2.6 1.6
+kap v 4.8 4.7 3.6 1.6 4 - grijshout wit ; a 2 4.7 5 1.6 5 - grijshout wit
+@1776 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+vorm zadel-u 5.7 9.2
+v r3 .6 3.95 2.9 1.4 ; r3 .5 .8 3.5 1.7 ; d 5.1 .1 1 2.3 bruinhout
+r r1 2 4 .9 1.2
+a r2 .8 3.9 1.4 1.4 ; r3 3.6 3.9 2.8 1.6 ; r3 3.4 .3 3 2.3 ; d 1 .1 1 2.2 wit
+licht -1.4 -.2 -6.8 -5.6 ; 1.2 1.9 -5.6 -4.9
+@1765 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+vorm zadel-u 5.7 9.2
+u -3.5 9.2
+v r3 .8 3.95 2.8 1.4 ; r3 .9 .8 3.2 1.7 ; d 5 .1 1 2.3 blauw ; r3 8.6 .8 2.6 1.6 ; r2 9 3.95 1.6 1.4
+a r3 7 3.9 2.8 1.6 ; r2 10.6 3.9 1.4 1.4 ; r3 7 .3 3 2.3
+licht -1 .4 -6.8 -5.4
+@1770 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+vorm zadel-u 5.7 9.2
+v r3 3.2 3.95 2.9 1.4 ; r3 2.8 .8 3.3 1.7 ; d 1 .1 1 2.3 donkergroen
+l r1 6 4 .9 1.2
+a r3 .8 3.9 2.8 1.6 ; r2 4.8 3.9 1.4 1.4 ; r3 .8 .3 3 2.3
+licht -2.2 .4 -7.4 -5
+@1781 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+vorm zadel-u 5.7 9.2
+v r3 3.4 3.95 2.9 1.4 ; r3 3 .8 3.4 1.7 ; d 1.1 .1 1 2.3 zeegroen
+a r3 .8 3.9 2.8 1.6 ; r2 4.8 3.9 1.4 1.4 ; r3 .8 .3 3 2.3
+zon -2.6 2.6 -8.8 -5.4 5 2
+@1786 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+vorm zadel-u 5.7 9.1
+v r3 .6 3.95 2.9 1.4 ; r3 .5 .8 3.5 1.7 ; d 5.1 .1 1 2.3 donkerblauw
+a r2 .8 3.9 1.4 1.4 ; r3 3.6 3.9 2.8 1.6 ; r3 3.4 .3 3 2.3
+kap a 2 6.4 3 1.5 3 - wit wit
+@1789 s=beige d=dakgrijs latei=geen goot=bak rand=wit
+vorm zadel-u 5.7 9.1
+v r3 3.4 3.95 2.9 1.4 ; r3 3 .8 3.4 1.7 ; d 1.1 .1 1 2.3 bruinhout
+l r1 6 4 .9 1.2
+a r3 .8 3.9 2.8 1.6 ; r2 4.8 3.9 1.4 1.4 ; r3 .8 .3 3 2.3
+licht -1 0 -6.6 -5.6
+
+# ---- ACHTER DE HUIZEN: loodsen en schuren ----
+@1762 s=roodbruin d=dakoranje latei=geen goot=zink hout=wit rand=wit ramen=geen s0=-5.2
+vorm zadel-v 3.3 5.4
+u -5.2 0
+v g .8 0 3 2.5 donkergroen
+a r3 1 1.2 2.6 1.2
+aan geen
+deel 0 5.2 -11.9 0 zadel-v 3.3 5.4 d=dakoranje
+v r3 1.2 1 2.6 1.4
+a r3 1 1.2 2.6 1.2
+deel -10.2 -5.2 -11.9 -3.7 zadel-v 3.3 5.4 d=dakoranje
+v g .8 0 3 2.5 donkergroen
+l r3 2 1.2 2.6 1.2
+deel 5.2 10 -11.9 -3.7 plat 3.4 d=daklicht rand=wit
+v r3 1 1 2.6 1.4
+@1754 s=roze d=dakrood hout=wit rand=wit latei=geen goot=zink s0=-3.7 ramen=geen
+vorm schild-u 5.8 8.4
+u -3.7 5.2
+diep -6.6 0
+wolf 0 1
+v r2 1 3.5 1.4 1.5 ; r2 4.6 3.5 1.4 1.5 ; r3 1 .8 2 1.7 ; d 4.2 .1 1 2.3 groen ; r2 6.4 .8 1.4 1.7
+r r2 2.4 3.5 1.4 1.5 ; r2 2.4 .8 1.4 1.7
+aan geen
+deel -3.7 .2 -9.6 -6.6 zadel-v 5.6 7.6 d=dakrood
+a r2 1.2 3.5 1.4 1.4
+deel .2 3.4 -10.9 -6.6 les-v 2.6 3.6 d=glasdak s=wit
+a r3 .2 .3 2.8 2
+deel -6.7 -3.7 -6.6 -2.5 plat 3 d=bitumen
+@222 s=zwart d=golfplaat hout=wit rand=wit latei=geen goot=zink ramen=geen
+vorm zadel-v 2.2 5.7
+v dd 2.4 .05 2.6 2.4 donkergroen
+r r2 3 .9 1.4 1 ; r2 8 .9 1.4 1
+@218 s=bruin d=dakbruin hout=wit rand=wit latei=geen goot=zink
+v r2 1.4 .9 1.5 1.3 ; r2 8.6 .9 1.5 1.3 ; dd 5 .05 2.2 2.3 groen
+@215 s=bruin d=grind hout=wit rand=wit latei=geen
+v dd 1 .05 2.6 2.6 groen ; r3 4.6 1.2 2.4 1.3
+@1742 o=86.96,291.87,2.9045 j=1951 L=23.9 s=roodbruin d=dakoranje hout=wit rand=wit latei=geen goot=zink ramen=geen s0=-12
+vorm zadel-u 4.2 6.8
+u -12 20.6
+diep -10.3 0
+v r3 1.4 1.1 2.4 1.5 ; r3 5.6 1.1 2.4 1.5 ; dd 10 .05 2.4 2.6 donkergroen ; r3 14.6 1.1 2.4 1.5 ; r3 19 1.1 2.4 1.5 ; r3 27 1.1 2.4 1.5
+a r3 3 1.1 2.4 1.5 ; r3 14 1.1 2.4 1.5 ; r3 18 1.1 2.4 1.5
+r r2 2 1.1 1.6 1.5 ; r2 6 1.1 1.6 1.5
+zon -10.6 19 -9.6 -6 18 2
+deel -11.5 -7.05 -17.3 -10.2 plat 6.3 d=bitumen
+a r2 1.4 3.6 1.4 1.4 ; d 1 .1 1 2.3 groen
+deel 5.4 20.6 -17 -10.2 plat 6.1 d=bitumen
+a r3 2 3.6 2.2 1.4 ; r3 7 3.6 2.2 1.4 ; r3 11.6 3.6 2.2 1.4 ; r3 2 1 2.2 1.5 ; r3 7 1 2.2 1.5
+@217 o=126.25,298.88,2.949 j=1962 L=17.7 s=bruin d=golfroze hout=wit rand=donkergroen latei=geen goot=donkergroen ramen=geen s0=-8.85      # lange lage hal met een licht golfplaatdak
+vorm zadel-v 4 6.8
+u -8.85 8.85
+diep -48.2 0
+v g 1.4 0 3.6 3.2 donkergroen ; g 6.8 0 3.6 3.2 donkergroen ; r3 12 1.2 3 1.4
+l r4 2 1.9 3 1.2 ; r4 8 1.9 3 1.2 ; r4 14 1.9 3 1.2 ; r4 20 1.9 3 1.2 ; r4 26 1.9 3 1.2 ; r4 32 1.9 3 1.2 ; r4 38 1.9 3 1.2 ; r4 44 1.9 3 1.2
+r r4 2 1.9 3 1.2 ; r4 8 1.9 3 1.2 ; r4 14 1.9 3 1.2 ; g 20 0 3.6 3 donkergroen ; r4 26 1.9 3 1.2 ; r4 32 1.9 3 1.2 ; r4 38 1.9 3 1.2 ; r4 44 1.9 3 1.2
+@3283 o=147,215.1,1.311 j=2023 L=6 s=antraciet d=bitumen hout=wit rand=antraciet latei=geen
+vorm plat 3.2
+u -3 3
+diep -8.9 0
+v r3 .5 .5 3 2.1 ; dg 4.2 .1 1 2.3 antraciet
+# gesloopt: garageboxen en een schuur achter de Oranjelaan, het erf is nu grind
+weg 2537 2538 2539 2540 2541 2542 2543 2728 2729 2730 2731 1739
+
+# ---- nieuwbouw sinds 2023: omtrek uit de BAG (nieuwbouw.json), gevels naar foto's van de gemeente en de luchtfoto's van 2026 ----
+# appartementen aan de rotonde: het middenstuk met twee topgevels, daarna de linker- en de rechtervleugel, elk in zijn eigen stelsel
+@rotondeblok+c o=-144.815,282.62,-1.0886 L=13.05 j=2024 s=oranjebruin d=bitumen hout=taupe rand=wit latei=geen goot=geen ramen=geen
+zon -3.4 3.4 -11.8 -4.4 4 5
+staaf 4.6 13.0 -3.4 2.2 13.0 -11.8 .22 zink ; -4.6 13.0 -3.4 -2.4 13.0 -11.8 .22 zink
+poly 12.7 -6.53,-2.2 6.53,-2.2 3.15,-12.89 -3.19,-12.87
+2 r2 .8+3*2 .4+3.05*4 1.7 2.1
+deel -6.53 -.88 -3.4 0 zadel-v 10.1 13.5 d=dakzwart over=.1,0,0,0 rand=licht
+top 0,10.15 .5,10.3 2.42,13.7 2.42,14.5 3.23,14.5 3.23,13.7 5.15,10.3 5.65,10.15
+v r4f .83 .05 3.72 2.45 ; r4f .83 2.95 3.72 2.45 ; r4f .83 6 3.72 2.2 ; r2f 2.17 8.9 1.25 2.4
+balkon v .49 4.31 2.9+3.02*2 1.2 .95 antraciet ; v 2.05 1.5 8.8 .13 .7 antraciet
+richel v .49 4.8 8.42 8.58 1.05 wit
+deel .75 6.53 -3.4 0 zadel-v 10.1 13.5 d=dakzwart over=.1,0,0,0 rand=licht
+top 0,10.15 .55,10.3 2.5,13.7 2.5,14.5 3.31,14.5 3.31,13.7 5.28,10.3 5.78,10.15
+v r4f .95 .05 3.72 2.45 ; r4f .95 2.95 3.72 2.45 ; r4f .95 6 3.72 2.2 ; r2f 2.27 8.9 1.25 2.4
+balkon v .65 4.31 2.9+3.02*2 1.2 .95 antraciet ; v 2.15 1.5 8.8 .13 .7 antraciet
+richel v .65 4.96 8.42 8.58 1.05 wit
+deel -.88 .75 -2.3 -.25 les-u 12.7 9.45 s=stucwit d=dakzwart over=0,0,0,0
+v dg .3 .05 1.05 2.6 taupe
+band v 9.2 .24 wit ; v 2.95 .16 wit
+streep v .69 3.3 .69 9.1 .07 oranjebruin ; v .94 3.3 .94 9.1 .07 oranjebruin ; v .3 4.3+.6*3 .42 4.3 .12 oranjebruin
+@rotondeblok+l o=-145.57,294.34,-1.8738 L=11.88 j=2024 s=oranjebruin d=bitumen hout=taupe rand=wit latei=geen goot=geen ramen=geen
+poly 12.7 -5.94,-2 4.75,-2 -.39,-11.07 -5.96,-11.04
+2 r2 .7+2.6*2 .4+3.05*4 1.5 2.1
+3 r2 1+3*2 .4+3.05*4 1.6 2.1
+deel -5.94 -2.44 -3.6 .12 plat 13.1 rand=licht
+v r2f .85 3.3 1.75 2.4 ; r2f .85 6.3 1.75 2.4 ; r2f .85 9.2 1.75 2.5 ; dg 1 .05 1.5 2.6 taupe
+l r2f .95 3.3 1.75 2.4 ; r2f .95 6.3 1.75 2.4 ; r2f .95 9.2 1.75 2.5 ; r2f .95 .4 1.75 2.1
+balkon v .8 1.85 3.2+3*3 .13 .75 antraciet
+deel -2.44 -.4 -2.3 -.15 les-u 12.7 9.5 s=stucwit d=dakzwart over=0,0,0,0
+v r1 .6 .3+3.05*3 .85 2.2
+band v 9.25 .24 wit
+deel -.44 -.2 -2.4 .14 les-u 13.1 9.9 s=oranjebruin d=zinkdak over=0,0,0,0
+deel -.22 5.94 -2.3 0 les-u 12.7 9.5 d=dakzwart over=.12,0,0,0 goot=bak
+v r2f .7 .1 1.8 2.35 ; r2f 3.7 .1 1.7 2.35 ; r2f .7 3.2+3*2 1.8 2.3 ; r2f 3.7 3.2+3*2 1.7 2.3
+kap v 2.45 9.95 2.25 1.75 2 w zink wit
+@rotondeblok+r o=-135.595,275.345,-0.2996 L=11.89 j=2024 s=oranjebruin d=bitumen hout=taupe rand=wit latei=geen goot=geen ramen=geen
+poly 12.7 -4.75,-2 .41,-2 .41,-11.07
+1 r2 2+3.5*2 10 1.5 2
+deel -5.95 .33 -2.3 0 les-u 12.7 9.5 d=dakzwart over=.12,0,0,0 goot=bak
+v r2f .78 .1 1.7 2.35 ; r2f 3.72 .1 1.8 2.35 ; r2f .78 3.2+3*2 1.7 2.3 ; r2f 3.72 3.2+3*2 1.8 2.3
+kap v 1.5 9.95 2.25 1.75 2 w zink wit
+deel .29 .53 -2.4 .14 les-u 10.6 7.6 s=oranjebruin d=zinkdak over=0,0,0,0
+deel .5 2.5 -2.3 -.15 les-u 9.7 7 s=stucwit d=dakzwart over=0,0,0,0
+v r1 .55 .3+3.05*2 .85 2.2
+band v 6.8 .22 wit
+deel 2.46 5.94 -3.6 .12 plat 10.4 rand=licht
+v r2f .85 3.3+3*2 1.75 2.4 ; dg 1 .05 1.5 2.6 taupe
+r r2f .95 .4 1.75 2.1 ; r2f .95 3.3+3*2 1.75 2.4
+balkon v .8 1.85 3.2+3*2 .13 .75 antraciet
+deel .41 5.94 -11.06 -3.5 plat 9.65
+r r2 .9+3.4*2 .4+3.05*3 1.6 2.1
+a r2 .8+2.6*2 .4+3.05*3 1.5 2.1
+hek 5.8 -3.7 5.8 -10.9 9.7 1 antraciet ; 5.8 -10.9 .5 -10.9 9.7 1 antraciet
+blok 3.2 5 -9.8 -9.3 9.7 10.2 gras ; 1 1.5 -10.4 -6 9.7 10.25 gras ; 3.4 4.4 -6.6 -5.6 9.7 10.15 eiken
+
+# het witte duo ernaast: een brede witte topgevel, een serre over de volle breedte en donkere pannen
+@wit_duo o=-118.92,268.955,-0.2993 L=12.5 j=2024 s=stucwit d=dakzwart hout=wit latei=roodbruin goot=bak rand=wit voet=vral:3.75:roodbruin steek=.45 ramen=geen
+vorm zadel-u 5.75 11.2
+diep -11.3 0
+v r1b 1.06 3.85 1.1 1.55 ; r1b 10.15 3.85 1.15 1.55 ; r1b 1.06 .5 1.05 2 ; r1b 10.1 .5 1.2 2
+l dg 6.4 .1 1.05 2.3 antraciet ; r1 8.6 1 .7 1.2 ; r2b 2 .6 1.6 1.9 ; r2b 3.2 3.85 1.5 1.5 ; r2b 6.6 3.85 1.5 1.5 ; r1 4.9 7.3 1.2 1.5
+r dg 3.9 .1 1.05 2.3 antraciet ; r1 2 1 .7 1.2 ; r2b 7.7 .6 1.6 1.9 ; r2b 3.2 3.85 1.5 1.5 ; r2b 6.6 3.85 1.5 1.5 ; r1 5.3 7.3 1.2 1.5
+a dgd .9 .1 1.9 2.3 wit ; dgd 9.7 .1 1.9 2.3 wit ; r2b 4 .6 1.6 1.7 ; r2b 6.9 .6 1.6 1.7 ; r2b 1+3*4 3.85 1.5 1.5
+band v 5.2 .1 roodbruin ; l 5.2 .1 roodbruin ; r 5.2 .1 roodbruin
+erk 1.95 7.55 1.25 .55 2.3 8 b roodbruin wit
+kap a 4.2 7.6 4 1.6 4 - wit wit
+pijp 0 -6 .5 .5 1.1 wit
+zon 3.7 5.9 -5 -.7 2 3 ; -5.9 -3.7 -5 -.7 2 3
+deel -3.5 3.5 -6 .4 zadel-v 7.5 10.95 s=stucwit d=dakzwart over=.4,.35,0,.35 rand=wit voet=v:3.75:roodbruin
+v r2k 1.15 3.95 1.75 1.6 ; r2k 3.55 3.95 1.8 1.6 ; r2k 1.45 7 1.6 1.5 ; r2k 3.95 7 1.6 1.5
+band v 6.55 .1 roodbruin ; v 9.05 .1 wit 1.7 5.3
+# de witte villa daarnaast: een smalle topgevel rechts, achter en opzij een laag plat deel
+@witte_villa o=-101.0,265.7,-0.3149 L=6.84 j=2024 s=witsteen d=dakzwart hout=wit latei=roodbruin goot=bak rand=wit steek=.3 ramen=geen plint=plint
+vorm zadel-u 5.7 10.6
+diep -10 0
+v r2b .45 .55 1.75 1.95 ; dg 2.45 .1 .95 2.3 antraciet ; r2b .5 3.55 1.6 1.5
+l r2b 1.6 3.55 1.5 1.5 ; r1 4.4 3.7 .8 1.3 ; r2b 6.9 3.55 1.5 1.5 ; r1 4.4 7 1.1 1.4 ; r1 8.2 1 .8 1.3
+r r1 5.4 1 .8 1.3 ; r2b 7.4 .55 1.6 1.9 ; r2b 6.6 3.55 1.5 1.5 ; r1 5.4 7 .9 1.4
+band v 3 .12 roodbruin ; l 3 .12 roodbruin ; r 3 .12 roodbruin
+licht -2.4 -1.5 -2.4 -1.2
+kap a 1.3 6.7 4.2 1.6 4 - wit wit
+pijp -1.6 -5 .5 .5 .9 wit
+zon -3 -.4 -4.6 -2.7 3 1
+deel -.3 3.62 -5 .15 zadel-v 8.15 10.55 s=witsteen d=dakzwart over=.35,.25,0,.25 rand=wit
+v r2b .75 .55 2.2 1.95 ; r2b .75 3.55 2.2 1.6 ; o2 1.3 6.6 1.15 1.75 roodbruin
+r r2b 1.6 .55 1.7 1.95 ; r2b 1.6 3.55 1.6 1.6
+band v 3 .12 roodbruin ; v 5.9 .12 roodbruin
+deel -3.4 3.3 -13.7 -10 plat 3.3 rand=wit
+a r5 .7 .1 5.2 2.4
+deel -7.05 -3.5 -13.6 -6.8 plat 3.2 rand=wit
+v g .4 .05 2.7 2.4 antraciet
+l r2 2.4 .9 1.6 1.4
+# zorgappartementen in de stijl van het oude postkantoor: voorhuis aan de Kerkweg-Oost, daarachter een lang plat blok
+@zorghuis o=-127.235,240.06,2.8446 L=13.38 j=2026 s=stuccreme d=dakoranje pl=bitumen hout=petrol raam=wit rand=petrol goot=klos latei=roodbruin dorpel=roodbruin steek=.62 ramen=geen voet=vral:4.1:roodbruin
+vorm mans-u 10.2 13.35 13.45
+f .74
+wolf 1.32 1.32
+diep -8.03 0
+v r1b 1.02 3.6 1 2.45 ; r1b 3.6 3.6 1 2.45 ; r1b 7.02 3.6 1 2.45 ; r1b 8.7 3.6 1 2.45 ; r1b 10.32 3.6 1 2.45 ; r1b 1.02 6.9 1 2.45 ; r1b 3.6 6.9 1 2.45 ; r1b 7.02 6.9 1 2.45 ; r1b 8.7 6.9 1 2.45 ; r1b 10.32 6.9 1 2.45 ; r2b .75 .4 1.35 2.4 ; dg 3.55 .1 1.05 2.5 petrol ; r4b 6.8 .4 4.75 2.4
+l r1b 6 .4 1 2.4 ; r1b 6 3.6 1 2.45 ; r1b 6 6.9 1 2.45
+r r1b 1.4 .4 1 2.4 ; r1b 1.4 3.6 1 2.45 ; r1b 1.4 6.9 1 2.45 ; r1b 4.6 3.6 1 2.45 ; r1b 4.6 6.9 1 2.45
+richel v 3.35 4.8 2.75 2.95 .3 petrol
+staaf -2.54 13.8 -1.35 -2.54 14.9 -1.35 .09 dakoranje ; 2.26 13.8 -1.35 2.26 14.9 -1.35 .09 dakoranje ; 6.4 3.6 .25 6.9 7.9 1 .06 wit
+kap a 5.2 10.6 3 1.7 3 - petrol wit
+deel -3.7 -1.38 -4.4 .05 zadel-v 11.35 13.9 y=9.9 wolf=0,.5 over=.3,.26,0,.26 goot=geen
+v o1b .66 10.1 1 1.95 roodbruin
+deel 1.24 3.56 -4.4 .05 zadel-v 11.35 13.9 y=9.9 wolf=0,.5 over=.3,.26,0,.26 goot=geen
+v o1b .66 10.1 1 1.95 roodbruin
+deel -10.24 -6.69 -9.5 -3.06 plat 10.1 s=donkerbruin hout=antraciet raam=antraciet rand=antraciet latei=geen dorpel=antraciet
+v r2b .45 .2 2.7 2.7 ; r2b .45 3.4 2.7 2.7 ; r2b .45 6.6 2.7 2.7
+l r2b 1 .4+3.1*3 2.2 2.3 ; r1 4.2 .8+3.1*3 1 1.6
+deel -10.24 3.9 -43.84 -9.5 plat 9.8 s=stucwit d=grind hout=antraciet raam=antraciet rand=wit latei=geen dorpel=antraciet
+l r2 1.1+3.4*10 .7+3.05*3 1.5 1.8
+r r2 1.4+3.4*5 .7+3.05*3 1.5 1.8 ; r2 20+3.6*4 6.8 1.5 1.8
+a r2 1.6+3.6*3 .7+3.05*3 1.7 1.8 ; dg 12.3 .1 1.1 2.4 antraciet
+band l 3.35+3.05*2 .12 grijshout ; r 3.35+3.05*2 .12 grijshout ; a 3.35+3.05*2 .12 grijshout
+zon -9 .4 -42.5 -31 6 6 ; -9 -5.4 -24.5 -12 3 7 ; -3.6 2.6 -24.5 -12 4 7
+blok -9.8 -7.2 -29.6 -26.2 9.8 11.1 wit ; -2.4 -1 -28.6 -27 9.8 10.9 zink
+staaf -4.4 10.1 -11 -4.4 10.1 -42 .3 zink ; -4.4 10.1 -27.8 2.4 10.1 -27.8 .3 zink ; 2.4 10.1 -27.8 2.4 10.1 -41 .3 zink
+deel 3.9 10.02 -43.84 -28.78 plat 3.6 s=stucwit hout=antraciet raam=antraciet latei=geen dorpel=antraciet
+v r3 .8 .5 2.4 2 ; dg 4 .1 1.1 2.3 antraciet
+r r2 1.2+3.5*4 .6 1.7 1.9
+zon 4.8 9.2 -42.6 -30 3 7
+
+# woongebouw op de plek van het oude gemeentehuis: vijf lagen op de hoek, twee vleugels van drie, en aan de noordkant een hefbrug in lichte steen gemetseld
+@hefbrughuis o=84.67,82.47,2.8652 L=16.24 s0=-16.24 j=2025 s=grijsbruin d=bitumen hout=bron rand=antraciet latei=geen dorpel=licht goot=geen ramen=geen
+vorm plat 15.55
+u -16.24 0
+diep -14.18 1.97
+v r3 7.9 3.45+2.9*4 2.2 1.85 ; r2 11.1 3.45+2.9*4 1.6 1.85 ; r2 13.7 3.45+2.9*4 1.6 1.85 ; q4 .25 .1 8.5 2.9 bron ; dg 11.6 .05 1.05 2.2 bron
+l r2 2.95+2.18*3 3.45+2.9*4 1.45 1.85 ; i2 9.55 2.7+3*4 2.6 2.45 wit ; i2 12.9 2.7+3*4 2.6 2.45 wit ; q2 12.7 .1 3.3 2.2 bron ; dg 9.6 .05 .9 2.2 bron ; dg 5.2 .05 .95 2.2 bron
+band v 12.1 3.45 dakdonker 7.68 16.24 ; l 12.1 3.45 dakdonker 0 8.95 ; v 11.92 .18 licht 7.68 16.24 ; l 11.92 .18 licht 0 8.95 ; v 3.35 .16 licht 1 6.2
+streep v 1.66 12.38 1.66 13.04 .1 licht ; v 1.66 13 1.9 13 .1 licht ; v 1.95 12.9 1.95 12.52 .1 licht ; v 1.66 12.42 1.9 12.42 .1 licht ; v 2.14 12.38 2.14 13.04 .1 licht ; v 2.14 12.42+.29*3 2.42 12.42 .1 licht
+streep v 1.66 11.72 1.66 12.36 .1 licht ; v 1.94 11.72 1.94 12.36 .1 licht ; v 1.66 12.04 1.94 12.04 .1 licht ; v 2.12 11.72 2.12 12.36 .1 licht ; v 2.12 11.76 2.38 11.76 .1 licht ; v 2.12 12.04 2.34 12.04 .1 licht ; v 2.12 12.32 2.38 12.32 .1 licht ; v 2.58 11.72 2.58 12.36 .1 licht ; v 2.58 12.04 2.8 12.04 .1 licht ; v 2.58 12.32 2.84 12.32 .1 licht
+streep v 1.66 11.02 1.66 11.65 .1 licht ; v 1.66 11.6 1.86 11.6 .1 licht ; v 1.66 11.34 1.86 11.34 .1 licht ; v 1.66 11.07 1.86 11.07 .1 licht ; v 1.92 11.4 1.92 11.55 .1 licht ; v 1.92 11.12 1.92 11.28 .1 licht ; v 2.08 11.02 2.08 11.65 .1 licht ; v 2.08 11.6 2.28 11.6 .1 licht ; v 2.08 11.34 2.28 11.34 .1 licht ; v 2.34 11.38 2.34 11.55 .1 licht ; v 2.34 11.02 2.34 11.28 .1 licht
+streep v 2.52 11.12 2.52 11.65 .1 licht ; v 2.84 11.12 2.84 11.65 .1 licht ; v 2.57 11.07 2.79 11.07 .1 licht ; v 3.03 11.12 3.03 11.55 .1 licht ; v 3.07 11.6 3.32 11.6 .1 licht ; v 3.07 11.07 3.32 11.07 .1 licht ; v 3.35 11.12 3.35 11.34 .1 licht ; v 3.2 11.32 3.35 11.32 .1 licht
+streep v 4.84 4.1 4.84 12.7 .1 licht ; v 5.02 4.1 5.02 12.85 .1 licht ; v 2 4.3 4.24 12.5 .13 licht ; v 4.24 12.5 4.56 12.9 .1 licht ; v 4.5 12.9 5.06 12.9 .1 licht ; v 4.3 12.6 5 12.6 .1 licht ; v 4.62 12.9 4.62 13.2 .1 licht ; v 3.9 11.25 4.84 11.25 .1 licht ; v 3.54 9.92 4.84 9.92 .1 licht ; v 3.13 8.44 4.84 8.44 .1 licht ; v 2.72 6.92 4.84 6.92 .1 licht ; v 2.32 5.48 4.84 5.48 .1 licht
+streep v 3.9 11.25 4.8 9.92 .08 licht ; v 3.54 9.92 4.8 8.44 .08 licht ; v 3.13 8.44 4.8 6.92 .08 licht ; v 2.72 6.92 4.8 5.48 .08 licht ; v 2.32 5.48 4.8 4.25 .08 licht ; v 4.42 11.35 4.42 11.95 .3 licht ; v 1.2 4.12 5.9 4.12 .2 licht ; v 1.55 3.75 1.55 4.4 .1 licht ; v 4.6 3.8 5.2 3.8 .12 licht ; v 5.05 5.05 5.95 5.05 .1 licht ; v 5.9 4.12 5.9 5.05 .1 licht ; v 5.1 4.2 5.85 5 .08 licht
+zon -14.6 -1 -12.6 -8.6 8 2 ; -14.6 -1 -4.6 .2 8 2
+blok -9.4 -7.6 -7 -5.4 15.55 16.9 antraciet ; -4 -2.8 -7.2 -6 15.55 16.5 stucgrijs ; -13 -11.8 -7.2 -6 15.55 16.4 stucgrijs
+staaf -15.4 16.1 -7.6 7.6 16.1 -7.6 .3 zink ; -7 16.1 -7.6 -7 16.1 -19 .3 zink ; -12.4 16.1 -7.6 -12.4 16.1 .6 .26 zink
+deel 0 8.7 -12 0 plat 15.55
+v r2 1.9 3.45+2.9*4 1.5 1.85 ; r2 5.4 3.45+2.9*4 1.5 1.85 ; dg 2 .05 1.05 2.2 bron ; r2 5.4 .5 1.5 1.9
+r r2 2 12.35 1.7 1.85 ; i2 6.6 12 2.8 2.45 wit
+band v 12.1 3.45 dakdonker ; v 11.92 .18 licht ; r 12.1 3.45 dakdonker
+zon 1 7.6 -5 -1 4 2
+deel -14.24 2.08 -20.4 -12 plat 15.55 voet=ar:15.55:witsteen
+l r2 2.2 3.45+2.9*4 1.5 1.85 ; dg 2.4 .05 1 2.2 bron
+a r2 .6 .4+3*5 1.4 2.2 ; r3 3.6 12.3 2.4 1.9 ; r3 9.4 12.3 2.4 1.9
+r r2 .5 .4+3*5 1.5 2.2 ; r2 3.4 .4+3*5 1.5 2.2
+balkon a .4 2.4 3.4+3*4 1.3 1 wit ; r 3 2.4 3.4+3*4 1.3 1 wit
+band l 12.1 3.45 dakdonker ; l 11.92 .18 licht
+zon -13 .6 -19.6 -15.6 7 2
+deel 8.7 30.9 -11.9 0 plat 9.7 d=sedum voet=a:9.7:witsteen
+v r2 1.3 .55 1.4 1.9 ; r2 3.6 .55 1.4 1.9 ; r2 1.3 3.5+2.95*2 1.4 1.8 ; r2 3.6 3.5+2.95*2 1.4 1.8 ; q5 5.7 .1 5.6 9 bron ; r2 12.4+2.45*4 .55 1.4 1.9 ; r2 12.4+2.45*4 3.5+2.95*2 1.4 1.8
+r r2 2 .55 1.4 1.9 ; r2 2 3.5+2.95*2 1.4 1.8 ; r2 7.4 3.5+2.95*2 1.4 1.8
+a r3 1+4.4*4 .3 2.6 2.2 ; r3 1+4.4*4 3.4+3*2 2.6 2.1
+balkon a .9+4.4*4 2.8 3.3+3*2 1.35 1 wit
+band v 6.3 3.4 dakdonker 0 5.65 ; v 6.3 3.4 dakdonker 11.35 22.2 ; v 6.14 .16 licht 0 5.65 ; v 6.14 .16 licht 11.35 22.2 ; r 6.3 3.4 dakdonker ; r 6.14 .16 licht
+streep v 5.7 3.25 11.3 3.25 .3 bron ; v 5.7 6.25 11.3 6.25 .3 bron
+staaf 1 10.1 -1.6 21 10.1 -1.6 .28 zink ; 21 10.1 -1.6 21 10.1 -8 .28 zink
+blok 14 15.2 -6.6 -5.4 9.7 10.6 antraciet
+deel -14.4 -2.31 -42.39 -20.3 plat 9.7 d=sedum voet=r:9.7:witsteen
+l r2 1.4+2.6*3 .55 1.4 1.9 ; r2 1.4+2.6*3 3.5+2.95*2 1.4 1.8 ; q5 9.4 .1 5.6 9 bron ; r2 16.6+2.6*2 .55 1.4 1.9 ; r2 16.6+2.6*2 3.5+2.95*2 1.4 1.8
+a r2 2 3.5+2.95*2 1.4 1.8 ; r2 8.4 3.5+2.95*2 1.4 1.8 ; r2 5.2 .55 1.4 1.9
+r r3 1+4.4*5 .3 2.6 2.2 ; r3 1+4.4*5 3.4+3*2 2.6 2.1
+balkon r .9+4.4*5 2.8 3.3+3*2 1.35 1 wit
+band l 6.3 3.4 dakdonker 0 9.35 ; l 6.3 3.4 dakdonker 15.05 22.1 ; l 6.14 .16 licht 0 9.35 ; l 6.14 .16 licht 15.05 22.1 ; a 6.3 3.4 dakdonker ; a 6.14 .16 licht
+streep l 9.4 3.25 15 3.25 .3 bron ; l 9.4 6.25 15 6.25 .3 bron
+staaf -12.8 10.1 -41 -12.8 10.1 -22 .28 zink ; -12.8 10.1 -41 -6 10.1 -41 .28 zink
+
+# studio's en appartementen bij het station: rode en beige vakken om en om, met glazen balkons
+@stationsblok o=-437.875,191.88,-1.8817 L=45.62 j=2025 s=beige d=grind hout=wit rand=stucgrijs latei=geen goot=geen ramen=geen
+vorm plat 9.75
+u -22.75 22.82
+diep -16.95 0
+v r2 4.40 .3 1.7 2.1 ; r2 7.05 .3 1.7 2.1 ; r2 4.40 4 1.9 1.5 ; r2 7.25 4 1.5 1.5 ; r1 4.35+1.3*4 6.95 .75 1.8 ; r2 13.90 .3 1.7 2.1 ; r2 16.55 .3 1.7 2.1 ; r2 13.90 4 1.9 1.5 ; r2 16.75 4 1.5 1.5 ; r1 13.85+1.3*4 6.95 .75 1.8 ; r2 23.40 .3 1.7 2.1 ; r2 26.05 .3 1.7 2.1 ; r2 23.40 4 1.9 1.5 ; r2 26.25 4 1.5 1.5 ; r1 23.35+1.3*4 6.95 .75 1.8 ; r2 32.90 .3 1.7 2.1 ; r2 35.55 .3 1.7 2.1 ; r2 32.90 4 1.9 1.5 ; r2 35.75 4 1.5 1.5 ; r1 32.85+1.3*4 6.95 .75 1.8 ; r2 42.75 .3 1.7 2.1 ; r2 42.75 4 1.9 1.5 ; r1 42.45+1.4*2 6.95 .75 1.8
+a r2 1.2+3.6*12 .5 1.6 1.9 ; r2 1.2+3.6*12 3.6+3.05*2 1.6 1.7
+r r2 1.6+4.6*3 .5 1.7 1.9 ; r2 1.6+4.6*3 3.6+3.05*2 1.7 1.7
+band v 6.3 3.4 paarsgrijs 3.85 9.45 ; v 6.3 3.4 paarsgrijs 13.35 18.95 ; v 6.3 3.4 paarsgrijs 22.85 28.45 ; v 6.3 3.4 paarsgrijs 32.35 37.95 ; v 6.3 3.4 paarsgrijs 41.85 45.55
+zon -21.5 21.5 -4.2 -1.2 22 2 ; -21.5 -6 -14.6 -10.6 8 3 ; 2 21 -14.6 -10.6 9 3
+blok -2.6 -1 -13.8 -12.2 9.75 10.9 antraciet ; -20.4 -19.2 -8.6 -7.4 9.75 10.5 antraciet ; 9.4 10.6 -8.6 -7.4 9.75 10.5 antraciet
+staaf -20 10.2 -6 20 10.2 -6 .28 zink ; -4 10.2 -6 -4 10.2 -14 .28 zink
+deel -22.80 -18.90 -3 .22 plat 9.95 s=rood rand=antraciet
+v r2 .3+1.75*2 .15 1.5 2.3 ; r2 .3+1.75*2 3.25+3*2 1.5 2.35
+balkon v .05 3.8 3.2+3*2 1.35 1 groenglas
+deel -13.30 -9.40 -3 .22 plat 9.95 s=rood rand=antraciet
+v r2 .3+1.75*2 .15 1.5 2.3 ; r2 .3+1.75*2 3.25+3*2 1.5 2.35
+balkon v .05 3.8 3.2+3*2 1.35 1 groenglas
+deel -3.80 0.10 -3 .22 plat 9.95 s=rood rand=antraciet
+v r2 .3+1.75*2 .15 1.5 2.3 ; r2 .3+1.75*2 3.25+3*2 1.5 2.35
+balkon v .05 3.8 3.2+3*2 1.35 1 groenglas
+deel 5.70 9.60 -3 .22 plat 9.95 s=rood rand=antraciet
+v r2 .3+1.75*2 .15 1.5 2.3 ; r2 .3+1.75*2 3.25+3*2 1.5 2.35
+balkon v .05 3.8 3.2+3*2 1.35 1 groenglas
+deel 15.20 19.10 -3 .22 plat 9.95 s=rood rand=antraciet
+v r2 .3+1.75*2 .15 1.5 2.3 ; r2 .3+1.75*2 3.25+3*2 1.5 2.35
+balkon v .05 3.8 3.2+3*2 1.35 1 groenglas
+deel -36.31 -22.6 -30.1 -1.54 plat 9.8 s=rood d=grind rand=antraciet voet=vral:3.2:beige
+v r1 4.6 3.95 1 1.6 ; r1 4.6 7 1 1.6 ; q2 1.2 .1 2.2 2.5 antraciet ; r1 5 .2 1.5 2.3 ; dg 11.4 .05 1.4 2.5 antraciet ; r1 11.6 3.3 1.1 2.7
+band v 3.95 1.6 beige 3.5 4.6 ; v 7 1.6 beige 3.5 4.6 ; v 3.2 6.5 beige 10.3 13.7
+l q2 25.2 .1 2.5 2.5 antraciet ; q2 21.9 .1 2.5 2.5 antraciet ; q2 18.6 .1 2.5 2.5 antraciet ; dd 15.4 .05 1.7 2.4 antraciet ; r2 25.4 3.95+3.05*2 1.8 1.6 ; r2 18.7+3.2*2 3.3+3.05*2 2.5 2.35 ; r2 15.6 3.95+3.05*2 1.6 1.6 ; r2 12.6 3.95+3.05*2 1.6 1.6 ; r2 4.6+3.2*2 3.3+3.05*2 2.5 2.35 ; r2 1.6 3.95+3.05*2 1.6 1.6 ; r2 1.6+3.2*4 .4 1.8 2
+r r2 1.6+3.4*3 3.95+3.05*2 1.6 1.6
+a r2 1.6+3.6*3 .5 1.7 1.9 ; r2 1.6+3.6*3 3.95+3.05*2 1.7 1.6
+balkon l 18.4 6.2 3.2+3.05*2 1.5 1 groenglas ; l 4.3 6.2 3.2+3.05*2 1.5 1 groenglas
+zon -35 -24.4 -28.6 -16 6 5
+staaf -30 10.2 -15 -30 10.2 -4 .28 zink ; -30 10.2 -4 -23 10.2 -4 .28 zink
+blok -28.6 -27 -9 -7.4 9.8 10.9 antraciet
+
+# nieuw woon- en winkelgebouw aan de Beukenhof, naar het ontwerp van de gemeente (in 2026 nog in aanbouw): een hoekblok met winkels, daarna lager en warmer van kleur
+@beukenblok o=-24.15,202.08,-1.845 L=16.76 j=2026 s=grijssteen d=grind hout=bron rand=licht latei=geen dorpel=licht goot=geen ramen=geen voet=012345:3.55:beton
+poly 10.9 -10.51,-2.16 -8.38,0 8.38,0 8.47,-13.07 1.14,-18.12 -10.39,-18.19
+0 q2d .35 .15 2.3 3.1 bron ; r2 .5 4.55+3*2 2.05 2.1
+1 q3c .45 .3 2.7 2.95 bron ; q2e 3.75 .1 2.7 3.15 bron ; q3f 7.05 .3 2.7 2.95 bron ; q2d 10.35 .1 2.7 3.15 bron ; q3b 13.65 .3 2.7 2.95 bron
+1 r3 .5 4.55+3*2 2.5 2.1 ; r1 4 4.55+3*2 .95 2.1 ; r1 5.25 4.55+3*2 .95 2.1 ; i2 7 4.45+3*2 2.7 2.35 bron ; r3 10.45 4.55+3*2 2.5 2.1 ; r1 13.95 4.55+3*2 .95 2.1 ; r1 15.2 4.55+3*2 .95 2.1
+5 q3e .45 .3 2.4 2.95 bron ; q2d 3.65 .1 2.4 3.15 bron ; q3c 6.85 .3 2.4 2.95 bron ; q2f 10.05 .1 2.4 3.15 bron ; q3b 13.2 .3 2.4 2.95 bron
+5 r1 .5+3.2*5 4.55+3*2 .95 2.1 ; r1 1.7+3.2*5 4.55+3*2 .95 2.1
+3 r2 1+2.6*3 4.55+3*2 1.6 1.8 ; dg 1.4 .1 1.1 2.4 antraciet ; g 4 .05 3 2.5 antraciet
+2 r2 2.5+4*3 7.55 1.6 1.8
+band 0 10.05 .55 beige ; 1 10.05 .55 beige ; 5 10.05 .55 beige ; 1 7.15 .12 beige ; 5 7.15 .12 beige ; 0 7.15 .12 beige
+richel 1 -.6 16.9 3.5 4 1.25 grijssteen ; 5 0 16.4 3.5 4 1.25 grijssteen ; 0 -.5 3.5 3.5 4 1.2 grijssteen ; 1 .2 16.6 4 4.22 .75 gras ; 5 .2 15.9 4 4.22 .75 gras
+blok -8.75 -8.2 -.5 .06 10.5 11.75 grijssteen ; -10.6 -10.05 -2.5 -1.9 10.5 11.75 grijssteen
+zon -8 6 -16 -4 8 6
+blok -1 1.4 -9.4 -7 10.9 12.3 antraciet
+deel 8.38 13.65 -12.2 -.36 plat 10 s=geel hout=bron rand=licht dorpel=licht
+v r3 1 .3 3.2 2.6 ; i2 .5 3.6+3.05*2 3.9 2.6 bron
+blok 8.6 12.9 -.36 1.1 3.45 3.6 beton ; 8.6 12.9 -.36 1.1 6.5 6.65 beton
+hek 8.6 1.05 12.9 1.05 3.6 1 bron ; 8.6 1.05 12.9 1.05 6.65 1 bron
+deel 9.6 20.6 -11.6 -2.6 plat 13.1 s=geel hout=bron rand=licht dorpel=licht
+v r3 1.2+3.4*3 10.45 2.2 2.1
+l r2 3 10.6 1.7 1.9
+zon 10.6 19.8 -10.6 -4 6 3
+deel 13.65 19.6 -12.2 .8 plat 10 s=geel hout=bron rand=licht dorpel=licht
+v r2 .7 .5 1.7 2.3 ; r2 3.4 .5 1.7 2.3 ; r2 .7 3.65+3.05*2 1.7 2.1 ; i2 3 3.6+3.05*2 2.5 2.4 bron
+deel 19.6 25.49 -12.2 .8 plat 9.4 s=zalm hout=bron rand=licht dorpel=licht
+v r2 .7 .5 1.7 2.3 ; r2 3.4 .5 1.7 2.3 ; r2 .7 3.65+2.95*2 1.7 2 ; r2 3.4 3.65+2.95*2 1.7 2
+deel 25.49 45.62 -12.26 .15 plat 9.4 s=oranjebruin hout=bron rand=licht dorpel=licht
+v r2 .9+3.3*6 .3 1.8 2.4 ; r2 .9+3.3*6 3.5+2.95*2 1.8 2.1
+balkon v .6+6.6*3 2.6 3.4+2.95*2 1.3 1 antraciet
+r r2 1.5+3.6*3 3.5+2.95*2 1.7 1.8 ; r2 1.5+3.6*3 .5 1.7 1.9
+a r2 1.2+3.7*5 3.6+2.95*2 1.6 1.8 ; r2 1.2+3.7*5 .5 1.6 2
+band v 9 .3 donkerband
+zon 27 44 -11 -3 9 4
+# vier lage huizen erachter
+@beukenrij o=-39.85,146.52,-1.85 L=24.2 j=2026 s=roodbruin d=grind hout=wit rand=licht latei=strek goot=geen ramen=geen
+vorm plat 6.4
+diep -8.25 0
+v d .6+12.1*2 .1 1 2.3 donkergroen ; r3 2.2+12.1*2 .5 2.9 2 ; r3 7+12.1*2 .5 2.9 2 ; d 10.5+12.1*2 .1 1 2.3 donkergroen ; r2 .9+6.05*4 3.6 1.6 1.7 ; r2 3.4+6.05*4 3.6 1.6 1.7
+a r3 .8+6.05*4 .3 2.8 2.3 ; r2 .9+6.05*4 3.6 1.6 1.6 ; r2 3.6+6.05*4 3.6 1.4 1.6
+l r1 3 3.6 1 1.6
+r r1 4 3.6 1 1.6
+zon -11.4 11.4 -7 -2 12 2

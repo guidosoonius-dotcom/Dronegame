@@ -471,8 +471,16 @@ Met de hand gebouwd, naar kaart, hoogtemetingen en foto's: de hefbrug met het br
 van architect Stuurman, de Theo Thijssenschool, De Eendracht, Villa De Stoof en de rij huizen aan de Brugweg, de oude pastorie, landhuis Sonnevanck,
 de herenhuizen aan de Nesse en de Zuidkade, de Remonstrantse kerk, het gemaal, een boerderij aan de Kanaaldijk, het oorlogsmonument, het Gouweplein met
 De Kroon en de Wokkels. De brug gaat echt open, voor een duwbak met zand of voor jou als je er laag onderdoor wilt. Auto's en fietsers wachten dan voor
-de slagboom, en het verkeer op de kruising stopt voor rood. Er rijden treinen en er is een trekker onderweg. Er zitten twintig grapjes verstopt; bij het
+de slagboom, en het verkeer op de kruising stopt voor rood. Er rijden treinen en er is een trekker onderweg. Er zitten eenentwintig grapjes verstopt; bij het
 oorlogsmonument natuurlijk niet.
+
+Ook de gewone huizen kloppen. Van ruim tweehonderd panden aan de Brugweg, de Oranjelaan, de Kerkweg-Oost, de Nesse en de Noordkade zijn de breedte,
+de goot, de nok, de dakvorm, de ramen, de deuren, de kleuren, de dakkapellen en de zonnepanelen stuk voor stuk afgelezen van de open luchtfoto's uit
+april 2026 van Beeldmateriaal Nederland. Die kijken aan de rand van het beeld zo schuin dat je de gevels ziet staan. De tabel staat in
+`tools/waddinxveen/huizen.txt` en `huizen.ts` bouwt ze. De voortuinen, hagen, geparkeerde auto's en terrassen komen van dezelfde foto's
+(`straatbeeld.txt`). Het gemeentehuis staat er met zijn plein, fontein en parkeerplaats, net als wat er sinds de laatste 3D-kaart is bijgebouwd. Wat van
+boven niet te zien is, zoals een achtermuur in een steeg, is een redelijke gok. Het gebouw aan de Beukenhof is in het echt nog in aanbouw en staat er
+volgens het ontwerp.
 
 Zo'n grote kaart mag een telefoon niet meer kosten. Daarom is de stad in grotere tegels geknipt en krijgt alles voorbij 170 meter een eenvoudige versie
 zonder dorpels, roeden en dakgoten. Gemeten met dezelfde nagebootste grafische kaart, acht plekken per route:

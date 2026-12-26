@@ -72,6 +72,6 @@ describe('de routes in beide stijlen', () => {
 });
 
 it('blijft klein genoeg voor een telefoon', () => {
-  expect(stad.driehoeken).toBeLessThan(190_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(560_000); // getekend wordt alleen het vak dat in beeld is, en ver weg een grove versie (TEGELS in src/waddinxveen/kaart.ts)
+  expect(stad.driehoeken).toBeLessThan(190_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(830_000); // meer dan tweehonderd huizen zijn precies nagebouwd, maar getekend wordt alleen het vak dat in beeld is, en ver weg een grove versie (TEGELS in src/waddinxveen/kaart.ts)
   const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position?.count ?? 0) / 3; for (const g of stad.groepen) if ((g.ver ?? 999) > 200 && g.vanaf === undefined && !g.volk && aantal(g) > 40) expect(tel(g), `${g.ver} m, ${aantal(g)} keer`).toBeLessThan(400); // wat ver weg nog staat is simpel
 });

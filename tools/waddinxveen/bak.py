@@ -54,7 +54,8 @@ for f in sorted((S/'city/t').glob('*.json')):
     d=json.loads(f.read_text())
     if 'metadata' not in d: continue
     for q in d['features']: B[q['id']]=(q,d['metadata']['transform'])
-faces=[]; blds=[]; nummers={}; schuren=0
+faces=[]; blds=[]; nummers={}; schuren=0; ids=[]
+SLOOP={'0627100000002508','0627100000006977','0627100000022382','0627100000020930','0627100000002300','0627100000016303','0627100000010645','0627100000017583'} # gesloopt sinds de kaart gemaakt is: het nummer blijft bestaan, het gebouw niet
 def soort(jaar,h,opp,id):
     if id==KERK: return 'kerk'
     if id==STADHUIS: return 'stadhuis'
@@ -87,7 +88,7 @@ for id,(q,tr) in sorted(B.items()):
     laag=np.array(dak); opp=laag[:,2].sum(); hier=op(ver,m[0],m[1])
     if id not in MERK and(opp<9 and hier>45 or opp<20 and hier>90 or opp<40 and laag[:,1].max()<3.4 and hier>190): schuren+=1; continue # schuurtjes ver van de routes zie je niet
     jaar=int(e.get('oorspronkelijkbouwjaar') or 1900); s=soort(jaar,laag[:,1].max(),opp,id); k=np.argsort(laag[:,0]); c=np.cumsum(laag[k,2]); goot=laag[k,0][np.searchsorted(c,c[-1]*.5)] if s not in('huis','kerk','stadhuis') else np.median(laag[:,0])
-    faces+=eigen
+    faces+=[] if id in SLOOP else eigen; ids.append(id)
     if id in MERK or id in(KERK,STADHUIS): nummers[MERK.get(id) or s]=dict(nr=bi,jaar=jaar,x=round(float(m[0]),1),y=round(float(m[1]),1),goot=round(float(goot),2),hoog=round(float(laag[:,1].max()),2))
     blds.append((jaar,max(2,min(60,goot)),SOORT[s],s))
 # het winkelhart: elk blok is een omtrek met een hoogte per hoek
@@ -107,6 +108,17 @@ def blok(naam,s,rand,dak,z0=0.0):
     nummers.setdefault(naam,dict(nr=bi,jaar=2014,x=round(float(p[:,0].mean()),1),y=round(float(p[:,1].mean()),1),goot=round(goot,2),hoog=round(float(p[:,2].max()),2))); blds.append((2014,goot,SOORT[s],s))
 for naam,s,rand,h,*z0 in gouweplein.BLOKKEN: blok(naam,s,[(x,y,h) for x,y in rand],None,*z0)
 for naam,s,rand,dak in gouweplein.VORMEN: blok(naam,s,rand,dak)
+# gebouwen die jonger zijn dan de 3DBAG: omtrek uit de BAG, hoogte gemeten in de open luchtfoto's van 2026; achteraan, zodat geen enkel nummer verschuift
+for g in json.loads((HIER/'nieuwbouw.json').read_text()):
+    bi=len(blds); tot=0
+    for d in g['delen']:
+        p=[tuple(q) for q in d['rand']]; h=d['h']; tot=max(tot,h)
+        for a_,b_ in zip(p,p[1:]+p[:1]):
+            r=np.array([[*a_,0],[*b_,0],[*b_,h],[*a_,h]],float); n=newell(r)
+            if n is not None: P,I=tri([r],n); faces.append((bi,True,n,P,I))
+        r=np.array([[*q,h] for q in p],float); n=newell(r); P,I=tri([r],n); faces.append((bi,False,n,P,I))
+    m=np.array(g['delen'][0]['rand']).mean(0); assert g['naam'] not in nummers; nummers[g['naam']]=dict(nr=bi,jaar=g['jaar'],x=round(float(m[0]),1),y=round(float(m[1]),1),goot=tot,hoog=tot); blds.append((g['jaar'],max(2,tot),SOORT[g['soort']],g['soort']))
+(S/'city/ids.json').write_text(json.dumps(ids))
 H=np.zeros((N,N),np.float32)
 def rast(H,T):
     p=(T[:,:2]-[X0,Y0])*PX-.5; a,b,c=p; dd=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
@@ -181,6 +193,16 @@ klnk=np.clip(np.maximum(stk,leeg&winkelhart)+hard,0,1)*(1-fp); overig=np.clip(1-
 for soort,rand_ in gouweplein.TUINEN: # de daktuinen: de grond onder de winkels is toch niet te zien, dus daar staat wat er bovenop ligt
     m=layer([[[(OX+x,OY+y) for x,y in rand_+rand_[:1]]]]); W=W*(1-m); Rb=Rb*(1-m); Rk=Rk*(1-m); Gn=Gn*(1-m)+m*(soort=='gras'); Gd=Gd*(1-m)+m*(soort=='grind'); R=R*(1-m)+m*.05*(soort=='klinker')
 (O/'dektuin.json').write_text(json.dumps({'hoog':gouweplein.DEK,'vlak':[b[2] for b in gouweplein.BLOKKEN if b[3]==gouweplein.DEK]},separators=(',',':')))
+GROEN=json.loads((HIER/'bakgroen.json').read_text()) # met de hand overgenomen van de luchtfoto: straatbeeld.txt
+def leg(m,soort): # een stuk grond met een eigen soort, over de kaart heen; water blijft water
+    global Rb,Rk,Gn,Gd,R
+    m=m*(W<.5)
+    if soort=='plein': m,soort=m*np.clip(1-2*Gn,0,1),'straatklinkers'
+    Rb=Rb*(1-m)+m*(soort=='asfalt'); Rk=Rk*(1-m)+m*(soort=='straatklinkers'); Gn=Gn*(1-m)+m*(soort=='gras'); Gd=Gd*(1-m)+m*(soort=='grind'); R=R*(1-m)+m*.05*(soort=='klinkers')
+# de tuinen rond de Oranjelaan en de Nesse: wat er volgens de luchtfoto ligt (tuinkaart.py)
+_t4=((np.arange(N)+.5)/PX*4).astype(int); _t4=np.asarray(Image.open(HIER/'tuingrond.png'))[::-1][np.ix_(_t4,_t4)]; _mee=np.zeros((N,N)); i,j=px([-70,215],[185,450]); _mee[j[0]:j[1],i[0]:i[1]]=1; _mee*=(erf>.5)
+for soort,nrs in(('tegels',(3,)),('klinkers',(2,)),('grind',(4,)),('gras',(1,5))): leg(np.clip((nd.gaussian_filter(np.isin(_t4,nrs)*_mee,.8)-.5)*2.2+.5,0,1),soort)
+for soort,p in GROEN['grond']: leg(layer([[[(OX+x,OY+y) for x,y in p+p[:1]]]]),soort)
 r8=np.dstack([np.where((W>.02)|(Gd>.5),np.round(W*20)/20,np.round(R*127.5)/127.5),np.round(np.maximum(Gn,(W>.02)*1.)*20)/20,np.round(np.maximum(np.maximum(Rb,Rk*.72),Gd*.35)*20)/20]); grof=ver>260; r8[grof]=np.round(r8[grof]*10)/10 # ver van de routes hoeft het minder precies
 Image.fromarray(np.round(r8*255).astype(np.uint8)).save(O/'grond.webp',lossless=True,quality=100,method=6); print('grond.webp',(O/'grond.webp').stat().st_size)
 
@@ -242,7 +264,8 @@ glad=nd.generic_gradient_magnitude(nd.gaussian_filter(C,.4*PX),nd.sobel)/8*PX; g
 def plant(x,y,r,s,h):
     tr.append((x,y,round(r*40)+1000*s,h)); q=int(max(r*1.02,1.2)*PX); i,j=px(x,y); vrij[max(0,j-q):j+q,max(0,i-q):i+q]=False
 for x,y,r in ((124,386,5.4),(76,232,5),(35,438,4),(43,428,4),(45,445,3.6)): plant(x,y,r,1,15) # de rode beuken bij de school en de Brugkerk
-for x,y,r,s in [*HAND['bomen'],*gouweplein.BOMEN]: plant(x,y,r,s,9)
+for x,y,r,s in [*HAND['bomen'],*gouweplein.BOMEN,*GROEN['bomen']]: plant(x,y,r,s,9)
+for x,y,r in [*GROEN['vrij'],*([x,y,1.4] for x,y in GROEN['kap'])]: i,j=px(x,y); q=max(1,round(r*PX)); vrij[j-q:j+q+1,i-q:i+q+1]=False
 for x0,y0,x1,y1 in HAND['kaal']: i,j=px([x0,x1],[y0,y1]); vrij[j[0]:j[1],i[0]:i[1]]=False
 # langs het spoor en op de spoordijk staan geen bomen
 for j in range(N): vrij[j,(_ii>_x[0][j]-4.4-1.2*_h[j])&(_ii<_x[1][j]+4.4+1.2*_h[j])]=False
