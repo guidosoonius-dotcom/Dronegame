@@ -5,6 +5,7 @@ import type { Wie } from '../stad/dieren';
 import { beeldVan, pakUit } from '../stad/halen';
 import type { Stad } from '../stad/uitpakken';
 import { Volk } from '../stad/volk';
+import type { Bieb } from './bieb';
 import { Gloed } from './gloed';
 import type { Blik } from './keuze';
 import mensenFoto from './later/mensen.webp?url';
@@ -29,9 +30,11 @@ export class Stadsleven implements Levend {
   /** `autos`: of de geparkeerde auto's van Gouda meekomen. */
   constructor(p: Podium, groepen: Groep[], autos = true) { this.p = p; this.groepen = groepen; this.gloed = new Gloed(p); this.spullen = new Spullen(p, groepen); void this.spullen.haal('beide').then(() => (autos ? this.spullen.haal('autos') : undefined)); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)); }
 
+  /** Waar de mensen getekend worden: een stad waar je ook naar binnen kunt geeft ze daar het licht van binnen. */
+  protected plek(p: Podium): Podium { return p; }
   private async haal() {
     const [lijven, huid] = await Promise.all([pakUit(mensenUrl), beeldVan(mensenFoto)]); await adem(); const pak = new Pakket<MensKop>(lijven), n = pak.kop.lagen, vellen = stapel(new Vlakvuller(this.p.gl), huid, n, 512, i => [((n + (i >> 2)) % 4) * 512 + (i % 2) * 256, ((n + (i >> 2)) >> 2) * 512 + ((i % 4) >> 1) * 256]); await adem();
-    const volk = new Volk(this.groepen, pak.kop.wie, this.stijl), beeld = new Volkbeeld(this.p, pak, vellen, volk.mensen, volk.paren); await warm(this.p, beeld.beelden); volk.sfeer(this.stijl); this.volk = volk; this.beeld = beeld;
+    const volk = new Volk(this.groepen, pak.kop.wie, this.stijl), beeld = new Volkbeeld(this.plek(this.p), pak, vellen, volk.mensen, volk.paren); await warm(this.p, beeld.beelden); volk.sfeer(this.stijl); this.volk = volk; this.beeld = beeld;
   }
 
   stap(tijd: number, b: Blik, wie: Wie) {
@@ -45,4 +48,12 @@ export class Stadsleven implements Levend {
   get bewoond() { return !!this.volk; }
 }
 
-export const bouwLevend = (p: Podium, s: Stad): Levend | null => new Stadsleven(p, s.groepen);
+/** Gouda zelf: met de bibliotheek in de Chocoladefabriek, die pas komt als het menu er al staat. */
+class Goudsleven extends Stadsleven {
+  private bieb: Bieb | null = null;
+  constructor(p: Podium, groepen: Groep[]) { super(p, groepen); void import('./bieb').then(async m => { await adem(); const b = new m.Bieb(p); await warm(p, b.beelden); b.toon(); this.bieb = b; }).catch(e => console.warn('De bibliotheek bleef dicht:', e)); }
+  protected override plek(p: Podium): Podium { return { gl: p.gl, cam: p.cam, wereld: p.wereld, u: p.u, zet: (o, orde) => p.zet(o, orde), spiegelt: p.spiegelt, mat: (s, e = {}) => p.mat(s, { ...e, defines: { ...e.defines, BINNEN: 1 } }) }; }
+  protected override erbij() { this.bieb?.stap(this.kegel); }
+}
+
+export const bouwLevend = (p: Podium, s: Stad): Levend | null => new Goudsleven(p, s.groepen);

@@ -4,6 +4,7 @@ import { PLAATS } from '../../plaats';
 import { KERSTBOOM } from '../../stad/markt';
 import { REGIO } from '../kaartlaag';
 import { stofGlsl } from '../stof';
+import { binnenGlsl } from './binnenkant';
 
 export { KAART };
 /** Zoveel vakjes van het lichtvolume gaan er in een meter. */
@@ -117,4 +118,4 @@ vec3 mist(vec3 k, vec3 p){ vec3 v=p-uCam; float d=length(v); v/=d; float laag=ex
 
 ${toon}
 vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(toon(k),1.); return vec4(min(k,vec3(40.)),1.); }
-`;
+${binnenGlsl && `#if defined(BINNEN) || defined(LOS)\n${binnenGlsl}\n#endif\n`}`;

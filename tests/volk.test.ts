@@ -3,6 +3,8 @@ import { Quaternion, Vector3 } from 'three';
 import { choreografie, dansen, type MensKop } from '../src/beeld/volk';
 import { Pakket } from '../src/beeld/vormen';
 import { BANEN } from '../src/route';
+import { terug, VLOER } from '../src/stad/bieb';
+import { TAFELS } from '../src/stad/biebspul';
 import { maakOmgeving } from '../src/sim/botsing';
 import { loop, rijd, zetStijl, type Stijl } from '../src/stad/aankleding';
 import { rijdRit } from '../src/stad/leven';
@@ -15,6 +17,9 @@ const pak = new Pakket<MensKop>(lees('../../beeld/later/mensen.txt')), { wie, kl
 const zet = (stijl: Stijl, t: number) => { for (const g of stad.groepen) { zetStijl(g, stijl); if (g.loopt) loop(g, t); else if (g.rond) rijd(g, t); if (g.rit) rijdRit(g, t); } }, heet = (m: Mens) => `${naam(WIE, m.wie)} ${naam(KLIP, m.klip)} bij ${m.x.toFixed(1)}, ${(-m.z).toFixed(1)}`;
 /** Iedereen die in deze stijl buiten is, een tijdje nadat de stad begon te leven. */
 const buiten = (stijl: Stijl, t = 20) => { zet(stijl, t); const v = new Volk(stad.groepen, wie, stijl); v.stap(t, null); return { v, l: v.mensen.filter(m => !m.weg) }; };
+
+/** Wie in de bibliotheek aan tafel zit: tafel en stoelen zijn voor de botsingen samen één blok. */
+const aanTafel = (m: Mens) => { const [u, v] = terug(m.x, -m.z); return TAFELS.some(([l, a, b]) => Math.abs(m.h - VLOER[l]) < 0.5 && Math.abs(u - a) < 1.25 && Math.abs(v - b) < 1.25); };
 
 describe('de mensen van Gouda', () => {
   it('komen heel uit de doos: zelfde namen, gewone lengte, en elke driehoek aan een bot', () => {
@@ -39,13 +44,13 @@ describe('de mensen van Gouda', () => {
   it('staan niet in een muur, in het vuur of in elkaar', () => {
     const uit = new Vector3(), p = new Vector3(), mis: string[] = [];
     for (const stijl of STIJLEN) { const om = maakOmgeving(stad.bots, stad.botsStijl, () => stijl), { l } = buiten(stijl); expect(l.length).toBeGreaterThan(700);
-      for (const m of l) { if (m.klip !== KLIP.zeem && om.afstand(p.set(m.x, m.h + 1, m.z), uit) < 0.18) mis.push(`muur: ${heet(m)}`); if (stijl === 'pijpaarde') for (const [x, y] of WINTERLICHT.slice(0, 3)) if (Math.hypot(x - m.x, y + m.z) < 0.95) mis.push(`vuur: ${heet(m)}`); }
+      for (const m of l) { if (m.klip !== KLIP.zeem && !aanTafel(m) && om.afstand(p.set(m.x, m.h + 1, m.z), uit) < 0.18) mis.push(`muur: ${heet(m)}`); if (stijl === 'pijpaarde') for (const [x, y] of WINTERLICHT.slice(0, 3)) if (Math.hypot(x - m.x, y + m.z) < 0.95) mis.push(`vuur: ${heet(m)}`); }
       const rij = l.filter(m => m.klip !== KLIP.slee && m.bij !== BIJ.zitje && m.trap < 0).sort((a, b) => a.x - b.x); for (let i = 0; i < rij.length; i++) for (let j = i + 1; j < rij.length && rij[j].x - rij[i].x < 0.4; j++) if (Math.hypot(rij[i].x - rij[j].x, rij[i].z - rij[j].z) < 0.4 && klips[rij[i].klip].gang === 0 && klips[rij[j].klip].gang === 0) mis.push(`samen: ${heet(rij[i])} en ${heet(rij[j])}`); }
     expect(mis).toEqual([]);
   });
   it('hebben op de Markt gezelschap dat nergens in de vlieglijn staat', () => {
-    const laag = BANEN.flatMap(b => Array.from({ length: 900 }, (_, i) => b.lijn.getPointAt(i / 900)).filter(p => p.y < 4.7)); expect(EXTRA.length).toBeGreaterThan(15);
-    for (const e of EXTRA) { const [x, y] = plekVan(e), c = Math.cos(e.naar), s = Math.sin(e.naar); for (let d = 0; d <= (e.lang ?? 0); d += 0.5) for (const p of laag) expect(Math.hypot(p.x - x - c * d, p.z + y + s * d), `${naam(WIE, e.wie)} ${x.toFixed(1)}, ${y.toFixed(1)}`).toBeGreaterThan(2.5); }
+    const laag = BANEN.flatMap(b => Array.from({ length: 900 }, (_, i) => b.lijn.getPointAt(i / 900)).filter(p => p.y < 4.7)), binnen = BANEN.find(b => b.id === 'chocola')!.lijn.getSpacedPoints(1500); expect(EXTRA.length).toBeGreaterThan(15); // wie in de bibliotheek zit of staat (h) telt alleen op zijn eigen verdieping
+    for (const e of EXTRA) { const [x, y] = plekVan(e), c = Math.cos(e.naar), s = Math.sin(e.naar); for (let d = 0; d <= (e.lang ?? 0); d += 0.5) for (const p of e.h === undefined ? laag : binnen) if (e.h === undefined || Math.abs(p.y - e.h - 1) < 2.2) expect(Math.hypot(p.x - x - c * d, p.z + y + s * d), `${naam(WIE, e.wie)} ${x.toFixed(1)}, ${y.toFixed(1)}`).toBeGreaterThan(e.h === undefined ? 2.5 : 1.7); }
   });
   it('lopen vloeiend, ook waar ze omkeren', () => {
     for (const stijl of STIJLEN) { const { v, l } = buiten(stijl, 5), lopers = l.filter(m => m.trap < 0 && klips[m.klip].gang > 0 && m.klip !== KLIP.schaats); expect(lopers.length).toBeGreaterThan(150); let voor = lopers.map(m => [m.x, m.z]); for (let t = 5.05; t < 40; t += 0.05) { zet(stijl, t); v.stap(t, null); lopers.forEach((m, i) => { expect(Math.hypot(m.x - voor[i][0], m.z - voor[i][1]), heet(m)).toBeLessThan(m.klip === KLIP.ren ? 0.3 : 0.16); }); voor = lopers.map(m => [m.x, m.z]); } }

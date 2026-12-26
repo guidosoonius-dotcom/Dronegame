@@ -44,5 +44,5 @@ describe('de gevels van de foto\'s', () => {
       expect(muur, p.naam).toBeLessThan(snoerUit(p.nr) - 0.01); expect(h, p.naam).toBeLessThan(top); expect(h, p.naam).toBeGreaterThan(4);
     }
   });
-  it('en alle details samen blijven binnen de maat', () => { expect(stad.detail.index!.count / 3).toBeLessThan(450_000); });
+  it('en alle details samen blijven binnen de maat', () => { expect(stad.detail.index!.count / 3).toBeLessThan(500_000); }); // met de buurt van de Chocoladefabriek erbij; per beeld telt alleen wat dichtbij staat
 });

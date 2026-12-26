@@ -10,7 +10,12 @@ from pathlib import Path
 import numpy as np
 
 S, D, SP = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]); X0, Y0, SIZE = map(float, sys.argv[4:7])
-b = np.load(S / 'city/bake.npz'); N = b['wat'].shape[0]; PX = N / SIZE; huisv, wat, weg = b['huisv'], b['wat'], b['weg']
+b = np.load(S / 'city/bake.npz'); N = b['wat'].shape[0]; PX = N / SIZE; wat = b['wat']
+if 'huisv' in b: huisv, weg = b['huisv'], b['weg']
+else: # Gouda: alleen de hoogtes liggen vast; de afstand tot een muur volgt daaruit en de rijbaan staat in de grondkaart
+    from PIL import Image
+    from scipy import ndimage as nd
+    huisv, weg = nd.distance_transform_edt(b['H'] <= 1.2) / PX, np.asarray(Image.open(D / 'grond.webp').convert('RGB'))[..., 2]
 rauw = np.frombuffer(zlib.decompress(base64.b64decode((D / 'bomen.txt').read_text()), -15), '<i2').reshape(-1, 3).astype(int)
 lijn = []
 for r in json.loads(SP.read_text()):

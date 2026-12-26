@@ -25,7 +25,7 @@ const recht = (a: readonly [number, number], b: readonly [number, number], hoog:
 
 describe('de opdrachten', () => {
   it('elke route heeft er drie, van elk soort een, over plekken die bestaan', () => {
-    expect(BANEN.map(b => b.id)).toEqual(['gracht', 'haven', 'stegen', 'turfmarkt', 'daken']);
+    expect(BANEN.map(b => b.id)).toEqual(['gracht', 'haven', 'stegen', 'turfmarkt', 'daken', 'chocola']);
     for (const b of BANEN) { expect(b.opdrachten.map(o => o.soort)).toEqual(['iconen', 'precies', 'film']); for (const o of b.opdrachten) for (const m of merken(o)) { expect(m.open).toBe(true); expect(Number.isFinite(m.pos.x + m.pos.y + m.pos.z)).toBe(true); } }
     expect(new Set(LANDMARKS.map(l => l.naam)).size).toBe(LANDMARKS.length); expect(() => vind('Domtoren')).toThrow();
   });
@@ -140,6 +140,13 @@ describe('de opdrachten in de echte stad', () => {
   it('Daken: de duik naar de Markt hoort bij de route, en met de rem erop haal je het carillon', () => {
     const b = baanVan('daken'), g = rondeLijn(hangLichtjes(gouda, b), b), o = new Take(gouda, niets, b.opdrachten), t = nieuweToestand(), rij = Array.from({ length: Math.floor(g.lengte / 3) - 2 }, (_, i) => g.op(i * 3 + 4, new Vector3())), dak = rij.findIndex(p => p.y > 34); zetNeer(t, b.start.pos, b.start.yaw, 8);
     expect(vlieg(o, t, rij.slice(0, dak), 0, 60)).toBe(0); expect(nr(o, 'film').klaar).toBe(true); expect(nr(o, 'precies').klaar).toBe(false); expect(vlieg(o, t, rij.slice(dak, dak + 30), 1, 60)).toBe(0); expect(nr(o, 'precies').klaar).toBe(true);
+  });
+  it('Chocoladefabriek: wie het spoor volgt vliegt de trap op, onder de pergola door en ziet de Sint-Jan, op één accu', () => {
+    const b = baanVan('chocola'), g = rondeLijn(hangLichtjes(gouda, b), b), o = new Take(gouda, niets, b.opdrachten), t = nieuweToestand(); zetNeer(t, b.start.pos, b.start.yaw, 8);
+    expect(vlieg(o, t, Array.from({ length: Math.floor(g.lengte / 3) - 2 }, (_, i) => g.op(i * 3 + 4, new Vector3())), 0, b.accu)).toBe(0); expect(nr(o, 'precies').klaar).toBe(true); expect(nr(o, 'film').klaar).toBe(true);
+  });
+  it('Chocoladefabriek: over het dak vliegen telt niet als binnendoor', () => {
+    const { o, d } = doel('chocola', 'stegen'), [trap, pergola] = d.stegen; expect(langs(o, recht(trap.a, trap.b, 4)).s.deel).toBe(0.5); expect(langs(o, recht(trap.a, trap.b, 14.5)).s.deel).toBe(0); expect(langs(o, recht(pergola.a, pergola.b, 11)).s.deel).toBe(0.5); expect(langs(o, recht(pergola.a, pergola.b, 14)).s.deel).toBe(0);
   });
   it('terugspoelen na een crash zet ook de opdrachten terug', () => {
     const b = baanVan('gracht'), k = new Take(leeg, niets, b.opdrachten), t = nieuweToestand(), a = nieuweActies(10); zetNeer(t, p3(400, 400, 5), 0, 12); t.dichtst = 99; const vooruit = (sec: number, d: number) => { t.dichtst = d; for (let i = 0; i < sec * 120; i++) { t.pos.addScaledVector(t.vel, DT); k.stap(t, a, DT, 99); } };

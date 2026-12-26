@@ -339,7 +339,7 @@ grote gloed en een spoor van pijlen, zodat je ze niet met de versiering verwart.
 | **3. Kaarslicht** | Sneeuwreel | Sneeuw, blauw uur, kaarsen | Lange lijn, orbit om het Stadhuis |
 | **Bonus: door het glas** | Geen reel | Glas-in-lood | Vlieg door een kerkraam en de hele stad verandert in glas |
 
-**Zo is het nu gebouwd:** vijf routes, elk met een ronde die op één accu past. Bij Turfmarkt en Gouwe lukt dat alleen met gas.
+**Zo is het nu gebouwd:** zes routes, elk met een ronde die op één accu past. Bij Turfmarkt en Gouwe lukt dat alleen met gas.
 
 | Route | Lengte | Karakter | Iconen filmen | Precies vliegen | Filmshot |
 |---|---|---|---|---|---|
@@ -348,6 +348,7 @@ grote gloed en een spoor van pijlen, zodat je ze niet met de versiering verwart.
 | **Stegen** | 604 m | Lastig | Weeshuis, Jeruzalemkapel en Lazaruspoortje | De Stoofsteeg en de Kerksteeg helemaal uit | De Kerksteeg uit met het Stadhuis in beeld |
 | **Turfmarkt en Gouwe** | 1070 m | Snel | Sint-Joostkapel, Oud-Katholieke kerk en Visbanken | 150 meter aan één stuk vol gas, laag over het water | De Gouwe volgen met de toren van de Gouwekerk in beeld |
 | **Daken en torens** | 737 m | Hoog | Agnietenkapel, Arti Legi en Sint-Janskerk | Vijf tellen met de rem ingedrukt langs het carillon | Van boven de daken de Markt op duiken, met het Stadhuis in beeld |
+| **Chocoladefabriek** | 752 m | Pittig | De Doelen, het regenboogpad en de Chocoladefabriek | De grote trap van de bibliotheek op en onder de pergola door naar buiten | Het dakterras af met de toren van de Sint-Jan recht vooruit |
 
 Het keuzescherm toont de route als rode lijn over het witte stadsmodel, met drie stippen voor de opdrachten. Een gehaalde
 opdracht blijft gehaald. In het spel zie je de drie stippen onder je punten, en bij elk doel hangt een klein bordje. Alle

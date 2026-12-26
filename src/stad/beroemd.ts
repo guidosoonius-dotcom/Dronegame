@@ -1,8 +1,11 @@
 // De bekende panden van Gouda, met de hand gebouwd op hun echte plek en maat (3DBAG), naar foto's van de echte gevels.
 // Per pand vervallen de stadsmuren die een eigen gevel krijgen; daken en achterkanten blijven, met de goede kleur (zie `soort` in uitpakken.ts).
 import { BEKEND } from './bekend';
+import { kaart } from './bieb';
 import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
+import { fabriek } from './fabriek';
+import { DOELEN, doelen } from './tiendeweg';
 import { boogLijn, wand, type Gat } from './landmarks';
 import { BENTHEIM, DONKER, GOUD, GRIJS, IJZER, LEI, type P, type Punt, ROOD, ROOM, STAD, WIT, ZINK, balk, binnen, dubbel, hek, hoeken, kruis, lijst, luiken, om, opGevel, plak, punt, schild, spits, vaas, vlag } from './gevelhulp';
 import { VERF, type Icoon } from './icoon';
@@ -201,6 +204,8 @@ export const ICONEN: Icoon[] = [
   { naam: 'Jeruzalemkapel', nr: 776, jaar: 1497, bij: [220, -94], verf: VERF.roodPan, rond: { p: JERUZALEM, r: 6, y: -1 }, bouw: jeruzalem },
   { naam: 'Arti Legi', nr: 1086, jaar: 1853, bij: [108, 60], verf: VERF.witLei, weg: [[...ARTI]], voor: ARTI, bouw: arti },
   { naam: 'De Visbanken', nr: 651, jaar: 1830, bij: [-55, -187], verf: VERF.roodLei, alles: true, bouw: visbanken },
+  { naam: 'Chocoladefabriek', nr: 2610, jaar: 1983, bij: kaart(9, 30), verf: VERF.grijsPan, alles: true, bouw: fabriek },
+  { naam: 'De Doelen', nr: 1409, jaar: 1700, bij: [305, 82], verf: VERF.bruinGrijs, weg: [[...DOELEN]], bouw: doelen },
   ...MARKTPANDEN,
   ...BEKEND,
 ];

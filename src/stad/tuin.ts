@@ -1,5 +1,6 @@
 // De tuin tussen de Sint-Jan en de Jeruzalemkapel, tegenover het Willem Vroesenhuis: een gietijzeren hek op een bakstenen muurtje, een oude rode beuk, heesters, bloembedden en een paar beelden.
 // De plek van het gras, het pad en de gewone bomen komt uit de kaart; de aankleding komt van foto's.
+import { biebBots } from './biebspul';
 import { MAT, type Bouwer, type Kleur } from './bouwer';
 
 type Punt = readonly [number, number];
@@ -18,8 +19,9 @@ export function metTuin(bomen: Int16Array): Int16Array {
   const uit = Int16Array.from([...bomen, ...KRUIN.flatMap(([x, y, r]) => q(BEUK[0] + x, BEUK[1] + y, r, 3)), ...HEESTERS.flatMap(h => q(...h))]); uit.set(q(...BEUK, 4.7, 1), i); return uit;
 }
 
-/** Botsvorm: het hek en de sokkels. */
+/** Botsvorm: het hek en de sokkels, en alles binnen in de Chocoladefabriek. */
 export function tuinBots(b: Bouwer) {
+  biebBots(b);
   for (const l of HEK) for (let i = 1; i < l.length; i++) { const [p, q] = [l[i - 1], l[i]]; b.zet().vlak([p[0], 0, -p[1]], [q[0], 0, -q[1]], [q[0], 2.1, -q[1]], [p[0], 2.1, -p[1]]); }
   for (const [x, y, h, r] of [[194, -96, 2.4, 0.5], [202.4, -95.6, 2, 0.35]]) b.zet(x, 0, -y).ring(0, 0, r, r, 0, h, 4);
 }

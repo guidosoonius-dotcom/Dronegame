@@ -1,3 +1,4 @@
+import { droog } from './binnenkant';
 import { gedeeld } from './gedeeld';
 
 /** Sneeuw in pijpaarde, dwarrelend blad in het gouden uur. */
@@ -6,7 +7,7 @@ export const vlok = {
 attribute vec3 aV; uniform vec3 uCam; uniform float uTijd,uPx,uSneeuw; varying float vA; varying vec3 vR; varying float vD;
 void main(){ float B=mix(34.,26.,uSneeuw); vec3 val=mix(vec3(1.5,-.75,.5),vec3(.6,-1.6,.3),uSneeuw); vec3 p=aV*B+val*uTijd+sin(uTijd*(.6+aV.x)+aV.yzx*30.)*mix(1.1,.4,uSneeuw); p=uCam+mod(p-uCam+B*.5,B)-B*.5;
   vec4 v=viewMatrix*vec4(p,1.); float d=-v.z; vD=d; vA=smoothstep(.4,1.6,d)*smoothstep(B*.5,B*.25,d)*.95; vR=vec3(uTijd*(1.+aV.x*3.)+aV.y*40.,uTijd*(1.5+aV.z*2.)+aV.x*30.,aV.z);
-  gl_Position=projectionMatrix*v; float weg=uSneeuw>.5?1.:step(aV.x,.085); gl_PointSize=weg*min(uPx*mix(.13,.05,uSneeuw)/max(d,.3),uPx*mix(.07,.03,uSneeuw)); }`,
+  gl_Position=projectionMatrix*v; float weg=uSneeuw>.5?1.:step(aV.x,.085); ${droog}gl_PointSize=weg*min(uPx*mix(.13,.05,uSneeuw)/max(d,.3),uPx*mix(.07,.03,uSneeuw)); }`,
   fragmentShader: gedeeld + /* glsl */ `varying float vA; varying vec3 vR; varying float vD;
 void main(){ vec2 q=gl_PointCoord-.5; if(uSneeuw>.5){ float a=smoothstep(.5,.25,length(q))*vA; if(a<.02) discard; gl_FragColor=vec4(vec3(uDirect>.5?1.:.95),a); return; }
   float c=cos(vR.x), s=sin(vR.x), kant=cos(vR.y); q=mat2(c,s,-s,c)*q*1.06; q.y/=max(abs(kant),.14); q.y+=q.x*q.x*.45-.04; float x=q.x+.5, w=fwidth(q.x)*1.2; if(x<0.||x>1.) discard; // een lindeblad: spits, met een steel, en krom getrokken

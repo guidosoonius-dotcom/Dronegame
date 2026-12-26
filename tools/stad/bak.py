@@ -4,6 +4,7 @@ from PIL import Image,ImageDraw
 from scipy import ndimage as nd
 S,O=sys.argv[1:3]; OX,OY=108500.0,447230.0
 X0,Y0,SIZE,N=-396.0,-490.0,1020.0,2560; PX=N/SIZE; Q=40 # even fijn als de eerste kaart (816 m over 2048 punten), met een rand van 102 m eromheen en 204 m erbij in het oosten
+MAAIVELD={'0513100011123008':-.30,'0513100011121549':-.20} # de Chocoladefabriek en haar buurpand: achter ligt de grond een meter lager dan aan het plein, en het spel heeft vlakke grond
 RAND=[X0+16,-1e4,X0+SIZE-14,1e4] # panden met hun midden buiten deze strook tellen niet mee
 B={} # eerst het centrum (t), dan het stuk in het oosten (t2): zo houden alle panden hun nummer
 for deel in ('t','t2'):
@@ -54,7 +55,8 @@ def stadhuis(bi):
 for id,(q,tr) in B.items():
     V=np.array(q['vertices'],float)*tr['scale']+np.array(tr['translate'])-[OX,OY,0]
     if not RAND[0]<V[:,0].mean()<RAND[2]: continue
-    a=q['CityObjects'][id]['attributes']; V[:,2]-=a.get('b3_h_maaiveld') or 0; bi=len(blds); roofz=[]
+    a=q['CityObjects'][id]['attributes']; V[:,2]-=MAAIVELD.get(id[-16:],a.get('b3_h_maaiveld') or 0); bi=len(blds); roofz=[]
+    if id[-16:] in MAAIVELD: V[:,2]=np.maximum(V[:,2],0)
     hand=id.endswith('0011122752')
     for co in [] if hand else q['CityObjects'].values():
         for g in co.get('geometry',[]):

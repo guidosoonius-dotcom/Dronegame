@@ -1,8 +1,9 @@
--- In Waddinxveen staat nu ook het gemeentehuis: tweeëntwintig plekken om te filmen in plaats van eenentwintig.
--- De routes zijn dezelfde, `meld_score` is verder gelijk aan de vorige versie en alle scores blijven staan.
+-- Een zesde route in Gouda, door de bibliotheek in de Chocoladefabriek, met drie nieuwe plekken om te filmen: negentien in plaats van zestien.
+-- In Waddinxveen staat nu ook het gemeentehuis: tweeëntwintig plekken in plaats van eenentwintig.
+-- `meld_score` is verder gelijk aan de vorige versie en alle scores blijven staan.
 
 alter table prive.score drop constraint score_baan_check;
-alter table prive.score add constraint score_baan_check check (baan in ('gracht', 'haven', 'stegen', 'turfmarkt', 'daken', 'vinnen', 'laan', 'tuinen', 'snelweg', 'kernen', 'garage', 'kanaalweg', 'oostpoort', 'markt', 'oosteinde', 'oversteek', 'brugweg', 'oranjelaan', 'gouweplein', 'hefbrug', 'wokkels'));
+alter table prive.score add constraint score_baan_check check (baan in ('gracht', 'haven', 'stegen', 'turfmarkt', 'daken', 'chocola', 'vinnen', 'laan', 'tuinen', 'snelweg', 'kernen', 'garage', 'kanaalweg', 'oostpoort', 'markt', 'oosteinde', 'oversteek', 'brugweg', 'oranjelaan', 'gouweplein', 'hefbrug', 'wokkels'));
 
 create or replace function public.meld_score(p_sleutel text, p_naam text, p_baan text, p_soort text, p_waarde integer, p_duur double precision, p_delen jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -10,12 +11,12 @@ declare
   h bytea := prive.hash(p_sleutel); n text := prive.nette_naam(p_naam); w date := prive.deze_week();
   tegoed timestamptz; oud integer; beter boolean;
   -- de ronde in meters; harder dan 20 meter per seconde kan het toestel niet
-  ronde double precision := case p_baan when 'gracht' then 781 when 'haven' then 692 when 'stegen' then 604 when 'turfmarkt' then 1070 when 'daken' then 737
+  ronde double precision := case p_baan when 'gracht' then 781 when 'haven' then 692 when 'stegen' then 604 when 'turfmarkt' then 1070 when 'daken' then 737 when 'chocola' then 752
     when 'vinnen' then 865 when 'laan' then 763 when 'tuinen' then 776 when 'snelweg' then 975 when 'kernen' then 747 when 'garage' then 368
     when 'kanaalweg' then 630 when 'oostpoort' then 1304 when 'markt' then 929 when 'oosteinde' then 806 when 'oversteek' then 2375
     when 'brugweg' then 1083 when 'oranjelaan' then 754 when 'gouweplein' then 942 when 'hefbrug' then 855 when 'wokkels' then 3283 end;
   -- hoe lang de accu het op die route doet, in seconden
-  accu double precision := case p_baan when 'oostpoort' then 100 when 'markt' then 90 when 'oosteinde' then 90 when 'oversteek' then 180 when 'brugweg' then 115 when 'oranjelaan' then 90 when 'gouweplein' then 125 when 'hefbrug' then 100 when 'wokkels' then 250 else 75 end;
+  accu double precision := case p_baan when 'chocola' then 100 when 'oostpoort' then 100 when 'markt' then 90 when 'oosteinde' then 90 when 'oversteek' then 180 when 'brugweg' then 115 when 'oranjelaan' then 90 when 'gouweplein' then 125 when 'hefbrug' then 100 when 'wokkels' then 250 else 75 end;
   m double precision; rakel double precision; kader double precision; doorgang double precision; slot double precision; bonus double precision;
 begin
   if h is null or ronde is null or p_soort not in ('take', 'race') or p_waarde is null or p_duur is null or not (p_duur between 5 and 900) then return '{"ok":false,"fout":"waarde"}'; end if;
@@ -33,7 +34,7 @@ begin
       or least(m, rakel, kader, doorgang, slot, bonus) < 0
       or p_duur > accu + 0.5 or m > p_duur * 20.5 -- één accu, en niet harder dan het toestel kan
       or rakel > m * 40 -- hooguit 8 punten per meter, keer 5
-      or (kader > 16 * 1250 and p_baan not in ('brugweg', 'oranjelaan', 'gouweplein', 'hefbrug', 'wokkels')) or (p_baan in ('garage', 'vinnen', 'laan', 'tuinen', 'snelweg', 'kernen') and kader > 15 * 1250)
+      or (kader > 19 * 1250 and p_baan not in ('brugweg', 'oranjelaan', 'gouweplein', 'hefbrug', 'wokkels')) or (p_baan in ('garage', 'vinnen', 'laan', 'tuinen', 'snelweg', 'kernen') and kader > 15 * 1250)
       or (p_baan in ('kanaalweg', 'oostpoort', 'markt', 'oosteinde', 'oversteek') and kader > 14 * 1250)
       or (p_baan in ('brugweg', 'oranjelaan', 'gouweplein', 'hefbrug', 'wokkels') and kader > 22 * 1250) or slot > 2500 or bonus not in (0, 500, 1000, 1500)
       or doorgang > (m / 12 + 2) * 2500 -- elke doorgang ligt in een ander vak van 12 meter

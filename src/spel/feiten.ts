@@ -19,6 +19,9 @@ export const FEITEN = {
   'Sint-Joostkapel': zeg('Rond 1425 gesticht door de zakkendragers. Het torentje herinnert aan de toren die in 1869 is gesloopt.', 'Founded around 1425 by the grain porters. The turret recalls the tower that was pulled down in 1869.'),
   'Oud-Katholieke kerk': zeg('Begonnen als schuilkerk in 1630, verborgen achter een rij huizen. De gevel is van 1863.', 'Started in 1630 as a clandestine church, hidden behind a row of houses. The front dates from 1863.'),
   'Visbanken': zeg('Sinds 1588 de vismarkt. Aan de ene kant stond de vis uit Gouda, aan de andere kant die van buiten.', 'The fish market since 1588. Fish from Gouda on one side, fish from out of town on the other.'),
+  'De Doelen': zeg('Het onderkomen van de schutters van Sint-Joris. Later kazerne, gymnasium, hbs en kleuterschool.', 'Home of the civic guards of St George. Later barracks, grammar school, high school and nursery school.'),
+  'Regenboogpad': zeg('Bij de Tiendewegbrug steek je de singel over in alle kleuren. In 2016 lag het pad er al.', 'By the Tiendeweg bridge you cross in every colour. The crossing was already here in 2016.'),
+  'Chocoladefabriek': zeg('Hier maakten ze chocoladesigaretten en -munten. Sinds 2014 is het de bibliotheek.', 'They once made chocolate cigarettes and coins here. It has been the library since 2014.'),
 } as const;
 export type Pandnaam = keyof typeof FEITEN;
 

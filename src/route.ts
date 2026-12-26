@@ -1,11 +1,15 @@
-// De vijf routes door Gouda, elk een ronde die eindigt waar hij begint, met drie opdrachten.
+// De zes routes door Gouda, elk een ronde die eindigt waar hij begint, met drie opdrachten.
 // Meters oost, noord en hoog ten opzichte van RD (108500, 447230). In three.js is dat (x, z, -y).
 import { baan, type Baan as Basis } from './baan';
+import { kaart, LIJN } from './stad/bieb';
 import { zeg } from './taal';
 
-export type BaanId = 'gracht' | 'haven' | 'stegen' | 'turfmarkt' | 'daken';
-export const KORT: Record<BaanId, string> = { gracht: zeg('Gracht', 'Canal'), haven: zeg('Haven', 'Harbour'), stegen: zeg('Stegen', 'Alleys'), turfmarkt: 'Turfmarkt', daken: zeg('Daken', 'Rooftops') };
+export type BaanId = 'gracht' | 'haven' | 'stegen' | 'turfmarkt' | 'daken' | 'chocola';
+export const KORT: Record<BaanId, string> = { gracht: zeg('Gracht', 'Canal'), haven: zeg('Haven', 'Harbour'), stegen: zeg('Stegen', 'Alleys'), turfmarkt: 'Turfmarkt', daken: zeg('Daken', 'Rooftops'), chocola: zeg('Chocola', 'Chocolate') };
 export type Baan = Basis<BaanId>;
+
+/** Door de bibliotheek in de Chocoladefabriek: de maten staan bij het gebouw (src/stad/bieb.ts). */
+const binnendoor = LIJN.map(([u, v, h]): [number, number, number] => { const [x, y] = kaart(u, v); return [x, y, h]; });
 
 export const BANEN: Baan[] = [
   baan({
@@ -86,6 +90,21 @@ export const BANEN: Baan[] = [
       { soort: 'iconen', tekst: zeg('Film de Agnietenkapel, Arti Legi en de Sint-Janskerk', 'Film St Agnes Chapel, Arti Legi and St John\'s Church'), doel: { wat: 'iconen', namen: ['Agnietenkapel', 'Arti Legi', 'Sint-Janskerk'] } },
       { soort: 'precies', tekst: zeg('Zweef met je rem ingedrukt vijf tellen langs het carillon', 'Hold the brake and drift past the carillon for five seconds'), doel: { wat: 'zweef', om: 'Toren van de Sint-Jan', x: 49.3, z: 84.9, straal: 34, laag: 28, traag: 7.6, sec: 5 } },
       { soort: 'film', tekst: zeg('Duik van boven de daken de Markt op, met het Stadhuis in beeld', 'Dive from above the rooftops onto the Markt, with the Town Hall in shot'), doel: { wat: 'duik', toon: 'Stadhuis', van: 21, tot: 10, sec: 5 } },
+    ],
+  }),
+  baan({ // de stad uit over de Lange Tiendeweg, door de bibliotheek heen, en laag over de singel terug
+    id: 'chocola', naam: zeg('Chocoladefabriek', 'Chocolate Factory'), wat: zeg('Dwars door de bibliotheek in de oude chocoladefabriek', 'Right through the library in the old chocolate factory'), zwaar: zeg('Binnendoor', 'Indoors'), piloot: { x: 206.4, y: -4.7, kijkt: 0.8 }, klim: 4.6, strak: true, tussen: 9, accu: 100,
+    punten: [
+      [212, 1.4, 3], [220, 5.6, 2.9], [228.5, 10.4, 2.8], [237, 16.2, 2.8], [245, 22, 2.8], [255.5, 30, 2.9], [265.5, 38.4, 3], [278, 47.6, 3], [290, 57, 3], [301, 65.2, 3], [313, 74.4, 3], [320, 79.4, 3.1], [331, 86, 3.4], [343, 92.6, 3.7], [353.5, 98, 3.7], [363, 102.2, 3.6], [372, 104.3, 3.4], [380, 103.2, 3.1], [388, 99, 2.9], [397.5, 93.2, 2.7], [409, 87.8, 2.5], [421, 85.2, 2.3],
+      ...binnendoor,
+      [426, 94.4, 11.8], [412, 90, 14], [398, 82, 14.6], [385, 71.5, 12.2], [374.5, 60, 8.4], [367, 47, 4.8], [364, 33, 3], [364.5, 18, 2.5], [366.5, 3, 2.4], [368.4, -12, 2.4], [369.6, -25, 2.6], [366.8, -36, 3.2], [359, -43.4, 3.7], [348.5, -45.6, 3.8], [336, -45.2, 3.8], [323, -43, 3.8],
+      [310, -40, 3.8], [296, -39, 3.8], [281, -40, 3.7], [266, -41.4, 3.6], [250, -40.6, 3.2], [236, -40.2, 3], [225, -41, 3.8], [215, -41.6, 5.4], [207.4, -39, 6], [202.8, -32, 5.7], [201, -23, 4.8], [199.5, -13.5, 4], [200.6, -6.6, 3.4], [205, -1.8, 3.1],
+    ],
+    haltes: [['Lange Tiendeweg', 255.5, 30], ['Tiendewegbrug', 343, 92.6], ['Chocoladefabriek', 433.7, 84.8], ['Dakterras', 436.3, 95.1], ['Houtmansplantsoen', 366.5, 3], ['Raoul Wallenbergplantsoen', 234, -40.2], ['Je piloot', 212, 1.4]],
+    opdrachten: [
+      { soort: 'iconen', tekst: zeg('Film De Doelen, het regenboogpad en de Chocoladefabriek', 'Film De Doelen, the rainbow crossing and the Chocolate Factory'), doel: { wat: 'iconen', namen: ['De Doelen', 'Regenboogpad', 'Chocoladefabriek'] } },
+      { soort: 'precies', tekst: zeg('Vlieg de grote trap op en onder de pergola door naar buiten', 'Fly up the big stairs, then out underneath the pergola'), doel: { wat: 'stegen', stegen: [{ naam: 'Grote trap', a: kaart(17.5, 46.4), b: kaart(17.5, 33.2), bord: 3.1 }, { naam: 'Pergola', a: kaart(7, 56), b: kaart(-4, 60.6), top: 12.6, bord: 11.7 }] } },
+      { soort: 'film', tekst: zeg('Verlaat het dakterras met de Sint-Jan recht voor je neus', 'Leave the roof terrace with St John\'s Church straight ahead'), merk: zeg('Dakterras', 'Roof terrace'), doel: { wat: 'onthulling', toon: 'Toren van de Sint-Jan', ver: 470, sec: 7, steeg: { naam: 'Dakterras', a: kaart(7.5, 38), b: kaart(7.5, 57), top: 13 } } },
     ],
   }),
 ];

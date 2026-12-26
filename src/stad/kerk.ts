@@ -5,6 +5,7 @@ import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { anker, GOUD, IJZER, om, plak, venster, WIT, type Muur } from './gevelhulp';
 import { boogLijn, wand, type Gat } from './landmarks';
+import { bouwOost } from './oost';
 
 type P = [number, number, number]; type UV = [number, number];
 const KM = new Matrix4().makeRotationY(0.045).setPosition(49.3, 0, 84.9), M = new Matrix4();
@@ -190,6 +191,7 @@ export function bouwKerk(k: Bouwer, los: Bouwer) {
   blok(82, 86.8, -18.6, -14.6, 5.4, 6.3, STEEN, LEI); blok(93, 100, -17.4, -14.6, 5.9, 7, STEEN, LEI); w = langs(k, [86.8, -18.6], [82, -18.6]); { const g: Gat = { x: 2.4, b: 1.8, onder: 0.05, top: 3.6, boog: 1.4 }; k.verf([142, 130, 108], MAT.steen); om(k, g, 0.3, 0.14); k.verf([74, 38, 30]); plak(k, [[1.5, 0.05], [3.3, 0.05], [3.3, 2.3], [2.4, 3.55], [1.5, 2.3]], 0, 0.05, [2.4, 1.6]); } w = langs(k, [100, -17.4], [93, -17.4]); for (const x of [1.6, 3.5, 5.4]) { const g: Gat = { x, b: 1, onder: 1.8, top: 4.4, boog: 0.8 }; k.verf([142, 130, 108], MAT.steen); om(k, g, 0.16, 0.06); k.verf(ZWART, MAT.lood).vlak([x - 0.5, 1.8, 0.03], [x + 0.5, 1.8, 0.03], [x + 0.5, 3.6, 0.03], [x, 4.4, 0.03], [x - 0.5, 3.6, 0.03]); }
   blok(20, 27, -19.3, -14.8, 4.6, 7.6, ROOD, LEI); vloer(k); k.verf(...STEEN).blok(80, 0, -24.7, 82, 19.6, -21.4, 'ob').verf(LEI, MAT.lei); { const y = 19.6, m: P = [81, 22, -23.05]; dak(k, [79.8, y, -24.9], [82.2, y, -24.9], m); dak(k, [82.2, y, -24.9], [82.2, y, -21.2], m); dak(k, [82.2, y, -21.2], [79.8, y, -21.2], m); }
   zakkendragers(k); kraamvrouwen(k); vormkapel(k); deuren(los);
+  bouwOost(k, los); // en wat er in het oosten met de hand is neergezet
 }
 /** De Van der Vormkapel uit 1934 in de tuin, met een lage gang naar de kerk. */
 function vormkapel(k: Bouwer) {

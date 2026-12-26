@@ -116,7 +116,7 @@ describe('de opdrachten', () => {
   it('het scorebord kent elke route, met de goede lengte en het aantal plekken om te filmen', () => {
     const map = 'supabase/migrations/', sql = readdirSync(map).sort().map(f => readFileSync(map + f, 'utf8')).filter(s => s.includes('function public.meld_score')).at(-1)!, check = sql.match(/check \(baan in \(([^)]*)\)\)/)![1];
     for (const b of BANEN) { const m = sql.match(new RegExp(`when '${b.id}' then (\\d+)`)); expect(m, b.id).not.toBeNull(); expect(Math.abs(+m![1] - spoor(b.id).g.lengte), b.id).toBeLessThan(6); expect(check).toContain(`'${b.id}'`); }
-    expect(+sql.match(/'kernen'\) and kader > (\d+) \* 1250/)![1]).toBe(LANDMARKS.length); expect(+sql.match(/kader > (\d+) \* 1250/)![1]).toBe(16); // in Gouda zijn het er meer
+    expect(+sql.match(/'kernen'\) and kader > (\d+) \* 1250/)![1]).toBe(LANDMARKS.length); expect(+sql.match(/kader > (\d+) \* 1250/)![1]).toBeGreaterThan(LANDMARKS.length); // in Gouda zijn het er meer; het juiste aantal telt de test van Gouda na
   });
 });
 
