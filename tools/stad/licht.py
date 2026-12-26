@@ -1,10 +1,10 @@
-"""Bakt het lichtvolume (volume.webp) uit de hoogtekaart van bak.py. Gebruik: licht.py WERKMAP UITMAP [stralen [LINKS ONDER MAAT [VAKJES]]]; zonder is het de kaart van Gouda, met 408 vakjes over de breedte (FIJN.licht in src/kaart.ts)."""
+"""Bakt het lichtvolume (volume.webp) uit de hoogtekaart van bak.py. Gebruik: licht.py WERKMAP UITMAP [stralen [LINKS ONDER MAAT [VAKJES]]]; zonder is het de kaart van Gouda, met 510 vakjes over de breedte (FIJN.licht in src/kaart.ts)."""
 import ctypes,subprocess,sys,time,zlib,base64,numpy as np
 from pathlib import Path
 from PIL import Image
 from scipy import ndimage as nd
 W,O=Path(sys.argv[1]),Path(sys.argv[2]); R=int(sys.argv[3]) if len(sys.argv)>3 else 96
-X0,Y0,MAAT=map(float,sys.argv[4:7] or (-396,-388,816)); G,L=int(sys.argv[7]) if len(sys.argv)>7 else 408,16
+X0,Y0,MAAT=map(float,sys.argv[4:7] or (-396,-490,1020)); G,L=int(sys.argv[7]) if len(sys.argv)>7 else 510,16
 d=np.load(W/'city/bake.npz'); H=d['H'].astype(np.float32); Z=d['Z'].astype(np.float32); N=H.shape[0]; PX=N/MAAT
 bron=Path(__file__).with_name('licht.c'); so=W/'licht.so'
 subprocess.run(['gcc','-O3','-march=native','-ffast-math','-fopenmp','-shared','-fPIC',f'-DMAAT={MAAT:.1f}f',f'-DN={N}',f'-DG={G}','-o',so,bron,'-lm'],check=True)

@@ -3,11 +3,16 @@ import json,glob,sys,struct,zlib,base64,numpy as np,mapbox_earcut as ec
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
 S,O=sys.argv[1:3]; OX,OY=108500.0,447230.0
-X0,Y0,SIZE,N=-396.0,-388.0,816.0,2048; PX=N/SIZE; Q=40
-B={}
-for f in glob.glob(S+'/city/t/*.json'):
-    d=json.load(open(f)); tr=d['metadata']['transform']
-    for q in d['features']: B[q['id']]=(q,tr)
+X0,Y0,SIZE,N=-396.0,-490.0,1020.0,2560; PX=N/SIZE; Q=40 # even fijn als de eerste kaart (816 m over 2048 punten), met een rand van 102 m eromheen en 204 m erbij in het oosten
+RAND=[X0+16,-1e4,X0+SIZE-14,1e4] # panden met hun midden buiten deze strook tellen niet mee
+B={} # eerst het centrum (t), dan het stuk in het oosten (t2): zo houden alle panden hun nummer
+for deel in ('t','t2'):
+    nieuw={}
+    for f in glob.glob(f'{S}/city/{deel}/*.json'):
+        d=json.load(open(f)); tr=d['metadata']['transform']
+        for q in d['features']:
+            if q['id'] not in B: nieuw[q['id']]=(q,tr)
+    B.update(sorted(nieuw.items()))
 def pak(name,data):
     # deflated and written as text, so every host serves it as a plain file
     z=zlib.compressobj(9,zlib.DEFLATED,-15); t=base64.b64encode(z.compress(data)+z.flush()); open(f'{O}/{name}.txt','wb').write(t); print(name,len(data),'->',len(t))
@@ -46,8 +51,9 @@ def stadhuis(bi):
         for i in range(6): a,b=1.5+i*.69,2.19+i*.69; box(min(s*a,s*b),max(s*a,s*b),-3.3,-1.2,0,2.45*(1-(i+.5)/6))
     box(-1.5,1.5,-3.3,0,0,2.45); box(-4.6,4.6,L,L+5.6,0,3.9)
     return E
-for id,(q,tr) in sorted(B.items()):
+for id,(q,tr) in B.items():
     V=np.array(q['vertices'],float)*tr['scale']+np.array(tr['translate'])-[OX,OY,0]
+    if not RAND[0]<V[:,0].mean()<RAND[2]: continue
     a=q['CityObjects'][id]['attributes']; V[:,2]-=a.get('b3_h_maaiveld') or 0; bi=len(blds); roofz=[]
     hand=id.endswith('0011122752')
     for co in [] if hand else q['CityObjects'].values():
@@ -103,10 +109,11 @@ for bi,w,n,P,I in keep:
 pak('stad',bytes(b+hd+vs+ix))
 # ground mask
 def feats(n):
-    for g in sorted(glob.glob(f'{S}/city/bgt/{n}*.json')):
+    gezien=set()
+    for g in sorted(glob.glob(f'{S}/city/bgt/{n}_*.json'))+sorted(glob.glob(f'{S}/city/bgt2/{n}_*.json')):
         for q in json.load(open(g))['features']:
             p=q['properties']
-            if not p.get('eind_registratie'): yield p,q['geometry']
+            if not p.get('eind_registratie') and p['lokaal_id'] not in gezien: gezien.add(p['lokaal_id']); yield p,q['geometry']
 def polys(g): return g['coordinates'] if g['type']=='MultiPolygon' else [g['coordinates']] if g['type']=='Polygon' else []
 K=2
 def layer(items):
@@ -119,10 +126,25 @@ wat=np.maximum(layer(wp)-layer(br),0); gr=layer([r for p,g in feats('begroeidter
 rd=layer([r for p,g in feats('wegdeel') if 'rijbaan' in p['functie'] or 'fiets' in p['functie'] for r in polys(g)])
 Image.fromarray(np.dstack([wat,gr,rd]).astype(np.uint8)).quantize(64,dither=0).save(S+'/city/grond.png',optimize=True) # grond.py maakt hier de vloeiende versie van
 # quays: exact water edges, minus the parts under a bridge
-bi=layer(br); quay=[]
+bi=layer(br); quay=[]; BUITEN=[X0-40,Y0-40,X0+SIZE+40,Y0+SIZE+40]
+def knip(p): # water loopt door tot ver buiten de kaart; daar past het niet meer in twee bytes. Afgekapt op 40 meter buiten de rand, en nog steeds een gesloten lijn.
+    for as_,grens,kant in ((0,BUITEN[0],1),(0,BUITEN[2],-1),(1,BUITEN[1],1),(1,BUITEN[3],-1)):
+        uit=[]; q=p[-1]
+        for r in p:
+            a,b=(q[as_]-grens)*kant,(r[as_]-grens)*kant
+            if (a<0)!=(b<0): uit.append(q+(r-q)*a/(a-b))
+            if b>=0: uit.append(r)
+            q=r
+        if len(uit)<3: return []
+        p=np.array(uit)
+    return p
 for r in wp:
     for ring in r:
         p=np.array(ring)[:,:2]-[OX,OY]
+        if (p<BUITEN[:2]).any() or (p>BUITEN[2:]).any():
+            p=knip(p[:-1]);
+            if not len(p): continue
+            p=np.vstack([p,p[:1]])
         for a,c in zip(p[:-1],p[1:]): quay+= [*a,*c]
 pak('kade',np.round(np.array(quay)*Q).astype('<i2').tobytes())
 # trees, kept off the roofs

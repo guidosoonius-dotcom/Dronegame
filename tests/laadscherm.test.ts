@@ -16,9 +16,9 @@ const nodig = (stijl: 'goud' | 'pijpaarde') => eerst(stijl).reduce((s, k) => s +
 
 describe('laadscherm', () => {
   it('telt alles mee in de voortgang wat je voor het menu nodig hebt', () => { expect(Object.keys(ALLES).length).toBe(mappen.length); for (const s of ['goud', 'pijpaarde'] as const) { expect(eerst(s).length).toBe(mappen.length - LATER[s].length); expect(Math.abs(SAMEN[s] / nodig(s) - 1)).toBeLessThan(0.01); } });
-  it('blijft klein: samen met het laadbeeld onder de 6 MB', () => { // je haalt alleen het beeld van je eigen stijl op
+  it('blijft klein: samen met het laadbeeld onder de 6,5 MB', () => { // je haalt alleen het beeld van je eigen stijl op
     const beeld = readdirSync('src/scherm/beeld').filter(f => f !== 'pijpaarde.avif').map(f => statSync(`src/scherm/beeld/${f}`).size); expect(beeld.reduce((a, b) => a + b, 0)).toBeLessThan(260_000);
-    for (const s of ['goud', 'pijpaarde'] as const) expect(nodig(s) + beeld.reduce((a, b) => a + b, 0) + 420_000).toBeLessThan(6_000_000); // de code is ingepakt ongeveer 0,4 MB
+    for (const s of ['goud', 'pijpaarde'] as const) expect(nodig(s) + beeld.reduce((a, b) => a + b, 0) + 420_000).toBeLessThan(6_500_000); // de code is ingepakt ongeveer 0,4 MB
   });
   it('vliegt altijd vooruit en schiet niet door', () => {
     for (const [p, v, doel, sec] of [[0, 0, 0.5, 1], [0.2, 0.9, 0.24, 1], [0.5, 0, 0.95, 5], [0.6, 2, 1, 0.5]]) { let vorige = p; for (let t = 0; t <= sec; t += sec / 40) { const [q] = veer(p, v, doel, 6.5 / sec, t); expect(q).toBeGreaterThanOrEqual(vorige - 1e-9); expect(q).toBeLessThanOrEqual(doel); vorige = q; } expect(vorige).toBeGreaterThan(p + (doel - p) * 0.98); }

@@ -10,7 +10,7 @@ const { lijn: route, start } = BANEN[0], DT = 1 / tuning.ritme.hz;
 const leeg: Omgeving = { afstand: (_, uit) => (uit.set(0, 1, 0), 14), kijk: (_, __, max) => max };
 
 describe('stad', () => {
-  it('is compleet uitgepakt', () => { expect(stad.panden).toBe(2335); expect(stad.driehoeken).toBeGreaterThan(125000); }); // zonder de kerk, het Stadhuis en de gevels die met de hand gebouwd zijn
+  it('is compleet uitgepakt', () => { expect(stad.panden).toBe(3087); expect(stad.driehoeken).toBeGreaterThan(125000); }); // zonder de kerk, het Stadhuis en de gevels die met de hand gebouwd zijn
   it.each(BANEN)('laat op $naam overal ruimte', b => {
     const uit = new Vector3(); let krapst = 99;
     for (let i = 0; i <= 400; i++) krapst = Math.min(krapst, gouda.afstand(b.lijn.getPointAt(i / 400), uit));
@@ -52,6 +52,6 @@ describe('vlucht', () => {
   it('houdt je binnen het speelveld', () => {
     const t = nieuweToestand(), a = nieuweActies(20); zetNeer(t, new Vector3(0, 50, -300), 0, 12); a.gas = 1; let ver = 0;
     for (let i = 0; i < 120 * 30; i++) { stap(t, a, gouda, DT); ver = Math.max(ver, Math.hypot(t.pos.x, t.pos.z)); }
-    expect(ver).toBeLessThan(390); expect(vooruit(0, new Vector3()).z).toBe(-1);
+    expect(ver).toBeLessThan(545); expect(vooruit(0, new Vector3()).z).toBe(-1);
   });
 });

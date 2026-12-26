@@ -7,7 +7,7 @@ import { Waterkaart } from './waterkaart';
 export const PEIL = -1.1; // zo hoog staat het water
 /** Alles op deze laag is in het water te zien. */
 export const LAAG = 1;
-const VAK = 8, TEGEL = 3, VER = 150, N = Math.round(KAART.maat / VAK), NUL_EEN = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+const N = Math.round(KAART.maat / 8), VAK = KAART.maat / N, TEGEL = 3, VER = 150, NUL_EEN = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 const vlak = new THREE.Plane(), knip = new THREE.Vector4(), q = new THREE.Vector4(), q3 = new THREE.Vector3(), boven = new THREE.Vector3(0, 1, 0), punt = new THREE.Vector3(), vp = new THREE.Matrix4(), uitsnede = new THREE.Matrix4();
 
 /** Een paar vakken water bij elkaar. `vakken`: de middens (x, z). `gezien`: zoveel beelden lang geldt hij nog als zichtbaar. */

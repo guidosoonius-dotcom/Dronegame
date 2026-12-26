@@ -2,16 +2,16 @@
 Per ding zeven getallen (1/40 m, hoeken in 1/400 rad): soort, x, y, hoogte, hoek, a, b. De betekenis van a en b staat bij elke soort."""
 import sys,zlib,base64,numpy as np
 from scipy import ndimage as nd
-W,O=sys.argv[1:3]; Q=40; N,PX=2048,2048/816; rng=np.random.default_rng(12)
+W,O=sys.argv[1:3]; Q=40; N,PX=2560,2560/1020; rng=np.random.default_rng(12)
 z=np.load(W+'/city/bake.npz'); H,wat,gr=z['H'],z['wat'],z['gr']
 lees=lambda n,k:np.frombuffer(zlib.decompress(base64.b64decode(open(f'{O}/{n}.txt').read()),-15),'<i2').reshape(-1,k)
 R=np.array([(104,125,3.2),(122,111,2.6),(138,93,2.4),(153,71,2.6),(167,46,2.6),(180,24,2.8),(193,9,3),(194,-4,3.1),(188,-14,3.4),(176,-19.5,3.6),(164,-26,4),(146.5,-42,8.5),(118,-51,18),(64,-54,25.5),(24,-44,24),(16,-10,12.5),(18,10,7.5),(23,32,5.2),(36,51,5),(54,55,6),(66,42,7),(69,22,8.5),(63,0,10),(48,-14,12)],float)
-yy,xx=np.mgrid[0:N,0:N]; X=(xx+.5)/PX-396; Y=(yy+.5)/PX-388; ver=np.full((N,N),1e9)
+yy,xx=np.mgrid[0:N,0:N]; X=(xx+.5)/PX-396; Y=(yy+.5)/PX-490; ver=np.full((N,N),1e9)
 for a,b in zip(R[:-1,:2],R[1:,:2]):
     d=b-a; t=np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1])/(d@d),0,1); ver=np.minimum(ver,np.hypot(X-a[0]-t*d[0],Y-a[1]-t*d[1]))
 muur=H>1.2; nat=wat>100; Dm=nd.distance_transform_edt(~muur)/PX; Dw=nd.distance_transform_edt(~nat)/PX; Di=nd.distance_transform_edt(nat)/PX; vrij=~muur&~nat&(gr<120)
 gy,gx=np.gradient(nd.gaussian_filter(Dm,2)); wy,wx=np.gradient(nd.gaussian_filter(Di,2)); vy,vx=np.gradient(nd.gaussian_filter(Dw,2))
-P=lees('plekken',5)/Q; P[:,0]*=Q; uit=[]; cel=lambda x,y:(int((y+388)*PX),int((x+396)*PX))
+P=lees('plekken',5)/Q; P[:,0]*=Q; uit=[]; cel=lambda x,y:(int((y+490)*PX),int((x+396)*PX))
 # de markt en de ijsbaan liggen in dezelfde strook tussen de route en het Stadhuis (zie MARKT in src/stad/markt.ts)
 u=np.array([np.cos(1.279),np.sin(1.279)]); ma=(X-30.3)*u[0]+(Y-21)*u[1]; mb=(X-30.3)*u[1]-(Y-21)*u[0]; markt=(abs(ma)<18)&(abs(mb)<7.5)
 weg=np.zeros((N,N),bool) # bezet: terrassen, lantaarns en fietsen
@@ -39,7 +39,7 @@ s_=np.linspace(.015,.985,64); hoog=np.sin(np.pi*s_)**.62; u_=(s_*s_*(3-2*s_)*.65
 def baan_vrij(x,y,h,cx,cy,top): # ook als de vogel lager of hoger vliegt dan gemiddeld, of ruimer of krapper
     r,b=np.hypot(x-cx,y-cy),np.arctan2(y-cy,x-cx); krap=99.
     for k in(-.14,0,.14):
-        R_=r*(1+k*hoog); i=((cx+np.cos(b+u_)*R_+396)*PX).astype(int); j=((cy+np.sin(b+u_)*R_+388)*PX).astype(int); ver_=(R_*0+np.hypot(cx+np.cos(b+u_)*R_-x,cy+np.sin(b+u_)*R_-y))>1.2
+        R_=r*(1+k*hoog); i=((cx+np.cos(b+u_)*R_+396)*PX).astype(int); j=((cy+np.sin(b+u_)*R_+490)*PX).astype(int); ver_=(R_*0+np.hypot(cx+np.cos(b+u_)*R_-x,cy+np.sin(b+u_)*R_-y))>1.2
         krap=min(krap,np.min(np.where(ver_&(Hv[j,i]>.3),h+top*.75*hoog-.25*hoog-Hv[j,i],99)))
     return krap>(1.1 if h>3 else .35) # op daken staan schoorstenen en topgevels die niet op de kaart staan
 def rondje(x,y,h,top):

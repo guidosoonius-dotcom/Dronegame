@@ -1,10 +1,10 @@
 """Kiest plekken voor mensen, lantaarns, fietsen, boten en terrassen op de echte straten. Uitvoer: plekken.txt. Gebruik: aankleding.py WERKMAP UITMAP"""
 import sys,zlib,base64,numpy as np
 from scipy import ndimage as nd
-W,O=sys.argv[1:3]; Q=40; N,PX=2048,2048/816; rng=np.random.default_rng(7)
+W,O=sys.argv[1:3]; Q=40; N,PX=2560,2560/1020; rng=np.random.default_rng(7)
 z=np.load(W+'/city/bake.npz'); H,wat,gr=z['H'],z['wat'],z['gr']
 R=np.array([(104,125),(122,111),(138,93),(153,71),(167,46),(180,24),(193,9),(194,-4),(188,-14),(176,-19.5),(164,-26),(146.5,-42),(118,-51),(64,-54),(24,-44),(16,-10),(23,32),(36,51),(66,42),(69,22),(48,-14)],float)
-yy,xx=np.mgrid[0:N,0:N]; X=(xx+.5)/PX-396; Y=(yy+.5)/PX-388
+yy,xx=np.mgrid[0:N,0:N]; X=(xx+.5)/PX-396; Y=(yy+.5)/PX-490
 ver=np.full((N,N),1e9)
 for a,b in zip(R[:-1],R[1:]):
     d=b-a; t=np.clip(((X-a[0])*d[0]+(Y-a[1])*d[1])/(d@d),0,1); ver=np.minimum(ver,np.hypot(X-a[0]-t*d[0],Y-a[1]-t*d[1]))

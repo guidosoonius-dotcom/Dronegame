@@ -14,7 +14,7 @@ export const tuning = {
     botsing: 0.55, // aandeel van de vaart recht op de muur waarboven het een crash is
     vloer: 0.55,
     plafond: 58,
-    bereik: 330, // straal van het speelveld
+    bereik: 480, // straal van het speelveld
   },
   // Hulp in de stand Toerist
   toerist: {
