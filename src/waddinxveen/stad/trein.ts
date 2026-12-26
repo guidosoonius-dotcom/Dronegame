@@ -39,9 +39,9 @@ let geroepen = false;
 /** Zet de treinen `dt` seconden verder. `drone`: waar de drone is op de kaart, `oog`: waar de camera staat. */
 export function treinStap(dt: number, drone: { x: number; y: number; h: number } | null, oog: { x: number; y: number }) {
   if (drone && oud.ok && dt > 0) { const v = (oud.y - drone.y) / dt; if (Math.abs(v) < 60) snelheid += (v - snelheid) * Math.min(1, dt * 3); } else snelheid = 0; oud.ok = !!drone;
-  // komt de drone over de Kerkweg-Oost naar het station, dan zorgt de verkeersleiding dat er straks een trein klaarstaat
-  if (drone && drone.x < -60 && oud.x >= -60 && drone.y > 150 && drone.y < 340 && buitenBeeld(oog)) { Object.assign(ZUID, { s: bijSpoorY(NAARZUID, 470), v: 17, a: 0, fase: 'komt', tijd: 0, deur: 0, mee: false }); Object.assign(NOORD, { s: bijSpoorY(NAARNOORD, -400), v: KALM, a: 0, fase: 'komt', tijd: 0, deur: 0, mee: false }); geroepen = true; }
-  if (drone) { oud.x = drone.x; oud.y = drone.y; if (drone.x > 0 || drone.y < -420) geroepen = false; }
+  // vliegt de drone langs de Brugkerk naar het station, dan zorgt de verkeersleiding dat er straks een trein klaarstaat
+  if (drone && drone.x < 60 && oud.x >= 60 && drone.y > 150 && drone.y < 340 && buitenBeeld(oog)) { Object.assign(ZUID, { s: bijSpoorY(NAARZUID, 470), v: 17, a: 0, fase: 'komt', tijd: 0, deur: 0, mee: false }); Object.assign(NOORD, { s: bijSpoorY(NAARNOORD, -400), v: KALM, a: 0, fase: 'komt', tijd: 0, deur: 0, mee: false }); geroepen = true; }
+  if (drone) { oud.x = drone.x; oud.y = drone.y; if (drone.x > 110 || drone.y < -420) geroepen = false; }
   const langs = !!drone && Math.abs(opSpoor(NAARZUID, NAARZUID.x, bijSpoorY(NAARZUID, drone.y)) - drone.x) < 62 && drone.h < 60;
   TREINEN.forEach((t, i) => {
     t.tijd += dt; t.a = 0; const ander = TREINEN[1 - i], zuid = i === 0;
@@ -51,10 +51,10 @@ export function treinStap(dt: number, drone: { x: number; y: number; h: number }
       const rest = STOP[i] - t.s, mag = Math.sqrt(2 * REM * Math.max(0, rest)); t.a = Math.max(-1.3, Math.min(TREK, (Math.min(KALM, mag) - t.v) / Math.max(dt, 0.02))); if (rest < 0.25 && t.v < 0.8) { t.v = 0; t.a = 0; wissel(t, 'staat'); }
     } else if (t.fase === 'staat') {
       t.deur = Math.min(1, Math.max(0, t.deur + (t.tijd > 0.8 ? dt / 1.4 : 0)));
-      const vrij = zuid ? ander.fase === 'staat' || (ander.fase === 'komt' && treinY(ander, -HALF) > -228) : ander.fase !== 'komt';
+      const vrij = ander.fase !== 'komt' || (zuid && treinY(ander, -HALF) > -228);
       const nu = zuid ? (langs && drone!.y < 262 && drone!.y > 40 && snelheid > 2 ? t.tijd > 2.5 : !geroepen && t.tijd > 26 && ander.fase === 'staat' && ander.tijd > 6) : t.tijd > 19; if (vrij && nu) { wissel(t, 'gaat'); t.mee = zuid && langs; }
     } else {
-      t.deur = Math.max(0, t.deur - dt / 1.1); let doel = KALM; if (t.mee) { const dy = treinY(t, HALF) - (drone ? drone.y : 1e3); if (!langs || snelheid < 3 || dy > 230 || dy < -90 || treinY(t) < -520) t.mee = false; else doel = Math.min(28, Math.max(4, snelheid + 0.42 * (dy + 12))); } // de neus blijft een meter of twaalf voor de drone uit
+      t.deur = Math.max(0, t.deur - dt / 1.1); let doel = KALM; if (t.mee) { const dy = treinY(t, HALF) - (drone ? drone.y : 1e3); if (!langs || snelheid < 3 || dy > 230 || dy < -165 || treinY(t) < -520) t.mee = false; else doel = Math.min(28, Math.max(4, snelheid + 0.42 * (dy + 12))); } // de neus blijft een meter of twaalf voor de drone uit
       t.a = t.deur > 0.25 ? 0 : Math.max(-REM, Math.min(t.mee ? 1.75 : TREK, (doel - t.v) * 1.4)); if (t.s >= EIND[i]) { t.v = 0; wissel(t, 'weg'); }
     }
     if (t.fase !== 'weg' && t.fase !== 'staat') { t.v = Math.max(0, t.v + t.a * dt); t.s = Math.min(EIND[i], t.s + t.v * dt); }

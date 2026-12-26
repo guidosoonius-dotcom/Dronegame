@@ -63,7 +63,7 @@ export interface Doos { x: number; y: number; z: number; c: number; s: number; l
 const doos = (lo: Doos['lo'], hi: Doos['hi'], x: number = BRUG.x, y: number = HOOG, z: number = -BRUG.y, hoek: number = BRUG.hoek): Doos => ({ x, y, z, c: Math.cos(hoek), s: Math.sin(hoek), lo, hi });
 const L = VAL.lang, W = VAL.breed, T = 4.74, DEK = [doos([-9, VAL.onder, -7.2], [9, 0.03, 7.2]), ...[-1, 1].flatMap(f => [doos(f < 0 ? [-L, VAL.onder, -W] : [9, VAL.onder, -W], f < 0 ? [-9, 0.03, W] : [L, 0.03, W]), doos([-8.9, 0, f * T - 0.2], [8.9, VAL.vak + 0.2, f * T + 0.2]), doos([-L, 0, f * T - 0.2], [-8.9, VAL.vak * 0.6, f * T + 0.2]), doos([8.9, 0, f * T - 0.2], [L, VAL.vak * 0.6, f * T + 0.2]), doos([-9, 0, f * 6.98 - 0.12], [9, 1.18, f * 6.98 + 0.12]), doos([-L, 0, f * 7.5 - 0.3], [-9, 1.18, f * 7.5 + 0.3]), doos([9, 0, f * 7.5 - 0.3], [L, 1.18, f * 7.5 + 0.3])])];
 const GEWICHT = [-1, 1].map(e => doos([e * CONTRA.u - CONTRA.dik - 0.07, -CONTRA.hoog, -CONTRA.breed], [e * CONTRA.u + CONTRA.dik + 0.07, CONTRA.hoog + 0.1, CONTRA.breed]));
-const ROMP = [doos([-29, -1, -4.1], [29, 1.9, 4.1]), doos([-27, 1.9, -2.6], [-21, 6.1, 2.6])], ALLES = [...DEK, ...GEWICHT, ...ROMP];
+const ROMP = [doos([-29, -1, -4.1], [29, 1.9, 4.1]), doos([-27, 1.9, -2.6], [-21, 6.1, 2.6]), doos([-18.5, 1.9, -3], [19.5, 2.8, 3])], ALLES = [...DEK, ...GEWICHT, ...ROMP];
 /** Alle bewegende blokken, op de plek waar ze nu zijn. */
 export function dozen(): readonly Doos[] {
   for (const d of DEK) d.y = HOOG + HEF.h; for (const d of GEWICHT) d.y = HOOG + CONTRA.h - HEF.h; const p = opGouwe(SCHIP.s, SCHIP.rechts); for (const d of ROMP) { d.x = p.x; d.y = -1.1; d.z = -p.y; d.c = Math.cos(p.hoek); d.s = Math.sin(p.hoek); } return ALLES;

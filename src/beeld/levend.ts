@@ -24,7 +24,7 @@ export interface Podium { gl: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera;
 export interface Levend { stap(tijd: number, b: Blik, wie: Wie): void; sfeer(stijl: Stijl): void; heeft?(pak: Pak): boolean; readonly gerommel?: number; readonly bewoond?: boolean; readonly dicht?: boolean }
 
 export class Stadsleven implements Levend {
-  protected readonly p: Podium; private readonly groepen: Groep[]; private readonly gloed: Gloed; private readonly spullen: Spullen; private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private stijl: Stijl = 'goud';
+  protected readonly p: Podium; private readonly groepen: Groep[]; private readonly gloed: Gloed; protected readonly spullen: Spullen; private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private stijl: Stijl = 'goud';
   protected readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4();
   /** `autos`: of de geparkeerde auto's van Gouda meekomen. */
   constructor(p: Podium, groepen: Groep[], autos = true) { this.p = p; this.groepen = groepen; this.gloed = new Gloed(p); this.spullen = new Spullen(p, groepen); void this.spullen.haal('beide').then(() => (autos ? this.spullen.haal('autos') : undefined)); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)); }

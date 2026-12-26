@@ -147,7 +147,7 @@ export function hefbrug(k: Bouwer, los: Bouwer) {
   huisje(k, los, zet); zet();
   // de palen van de slagbomen, met waarschuwingslichten, en zwartwitte paaltjes langs het fietspad
   for (const { u, z, kant } of BOMEN) { k.verf([212, 212, 206], MAT.glans).blok(u - 0.22, 0, z - 0.2 * kant - 0.2, u + 0.22, 1.12, z - 0.2 * kant + 0.2, 'o'); const p = z - kant * 1.05; k.verf(ZWART).staaf([u, 0, p], [u, 2.9, p], 0.055, 6).blok(u - 0.09, 2.25, p - 0.42, u + 0.09, 2.65, p + 0.42); for (let i = 0; i < 4; i++) k.verf(i % 2 ? ZWART : WIT).ring(u, p, 0.062, 0.062, 0.3 + i * 0.35, 0.65 + i * 0.35, 6); }
-  for (const u of [-25.6, 25.2]) for (const z of [-2.98, 2.98]) for (let i = 0; i < 4; i++) k.verf(i % 2 ? WIT : ZWART).ring(u, z + Math.sign(z) * 0.18, 0.085, 0.085, i * 0.26, (i + 1) * 0.26, 7).schijf(u, 1.04, z + Math.sign(z) * 0.18, 0.085, 7);
+  for (const u of [-25.6, 24]) for (const z of [-2.98, 2.98]) for (let i = 0; i < 4; i++) k.verf(i % 2 ? WIT : ZWART).ring(u, z + Math.sign(z) * 0.18, 0.085, 0.085, i * 0.26, (i + 1) * 0.26, 7).schijf(u, 1.04, z + Math.sign(z) * 0.18, 0.085, 7);
   { const a = vanBrug(23.6, 12.8), b = vanBrug(20.1, 15.3), n = 13, l = Math.hypot(b[0] - a[0], b[1] - a[1]), w = Math.atan2(b[1] - a[1], b[0] - a[0]), h0 = opHelling(...a) + 0.1; k.zet(a[0], 0, -a[1], w); los.zet(a[0], 0, -a[1], w); for (let i = 0; i < n; i++) { const h = h0 * (1 - (i + 0.6) / n); k.verf([190, 182, 158], MAT.steen).blok((i * l) / n, h - 0.5, -0.62, ((i + 1) * l) / n, h + 0.03, 0.62, 'o'); } for (const z of [-0.7, 0.7]) leuning(los, [-0.2, h0, z], [l, 0.05, z], [0.5, 0.95], 1.4); zet(); }
   remmingwerk(k, zet);
   // de muren van de oprit: gele klinker, een grijze band en een stalen buis

@@ -4,7 +4,8 @@ import { vervang } from '../../../amstelveen/vervang';
 import { FIJN } from '../../../kaart';
 import { PLEINVLAK as M } from '../../stad/plattegrond';
 export { lucht } from '../../../delft/beeld/shaders/omgeving';
-export { kaartGrootte, water } from '../../../beeld/shaders/omgeving';
+import { water as gouds } from '../../../beeld/shaders/omgeving';
+export { kaartGrootte } from '../../../beeld/shaders/omgeving';
 
 const g = (v: number) => v.toFixed(3);
 let f = delfts.fragmentShader; const zet = (oud: string, nieuw: string) => { f = vervang(f, oud, nieuw); }, tussen = (van: string, tot: string, nieuw: string) => { const i = f.indexOf(van), j = f.indexOf(tot, i); if (i < 0 || j < 0) throw new Error(`shader: ${van}`); f = f.slice(0, i) + nieuw + f.slice(j); };
@@ -22,6 +23,13 @@ tussen('float baan=smoothstep(', 'else if(weg>.5||fiets>.5)', `vec2 tc=vec2(mk.x
 zet('else { // stoeptegels', `else if(grof>.5){ // grind en puin
     float st=ruis(e*7.)*.5+ruis(e*17.)*.5; b=mix(C(142.,130.,110.),C(172.,162.,142.),wf*.6+w*.4)*(.70+.62*mix(.5,st,fijn))*(.92+.16*korrel); b=mix(b,C(112.,118.,72.),smoothstep(.56,.72,wolk(e*.33+17.))*.6); go=(vec2(ruis(e*17.),ruis(e*17.+7.))-.5)*.9*fijn; ho=st; }
   else { // stoeptegels`);
+/** De spiegel tekent water tot 150 m ver. De Gouwe is zo breed dat je veel verder kijkt: daar gaat het over in het gerekende spiegelbeeld. */
+export const water = {
+  vertexShader: gouds.vertexShader,
+  fragmentShader: vervang(vervang(gouds.fragmentShader, 'vec3 beeld; if(uSpiegelAan>.5){', 'vec3 beeld=vec3(0.); float einder=uSpiegelAan>.5?smoothstep(112.,146.,ver):1.; if(einder<1.){'),
+    'else { beeld=spiegelbeeld(p,r,24); beeld+=uZonK*zon*pow(max(dot(r,uZon),0.),420.)*5.; }', 'if(einder>0.){ vec3 gerekend=spiegelbeeld(p,r,24)+uZonK*zon*pow(max(dot(r,uZon),0.),420.)*5.; beeld=mix(beeld,gerekend,einder); }'),
+};
+
 export const grond = {
   vertexShader: /* glsl */ `attribute vec2 aPand; varying vec3 vP; flat varying float vSoort; void main(){ vSoort=aPand.x; vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
   fragmentShader: f,

@@ -4,6 +4,14 @@ import type { P } from '../../stad/gevelhulp';
 import { tekst } from '../../stad/letters';
 
 const ROMP: Kleur = [36, 62, 66], ONDER: Kleur = [120, 48, 36], DEK: Kleur = [112, 116, 112], WIT: Kleur = [234, 234, 228], ZAND: Kleur = [198, 170, 122], RAND: Kleur = [214, 208, 190], GLAS: Kleur = [80, 96, 104], ROOD: Kleur = [178, 44, 38];
+/** Een zandkasteel boven op de derde hoop, met een emmer en een schep ernaast (src/waddinxveen/spel/vondsten.ts). */
+function kasteel(k: Bouwer, x: number, y: number) {
+  const Z: Kleur = [222, 190, 134], D: Kleur = [204, 170, 116], M = MAT.pleister, toren = (a: number, b: number, r: number, y0: number, h: number) => { k.verf(Z, M).ring(x + a, b, r * 1.12, r * 0.94, y0, y0 + h, 12).ring(x + a, b, r * 1.16, r * 1.16, y0 + h - 0.02, y0 + h + 0.07, 12).verf(D, M).schijf(x + a, y0 + h + 0.07, b, r * 1.16, 12); for (let i = 0; i < 6; i++) { const w = (i / 6) * 2 * Math.PI, X = x + a + Math.cos(w) * r, Y = b + Math.sin(w) * r; k.verf(Z, M).blok(X - 0.055, y0 + h + 0.06, Y - 0.055, X + 0.055, y0 + h + 0.19, Y + 0.055, 'o'); } };
+  k.verf(D, M).romp([[y - 0.75, 2.5, 2.1, 0, x], [y - 0.1, 1.6, 1.45, 0, x], [y, 1.45, 1.3, 0, x], [y + 0.01, 0.02, 0.02, 0, x]], 16); for (const a of [-0.95, 0.95]) for (const b of [-0.85, 0.85]) toren(a, b, 0.25, y, 0.72);
+  k.verf(Z, M); for (const s of [-1, 1]) { k.blok(x - 0.9, y, s * 0.85 - 0.08, x + 0.9, y + 0.46, s * 0.85 + 0.08, 'o').blok(x + s * 0.95 - 0.08, y, -0.8, x + s * 0.95 + 0.08, y + 0.46, 0.8, 'o'); for (let i = 0; i < 5; i++) { const t = -0.62 + i * 0.31; k.blok(x + t - 0.06, y + 0.46, s * 0.85 - 0.08, x + t + 0.06, y + 0.56, s * 0.85 + 0.08, 'o').blok(x + s * 0.95 - 0.08, y + 0.46, t - 0.06, x + s * 0.95 + 0.08, y + 0.56, t + 0.06, 'o'); } }
+  toren(0, 0, 0.42, y, 1.1); toren(0, 0, 0.24, y + 1.15, 0.5); k.verf([96, 74, 52], MAT.mat); for (const s of [-1, 1]) k.blok(x - 0.13, y, s * 0.935 - 0.004, x + 0.13, y + 0.32, s * 0.935 + 0.004, 'o'); k.verf([150, 120, 84]).staaf([x, y + 1.6, 0], [x, y + 2.5, 0], 0.018, 5).verf([206, 40, 42], MAT.dier).drie([x, y + 2.48, 0], [x, y + 2.14, 0], [x - 0.62, y + 2.31, 0.06]).drie([x, y + 2.14, 0.002], [x, y + 2.48, 0.002], [x - 0.62, y + 2.31, 0.062]);
+  k.verf([204, 48, 44], MAT.glans).ring(x + 1.9, 0.5, 0.17, 0.24, y - 0.32, y + 0.08, 14).verf([232, 190, 60], MAT.glans).staaf([x - 1.7, y - 0.35, 0.7], [x - 1.95, y + 0.5, 0.85], 0.026, 6).staaf([x - 2.05, y + 0.5, 0.78], [x - 1.85, y + 0.5, 0.92], 0.026, 6);
+}
 export function bouwSchip(k: Bouwer) {
   const L = 29, B = 4.1, omtrek = (m: number): [number, number][] => { const uit: [number, number][] = [[-L, -B * 0.72 * m], [-L + 2.2, -B * m]]; for (let i = 0; i <= 5; i++) { const t = i / 5; uit.push([L - 8 + 8 * Math.sin(t * Math.PI / 2) * (m < 1 ? 0.96 : 1), -B * m * Math.cos(t * Math.PI / 2) ** 0.75]); } return [...uit, ...uit.slice(0, -1).reverse().map(([x, z]): [number, number] => [x, -z])]; };
   const buiten = omtrek(1), binnen = omtrek(0.93), top = (x: number) => 1.15 + 0.95 * Math.max(0, (x - L + 9) / 9) ** 2 + 0.25 * Math.max(0, (-x - L + 5) / 5);
@@ -14,7 +22,8 @@ export function bouwSchip(k: Bouwer) {
   // het ruim met zes hopen zand
   const x0 = -18.5, x1 = 19.5, z = 3.15; k.verf(RAND).blok(x0 - 0.2, 1.1, -z - 0.16, x1 + 0.2, 2.02, -z, 'o').blok(x0 - 0.2, 1.1, z, x1 + 0.2, 2.02, z + 0.16, 'o').blok(x0 - 0.2, 1.1, -z, x0, 2.02, z, 'o').blok(x1, 1.1, -z, x1 + 0.2, 2.02, z, 'o');
   const nx = 24, nz = 6, hoog = (i: number, j: number) => { const u = i / nx, v = (j / nz) * 2 - 1, rand = Math.min(1, Math.min(i, nx - i) / 1.2) * (1 - Math.abs(v) ** 2.4); return 1.55 + rand * (0.95 + 0.5 * Math.sin(u * Math.PI * 12 + 0.6) + 0.12 * Math.sin(i * 2.3 + j * 1.7)); }, p = (i: number, j: number): P => [x0 + ((x1 - x0) * i) / nx, hoog(i, j), -z + (2 * z * j) / nz];
-  k.verf(ZAND, MAT.steen); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.drie(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)).drie(p(i, j + 1), p(i + 1, j), p(i, j));
+  k.verf(ZAND, MAT.pleister); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) k.drie(p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)).drie(p(i, j + 1), p(i + 1, j), p(i, j));
+  kasteel(k, 1.48, 2.98);
   // achterop de roef en de stuurhut
   k.verf(WIT).blok(-27.4, 1.1, -3, -20.6, 3.3, 3, 'o').verf([206, 206, 200]).blok(-27.7, 3.3, -3.3, -20.3, 3.44, 3.3).verf(WIT).blok(-25.6, 3.44, -2.2, -21.8, 4.2, 2.2, 'o').verf(GLAS, MAT.ruit).blok(-25.55, 4.2, -2.15, -21.85, 5.35, 2.15, 'bo').verf(WIT); for (const [a, b] of [[-25.6, -2.2], [-25.6, 2.2], [-21.8, -2.2], [-21.8, 2.2], [-23.7, -2.2], [-23.7, 2.2], [-21.8, 0], [-25.6, 0]]) k.staaf([a, 4.2, b], [a, 5.35, b], 0.07);
   k.verf(ROOD).blok(-26, 5.35, -2.5, -21.4, 5.55, 2.5).verf(GLAS, MAT.ruit); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const x = -26.7 + i * 1.55, zz = s * 3.012, q: P[] = [[x, 2.1, zz], [x + 1, 2.1, zz], [x + 1, 2.9, zz], [x, 2.9, zz]]; k.vlak(...(s > 0 ? q : q.reverse())); }

@@ -3,4 +3,4 @@ const EIGEN = import.meta.glob<string>('./data/*.{txt,webp}', { query: '?url', i
 export const ALLES = { ...EIGEN, ...SAMEN_MET_GOUDA };
 
 /** Zoveel is het bij elkaar voor je het menu ziet, voor de voortgang. tests/waddinxveen/laadscherm.test.ts kijkt of het nog klopt. */
-export const SAMEN = { goud: 6000000, pijpaarde: 6000000 };
+export const SAMEN = { goud: 6082518, pijpaarde: 6089322 };

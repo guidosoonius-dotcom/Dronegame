@@ -19,6 +19,10 @@ describe('kaart op de uitslag', () => {
       const s = kadreer(P, b, h, vak, 0.087, -0.66); for (const p of P) { const q = opScherm(p, s, b, h); expect(q.x).toBeGreaterThan(vak.l - 1.5); expect(q.x).toBeLessThan(vak.r + 1.5); expect(q.y).toBeGreaterThan(vak.b - 1.5); expect(q.y).toBeLessThan(vak.o + 1.5); }
     }
   });
+  it('gaat ver genoeg weg voor een route van kilometers', () => {
+    const P = [new Vector3(-760, 6, 440), new Vector3(230, 20, -300), new Vector3(-200, 60, 480), new Vector3(100, 5, 380)], vak: Vak = { l: 440, b: 60, r: 780, o: 330 }, s = kadreer(P, 852, 393, vak, 0.087, -0.66);
+    for (const p of P) { const q = opScherm(p, s, 852, 393); expect(q.x).toBeGreaterThan(vak.l - 1.5); expect(q.x).toBeLessThan(vak.r + 1.5); expect(q.y).toBeGreaterThan(vak.b - 1.5); expect(q.y).toBeLessThan(vak.o + 1.5); }
+  });
   it('komt bij een korte vlucht niet te dichtbij', () => {
     const P = [new Vector3(100, 3, -120), new Vector3(104, 3, -116)], s = kadreer(P, 852, 393, { l: 360, b: 50, r: 800, o: 350 }, 0, -0.66); expect(s.pos.distanceTo(P[0])).toBeGreaterThan(140);
   });

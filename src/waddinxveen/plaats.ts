@@ -12,6 +12,6 @@ export const PLAATS: typeof Gouda = {
   regio: { x: 0, y: 0, half: 780 },
   toren: { naam: 'Hefbrug', straal: 24, hoog: 12, langs: zeg('langs de torens van de hefbrug', 'past the towers of the lift bridge') },
   smal: 'Doorgang',
-  menu: { oog: [196, 27, 62], toren: [183.4, 23, -171.8], neus: 0.07, laag: 0.119, midden: 0.026 },
-  teZien: { 'Hefbrug': [0.7, 0.5] },
+  menu: { oog: [322, 33, -206], toren: [215.5, 24, -166.4], neus: 0.03, laag: 0.118, midden: 0.039, draai: -108, ver: 1.27 }, // boven het kruispunt, naar het westen: de zon zakt achter de torens
+  teZien: { 'Hefbrug': [0.765, 0.56], 'Raadhuis': [0.481, 0.655] },
 };

@@ -155,9 +155,24 @@ rijbaan=lambda p:'rijbaan' in p['functie'] or p['functie'] in('OV-baan','inrit',
 rb=neem(lambda p:rijbaan(p) and asf(p)); grind=neem(lambda p:p['functie']=='spoorbaan' or rijbaan(p) and half(p)); rk=neem(lambda p:rijbaan(p) and not asf(p) and not half(p) or p['functie']=='parkeervlak'); fp=neem(lambda p:p['functie']=='fietspad'); st=neem(lambda p:'voetpad' in p['functie'] or p['functie']=='voetgangersgebied')
 stk=neem(lambda p:('voetpad' in p['functie'] or p['functie']=='voetgangersgebied') and (vf(p) in('gebakken klinkers','sierbestrating','None'))); terrein=feats('onbegroeidterreindeel'); erf=layer([r for p,g in terrein if p['fysiek_voorkomen'] in('erf','onverhard') for r in polys(g)]); hard=layer([r for p,g in terrein if p['fysiek_voorkomen'] not in('erf','onverhard') for r in polys(g)])
 HAND=json.loads((HIER/'hand.json').read_text()); erfsteen=layer([[[(OX+x,OY+y) for x,y in p+p[:1]]] for p in HAND['klinkers']]); hard=np.maximum(hard,erfsteen)
-rng=np.random.default_rng(7); vlek=nd.zoom(rng.random((172,172)),N/172,order=3)[:N,:N]; bijhuis=nd.distance_transform_edt(H<1.5)/PX<26; tuin=(erf>.5)&((vlek>.47)|~bijhuis) # achtertuinen: gras, en verder tegels; erven ver van een huis zijn land
+rng=np.random.default_rng(7); vlek=nd.zoom(rng.random((172,172)),N/172,order=3)[:N,:N]; totmuur=nd.distance_transform_edt(H<1.5)/PX; achter=np.zeros((N,N),bool); i,j=px([262,736],[58,152]); achter[j[0]:j[1],i[0]:i[1]]=True # achter de zuidkant van de Brugweg
+tuin=(erf>.5)&np.where(achter,totmuur>1.8+3.2*vlek,(vlek>.47)|(totmuur>=26)) # achtertuinen: gras, en verder tegels; erven ver van een huis zijn land
+def tuinpad(x,y,op_,lang,k): # van het eind van een bruggetje naar het huis, of de tuin in
+    l=[]
+    for s in np.arange(-.6,lang,.5):
+        u=x+.3*np.sin(s*.45+k)*min(1,max(0,s)/3)
+        if s>1 and op(H,np.array([u-.6,u,u+.6]),np.full(3,y+op_*(s+.5))).max()>1.2: break
+        l.append((u,y+op_*s))
+    return [[(OX+u-.75,OY+v) for u,v in l]+[(OX+u+.75,OY+v) for u,v in l[::-1]]+[(OX+l[0][0]-.75,OY+l[0][1])]] if len(l)>4 else None
+PADEN=[[],[]]
+for r in dek:
+    p=np.array(r[0])[:,:2]-[OX,OY]; a_,b_=p.mean(0)
+    if not(262<a_<736 and 108<b_<146) or np.ptp(p[:,1])>14 or np.ptp(p[:,0])>4.6: continue
+    k=int(a_*7+b_)
+    for s in(1,-1): q=p[s*p[:,1]>(s*p[:,1]).max()-.9].mean(0); t_=tuinpad(q[0],q[1],s,19 if s>0 else 7+(k*5)%15,k); t_ and PADEN[k%2].append(t_)
+paden=layer(PADEN[0]+PADEN[1]); hard=np.maximum(hard,layer(PADEN[0])); print('tuinpaden',len(PADEN[0])+len(PADEN[1]))
 winkelhart=np.zeros((N,N),bool); i,j=px([-466,-268],[-262,-22]); winkelhart[j[0]:j[1],i[0]:i[1]]=True # op het parkeerdek ligt overal klinkerbestrating, behalve waar de kaart water of gras kent
-gr=np.maximum(gr,tuin*1.); gr=np.maximum(gr,wat); vol=np.maximum(np.maximum(np.maximum(rb,rk),grind),np.maximum(fp,st)); gr*=1-vol
+gr=np.maximum(gr,tuin*1.)*(1-paden); gr=np.maximum(gr,wat); vol=np.maximum(np.maximum(np.maximum(rb,rk),grind),np.maximum(fp,st)); gr*=1-vol
 leeg=(gr+wat+vol+erf+hard<.1)&(H<1)&(sebas<.5)&(nd.maximum_filter(dijk,size=5)<.05); gr=np.maximum(gr,(leeg&~winkelhart&(kunst<.3))*1.); gr=np.where((sebas>.5)&(wat<.5)&(vol<.5),0,gr) # onder de brug groeit niets
 talud=layer([[[(OX+x,OY+y) for x,y in ((216.2,157.6),(221.2,153.8),(217.2,150.6),(216.3,146),(213.4,146),(214.6,152.6),(216.2,157.6))]]]); gr=np.maximum(gr,talud); vol*=1-talud; rk*=1-talud; rb*=1-talud; gr*=1-erfsteen # de helling achter het brugwachtershuisje is gras
 gl=lambda a:np.clip((nd.gaussian_filter(a,1.)-.5)*1.6+.5,0,1); W,Gn,Rb,Rk,Gd=map(gl,(wat,gr,rb,rk,grind))

@@ -1,7 +1,8 @@
 // Waar in Waddinxveen staat wat niet uit de kaart komt, en welke woorden er op de winkels staan. Dezelfde lijst als src/stad/plattegrond.ts.
 /** De markt staat op het grote plein van het Gouweplein, van west naar oost. */
 export const MARKT = { x: -371, y: -72, hoek: 0, a: 27, b: 13 };
-export const KERSTBOOM = { x: -386, y: -64, maat: 1.25 }, BAAN = { a: 4, b: -2, lang: 24, breed: 8 };
+/** De boom staat waar de westelijke winkelstraat het plein op komt; BAAN is het ijs, vanaf het midden van MARKT. */
+export const KERSTBOOM = { x: -402.3, y: -71.2, maat: 1.15 }, BAAN = { a: -1.7, b: 1.7, lang: 16, breed: 8 };
 export const PLEIN = { x: -371, y: -72, straal: 40 };
 /** Het vlak met de grote tegels: midden en halve maten. */
 export const PLEINVLAK = { x: -371, y: -72, lang: 29, breed: 16 };

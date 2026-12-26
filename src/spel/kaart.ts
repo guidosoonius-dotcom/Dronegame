@@ -17,7 +17,7 @@ export function kadreer(punten: Vector3[], breed: number, hoog: number, vak: Vak
   const q = punten.map(p => { const v = p.clone().sub(midden); return [v.dot(rechts), v.dot(op), v.dot(voor)]; });
   const maat = (D: number) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y, z] of q) { const d = Math.max(1, D + z), sx = (f * x) / d, sy = (-f * y) / d; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); } return { x0, x1, y0, y1 }; };
   const past = (D: number) => { const m = maat(D); return m.x1 - m.x0 <= vak.r - vak.l && m.y1 - m.y0 <= vak.o - vak.b; };
-  let a = dichtst, b = 900; if (past(a)) b = a; else for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (past(m)) b = m; else a = m; }
+  let a = dichtst, b = 900; if (past(a)) b = a; else { while (!past(b) && b < 4000) { a = b; b *= 1.4; } /* een route van drie kilometer vraagt om meer afstand */ for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (past(m)) b = m; else a = m; } }
   const m = maat(b);
   return { pos: midden.clone().addScaledVector(voor, -b), yaw, neus, hoek, schuif: ((vak.l + vak.r) / 2 - breed / 2 - (m.x0 + m.x1) / 2) / breed, hef: -((vak.b + vak.o) / 2 - hoog / 2 - (m.y0 + m.y1) / 2) / hoog };
 }

@@ -4,10 +4,10 @@ import type { Gloed } from '../../beeld/gloed';
 import type { Podium } from '../../beeld/levend';
 import { PLAT, Rij, STEMPEL } from '../../beeld/rijen';
 import { vormLos } from '../../beeld/zuinig';
-import { wagenSchaduw } from '../../amstelveen/beeld/shaders/wagen';
 import type { Rijder } from '../stad/verkeer';
 import { ASSEN, DOOS, trekkerlijf, trekkerwielen } from '../stad/trekker';
 import { model } from './shaders/model';
+import { wagenSchaduw } from './shaders/schaduw';
 
 const VER = 330, bol = new THREE.Sphere(), as = new THREE.Euler(0, 0, 0, 'YXZ'), een = new THREE.Vector3(1, 1, 1), plek = new THREE.Vector3(), draai = new THREE.Quaternion();
 export class Trekkerbeeld {

@@ -454,6 +454,37 @@ Blauwe Hart. Tram 19 rijdt over de brug, in een eigen Delfts blauw jasje. Het ve
 kerstboom op de Markt. De naam van de huidige gebruiker van het laboratorium staat alleen op het gebouw en in de regel dat het spel geen product van
 hen is.
 
+### Een vierde stad: Waddinxveen
+
+De hefbrug uit 1936 is hier het middelpunt. De plattegrond is 1600 bij 1600 meter, vier keer zo groot als die van Gouda, omdat de Brugweg, het
+Gouweplein en de Wokkels ver uit elkaar liggen. Alleen rond de routes staat alles er tot in detail.
+
+| Route | Karakter | Lengte | Accu |
+|---|---|---|---|
+| De Brugweg | Rustig: van de brug de straat in en achterlangs over de tuinen en de sloot terug | 1083 m | 115 s |
+| Rond de Oranjelaan | Speels: tussen de school en het huis ernaast door, om de Brugkerk en de Theo Thijssenschool | 754 m | 90 s |
+| Over het Gouweplein | Lastig: over het plein, door de winkelstraat en de hal met de klok, langs de daktuinen | 942 m | 125 s |
+| Om de hefbrug | Hoog: onder de brug door en dan tot boven de torens | 855 m | 100 s |
+| De ronde van Waddinxveen | Lang: van de Wokkels langs het gemaal en de Gouwe terug naar de Wokkels | 3283 m | 250 s |
+
+Met de hand gebouwd, naar kaart, hoogtemetingen en foto's: de hefbrug met het brugwachtershuisje, het raadhuis, de Brugkerk, de school en Oranjelaan 1
+van architect Stuurman, de Theo Thijssenschool, De Eendracht, Villa De Stoof en de rij huizen aan de Brugweg, de oude pastorie, landhuis Sonnevanck,
+de herenhuizen aan de Nesse en de Zuidkade, de Remonstrantse kerk, het gemaal, een boerderij aan de Kanaaldijk, het oorlogsmonument, het Gouweplein met
+De Kroon en de Wokkels. De brug gaat echt open, voor een duwbak met zand of voor jou als je er laag onderdoor wilt. Auto's en fietsers wachten dan voor
+de slagboom, en het verkeer op de kruising stopt voor rood. Er rijden treinen en er is een trekker onderweg. Er zitten twintig grapjes verstopt; bij het
+oorlogsmonument natuurlijk niet.
+
+Zo'n grote kaart mag een telefoon niet meer kosten. Daarom is de stad in grotere tegels geknipt en krijgt alles voorbij 170 meter een eenvoudige versie
+zonder dorpels, roeden en dakgoten. Gemeten met dezelfde nagebootste grafische kaart, acht plekken per route:
+
+| Per beeld, gouden uur | Gouda | Waddinxveen |
+|---|---|---|
+| Driehoeken, midden en zwaarste | 663.000 en 1.007.000 | 501.000 en 761.000 |
+| Tekenopdrachten, midden en zwaarste | 262 en 435 | 226 en 364 |
+| Rekentijd, midden en zwaarste | 515 en 664 ms | 403 en 592 ms |
+
+In de winter is Waddinxveen nog wat lichter. Het verkeer met de brug en de treinen kost samen een kwart milliseconde per beeld.
+
 ### Kaartjes
 
 Elk landmark dat je goed kadert, levert een kaartje op met jouw eigen shot, één feit en de bron. Zo leer je

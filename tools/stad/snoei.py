@@ -18,7 +18,8 @@ for r in json.loads(SP.read_text()):
 L = np.concatenate(lijn)
 
 def kruin(x, y, r, soort):
-    s = np.sin((x * .37 + y * .71) * 12.9898) * 43758.5453; z = s - np.floor(s); rr = r * 1.12; hoog = rr * (1.08 + z * .3); return rr, hoog, (2.5 + z * 1.3 if soort == 0 or soort % 2 else .12) + hoog * .78
+    s = np.sin((x * .37 + y * .71) * 12.9898) * 43758.5453; z = s - np.floor(s); rr = r * 1.12; hoog = rr * (1.08 + z * .3) * {20: 1.35, 18: .58}.get(soort, 1)
+    return rr, hoog, (6.3 + z * .7 if soort == 22 else 4.6 if soort > 23 else 1.5 if soort in (10, 20) else .8 if soort == 12 else 2.5 + z * 1.3 if soort == 0 or soort % 2 else .12) + hoog * .78 # 10 en hoger: de extra soorten van Waddinxveen
 def krap(x, y, r, soort, Q):
     """Kleiner dan 1: de lijn gaat door de kruin."""
     if not len(Q): return 9.

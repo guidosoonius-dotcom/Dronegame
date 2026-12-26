@@ -1,11 +1,12 @@
 # Maakt van zware modellen (GLB, uit Higgsfield) lichte voorwerpen voor Gouda: kramen, orgel, karren, boten, kersthuisjes, een terrasje, een zwaan, eenden, geparkeerde auto's.
 # Elk voorwerp krijgt de maten van wat er stond, zodat je er op dezelfde plek tegenaan vliegt. Per punt komt erbij hoe open het daar ligt: dan is het onder een zeil vanzelf donker.
 # python3 tools/stad/spullen.py MAP_MET_GLB TUSSENMAP kaaskraam orgel …      mag tegelijk, elk in een eigen opdracht
-# python3 tools/stad/spullen.py MAP_MET_GLB TUSSENMAP pak beide goud pijpaarde autos      legt ze in src/beeld/later/spullen-*.txt en .webp
+# python3 tools/stad/spullen.py MAP_MET_GLB TUSSENMAP pak beide goud pijpaarde autos polder      legt ze in src/beeld/later/spullen-*.txt en .webp; polder (koeien, schapen, reiger, jacht) is van Waddinxveen en komt in src/waddinxveen/beeld/later
 import os, sys
 import numpy as np
 
 HIER = os.path.dirname(os.path.abspath(__file__)); LATER = os.path.join(HIER, '../../src/beeld/later'); PERIODE = .45 # strepen op het zeil, in meters
+ELDERS = dict(polder=os.path.join(HIER, '../../src/waddinxveen/beeld/later')) # vellen die maar één stad gebruikt
 
 
 # --- op maat: van een model dat in het midden op de grond staat naar meters. x is breed, -y de voorkant, z omhoog ---
@@ -63,6 +64,10 @@ def romp(k, p, n): # de verf van buiten krijgt de kleur van de boot, van binnen 
 
 
 
+def lak(k, p, n): # het jacht: de magenta romp krijgt zijn eigen kleur, ramen worden donker glas, de rest blijft
+    h, s, v = tint(k); r = (abs((h - 332 + 180) % 360 - 180) < 26) & (s > .45) & (v > .12); l = np.clip(v / np.median(v[r]), .55, 1.25)[..., None]; return np.where(r[..., None], np.array([.92, 0, .92]) * l, paars(k))
+
+
 def bruin(k, p, n): # het vrouwtje: elk veertje donker met een lichte rand, op de kop fijner, en een streep door het oog
     from scipy.spatial import cKDTree
     h, s, v = tint(k); snavel = (h > 22) & (h < 64) & (s > .42) & (v > .4) & (p[..., 1] < -.2); kop = np.clip((p[..., 2] - .135) / .03, 0, 1) * (p[..., 1] < -.08); rng = np.random.default_rng(5); q = p.reshape(-1, 3) * [1, .62, 1]; T = []
@@ -103,6 +108,12 @@ W = dict(
     terras=dict(pas=lambda V, N: V * .93, half=1, draai=1, vlak=[4600, 1100, 240], plaat=[512, 256], laagste=-.2, gewicht=lambda C, A: np.where(C[:, 2] > .66, 1.2, 1.)),
     kerstkraam=dict(pas=kerstkraam, half=1, kant=-1, vlak=[9000, 2000, 420], plaat=[768, 256], laagste=-.35, gewicht=lambda C, A: np.where((C[:, 1] < -.95) & (C[:, 2] > .8) & (C[:, 2] < 2.4), 1.15, np.where(C[:, 2] > 2.25, .5, .6))),
     slee=dict(pas=recht(1.34, 2.8, 1.63), half=1, vlak=[8000, 1800, 400], plaat=[512, 256], laagste=-.25),
+    koe=dict(pas=lambda V, N: V * 1.29, half=0, vlak=[2600, 700, 170], plaat=[512, 256], laagste=-.1, hoek=180, gewicht=lambda C, A: np.where((C[:, 1] < -.6) | (C[:, 2] < .55), 1.35, 1.)), # koeien, schapen, een reiger en een jacht voor Waddinxveen
+    koegraast=dict(pas=lambda V, N: V * 1.26, half=0, vlak=[2600, 700, 170], plaat=[512, 256], laagste=-.1, hoek=180, gewicht=lambda C, A: np.where((C[:, 1] < -.6) | (C[:, 2] < .5), 1.35, 1.)),
+    koeligt=dict(pas=lambda V, N: V * 1.3, half=0, vlak=[2300, 640, 160], plaat=[512, 256], laagste=-.1, hoek=180, gewicht=lambda C, A: np.where(C[:, 1] < -.5, 1.35, 1.)),
+    schaap=dict(pas=lambda V, N: V * 1.46, half=0, vlak=[1500, 420, 120], plaat=[256, 128], laagste=-.1, hoek=180, gewicht=lambda C, A: np.where(C[:, 1] < -.35, 1.5, 1.)),
+    reiger=dict(pas=lambda V, N: V * (.98 / np.ptp(V[:, 2])), half=0, vlak=[1400, 320], plaat=[256, 128], laagste=-.1, hoek=180, gewicht=lambda C, A: np.where((C[:, 2] > .6) | (C[:, 2] < .35), 1.5, 1.)),
+    jacht=dict(pas=lambda V, N: np.stack([-V[:, 1], V[:, 0], V[:, 2]], 1) * 5.75 - [0, 0, 1.02], half=1, draai=1, vlak=[8000, 2200, 480], plaat=[512, 256], laagste=.0, onder=-.12, bodem=False, verf=lak),
     stadsauto=wagen('stad'), hatchback=wagen('hatch'), stationwagen=wagen('station'), bestelbus=wagen('bus1'),
 )
 AUTOS = ['stadsauto', 'hatchback', 'stationwagen', 'bestelbus']
@@ -111,6 +122,7 @@ BLAD = dict(
     beide=((1536, 1280), {('tjalk', 0): (0, 0), ('sloep', 0): (1024, 0), ('terras', 0): (1024, 512), ('zwaan', 0): (0, 1024), ('tjalk', 1): (256, 1024), ('sloep', 1): (512, 1024), ('terras', 1): (768, 1024), ('zwaan', 1): (1024, 1024), ('eend', 0): (1152, 1024), ('eendin', 0): (1344, 1024), ('eend', 1): (1024, 1152), ('eendin', 1): (1088, 1152)}),
     goud=((2048, 1024), {('orgel', 0): (0, 0), ('kaaskraam', 0): (512, 0), ('groentekraam', 0): (1024, 0), ('broodkraam', 0): (1536, 0), ('bloemenkar', 0): (0, 512), ('wafelkar', 0): (512, 512), **{(n, 1): (1024 + i % 4 * 256, 512 + i // 4 * 256) for i, n in enumerate(['orgel', 'kaaskraam', 'groentekraam', 'broodkraam', 'bloemenkar', 'wafelkar'])}}),
     pijpaarde=((1280, 768), {('kerstkraam', 0): (0, 0), ('slee', 0): (768, 0), ('kerstkraam', 1): (768, 512), ('slee', 1): (1024, 512)}),
+    polder=((1536, 1024), {('koe', 0): (0, 0), ('koegraast', 0): (512, 0), ('koeligt', 0): (1024, 0), ('jacht', 0): (0, 512), ('schaap', 0): (512, 512), ('reiger', 0): (512, 768), ('koe', 1): (768, 512), ('koegraast', 1): (1024, 512), ('koeligt', 1): (1280, 512), ('jacht', 1): (768, 768), ('schaap', 1): (1024, 768), ('reiger', 1): (1152, 768)}),
     autos=((1024, 1280), {**{(n, 0): (i % 2 * 512, i // 2 * 512) for i, n in enumerate(AUTOS)}, **{(n, 1): (i * 256, 1024) for i, n in enumerate(AUTOS)}}),
 )
 
@@ -247,7 +259,7 @@ def pak(tussen, blad):
             j = min(k, 1); x, y = waar[naam, j]; t = w['plaat'][j]; P, N, U, I, O = (z[f'{c}{k}'] for c in 'PNUIO'); volg, m, b = volgorde(p, P[:, wissel] * teken, N[:, wissel] * teken, (U * t + [x, y]) / [B, H], I); lod.append(m); open_ = O[volg]; q = p.achthoek(open_[:, 1:][:, wissel] * teken); delen.append(b + p.een(np.round(np.round(open_[:, 0] * 63) / 63 * 255).astype(int)) + b''.join(p.een(np.round(np.round(q[:, i] / 255 * 32) / 32 * 255).astype(int)) for i in (0, 1))) # in grovere stappen: dat zie je niet, en het scheelt een zesde
         for j, t in enumerate(w['plaat']): x, y = waar[naam, j]; vel[y:y + t, x:x + t] = z[f'plaat{j}']
         kop.append(dict(naam=naam, half=w['half'], draai=w.get('draai', 0), lod=lod))
-    p.schrijf(f'spullen-{blad}', kop, delen, LATER); p.plaatje(f'spullen-{blad}', vel, 84, LATER)
+    uit = ELDERS.get(blad, LATER); p.schrijf(f'spullen-{blad}', kop, delen, uit); p.plaatje(f'spullen-{blad}', vel, 84, uit)
 
 
 def volgorde(p, V, N, UV, F):

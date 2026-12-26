@@ -18,7 +18,7 @@ export const PLAATS = {
   /** Zo heet een smalle doorgang waar je punten voor krijgt. */
   smal: 'Steeg',
   /** Het startscherm: waar de camera staat en waar de rode lijn omheen draait (x, hoogte, z). */
-  menu: { oog: [16, 41, 172] as [number, number, number], toren: [49.3, 38, 84.9] as [number, number, number], neus: 0.14, laag: 0.174, midden: 0.082 }, // laag en midden: hoe ver het begin en het midden van het rondje onder de blik van de camera liggen (tangens)
+  menu: { oog: [16, 41, 172] as [number, number, number], toren: [49.3, 38, 84.9] as [number, number, number], neus: 0.14, laag: 0.174, midden: 0.082, draai: 0, ver: 1 }, // laag en midden: hoe ver het begin en het midden van het rondje onder de blik van de camera liggen (tangens); draai: het rondje meegedraaid met de camera (graden); ver: hoeveel verder weg het laatste punt voor het rondje ligt
   /** Panden die op het beeld van het laadscherm te zien zijn, met hun plek erin. */
   teZien: { 'Toren van de Sint-Jan': [0.738, 0.632], 'Stadhuis': [0.541, 0.737] } as Record<string, [x: number, y: number]>,
 };

@@ -46,13 +46,14 @@ export class Volk {
   readonly mensen: Mens[] = [];
   /** Alle bewegingen die iemand in een van beide stijlen kan maken. */
   readonly paren: [wie: number, klip: number][] = [];
-  private readonly wie: Inwoner[] = []; private readonly eigen: Groep[]; private readonly lijf: Lijf[]; private laatst = 0;
+  private readonly wie: Inwoner[] = []; private readonly eigen: Groep[]; private readonly springt: { g: Groep; h: number; hop: number }[]; private readonly lijf: Lijf[]; private laatst = 0;
 
   /** `groepen`: waar iedereen is. `lijf`: de maten van de figuren, uit het pakket. */
   constructor(groepen: Groep[], lijf: Lijf[], stijl: Stijl) {
     this.lijf = lijf; for (const g of groepen) g.volk?.forEach((r, i) => this.woont(g, i, r));
     const piloten = BANEN.map(({ piloot: p }) => ({ x: p.x, y: p.y, w: p.kijkt + kwart })), g: Groep = { vorm: LEEG, plek: Float32Array.from(piloten.flatMap(p => [p.x, 0, -p.y, p.w])), tint: Float32Array.from(piloten.flatMap(() => [1, 1, 1, 1 + POSE.doet])) }; piloten.forEach((_, i) => this.voeg(g, i, 'tijd', POSE.doet, false, () => ({ wie: W.piloot, klip: K.zender, groet: -1, bij: BIJ.zender })));
     this.eigen = EXTRA.map(e => { const [x, y] = plekVan(e), g = zacht({ vorm: LEEG, plek: new Float32Array([x, e.h ?? 0, -y, e.naar + kwart]), tint: new Float32Array([1, 1, 1, 1 + (e.lang ? 0 : POSE.staat)]), stijl: e.stijl, loopt: new Float32Array([x, -y, Math.cos(e.naar), -Math.sin(e.naar), e.lang ?? 0, e.vaart ?? 1, kans(x, y) * 20]) }); loop(g, 0); this.voeg(g, 0, e.lang ? 'loopt' : 'tijd', e.lang ? POSE.loopt : POSE.staat, !e.lang && e.bij === undefined, () => ({ wie: e.wie, klip: e.klip, bij: e.bij, groet: e.bij === undefined ? undefined : -1 })); return g; });
+    this.springt = EXTRA.flatMap((e, i) => (e.hop ? [{ g: this.eigen[i], h: e.h ?? 0, hop: e.hop }] : []));
     for (const s of ['goud', 'pijpaarde'] as const) for (const b of this.wie) { const u = b[s]; if (!u.weg && this.dubbel(s, u.wie, u.stof, u.staat ?? b.plek[s], b) === 2) b[s] = b.maak(s); } // wie eerder een plek kreeg dan zijn dubbelganger trekt nu iets anders aan
     for (const b of this.wie) for (const u of [b.goud, b.pijpaarde]) for (const k of [u.klip, u.rust, u.groet]) if (k >= 0 && !u.weg) this.paren.push([u.wie, k]);
     this.sfeer(stijl);
@@ -122,7 +123,7 @@ export class Volk {
 
   /** Zet iedereen op zijn plek voor dit tijdstip; de groepen zijn dan al bijgewerkt. `oog`: waar de drone hangt. `cam`: waar de camera staat; wie daar te ver vandaan is om te zien, slaat het rekenen over. */
   stap(tijd: number, oog: Kijker | null, cam?: { x: number; z: number }) {
-    const dt = klem(tijd - this.laatst, 0, 0.2); this.laatst = tijd; for (const g of this.eigen) loop(g, tijd);
+    const dt = klem(tijd - this.laatst, 0, 0.2); this.laatst = tijd; for (const g of this.eigen) loop(g, tijd); for (const s of this.springt) s.g.plek[1] = s.h + s.hop * Math.abs(Math.sin(tijd * 2.9));
     for (const b of this.wie) {
       const { m, g, i, nu } = b; if (m.weg) continue; const p = b.rit ? g.plek : (g.beeld ?? g.plek), o = i * 4, w = p[o + 3]; m.x = p[o]; m.z = p[o + 2]; if (cam && (m.x - cam.x) ** 2 + (m.z - cam.z) ** 2 > TE_VER) continue; if (nu.voor || nu.zij) { m.x += Math.sin(w) * nu.voor + Math.cos(w) * nu.zij; m.z += Math.cos(w) * nu.voor - Math.sin(w) * nu.zij; } m.h = p[o + 1] + nu.h; m.w = w + nu.scheef; const eigen = tijd + b.begin; if (nu.staat) { m.x = nu.staat[0]; m.z = nu.staat[1]; m.w = nu.staat[2]; m.klok = eigen; continue; }
       if (b.ritme === 'loopt') { m.klok = g.weg![i * 2]; m.klok2 = nu.rust === nu.klip ? m.klok : eigen; m.mix = nu.rust === nu.klip ? 0 : g.weg![i * 2 + 1]; continue; }

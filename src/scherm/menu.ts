@@ -7,9 +7,9 @@ import { PLAATS } from '../plaats';
 import type { Houding } from '../spel/opname';
 import { $ } from './hud';
 
-const TOREN = new Vector3(...PLAATS.menu.toren), OOG = new Vector3(...PLAATS.menu.oog), NEUS = PLAATS.menu.neus, LAAG = PLAATS.menu.laag, MIDDEN = PLAATS.menu.midden, G = Math.PI / 180;
-/** Het rondje om de spits: hoogte, afstand en richting. */
-const RONDJE = [[0, 11.5, 85], [4, 11, 30], [8, 11, -35], [11.5, 11, -100], [14.5, 11, -165], [17, 12, 135]].map(([h, r, g]) => new Vector3(TOREN.x + r * Math.cos(g * G), TOREN.y + h, TOREN.z + r * Math.sin(g * G)));
+const TOREN = new Vector3(...PLAATS.menu.toren), OOG = new Vector3(...PLAATS.menu.oog), NEUS = PLAATS.menu.neus, LAAG = PLAATS.menu.laag, MIDDEN = PLAATS.menu.midden, DRAAI = PLAATS.menu.draai, VER = PLAATS.menu.ver, G = Math.PI / 180;
+/** Het rondje om de spits: hoogte, afstand en richting, gerekend vanaf een camera die naar het noorden kijkt; `draai` draait het mee met een andere camera. */
+const RONDJE = [[0, 11.5, 85], [4, 11, 30], [8, 11, -35], [11.5, 11, -100], [14.5, 11, -165], [17, 12, 135]].map(([h, r, g]) => new Vector3(TOREN.x + r * Math.cos((g + DRAAI) * G), TOREN.y + h, TOREN.z + r * Math.sin((g + DRAAI) * G)));
 const klem = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v)), zacht = (v: number) => v * v * (3 - 2 * v);
 
 export const menuAvond = (s: Stijl) => (s === 'goud' ? 0.08 : 0.4);
@@ -49,7 +49,7 @@ export class Menubeeld {
     const laag = 0.5 - this.stand.hef + (LAAG * f) / h; // zo hoog begint het rondje op het scherm
     const lijn = staand
       ? [uit(-0.08, eerste.y - 0.1, 24), uit(eerste.x * 0.55, eerste.y - 0.05, 26), ...haltes.map((p, i) => uit(p.x, p.y, 28 + i * 7)), uit(laatste.x + 0.05, laatste.y + (laag - laatste.y) * 0.62, 60), uit(tx - 0.3, laag + 0.005, 74)]
-      : [uit(-0.04, eerste.y + 0.14, 11), ...haltes.map(p => uit(p.x, p.y, 12 + 90 * p.x)), ...(laatste.x < 0.68 ? [uit((laatste.x + 0.79) / 2, laatste.y + (laag - laatste.y) * 0.45, 48 + 45 * laatste.x)] : [])]; // halverwege het laatste menupunt en het rondje; twee punten vlak bij elkaar geven een knik
+      : [uit(-0.04, eerste.y + 0.14, 11), ...haltes.map(p => uit(p.x, p.y, 12 + 90 * p.x)), ...(laatste.x < 0.68 ? [uit((laatste.x + 0.79) / 2, laatste.y + (laag - laatste.y) * 0.45, (48 + 45 * laatste.x) * VER)] : [])]; // halverwege het laatste menupunt en het rondje; twee punten vlak bij elkaar geven een knik
     lijn.push(...RONDJE, ...(staand ? [uit(0.78, 0.585 - this.stand.hef * 0.1, 62), uit(0.8, 0.52, 50), uit(0.86, 0.45, 38)] : [uit(0.8, 0.42, 66), uit(0.89, 0.4, 56), uit(0.95, 0.3, 40)]));
     this.beeld.lint.leg(lijn, 0.07, (staand ? 1.7 : 1.5) * klem(b / (staand ? 393 : 852), 1, 1.6) / f);
   }

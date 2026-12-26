@@ -27,13 +27,16 @@ export type SpulKop = { naam: Spul; half: number; draai: number; lod: number[][]
 interface Soort { lod: [number, number]; ver: number; vlek?: [number, number, number]; schim?: boolean; doek?: number; glans?: number; gloed?: number; sneeuw?: number }
 const KRAAM: Soort = { lod: [14, 46], ver: 170, vlek: [2.1, 0.5, 0.6], schim: true, doek: 1.93, glans: 0.12 };
 const AUTO: Soort = { lod: [13, 40], ver: 200, vlek: [0.82, 1.75, 0.72], schim: true, glans: 0.85, sneeuw: 1 };
+const DIER: Soort = { lod: [13, 42], ver: 300, vlek: [0.42, 1, 0.5], schim: true };
 const SOORT: Record<Spul, Soort> = {
   kaaskraam: KRAAM, groentekraam: KRAAM, broodkraam: KRAAM, orgel: { lod: [16, 48], ver: 170, vlek: [1.0, 0.42, 0.62], schim: true, glans: 0.4 }, bloemenkar: { lod: [13, 40], ver: 150, vlek: [0.45, 0.9, 0.5], schim: true }, wafelkar: { lod: [13, 40], ver: 150, vlek: [0.6, 0.3, 0.55], schim: true, doek: 1.86, glans: 0.15 },
   kerstkraam: { lod: [16, 50], ver: 190, vlek: [1.65, 1.4, 0.65], schim: true, gloed: 3.6, sneeuw: 0.4 }, slee: { lod: [14, 42], ver: 150, vlek: [0.5, 1.0, 0.5], schim: true, glans: 0.6, sneeuw: 0.25 },
   tjalk: { lod: [26, 80], ver: 320, glans: 0.35, sneeuw: 1 }, sloep: { lod: [14, 45], ver: 260, glans: 0.5, sneeuw: 1 }, zwaan: { lod: [10, 999], ver: 140 }, eend: { lod: [7, 999], ver: 100 }, eendin: { lod: [7, 999], ver: 100 }, terras: { lod: [11, 34], ver: 130, vlek: [0.7, 0.3, 0.34], schim: true, glans: 0.15, sneeuw: 1 },
   stadsauto: AUTO, hatchback: AUTO, stationwagen: AUTO, bestelbus: { ...AUTO, vlek: [0.95, 2.6, 0.72] },
+  koe: DIER, koegraast: DIER, koeligt: { ...DIER, vlek: [0.6, 1.1, 0.6] }, schaap: { ...DIER, ver: 200, vlek: [0.28, 0.5, 0.45] }, reiger: { lod: [9, 999], ver: 130, vlek: [0.14, 0.2, 0.4], schim: true }, jacht: { lod: [22, 70], ver: 340, glans: 0.55, sneeuw: 1 }, // alleen in Waddinxveen
 };
-const BRON: Record<Pak, [vorm: string, foto: string]> = { beide: [beideUrl, beideFoto], autos: [autosUrl, autosFoto], goud: [goudUrl, goudFoto], pijpaarde: [winterUrl, winterFoto] }, bol = new THREE.Sphere();
+/** Waar elk pakket te halen is. Een stad met een eigen pakket legt dat er zelf bij. */
+export const BRON: Partial<Record<Pak, [vorm: string, foto: string]>> = { beide: [beideUrl, beideFoto], autos: [autosUrl, autosFoto], goud: [goudUrl, goudFoto], pijpaarde: [winterUrl, winterFoto] }, bol = new THREE.Sphere();
 
 /** `straal`, `midden` en `top`: hoe ver het om zijn plek heen reikt, op welke hoogte het midden zit en hoe hoog het komt. */
 interface Model { s: Soort; draai: number; straal: number; midden: number; top: number; bol: number; beeld: Rij[]; water: Rij[]; schim: Rij[] }
@@ -50,7 +53,7 @@ export class Spullen {
   async haal(pak: Pak) {
     if (this.gevraagd.has(pak) || !this.groepen.length) return; this.gevraagd.add(pak);
     try {
-      const [vorm, foto] = BRON[pak], [b, f] = await Promise.all([pakUit(vorm), beeldVan(foto)]), P = new Pakket<SpulKop>(b), t = new THREE.Texture(f), p = this.p, nieuw: [Spul, Model][] = [], beelden: THREE.Mesh[] = [];
+      const [vorm, foto] = BRON[pak]!, [b, f] = await Promise.all([pakUit(vorm), beeldVan(foto)]), P = new Pakket<SpulKop>(b), t = new THREE.Texture(f), p = this.p, nieuw: [Spul, Model][] = [], beelden: THREE.Mesh[] = [];
       t.flipY = false; t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true; beeldLos(t); await adem(); p.gl.initTexture(t); await adem();
       for (const k of P.kop) {
         const s = SOORT[k.naam], n = this.tel(this.groepen.filter(g => g.spul === k.naam)), g = k.lod.map(m => lichaam(P.vorm(m), k.half, P.bytes(m[0], 3))), a = g[0].attributes.position.array; if (!n) continue; vormLos(...g);

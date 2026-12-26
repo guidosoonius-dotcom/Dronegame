@@ -17,21 +17,23 @@ npm run build    # wat Vercel uitrolt
 
 Alle speelwaarden staan in [`src/tuning.ts`](src/tuning.ts). Kantelen werkt alleen via https, dus op de live site.
 
-## Drie steden
+## Vier steden
 
 Hetzelfde spel bestaat ook rond Langerhuize, het hoofdkantoor van KPMG in Amstelveen: <https://rakelings-amstelveen.vercel.app>.
 Daar zijn zes routes; de zesde gaat door de parkeergarage en het atrium. De derde stad is Delft: vijf routes tussen het oude
-laboratorium aan het Rijn-Schiekanaal en de Markt. Daar verschilt de accu per route, van 75 tot 180 seconden.
+laboratorium aan het Rijn-Schiekanaal en de Markt. Daar verschilt de accu per route, van 75 tot 180 seconden. De vierde is
+Waddinxveen: onder de hefbrug door, over de Brugweg, om de school aan de Oranjelaan, door het Gouweplein en een lange ronde naar de Wokkels.
 Welke stad je bouwt, bepaalt de omgevingsvariabele `VITE_STAD`. Zonder die variabele krijg je Gouda.
 
 ```
 VITE_STAD=amstelveen npm run dev
 VITE_STAD=delft npm run build
+VITE_STAD=waddinxveen npm run build
 ```
 
-Wat in Amstelveen anders is, staat in [`src/amstelveen`](src/amstelveen), in dezelfde mappen als in `src`, en voor Delft in
-[`src/delft`](src/delft). Bestaat daar een bestand met dezelfde naam, dan komt dat in de plaats van het Goudse; al het andere delen
-de steden. `npm test` toetst ze alle drie. Elke stad heeft een eigen Vercel-project op deze repo. Het scorebord en de limiet van 200
+Wat in Amstelveen anders is, staat in [`src/amstelveen`](src/amstelveen), in dezelfde mappen als in `src`, en voor Delft en Waddinxveen in
+[`src/delft`](src/delft) en [`src/waddinxveen`](src/waddinxveen). Bestaat daar een bestand met dezelfde naam, dan komt dat in de plaats van
+het Goudse; al het andere delen de steden. `npm test` toetst ze alle vier. Elke stad heeft een eigen Vercel-project op deze repo. Het scorebord en de limiet van 200
 spelers tegelijk zijn gedeeld, de routes en kamers niet.
 
 De Amstelveense variant is een eigen project en geen product van KPMG. De naam staat op het gebouw, zoals in het echt, en in een paar
@@ -57,10 +59,11 @@ het slot vernieuwt, staat in [`tools/amstelveen/gezicht.mjs`](tools/amstelveen/g
 | `tools/stad` | Van kaartdata naar de bestanden in `src/stad/data` |
 | `src/amstelveen`, `tools/amstelveen` | De tweede stad: wat daar anders is dan in Gouda, en hoe de kaart ervan gemaakt is |
 | `src/delft`, `tools/delft` | De derde stad, op dezelfde manier |
+| `src/waddinxveen`, `tools/waddinxveen` | De vierde |
 
 ## Taal
 
-Elke tekst bestaat in het Nederlands en het Engels. Gouda en Delft beginnen in het Nederlands, Amstelveen in het Engels
+Elke tekst bestaat in het Nederlands en het Engels. Gouda, Delft en Waddinxveen beginnen in het Nederlands, Amstelveen in het Engels
 (`moedertaal.ts`); wie in het menu een andere taal kiest, houdt die. Teksten in de code staan als `zeg('Nederlands', 'English')`,
 de vaste teksten van `index.html` als paren in `pagina.ts`.
 
@@ -89,6 +92,11 @@ Delft gebruikt de mensen en voorwerpen van Gouda en de rijdende auto's van Amste
 en stoplichten (`src/delft/stad`). Waar alles staat, maakt `tools/delft/leven.py` uit de kaart van de gemeente. Verander je daar een route, haal
 dan met `tools/stad/snoei.py` de boomkruinen uit de vlieglijn.
 
+In Waddinxveen komen daar een hefbrug bij die opengaat als er een schip aankomt of als je er zelf onderdoor wilt (`src/waddinxveen/stad/hef.ts`),
+treinen, een trekker en polderdieren. De kaart is er vier keer zo groot als die van Gouda. Daarom tekent het spel kleine dingen alleen in de buurt
+(`TEGELS` in `kaart.ts`). De kaart maak je opnieuw met `tools/waddinxveen`: eerst `bak.py`, dan `daken.py`, `verkeer.py`,
+`snoei.py` met `boomspiegels.py` (lege plantgaten dicht) en `leven.py`.
+
 Om het vlot te houden tekent het spel wat ver weg is met minder punten, en zoekt het vooraf uit wat er in het water te zien kan
 zijn (`waterkaart.ts`). Wat eenmaal op de grafische chip staat, gaat uit het werkgeheugen (`zuinig.ts`). Pakt de telefoon de
 chip af, bijvoorbeeld na lang wisselen tussen apps, dan herstart het spel zichzelf.
@@ -115,7 +123,7 @@ De sleutel in `src/online/server.ts` is de openbare sleutel. Zet een geheime sle
 
 Bekijk de presentatie lokaal met `cd docs && python3 -m http.server` en open <http://localhost:8000>.
 
-Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen en Delft: AHN via PDOK (CC0). Muziek gemaakt met Suno.
+Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen, Delft en Waddinxveen: AHN via PDOK (CC0). Muziek gemaakt met Suno.
 
 De stadsbestanden in `src/stad/data/` maak je opnieuw met `bash tools/stad/maak.sh WERKMAP src/stad/data`. De proefvlucht in
 `docs/` heeft een eigen kopie.

@@ -14,11 +14,12 @@ import { beeldVan, pakUit } from '../../stad/halen';
 import { maakWagen } from '../../stad/rijden';
 import type { Stad } from '../../stad/uitpakken';
 import { LENZEN } from '../stad/spullen';
+import { ROEREND } from '../stad/verstopt';
 import { licht } from '../stad/kruisen';
 import { Verkeer } from '../stad/verkeer';
 import { wagenSchaduw } from './shaders/schaduw';
 import { PLEK } from '../spel/vondsten';
-import { Grapjes } from './grapjes';
+import { Grapjes } from '../../beeld/grapjes';
 import { Trambeeld } from './tram';
 
 const LAMP = [[9, 0.45, 0.2], [9, 4, 0.25], [0.4, 7, 3]] as const;
@@ -27,7 +28,7 @@ class Delftsleven extends Stadsleven {
   private readonly verkeer: Verkeer; private readonly tram: Trambeeld; private readonly grapjes: Grapjes; private park: Wagenpark | null = null;
   constructor(p: Podium, s: Stad) {
     super(p, s.groepen, false); p.u.uBeelden = { value: null }; const g = s.groepen.find(g => g.auto);
-    this.verkeer = new Verkeer(g ? Array.from({ length: g.plek.length / 4 }, (_, i) => maakWagen(0, 900 + i, { x: g.plek[i * 4], h: 0.02, z: g.plek[i * 4 + 2], w: g.plek[i * 4 + 3] })) : []); this.tram = new Trambeeld(p); this.grapjes = new Grapjes(p); void this.haalAutos().catch(e => console.warn("De auto's bleven weg:", e));
+    this.verkeer = new Verkeer(g ? Array.from({ length: g.plek.length / 4 }, (_, i) => maakWagen(0, 900 + i, { x: g.plek[i * 4], h: 0.02, z: g.plek[i * 4 + 2], w: g.plek[i * 4 + 3] })) : []); this.tram = new Trambeeld(p); this.grapjes = new Grapjes(p, ROEREND); void this.haalAutos().catch(e => console.warn("De auto's bleven weg:", e));
   }
   private async haalAutos() {
     const p = this.p, q: Podium = { gl: p.gl, cam: p.cam, wereld: p.wereld, u: p.u, spiegelt: p.spiegelt, mat: (s, e) => p.mat(s === gewoneSchaduw ? wagenSchaduw : s, e), zet: (o, orde) => p.zet(o, orde) }, [rauw, foto] = await Promise.all([pakUit(wagensUrl), beeldVan(wagensFoto)]); await adem();
