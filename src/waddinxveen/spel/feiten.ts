@@ -7,7 +7,7 @@ export const FEITEN = {
   'Raadhuis': zeg('In 1911 maakte architect Stuurman van het huis van een wethouder een raadhuis.', 'In 1911 architect Stuurman turned the house of an alderman into a town hall.'),
   'Brugkerk': zeg('Kerk uit 1837, ontworpen door A. Blaauw. Het orgel is nog ouder: dat is van 1808.', 'Church from 1837, designed by A. Blaauw. The organ is even older: it dates from 1808.'),
   'Theo Thijssenschool': zeg('School uit 1926 van architect Stuurman, genoemd naar de schrijver van Kees de jongen.', 'School from 1926 by architect Stuurman, named after the author of Kees the Boy.'),
-  'De Stuurman': zeg('School uit 1922. En hoe heette de architect? Pieter Dirk Stuurman.', 'School from 1922. And the name of the architect? Pieter Dirk Stuurman.'),
+  'De Stuurman': zeg('Op het bord staat 1923. En hoe heette de architect? Pieter Dirk Stuurman.', 'The sign reads 1923. And the name of the architect? Pieter Dirk Stuurman.'),
   'Oranjelaan 1': zeg('In 1922 gebouwd als onderwijzerswoning bij de school ernaast. Nu een gemeentelijk monument.', 'Built in 1922 as the teacher\'s house of the school next door. Now a municipal monument.'),
   'Huis met de gele banden': zeg('Aan de Brugweg: rode baksteen met gele banden, en een voortuin om door een ringetje te halen.', 'On the Brugweg: red brick with yellow bands, and a front garden as neat as a pin.'),
   'De Eendracht': zeg('In 1907 gebouwd als graanmaalderij van boeren die samenwerkten. Vandaar de naam: eendracht.', 'Built in 1907 as a grain mill by farmers who joined forces. Hence the name: Unity.'),

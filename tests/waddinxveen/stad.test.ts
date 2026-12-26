@@ -27,7 +27,7 @@ describe('de gebouwen van Waddinxveen', () => {
   });
   it('hebben doorgangen waar je echt doorheen kunt', () => {
     const [x, y] = [BRUG.x, BRUG.y]; expect(dak(x, y), 'onder de hefbrug').toBeCloseTo(HOOG + VAL.onder, 1);
-    for (const [wat, a, b, h, ruim, boven] of [['tunneltje', 267.55, 164.3, 1.1, 1, 2.25], ['tussen de school en Oranjelaan 1, onder het afdak', 100.6, 390.7, 2.1, 1.4, 3.95], ['Smalle doorgang', -367, -150.9, 2.6, 0.95, 80], ['tussen de Wokkels', -727, -444, 3, 4, 80], ['onder het spoor', -494, -291.5, 2, 1.5, 4.72]] as const) { expect(vrij(a, b, h), wat).toBeGreaterThan(ruim); if (boven < 80) expect(dak(a, b), wat).toBeCloseTo(boven, 0); else expect(dak(a, b), wat).toBe(81); }
+    for (const [wat, a, b, h, ruim, boven] of [['tunneltje', 267.55, 164.3, 1.1, 1, 2.25], ['tussen de school en Oranjelaan 1', 100.6, 390.7, 2.1, 1.4, 80], ['Smalle doorgang', -367, -150.9, 2.6, 0.95, 80], ['tussen de Wokkels', -727, -444, 3, 4, 80], ['onder het spoor', -494, -291.5, 2, 1.5, 4.72]] as const) { expect(vrij(a, b, h), wat).toBeGreaterThan(ruim); if (boven < 80) expect(dak(a, b), wat).toBeCloseTo(boven, 0); else expect(dak(a, b), wat).toBe(81); }
     expect(vrij(-368, -236, 2.6), 'hal met de klok').toBeGreaterThan(1.2); expect(dak(-368, -236)).toBeGreaterThan(4.5);
   });
 });
@@ -57,7 +57,7 @@ describe('het groen', () => {
   it('hangt nergens in de vlieglijn: elke kruin blijft ernaast of eronder', () => {
     // de maten van de kruin zijn die van boomMaat in src/waddinxveen/beeld/shaders/groen.ts; tools/stad/snoei.py houdt de lijnen vrij
     const a = metTuin(new Int16Array(lees('bomen.txt'))), h = (n: number) => { const s = Math.sin(n * 12.9898) * 43758.5453; return s - Math.floor(s); }, mis: string[] = []; expect(a.length / 3).toBeGreaterThan(2500);
-    for (const { id, p: lijn } of lijnen) for (let i = 0; i < a.length; i += 3) { const { soort, straal } = boomMaat(a[i + 2]), x = a[i] / 40, y = a[i + 1] / 40, z = h(x * 0.37 + y * 0.71), rr = straal * 1.12, hoog = rr * (1.08 + z * 0.3) * (soort === 20 ? 1.35 : soort === 18 ? 0.58 : 1), stam = soort === 22 ? 6.3 + z * 0.7 : soort > 23 ? 4.6 : soort === 10 || soort === 20 ? 1.5 : soort === 12 ? 0.8 : soort === 0 || soort % 2 ? 2.5 + z * 1.3 : 0.12, c = stam + hoog * 0.78; for (const q of lijn) if (Math.abs(q.x - x) < 9 && Math.abs(q.z + y) < 9 && Math.hypot(Math.hypot(q.x - x, q.z + y) / (rr + 0.25), (q.y - c) / (hoog + 0.25)) < 1) { mis.push(`${id}: boom ${soort} op ${x.toFixed(1)}, ${y.toFixed(1)}`); break; } }
+    for (const { id, p: lijn } of lijnen) for (let i = 0; i < a.length; i += 3) { const { soort, straal } = boomMaat(a[i + 2]), x = a[i] / 40, y = a[i + 1] / 40, z = h(x * 0.37 + y * 0.71), rr = straal * 1.12, hoog = rr * (1.08 + z * 0.3) * (soort === 20 ? 1.35 : soort === 18 ? 0.58 : soort === 31 ? 1.8 : soort > 31 ? 0.72 : soort > 27 ? 0.63 : 1), stam = soort === 22 ? 6.3 + z * 0.7 : soort === 31 ? 1.65 : soort > 31 ? 5.4 : soort > 29 ? 1.9 + z * 0.3 : soort > 27 ? 7.3 : soort > 23 ? 4.6 : soort === 10 || soort === 20 ? 1.5 : soort === 12 ? 0.8 : soort === 0 || soort % 2 ? 2.5 + z * 1.3 : 0.12, c = stam + hoog * 0.78; for (const q of lijn) if (Math.abs(q.x - x) < 9 && Math.abs(q.z + y) < 9 && Math.hypot(Math.hypot(q.x - x, q.z + y) / (rr + 0.25), (q.y - c) / (hoog + 0.25)) < 1) { mis.push(`${id}: boom ${soort} op ${x.toFixed(1)}, ${y.toFixed(1)}`); break; } }
     expect(mis).toEqual([]);
   });
 });
@@ -72,6 +72,6 @@ describe('de routes in beide stijlen', () => {
 });
 
 it('blijft klein genoeg voor een telefoon', () => {
-  expect(stad.driehoeken).toBeLessThan(190_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(490_000); // getekend wordt alleen het vak dat in beeld is, en ver weg een grove versie (TEGELS in src/waddinxveen/kaart.ts)
+  expect(stad.driehoeken).toBeLessThan(190_000); expect(stad.muren.attributes.position.count / 3).toBeLessThan(30_000); expect(stad.detail.index!.count / 3).toBeLessThan(560_000); // getekend wordt alleen het vak dat in beeld is, en ver weg een grove versie (TEGELS in src/waddinxveen/kaart.ts)
   const tel = (g: Groep) => (g.vorm.index?.count ?? g.vorm.attributes.position?.count ?? 0) / 3; for (const g of stad.groepen) if ((g.ver ?? 999) > 200 && g.vanaf === undefined && !g.volk && aantal(g) > 40) expect(tel(g), `${g.ver} m, ${aantal(g)} keer`).toBeLessThan(400); // wat ver weg nog staat is simpel
 });

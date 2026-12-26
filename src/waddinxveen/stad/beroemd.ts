@@ -1,5 +1,6 @@
 // De gebouwen van Waddinxveen die met de hand gebouwd zijn, en wat er dan met het stadspand uit de kaart gebeurt.
 import { bandenhuis } from './bandenhuis';
+import { wilgenhuis } from './wilgenhuis';
 import { brugwegrij } from './brugwegrij';
 import { buren } from './brugwegburen';
 import nummers from './data/nummers.json';
@@ -34,6 +35,9 @@ export const ICONEN: Icoon[] = [
   { naam: 'De Eendracht', nr: N.eendracht, jaar: 1907, bij: [270.6, 187], verf: VERF.wit, alles: true, bouw: brugwegrij },
   { naam: 'Gekleurd huis aan de Brugweg', nr: N['brugweg 19'], jaar: 1910, bij: [313, 154.5], verf: VERF.roodPan, alles: true },
   { naam: 'Tweelinghuis aan de Brugweg', nr: N['brugweg 21'], jaar: 1910, bij: [321.7, 154.5], verf: VERF.roodPan, alles: true },
+  { naam: 'Huis met de treurwilg', nr: N.wilgenhuis, jaar: 1930, bij: [721, 206], verf: VERF.bruin, alles: true, bouw: wilgenhuis },
+  { naam: 'Huis achter de beuk', nr: N['huis achter de beuk'], jaar: 1970, bij: [119.5, 406], verf: VERF.geelPan, kaal: () => true },
+  { naam: 'Garage bij de treurwilg', nr: N['wilgenhuis garage'], jaar: 1930, bij: [709.8, 211], verf: VERF.wit, alles: true },
   { naam: 'Villa De Stoof', nr: N['de stoof'], jaar: 1934, bij: [698, 206], verf: VERF.wit, alles: true },
   { naam: 'Gemaal Van der Breggen', nr: N.gemaal, jaar: 1934, bij: [-343, -476], verf: VERF.roodPan, alles: true, bouw: polder },
   { naam: 'Boerderij aan de Kanaaldijk', nr: N['kanaaldijk 6'], jaar: 1850, bij: [-242.8, -391], verf: VERF.wit, alles: true },

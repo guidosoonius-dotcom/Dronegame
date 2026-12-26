@@ -18,8 +18,12 @@ tussen('vec2 mk=mat2(', 'float ho=.5', `vec2 mk=e-vec2(${g(M.x)},${g(M.y)}), mr=
 // het plein: grote tegels in grijs en paarsbruin door elkaar, met gebogen banen van donkere steen
 tussen('float baan=smoothstep(', 'else if(weg>.5||fiets>.5)', `vec2 tc=vec2(mk.x/.6,mk.y/.4+.0); tc.x+=.5*floor(mod(tc.y,2.)); vec2 tf=abs(fract(tc)-.5); float vt=smoothstep(.47-px,.492+px,max(tf.x,tf.y))*smoothstep(.12,.03,px), tw=h2(floor(tc)), ht; vec2 gt; vec3 tt=stof(vec2(mk.x,-mk.y)*.8,2,ht,gt);
       float br=length(mk-vec2(6.,-46.)), baan=smoothstep(.34+px,.34-px,abs(mod(br,5.6)-2.8)); vec3 tk=mix(C(136.,130.,126.),mix(C(112.,102.,100.),C(162.,156.,148.),step(.62,tw)),smoothstep(.25,.35,tw)); tk=mix(mix(C(138.,130.,126.),tk,smoothstep(.16,.05,px)),C(84.,78.,78.),baan*.8);
-      b=mix(b,tk*(.84+.32*w)*(.9+.2*wf)*mix(vec3(1.),tt,.5)*(1.-.42*vt),markt); go=mix(go,gt*.35,markt); } }
+      b=mix(b,tk*(.84+.32*w)*(.9+.2*wf)*mix(vec3(1.),tt,.5)*(1.-.42*vt),markt); go=mix(go,gt*.35,markt); ho=mix(ho,1.-vt,markt); }
+    // de Oranjelaan heeft lichte klinkers en het stuk voor de school grijze; de kaart zegt waar
+    vec2 ol=abs(e-vec2(90.,376.)); if(klink>.5&&ol.x<46.&&ol.y<28.){ float vak=texelFetch(uGrond,ivec2(k*${FIJN.grond}.),0).b, geel=smoothstep(.675,.655,m.b)*step(abs(vak-.647),.016), grijs=smoothstep(.622,.602,m.b)*step(abs(vak-.588),.016), hs=dot(b,vec3(.3,.5,.2)); b=mix(b,mix(b,vec3(hs),.70)*vec3(2.35,2.02,1.62),geel); b=mix(b,vec3(hs)*vec3(1.92,1.90,1.86),grijs); } }
   `);
+zet('laag-.69-.07*asf+', 'laag-.72-.07*asf-.02*markt+'); zet('(.55-ho)*.10*dicht', '(.55-ho)*.05*dicht'); zet('inRuit(p+OP*.02,normalize(rp),1.),min(fp*1.25,1.)*plas)', 'inRuit(p+OP*.02,normalize(rp),1.)*.62,min(fp,.75)*plas)'); // kleine, doffe plassen
+zet('veel=onder*.60+', 'veel=onder*.60*(1.-.76*smoothstep(32.,24.,length(e-vec2(113.,388.))))+'); // langs de Oranjelaan wordt het blad geveegd
 zet('else { // stoeptegels', `else if(grof>.5){ // grind en puin
     float st=ruis(e*7.)*.5+ruis(e*17.)*.5; b=mix(C(142.,130.,110.),C(172.,162.,142.),wf*.6+w*.4)*(.70+.62*mix(.5,st,fijn))*(.92+.16*korrel); b=mix(b,C(112.,118.,72.),smoothstep(.56,.72,wolk(e*.33+17.))*.6); go=(vec2(ruis(e*17.),ruis(e*17.+7.))-.5)*.9*fijn; ho=st; }
   else { // stoeptegels`);

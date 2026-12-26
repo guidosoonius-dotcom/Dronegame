@@ -90,7 +90,7 @@ export function schilddak(k: Bouwer, vak: Vak, u0: number, u1: number, v0: numbe
   vak.zet(k); const U0 = u0 - (l ? over : 0), U1 = u1 + (r ? over : 0), V0 = v0 - (a ? over : 0), V1 = v1 + (v ? over : 0), T0 = u0 + l, T1 = Math.max(T0, u1 - r), S0 = v0 + a, S1 = Math.max(S0, v1 - v), top = [[T0, y1, S0], [T1, y1, S0], [T1, y1, S1], [T0, y1, S1]] as P[], voet = [[U0, y0, V0], [U1, y0, V0], [U1, y0, V1], [U0, y0, V1]] as P[], oog: P = [(T0 + T1) / 2, y1 + 60, (S0 + S1) / 2];
   const aan = [a > 0, r > 0, v > 0, l > 0]; k.verf(kleur, mat); for (let i = 0; i < 4; i++) { if (!aan[i]) continue; const j = (i + 1) % 4, p = [voet[i], voet[j], top[j], top[i]], q = p.filter((x, m) => m === 0 || Math.hypot(x[0] - p[m - 1][0], x[1] - p[m - 1][1], x[2] - p[m - 1][2]) > 0.02); naar(k, oog, ...q); }
   if ((T1 - T0) * (S1 - S0) > 0.1) { k.verf([104, 102, 100], MAT.pleister); naar(k, oog, ...top); }
-  k.verf(rand); naar(k, [oog[0], y0 - 60, oog[2]], [U0, y0 - h, V0], [U1, y0 - h, V0], [U1, y0 - h, V1], [U0, y0 - h, V1]); const d = 0.05, H = y0 + 0.05; if (aan[0]) k.blok(U0, y0 - h, V0 - d, U1, H, V0 + 0.1, 'v'); if (aan[2]) k.blok(U0, y0 - h, V1 - 0.1, U1, H, V1 + d, 'a'); if (aan[1]) k.blok(U1 - 0.1, y0 - h, V0, U1 + d, H, V1, 'l'); if (aan[3]) k.blok(U0 - d, y0 - h, V0, U0 + 0.1, H, V1, 'r');
+  k.verf([rand[0] * 0.8, rand[1] * 0.79, rand[2] * 0.77]); naar(k, [oog[0], y0 - 60, oog[2]], [U0, y0 - h, V0], [U1, y0 - h, V0], [U1, y0 - h, V1], [U0, y0 - h, V1]); k.verf(rand); /* de onderkant ligt in de schaduw */ const d = 0.05, H = y0 + 0.05; if (aan[0]) k.blok(U0, y0 - h, V0 - d, U1, H, V0 + 0.1, 'v'); if (aan[2]) k.blok(U0, y0 - h, V1 - 0.1, U1, H, V1 + d, 'a'); if (aan[1]) k.blok(U1 - 0.1, y0 - h, V0, U1 + d, H, V1, 'l'); if (aan[3]) k.blok(U0 - d, y0 - h, V0, U0 + 0.1, H, V1, 'r');
   k.verf(nokvorst ?? [kleur[0] * 0.84, kleur[1] * 0.84, kleur[2] * 0.86], MAT.steen); for (let i = 0; i < 4; i++) { const j = (i + 3) % 4; if (aan[i] && aan[j]) k.staaf(voet[i], top[i], 0.1, 4); const m = (i + 1) % 4; if (aan[i] && Math.hypot(top[i][0] - top[m][0], top[i][2] - top[m][2]) > 0.3) k.staaf(top[i], top[m], 0.12, 5); }
 }
 /** Uitvalscherm: een doek dat schuin voor een raam hangt, met een valletje en twee armen. */
@@ -106,4 +106,22 @@ export function lattenhek(k: Bouwer, a: [number, number], b: [number, number], h
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), dx = (b[0] - a[0]) / l, dz = (b[1] - a[1]) / l, n = Math.max(1, Math.round(l / stap)), q = (t: number, y: number, d = 0): P => [a[0] + dx * t - dz * d, y, a[1] + dz * t + dx * d], ver = (s: number): P => [a[0] + dx * l * 0.5 - dz * s * 60, h / 2, a[1] + dz * l * 0.5 + dx * s * 60]; k.verf(kleur);
   for (let i = 0; i <= n; i++) { const t = (l * i) / n, H = h + bol * Math.sin((i / n) * Math.PI); for (const s of [1, -1]) naar(k, ver(s), q(t - breed / 2, 0.1, 0.02 * s), q(t + breed / 2, 0.1, 0.02 * s), q(t + breed / 2, H - punt, 0.02 * s), q(t, H, 0.02 * s), q(t - breed / 2, H - punt, 0.02 * s)); }
   for (const y of [0.28, h * 0.76]) k.staaf(q(0, y), q(l, y), 0.035, 4); const m = Math.max(1, Math.round(l / paal)); for (let i = 0; i <= m; i++) k.staaf(q((l * i) / m, 0), q((l * i) / m, h + 0.05), 0.06, 4);
+}
+/** Rollaag: stenen op hun kant, elk net iets anders van kleur. */
+export function rol(los: Bouwer, x0: number, x1: number, y0: number, y1: number, z: number, tint: Kleur = [104, 71, 60]) {
+  los.verf([148, 138, 126], MAT.pleister).vlak([x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]); const n = Math.max(1, Math.round((x1 - x0) / 0.076)), b = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) { const a = x0 + i * b, t = 0.8 + 0.36 * Math.abs(Math.sin(i * 7.3 + x0 * 3.1)); los.verf([tint[0] * t, tint[1] * t, tint[2] * t], MAT.pleister).vlak([a + 0.007, y0 + 0.008, z + 0.006], [a + b - 0.007, y0 + 0.008, z + 0.006], [a + b - 0.007, y1, z + 0.006], [a + 0.007, y1, z + 0.006]); }
+}
+/** Houten delen: donkere naden op een wit vlak, liggend of staand. */
+export const naden = (los: Bouwer, x0: number, x1: number, y0: number, y1: number, z: number, stap: number, kleur: Kleur, staand = false) => { los.verf(kleur); if (staand) for (let x = x0 + stap; x < x1 - 0.03; x += stap) los.vlak([x - 0.006, y0, z], [x + 0.006, y0, z], [x + 0.006, y1, z], [x - 0.006, y1, z]); else for (let y = y0 + stap; y < y1 - 0.03; y += stap) los.vlak([x0, y - 0.007, z], [x1, y - 0.007, z], [x1, y + 0.007, z], [x0, y + 0.007, z]); };
+export const IJZER: Kleur = [40, 54, 52];
+/** IJzeren spijlenhek met puntjes. De hoogte mag onderweg oplopen, zoals bij de openstaande poort. */
+export function spijlen(k: Bouwer, los: Bouwer, a: [number, number], b: [number, number], h0: number, h1 = h0, paal = 1.9, kleur: Kleur = IJZER) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), p = (t: number, y: number): P => [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t], top = (t: number) => h0 + (h1 - h0) * t * t, n = Math.round(l / 0.135), m = Math.max(1, Math.round(l / paal)); k.verf(kleur, MAT.glans).staaf(p(0, 0.14), p(1, 0.14), 0.016, 4); for (let i = 0; i < 6; i++) k.staaf(p(i / 6, top(i / 6) - 0.09), p((i + 1) / 6, top((i + 1) / 6) - 0.09), 0.016, 4);
+  for (let i = 0; i <= m; i++) k.staaf(p(i / m, 0), p(i / m, top(i / m) + 0.02), 0.026, 4); los.verf(kleur, MAT.glans); for (let i = 1; i < n; i++) los.staaf(p(i / n, 0.1), p(i / n, top(i / n) + 0.03), 0.009, 3);
+}
+/** Een vlakke plaat met een eigen omtrek, zoals een luifel. De omtrek loopt van links naar rechts om de voorkant heen, in het stelsel waar de bouwer in staat; de achterkant blijft open. */
+export function plaat(k: Bouwer, rand: Lijn2, y0: number, y1: number, boven = true, onder = true, onderkleur?: Kleur) {
+  const m: Punt = [rand.reduce((s, p) => s + p[0], 0) / rand.length, rand.reduce((s, p) => s + p[1], 0) / rand.length]; for (let i = 0; i < rand.length - 1; i++) { const a = rand[i], b = rand[i + 1]; k.vlak([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]); }
+  for (const [y, aan, oog] of [[y1, boven, 90], [y0, onder, -90]] as const) if (aan) for (let i = 0; i < rand.length; i++) { if (oog < 0 && onderkleur && !i) k.verf(onderkleur); const a = rand[i], b = rand[(i + 1) % rand.length]; naar(k, [m[0], oog, m[1]], [m[0], y, m[1]], [a[0], y, a[1]], [b[0], y, b[1]]); }
 }

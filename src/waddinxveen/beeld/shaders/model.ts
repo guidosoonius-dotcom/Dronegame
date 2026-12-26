@@ -1,22 +1,48 @@
-// De shader voor handgebouwde onderdelen van Delft, met zes stoffen erbij: HEFSTAAL, GLAZUUR, PAN, VOEG, SPIRAAL en SPOOR uit src/waddinxveen/stad/steen.ts.
+// De shader voor handgebouwde onderdelen van Delft, met acht stoffen erbij: HEFSTAAL, GLAZUUR, PAN, VOEG, SPIRAAL, SPOOR, SCHORS en SNIPPERS uit src/waddinxveen/stad/steen.ts.
 import { model as delfts } from '../../../delft/beeld/shaders/model';
 import { vervang } from '../../../amstelveen/vervang';
 export { plak } from '../../../delft/beeld/shaders/model';
 
 let f = delfts.fragmentShader; const zet = (oud: string, nieuw: string) => { f = vervang(f, oud, nieuw); };
-zet('extra=vec3(0.); float glans=0., bias=.2;', 'extra=vec3(0.); float glans=0., bias=.2; bool hef=m==22, glaz=m==23, voeg=m==25, spiraal=m==26; if(glaz||voeg) m=6; if(spiraal) m=19;');
+zet('extra=vec3(0.); float glans=0., bias=.2;', 'extra=vec3(0.); float glans=0., bias=.2; bool hef=m==22, glaz=m==23, voeg=m==25, spiraal=m==26, schors=m==28; if(glaz||voeg) m=6; if(spiraal||schors) m=19;');
 zet('if(op.y<0.) op=-op;', 'if(op.y<0.) op=-op; if(spiraal) op=vec3(0.,1.,0.);'); // op een gedraaide wand blijven de lagen waterpas
 zet('float mx=max(b.r,max(b.g,b.b)), vol=', `if(m==27){ // ballast met betonnen dwarsliggers: rood is de plek dwars op het spoor, groen hoe schuin het loopt
     float u=(vK.r-.5)*3.4, l=(p.z+(p.x+480.)*(vK.g-.5))/.6, fl=fwidth(l), f=abs(fract(l)-.5)*.6, kl=h2(vec2(floor(l),3.)), st=ruis(p.xz*9.)*.45+ruis(p.xz*23.)*.55, vd=smoothstep(.55,.12,fl), st2=mix(.5,st,smoothstep(.09,.02,fwidth(p.x)+fwidth(p.z)));
     b=mix(C(116.,98.,82.),C(150.,136.,120.),smoothstep(.55,1.45,abs(u))*.8+.2*wolk(p.xz*.8))*(.45+1.05*st2); float bi=smoothstep(.142,.118,f)*smoothstep(1.32,1.27,abs(u)); b=mix(b,C(166.,158.,146.)*(.78+.30*kl)*(.92+.16*st2)*mix(1.,.80,smoothstep(.30,.0,abs(abs(u)-.75))),mix(.40*smoothstep(1.34,1.2,abs(u)),bi,vd)); }
+  if(m==29){ // houtsnippers: drie lagen losse spanen, van verder weg alleen nog hun kleur
+    float vd=smoothstep(.030,.008,max(fwidth(p.x),fwidth(p.z))), wl=.82+.36*wolk(p.xz*.9); vec3 sp=C(112.,84.,66.)*(.6+.7*ruis(p.xz*7.));
+    for(int i=0;i<3;i++){ vec2 g=p.xz*(17.-float(i)*2.4)+float(i)*vec2(3.7,1.9), c=floor(g), r=fract(g)-.5; float h=h2(c+float(i)*17.), a=h*6.2832; r=mat2(cos(a),sin(a),-sin(a),cos(a))*(r-(vec2(h2(c*1.3+2.),h2(c*1.9+5.))-.5)*.3); sp=mix(sp,mix(C(146.,114.,94.),C(204.,178.,154.),fract(h*23.))*(.78+.5*fract(h*51.))*(.92+.16*step(0.,r.y)),step(abs(r.x),.46)*step(abs(r.y),.13+.07*fract(h*9.))); }
+    b=mix(C(166.,130.,104.),sp,vd)*wl; }
   if(hef){ float vl=ruis(vec2(q.x*2.1,p.y*.31)+p.xz*.13), ro=smoothstep(.70,.92,ruis(vec2(p.x*1.9+p.z*1.3,p.y*1.4))*.6+vl*.4); b*=.86+.24*vl; b=mix(b,b*vec3(1.02,.74,.54),ro*.45); glans=.16;
     float op2=max(p.y-3.4,0.); extra+=vec3(.035,.13,1.)*smoothstep(.55,1.,uLampen)*(1.15*exp(-op2*.045)+.20)*(.55+.45*abs(n.x*.6+n.z*.8))*mix(1.,.0,uEffen); } // schijnwerpers aan de voet van de torens
   if(glaz){ glans=.75; b*=1.1; }
   float mx=max(b.r,max(b.g,b.b)), vol=`);
-zet('stofRij(mt,m==3?4:m==6?0:3,sh,sg)', 'stofRij(mt,m==3?4:m==24?5:m==6?0:3,sh,sg)');
+zet('float hoek=floor(atan(n.z,n.x)/.3141593+.5)*.3141593;', 'float stap=schors?1.0471976:.3141593, hoek=floor(atan(n.z,n.x)/stap+.5)*stap;'); // brede banen schors, dan zie je geen naden
+zet('stofRij(mt,m==3?4:m==6?0:3,sh,sg)', 'stofRij(mt,schors?8:m==3?4:m==24?5:m==6?0:3,sh,sg)');
 zet('if(m==3){ b*=tx*(.84+.3*wolk(q*.35)); n=nr; glans=.5; }', 'if(m==3){ b*=tx*(.84+.3*wolk(q*.35)); n=nr; glans=.5; } else if(m==24){ b*=tx*mix(.55,1.,smoothstep(.05,.55,sh))*(.84+.34*wolk(q*.35)); n=nr; glans=.22; }');
 zet('*mix(.62,1.,smoothstep(.10,.60,sh)), n=nr;', '*mix(.62,1.,smoothstep(.10,.60,sh)), n=nr; if(voeg) b=mix(b,C(196.,186.,174.)*(.75+.35*wolk(q*2.)),smoothstep(.42,.15,sh)*.9);'); // lichte voegen
 // heggen met echt blad uit de foto van de bouwstoffen, verkleind tot blaadjes van een paar centimeter
 zet('b*=mix(.86,.34+1.05*bl,vr);', 'vec3 fp=fwidth(p), an=abs(n); vr=smoothstep(.5,.06,max(fp.x,max(fp.y,fp.z))); vec2 hv=an.y>max(an.x,an.z)?p.xz:an.x>an.z?p.zy:p.xy; float lh; vec2 lg; vec3 lf=stof(vec2(hv.x+p.y*.13,hv.y+(p.x+p.z)*.31)*3.1,10,lh,lg); b*=mix(1.05,(.45+1.25*bl)*(.45+.95*dot(lf,vec3(.33))),vr); n=normalize(n+(vec3(-n.z,0.,n.x)*lg.x+vec3(0.,1.,0.)*lg.y)*.9*vr);');
 zet('float sn=uSneeuw*smoothstep(.3,.7,n.y);','float sn=uSneeuw*smoothstep(.3,.7,n.y); if(m==27) sn*=.35+.5*smoothstep(.3,.7,wolk(p.xz*.7)); if(m==17){ vec3 hs=p*vec3(4.3,6.1,4.3); sn=uSneeuw*max(smoothstep(.55,.9,normalize(vN).y),smoothstep(.60,.74,ruis(hs.xz+hs.y*1.3)*.55+ruis(vec2(hs.x-hs.z,hs.y)*2.1)*.45)*.8); }'); // tussen de rails blijft minder sneeuw liggen; op een heg ligt hij bovenop en in plukjes tegen de zijkant
-export const model = { vertexShader: delfts.vertexShader, fragmentShader: f };
+// De treurwilg (stad/wilgentuin.ts). Elk vel is een bundel twijgen van twaalf centimeter uit elkaar met smalle hangende blaadjes. Is een blaadje kleiner dan een beeldpunt, dan nemen dikkere strengen het over, met een korrelige overgang. Rood: plek dwars (2,6 m), groen: afstand tot de punt (10 m), blauw 250 tot 254: van binnen in de boom naar buiten.
+// En losse blaadjes op een heg (stad/groen.ts, hegblad): blauw 238 tot 249 is de soort, rood en groen de plek op het vel. De normaal is per vel anders en doet dienst als toeval.
+zet('float w=floor(vK.b*2.55+.5); if(w>2.5){', `float w=floor(vK.b*2.55+.5);
+    if(vK.b>.93&&vK.b<.978){ float sr=floor(vK.b*255.+.5)-238., N=sr<3.5?4.:sr>5.5&&sr<6.5?5.:sr<7.5?7.:sr<8.5?5.:3., z0=h2(floor(vN.xz*127.+.5)+floor(vN.y*127.+.5)*.37), px=max(length(dFdx(vK.rg)),length(dFdy(vK.rg)))*N; vec2 u=vK.rg*N, best=vec2(0.); float in_=-1., hb=0.;
+      if(px<.24) for(int i=0;i<2;i++){ vec2 c=floor(u+float(i)*.5), r=fract(u+float(i)*.5)-.5; if(i>0&&(c.x<.5||c.y<.5||c.x>N-.5||c.y>N-.5)) continue; float h=h2(c+z0*71.+float(i)*9.), a=h*6.2832; vec2 d=mat2(cos(a),sin(a),-sin(a),cos(a))*(r-(vec2(h2(c*1.7+z0*31.),h2(c*2.3+z0*17.))-.5)*.16); float d2=(sr>7.5&&sr<8.5?.30:sr>5.5&&sr<6.5?.12:.23)*(1.-d.x*d.x*4.6)-abs(d.y); if(d2>0.&&(in_<0.||h>hb)){ in_=d2; hb=h; best=d; } }
+      else { float g=ruis(vK.rg*3.3+z0*50.); hb=ruis(vK.rg*5.1+z0*90.); in_=.60-length(vK.rg-.5)*1.45+(g-.5)*.8; }
+      if(in_<0.&&!(uSneeuw>.5&&px>.07&&px<.24&&length(vK.rg-.5)+ruis(vK.rg*7.+z0*40.)*.16<.52&&normalize(vN+vec3(0.,.22,0.)).y*.42+ruis(p.xz*3.7+p.y*2.9)*.62>.58)) discard; /* sneeuw vult de gaatjes tussen de blaadjes */ float nerf=smoothstep(.035,.0,abs(best.y))*step(px,.2), hk=fract(hb*7.3); vec3 k=sr<3.5?mix(mix(C(66.,26.,28.),C(128.,52.,36.),hk),C(186.,104.,46.),step(.72,fract(hb*31.7))*(.35+.2*sr)):sr<4.5?mix(C(74.,90.,58.),mix(C(96.,82.,150.),C(158.,138.,204.),fract(hb*3.1)),step(.40,hk)):sr>5.5&&sr<6.5?mix(C(96.,118.,40.),C(196.,200.,92.),hk):sr<7.5?mix(C(34.,54.,24.),C(96.,120.,52.),hk*(.55+.15*(sr-4.))):sr<8.5?mix(C(26.,48.,26.),C(84.,112.,54.),hk):sr<9.5?mix(C(70.,92.,34.),C(150.,156.,60.),hk):sr<10.5?mix(C(110.,24.,20.),C(196.,62.,30.),hk):mix(C(30.,46.,24.),C(66.,88.,42.),hk);
+      k=k*(.80+.35*hk)+C(120.,128.,84.)*nerf*.16; vec3 bn=normalize(vN+vec3(best.x,.25,best.y)*.9); k=mix(k,vec3(.82,.86,.94),uSneeuw*smoothstep(.50,.72,bn.y*.42+ruis(p.xz*3.7+p.y*2.9)*.62)); if(uEffen>.5) k=vec3(.70,.68,.67)*(.62+1.3*dot(k,vec3(.3,.6,.1)));
+      vec3 v=volume(p+normalize(vN)*.5); float z=zonlicht(p,normalize(vN),.25), tg=max(dot(V,uZon),0.); vec3 li=k*(schijn(bn,p,v,z)+uZonK*z*(.12+.5*tg*tg*tg)); gl_FragColor=af(mist(li,p),p); return; }
+    if(w>2.5&&vK.b<.998){ float lv=clamp(vK.b*255.-250.,0.,4.), L=vK.g*10., winter=step(.5,uSneeuw), dof=h2(gl_FragCoord.xy), px=max(max(abs(dFdx(vK.r)),abs(dFdy(vK.r)))*2.6,max(abs(dFdx(L)),abs(dFdy(L)))), grof=step(dof,smoothstep(.016,.034,px)), heel=step(dof,smoothstep(.055,.11,px)), br=mix(mix(.115,.16,grof),.36,heel);
+      float U=vK.r*2.6/br, c=floor(U), z1=h2(vec2(c*1.7+floor(lv+.5)*13.,3.1)), z2=fract(z1*57.3), l=L-1.9*z1*z1; if(l<0.) discard;
+      float s=fract(U)-.5+.15*sin(L*1.15+z1*40.)*(1.-grof*.4), tk=smoothstep(0.,.55,l), kl, los=0.;
+      if(grof<.5){ float t=L/.092+z2*9.+.9*sin(L*2.3+z2*20.); vec2 kz=vec2(floor(t),floor(t+.5)); float r=s>0.?h2(vec2(c,kz.x)):h2(vec2(c+9.,kz.y)), x=abs(s)/(.30+.19*r), d=abs(fract(t+(s>0.?0.:.5))-(.95-(.72+.24*r)*x)); los=(1.-winter)*step(d,.60*x*(1.-x)*(.6+.4*tk)+.02)*step(x,.99)*step(.10,r); los=max(los,step(abs(s),mix(.030,.07,winter))); kl=r; }
+      else { float g=ruis(vec2(c*3.7+z1*9.,L*3.1)), tand=abs(fract(L*mix(7.4,3.4,heel)+z2)-.5)*2.; los=step(abs(s),mix((.10+.24*tand*g+.10*g)*tk*1.25,.085*tk,winter)); kl=mix(h2(vec2(c*2.+step(0.,s),7.)),ruis(vec2(c*2.3,L*2.7)),.6); }
+      if(los<.5) discard;
+      vec3 b2=mix(C(52.,72.,32.),C(116.,130.,58.),kl); b2=mix(b2,C(154.,168.,126.),step(.78,fract(kl*13.7))*.8); b2=mix(b2,C(176.,152.,58.),step(.70,z2)*.5*smoothstep(4.2,.3,l)); b2=mix(b2,mix(C(120.,84.,44.),C(178.,132.,70.),z2),winter); b2=mix(b2,vec3(.82,.86,.94),uSneeuw*.55*smoothstep(.55,.8,ruis(vec2(c*2.1,L*3.3)+p.xz*.4))); if(uEffen>.5) b2=vec3(.70,.68,.67)*(.62+1.3*dot(b2,vec3(.3,.6,.1)));
+      vec3 rn=normalize(vN), v=volume(p+rn*1.4+vec3(0.,.4,0.)); float zon=zonOp(p+uZon*.4,vec3(0.),p+uZon*1.2,.2), kt=dot(rn,uZon), tg=max(dot(V,uZon),0.), diep=mix(.36,1.,lv*.25), lcht=dot(b2,vec3(.3,.6,.1)); vec3 n2=normalize(rn+vec3(0.,.25,0.)+(vec3(z1,z2,kl)-.5)*.9);
+      vec3 li=b2*(uZonK*zon*(max(dot(n2,uZon),0.)*.72+.28*smoothstep(-.3,.7,kt))*mix(.6,1.,diep)+omgeving(n2)*(v.x*1.12+.05)*diep+uKaats*v.y*.6*diep+uKaars*v.z*.5+lampOp(n2,p)*1.3); li+=b2*mix(vec3(1.),b2/max(lcht,.02),.4)*vec3(1.10,1.03,.72)*uZonK*zon*(.12+1.1*tg*tg*tg)*smoothstep(.75,-.6,kt)*mix(.5,1.,diep)*(1.-.8*winter); gl_FragColor=af(mist(li,p),p); return; }
+    if(w>2.5){`);
+const wuif = vervang(delfts.vertexShader, 'vP=p; vN=n; vec4 oog=viewMatrix*vec4(p,1.);', `if(code>7.5&&code<8.5&&aKleur.b>.978&&aKleur.b<.998){ float d=max(1.-aKleur.g*1.55,0.); d*=d; p.xz+=vec2(sin(uTijd*.85+p.x*.55+p.z*.3),cos(uTijd*.67+p.x*.35-p.z*.6))*d*.42+vec2(sin(uTijd*1.9+p.x*2.3),cos(uTijd*2.2+p.z*2.1))*d*.07; } // de twijgen wuiven, onderaan het meest
+  vP=p; vN=n; vec4 oog=viewMatrix*vec4(p,1.);`);
+export const model = { vertexShader: wuif, fragmentShader: f };

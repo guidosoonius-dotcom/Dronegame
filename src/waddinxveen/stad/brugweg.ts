@@ -2,7 +2,7 @@
 import { MAT, type Bouwer, type Kleur } from '../../stad/bouwer';
 import type { P } from '../../stad/gevelhulp';
 import { tekst } from '../../stad/letters';
-import { BUXUS, heglijn, TAXUS } from './groen';
+import { BLAD, bladheg } from './groen';
 import { opHelling } from './helling';
 import { WEG } from './steen';
 
@@ -43,12 +43,12 @@ export function brugweg(k: Bouwer, los: Bouwer) {
   for (const [x, u] of DREMPEL.flatMap(([a, b]): [number, number][] => [[a, -1], [b, 1]])) { const L = op(x); s(x - 0.1, x + 0.1, L[2] + 0.05, L[5] - 0.05); for (let i = 0; i < 7; i++) { const o = L[2] + 0.35 + (i * (L[5] - L[2] - 0.7)) / 6, l = 0.9 + 0.22 * (i % 2 ? 6 - i : i); s(Math.min(x, x + u * l), Math.max(x, x + u * l), o - 0.07, o + 0.07); } }
   los.zweeft = was;
   // de rand van de sloot staat vol met een laag hek van hout, en langs de tuinen staan hagen
-  for (const [ax, ay, bx, by, h, dik, kleur] of HAGEN) heglijn(k, [ax, -ay], [bx, -by], h, dik, kleur);
+  for (const [ax, ay, bx, by, h, dik, soort] of HAGEN) bladheg(k, los, [ax, -ay], [bx, -by], h, dik, soort === BLAD.koper ? [46, 22, 21] : soort === BLAD.geelgroen ? [62, 72, 28] : soort === BLAD.donker ? [21, 31, 18] : [30, 44, 22], soort, 10, 0.4);
   borden(los); k.zet(); los.zet();
 }
-const BERBERIS: Kleur = [92, 48, 46], LICHT: Kleur = [104, 118, 52];
-/** Hagen langs de tuinen, van de luchtfoto: van, tot, hoog, dik en de kleur. */
-const HAGEN: [number, number, number, number, number, number, Kleur][] = [
+const BUXUS = BLAD.liguster, TAXUS = BLAD.donker, BERBERIS = BLAD.koper, LICHT = BLAD.geelgroen;
+/** Hagen langs de tuinen, van de luchtfoto: van, tot, hoog, dik en het soort blad. */
+const HAGEN: [number, number, number, number, number, number, number][] = [
   [409.7, 178.55, 414.1, 178.9, 1, 0.9, BUXUS], [415.4, 179, 418.2, 179.2, 1, 0.9, BUXUS], [446.2, 180.3, 446.4, 185.5, 1.5, 0.5, TAXUS], [464.8, 181.6, 470, 181.9, 0.8, 0.8, BUXUS], [475, 182.1, 490.4, 183, 1.5, 1.1, TAXUS], [501.8, 185, 501.4, 198, 1.7, 0.7, BUXUS], [505.8, 185.5, 505.4, 193, 1.3, 0.6, TAXUS], [513.6, 183.9, 521.6, 184.2, 0.6, 0.7, LICHT], [525, 184, 535, 184.3, 0.7, 0.8, LICHT], [536.4, 184.4, 536, 199, 2, 0.9, TAXUS],
   [542.4, 184.8, 559, 185.3, 0.8, 0.7, BERBERIS], [608.2, 187.7, 620.8, 188.4, 0.7, 0.6, LICHT], [621.8, 189.4, 634.6, 190.4, 1.7, 2, BUXUS], [672.4, 190.6, 682.4, 191, 0.9, 0.8, LICHT], [566, 186.4, 571, 187, 0.5, 0.5, BUXUS], [574, 190, 579.5, 186.8, 0.5, 0.5, BUXUS], [595.5, 170.4, 607, 172.6, 1.2, 0.8, LICHT],
 ];
