@@ -1,4 +1,4 @@
-// De stad uit de kaart, met wat er in Waddinxveen aan grond bij komt: de grazige kanten van honderden sloten, en de hellingen rond de hefbrug.
+// De stad uit de kaart, met wat er in Waddinxveen aan grond bij komt: de grazige kanten van honderden sloten, de hellingen rond de hefbrug, en de spoordijk.
 import { BufferAttribute, BufferGeometry, ShapeUtils, Sphere, Vector2, Vector3 } from 'three';
 import { KAART } from '../kaart';
 import { bouwStad as gewoon, type Stad } from '../../stad/uitpakken';
@@ -6,6 +6,7 @@ import type { Extra } from '../../stad/verrijk';
 import dektuin from './data/dektuin.json';
 import { HELLING } from './helling';
 import { VERF } from './icoon';
+import { spoordijk } from './spoor';
 export type { Stad };
 
 /** Zo ver ligt de voet van de slootkant in het water, en zo ver begint hij erboven in het gras. */
@@ -30,7 +31,7 @@ export function bouwStad(stad: ArrayBuffer, kadeBuf: ArrayBuffer, extra: Extra):
   const q = new Int16Array(kadeBuf), nMuur = q[0], s = gewoon(stad, q.slice(4, 4 + nMuur * 4).buffer, extra), g = new Grond();
   // op de begane grond van het Gouweplein zitten overal winkels; het deel achter de komma van het jaar verklapt dat aan de shader
   const muur = s.beeld.getAttribute('aMuur').array as Float32Array, pand = s.beeld.getAttribute('aPand').array as Float32Array; for (let i = 0; i < pand.length / 2; i++) if (pand[i * 2 + 1] >= VERF.rood && pand[i * 2 + 1] <= VERF.wit) muur[i * 4 + 3] += 0.46;
-  kanten(g, q.subarray(4 + nMuur * 4)); for (const v of dektuin.vlak) g.plat(v, dektuin.hoog + 0.07); const af = g.p.length / 3; for (const [a, b, c, d] of HELLING) g.vlak(1, a, b, c, d); const dijk = g.bouw();
+  kanten(g, q.subarray(4 + nMuur * 4)); for (const v of dektuin.vlak) g.plat(v, dektuin.hoog + 0.07); const af = g.p.length / 3; for (const [a, b, c, d] of [...HELLING, ...spoordijk()]) g.vlak(1, a, b, c, d); const dijk = g.bouw();
   const oud = s.bots.getAttribute('position').array as Float32Array, idx = s.bots.getIndex()!.array as Uint32Array, erbij = Float32Array.from(g.p.slice(af * 3)), p = new Float32Array(oud.length + erbij.length), i = new Uint32Array(idx.length + erbij.length / 3);
   p.set(oud); p.set(erbij, oud.length); i.set(idx); for (let j = 0; j < erbij.length / 3; j++) i[idx.length + j] = oud.length / 3 + j; const bots = new BufferGeometry(); bots.setAttribute('position', new BufferAttribute(p, 3)); bots.setIndex(new BufferAttribute(i, 1));
   return { ...s, bots, dijk };

@@ -16,8 +16,8 @@ export const LEEF = { loper: 0, stel: 1, rek: 2, sloep: 3, wagen: 4, duif: 10, m
 
 /** Een gesloten rondje van punten (x, z) die allemaal even ver uit elkaar liggen. `h`: hoe hoog de weg daar ligt. */
 export interface Lijn { p: Float32Array; stap: number; lang: number; h?: Float32Array }
-/** Nummer `i` van een groep rijdt over `lijn`. `voor`, `zij` en `y`: waar hij zit ten opzichte van dat punt; `neus`: over hoeveel meter hij de bocht neemt; `hop`: hoe hoog hij tussen begin en keerpunt opspringt. */
-export interface Rit { i: number; lijn: Lijn; start: number; snel: number; voor: number; zij: number; y: number; draai: number; neus: number; hop: number; deint: number }
+/** Nummer `i` van een groep rijdt over `lijn`. `voor`, `zij` en `y`: waar hij zit ten opzichte van dat punt; `neus`: over hoeveel meter hij de bocht neemt; `hop`: hoe hoog hij tussen begin en keerpunt opspringt. `rust`: 1 is stilstaan met een voet aan de grond. */
+export interface Rit { i: number; lijn: Lijn; start: number; snel: number; voor: number; zij: number; y: number; draai: number; neus: number; hop: number; deint: number; rust?: number }
 /** Iemand die er in de straten bij komt. `w` is de draai in het model: 0 kijkt naar +z. */
 export interface Wie { x: number; y: number; w: number; v: Vorm; tint: Kleur; maat: number; lang?: number; vaart?: number; begin?: number; rit?: Rit; doet?: Rol['doet'] }
 

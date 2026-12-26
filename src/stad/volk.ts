@@ -126,7 +126,7 @@ export class Volk {
     for (const b of this.wie) {
       const { m, g, i, nu } = b; if (m.weg) continue; const p = b.rit ? g.plek : (g.beeld ?? g.plek), o = i * 4, w = p[o + 3]; m.x = p[o]; m.z = p[o + 2]; if (cam && (m.x - cam.x) ** 2 + (m.z - cam.z) ** 2 > TE_VER) continue; if (nu.voor || nu.zij) { m.x += Math.sin(w) * nu.voor + Math.cos(w) * nu.zij; m.z += Math.cos(w) * nu.voor - Math.sin(w) * nu.zij; } m.h = p[o + 1] + nu.h; m.w = w + nu.scheef; const eigen = tijd + b.begin; if (nu.staat) { m.x = nu.staat[0]; m.z = nu.staat[1]; m.w = nu.staat[2]; m.klok = eigen; continue; }
       if (b.ritme === 'loopt') { m.klok = g.weg![i * 2]; m.klok2 = nu.rust === nu.klip ? m.klok : eigen; m.mix = nu.rust === nu.klip ? 0 : g.weg![i * 2 + 1]; continue; }
-      if (b.rit && b.ritme !== 'tijd') { const af = b.rit.start + tijd * b.rit.snel; m.klok = m.trap < 0 ? af : af / TRAP; if (m.trap >= 0) m.trap = af; continue; }
+      if (b.rit && b.ritme !== 'tijd') { const af = b.rit.start + tijd * b.rit.snel; m.klok = m.trap < 0 ? af : af / TRAP; if (m.trap >= 0) m.trap = af; if (b.rit.rust !== undefined) { m.mix = b.rit.rust; m.klok2 = eigen; } continue; }
       if (b.ritme === 'schaatst') { const r = g.rond!, j = i * 7; m.klok = tijd * r[j + 5] + (r[j + 6] * (r[j + 2] + r[j + 3])) / 2; continue; }
       if (b.ritme === 'bal' && nu.klip === K.juich) { m.klok = (((tijd * 3.1) / BALBAAN + (i % 2 ? 0.5 : 0) + 0.5) % 1) * 1.833; continue; }
       m.klok = eigen; if (nu.groet < 0 || !oog) { if (m.mix) m.mix = 0; continue; }

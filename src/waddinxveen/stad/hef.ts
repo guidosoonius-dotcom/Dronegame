@@ -16,8 +16,9 @@ export function opGouwe(s: number, rechts = 0): { x: number; y: number; hoek: nu
 export function bijY(y: number): number { let i = 1; while (i < GOUWE.length - 1 && GOUWE[i][1] < y) i++; const t = (y - GOUWE[i - 1][1]) / (GOUWE[i][1] - GOUWE[i - 1][1]); return LENGTES[i - 1] + t * (LENGTES[i] - LENGTES[i - 1]); }
 
 export type Fase = 'dicht' | 'bel' | 'sluit' | 'op' | 'open' | 'neer' | 'vrij';
-/** `h`: hoeveel meter het dek omhoog staat. `boom`: 0 de slagbomen staan open, 1 ze zijn dicht. */
-export const HEF = { h: 0, boom: 0, snel: 0, fase: 'dicht' as Fase, tijd: 0, rust: 9 };
+/** `h`: hoeveel meter het dek omhoog staat. `bomen`: per slagboom (zie BOMEN in hefbrug.ts) 0 open en 1 dicht. `voor`: er komt een drone aan, er mag vast niemand meer de brug op.
+ *  Het verkeer (verkeer.ts) vult in: `onder`, welke bomen nog niet kunnen zakken omdat er iemand onderdoor moet, en `bezet`, of er nog iemand op het val is. */
+export const HEF = { h: 0, bomen: [0, 0, 0, 0], snel: 0, fase: 'dicht' as Fase, tijd: 0, rust: 9, voor: false, onder: [false, false, false, false], bezet: false };
 const DOEL = 24, VAART = 3.7, TREK = 1.6, BRUGPLEK = bijY(BRUG.y);
 
 /** Een duwschip met zand. Het komt uit het zuiden, wacht voor de brug en vaart door als het dek hoog genoeg hangt. */
@@ -28,15 +29,23 @@ const voorbij = () => SCHIP.s - SCHIP.lang / 2 > BRUGPLEK + 14, nadert = () => S
 /** Komt hier een drone laag over het water op de brug af? */
 export function roept(x: number, y: number, h: number): boolean { if (h > 17 || Math.abs(y - BRUG.y) > 175) return false; const m = opGouwe(bijY(y)); return Math.abs(x - m.x) < 21; }
 
+/** Komt er van verder weg een laag over de rivier aanvliegen? Dan is de brug op tijd leeg. */
+let afstand = 0, nadert_ = 0;
+function voorbode(dt: number, drone: { x: number; y: number; h: number } | null) {
+  if (!drone || dt <= 0) { nadert_ = 0; afstand = 0; return false; } const d = Math.abs(drone.y - BRUG.y), v = afstand ? (afstand - d) / dt : 0; afstand = d; if (Math.abs(v) < 60) nadert_ += (v - nadert_) * Math.min(1, dt * 2.5);
+  return d < 330 && d > 40 && drone.h < 26 && nadert_ > 3 && Math.abs(drone.x - opGouwe(bijY(drone.y)).x) < 27;
+}
+
 /** Zet de brug en het schip `dt` seconden verder. `drone`: waar de drone is (kaart), `oog`: waar de camera staat, zodat een schip nooit in beeld verdwijnt. */
 export function hefStap(dt: number, drone: { x: number; y: number; h: number } | null, oog: { x: number; y: number }) {
-  const B = HEF, S = SCHIP; B.tijd += dt; B.rust += dt; const naar = (f: Fase) => { B.fase = f; B.tijd = 0; }, vraag = !!drone && roept(drone.x, drone.y, drone.h), schip = S.v < 0.2 && nadert() ? (S.wacht += dt) > 40 : false;
+  const B = HEF, S = SCHIP; B.tijd += dt; B.rust += dt; const naar = (f: Fase) => { B.fase = f; B.tijd = 0; }, vraag = !!drone && roept(drone.x, drone.y, drone.h), schip = S.v < 0.2 && nadert() ? (S.wacht += dt) > 40 : false; B.voor = voorbode(dt, drone);
   if (B.fase === 'dicht') { if ((vraag && B.rust > 4) || (schip && B.rust > 12)) naar('bel'); }
   else if (B.fase === 'bel') { if (B.tijd > 1.1) naar('sluit'); }
-  else if (B.fase === 'sluit') { B.boom = Math.min(1, B.boom + dt / 2.2); if (B.boom >= 1) naar('op'); }
+  else if (B.fase === 'sluit') { if (B.bomen[0] >= 1 && B.bomen[3] >= 1 && !B.bezet) naar('op'); }
   else if (B.fase === 'open') { if (B.tijd > 7 && !vraag && !(nadert() && S.v > 0.05)) naar('neer'); }
   else if (B.fase === 'neer' && vraag && B.h > 3) naar('op');
-  else if (B.fase === 'vrij') { B.boom = Math.max(0, B.boom - dt / 2.6); if (B.boom <= 0) { naar('dicht'); B.rust = 0; } }
+  else if (B.fase === 'vrij' && B.bomen.every(b => b <= 0)) { naar('dicht'); B.rust = 0; }
+  for (let i = 0; i < 4; i++) if (B.fase === 'vrij') B.bomen[i] = Math.max(0, B.bomen[i] - dt / 2.6); else if (B.fase !== 'dicht' && B.fase !== 'bel' && !B.onder[i]) B.bomen[i] = Math.min(1, B.bomen[i] + dt / 2.2); // een boom zakt pas als er niemand onder staat
   if (B.fase === 'op' || B.fase === 'neer') {
     const doel = B.fase === 'op' ? DOEL : 0, rest = Math.abs(doel - B.h), wil = Math.sign(doel - B.h) * Math.min(VAART, Math.sqrt(2 * TREK * rest) + 0.05); B.snel += Math.max(-TREK * dt * 1.6, Math.min(TREK * dt * 1.6, wil - B.snel)); B.h = Math.max(0, Math.min(DOEL, B.h + B.snel * dt));
     if (rest < 0.03) { B.h = doel; B.snel = 0; naar(doel ? 'open' : 'vrij'); }
@@ -47,7 +56,7 @@ export function hefStap(dt: number, drone: { x: number; y: number; h: number } |
   const p = opGouwe(S.s), weg = Math.hypot(p.x - oog.x, p.y - oog.y); if (S.s > EIND || (S.s > BRUGPLEK + 260 && weg > 420)) { const q = opGouwe(BEGIN); if (S.s > EIND || Math.hypot(q.x - oog.x, q.y - oog.y) > 260) { S.s = BEGIN; S.v = 3.2; S.wacht = 0; } }
 }
 /** Terug naar het begin: de brug dicht en het schip voor de brug. */
-export function hefTerug() { Object.assign(HEF, { h: 0, boom: 0, snel: 0, fase: 'dicht', tijd: 0, rust: 9 }); Object.assign(SCHIP, { s: WACHTPLEK, v: 0, wacht: 0 }); }
+export function hefTerug() { Object.assign(HEF, { h: 0, bomen: [0, 0, 0, 0], snel: 0, fase: 'dicht', tijd: 0, rust: 9, voor: false, onder: [false, false, false, false], bezet: false }); Object.assign(SCHIP, { s: WACHTPLEK, v: 0, wacht: 0 }); }
 
 /** Iets wat beweegt en waar je tegenaan kunt vliegen: een blok met een eigen draai. Middelpunt en hoeken in meters, x naar het oosten en z naar het zuiden. */
 export interface Doos { x: number; y: number; z: number; c: number; s: number; lo: readonly [number, number, number]; hi: readonly [number, number, number] }

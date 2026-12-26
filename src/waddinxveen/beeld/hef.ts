@@ -30,7 +30,7 @@ export class Hefbeeld {
     if (zicht) {
       this.zet(this.dek, x, h, -y); [-1, 1].forEach((e, i) => { const [cx, cy] = vanBrug(e * CONTRA.u, 0); this.zet(this.contra[i], cx, HOOG + CONTRA.h - HEF.h, -cy); });
       this.zet(this.kabels[0], x, h + VAL.vak, -y, BRUG.hoek, 0, SCHIJF - h - VAL.vak); const ch = HOOG + CONTRA.h - HEF.h + CONTRA.hoog; this.zet(this.kabels[1], x, ch, -y, BRUG.hoek, 0, SCHIJF - ch);
-      BOMEN.forEach((b, i) => { const [bx, by] = vanBrug(b.u, b.z - 0.2 * b.kant); this.zet(this.bomen[i], bx, HOOG + 0.95, -by, BRUG.hoek + (b.kant > 0 ? 0 : Math.PI), -(1 - HEF.boom) * 1.42); });
+      BOMEN.forEach((b, i) => { const [bx, by] = vanBrug(b.u, b.z - 0.2 * b.kant); this.zet(this.bomen[i], bx, HOOG + 0.95, -by, BRUG.hoek + (b.kant > 0 ? 0 : Math.PI), -(1 - HEF.bomen[i]) * 1.42); });
     }
     const p = opGouwe(SCHIP.s, SCHIP.rechts); bol.center.set(p.x, 2, -p.y); bol.radius = 31; this.schip.visible = Math.hypot(cam.x - p.x, cam.z + p.y) < 620 && kegel.intersectsSphere(bol); if (this.schip.visible) this.zet(this.schip, p.x, -1.1 + Math.sin(tijd * 0.7) * 0.03, -p.y, p.hoek);
     if (d > 380) return;

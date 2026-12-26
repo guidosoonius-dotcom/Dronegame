@@ -1,8 +1,9 @@
-// Dezelfde botsingen als in Gouda, met erbij wat in Waddinxveen beweegt: het brugdek, de contragewichten en het schip.
+// Dezelfde botsingen als in Gouda, met erbij wat in Waddinxveen beweegt: het brugdek, de contragewichten, het schip en de treinen.
 import { Vector3 } from 'three';
 import { maakOmgeving as gewoon } from '../../sim/botsing';
 import type { Omgeving } from '../../sim/vlucht';
 import { dozen, type Doos } from '../stad/hef';
+import { treinDozen } from '../stad/trein';
 
 const klem = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v), weg = new Vector3();
 /** Afstand tot een blok; `uit` krijgt de richting van het blok naar het punt. Binnen in het blok is de afstand nul. */
@@ -18,7 +19,7 @@ export function langsDoos(d: Doos, p: Vector3, r: Vector3, max: number): number 
 export const maakOmgeving: typeof gewoon = (bots, los, welk) => {
   const vast: Omgeving = gewoon(bots, los, welk);
   return { ...vast,
-    afstand(p, uit) { let r = vast.afstand(p, uit); if (Math.abs(p.x - 200) < 130) for (const d of dozen()) { const l = totDoos(d, p, weg, r); if (l < r) { r = l; uit.copy(weg); } } return r; },
-    kijk(p, richting, max) { let r = vast.kijk(p, richting, max); for (const d of dozen()) r = Math.min(r, langsDoos(d, p, richting, r)); return r; },
+    afstand(p, uit) { let r = vast.afstand(p, uit); if (Math.abs(p.x - 200) < 130) for (const d of dozen()) { const l = totDoos(d, p, weg, r); if (l < r) { r = l; uit.copy(weg); } } for (const d of treinDozen(p.x, -p.z)) { const l = totDoos(d, p, weg, r); if (l < r) { r = l; uit.copy(weg); } } return r; },
+    kijk(p, richting, max) { let r = vast.kijk(p, richting, max); for (const d of dozen()) r = Math.min(r, langsDoos(d, p, richting, r)); for (const d of treinDozen(p.x, -p.z)) r = Math.min(r, langsDoos(d, p, richting, r)); return r; },
   };
 };

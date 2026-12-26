@@ -1,7 +1,7 @@
 """Bakt Waddinxveen: van de Wokkels in de Zuidplas tot voorbij de hefbrug en de Brugweg. Gebruik: bak.py WERKMAP UITMAP
 Leest 3DBAG (city/t), BGT (city/bgt), NWB (city/nwb.json) en AHN (ahn/h.npz); schrijft stad, kade, leuning, bomen (.txt), grond.webp, straten.json, nummers.json en bruggetjes.json, en in de werkmap city/bake.npz, nummers.json en parkeer.json.
 Alles staat in meters ten opzichte van RD (104890, 450700). De straat is overal hoogte nul; alleen de hefbrug en de hellingen ernaartoe liggen hoger (src/waddinxveen/stad/data/hellingen.json)."""
-import json,sys,struct,zlib,base64,numpy as np,mapbox_earcut as ec
+import json,re,sys,struct,zlib,base64,numpy as np,mapbox_earcut as ec
 from pathlib import Path
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
@@ -195,12 +195,18 @@ for r in wp:
 q_=np.round(np.array(muur+kant)*Q).astype('<i2'); pak('kade',np.array([len(muur),0,0,0],'<i2').tobytes()+q_.tobytes()); print('oever: muur',len(muur),'gras',len(kant),'km',round(sum(np.hypot(c-a,d-b) for a,b,c,d in muur+kant)/1000,1))
 pak('leuning',b'')
 
+# ---- het spoor: de lijn komt uit spoorlijn.ts, met dezelfde helling
+_t=(Path(__file__).resolve().parents[2]/'src/waddinxveen/stad/spoorlijn.ts').read_text(); _l={n:np.array(json.loads(re.search(rf'const {n}: P\[\] = (\[\[.*?\]\]);',_t).group(1))) for n in('NOORD','WEST','OOST','ZUID')}
+_y=Y0+(np.arange(N)+.5)/PX; _x=[np.interp(_y,q[::-1,1],q[::-1,0]) for q in(np.vstack([_l['NOORD'],_l[k],_l['ZUID']]) for k in('WEST','OOST'))]; _h=np.clip((_y+36)/-226,0,1); _h=5.2*_h*_h*(3-2*_h); _ii=X0+(np.arange(N)+.5)/PX
+
 # ---- bruggetjes: van elk dek de kleinst passende rechthoek (x, y, hoek, lengte langs de overspanning, breedte)
 brug=[]
 for r in dek:
     if HOOG(r): continue
     p=np.array(r[0])[:,:2]-[OX,OY]; best=None
     if abs(p.mean(0)).max()>rand-6: continue
+    mx,my=p.mean(0); mj=int((my-Y0)*PX)
+    if _x[0][mj]-14<mx<_x[1][mj]+14: continue # een spoorbrug: die staat in spoor.ts
     for a_,b_ in zip(p[:-1],p[1:]):
         l=np.hypot(*(b_-a_))
         if l<.4: continue
@@ -223,6 +229,8 @@ def plant(x,y,r,s,h):
 for x,y,r in ((124,386,5.4),(76,232,5),(35,438,4),(43,428,4),(45,445,3.6)): plant(x,y,r,1,15) # de rode beuken bij de school en de Brugkerk
 for x,y,r,s in [*HAND['bomen'],*gouweplein.BOMEN]: plant(x,y,r,s,9)
 for x0,y0,x1,y1 in HAND['kaal']: i,j=px([x0,x1],[y0,y1]); vrij[j[0]:j[1],i[0]:i[1]]=False
+# langs het spoor en op de spoordijk staan geen bomen
+for j in range(N): vrij[j,(_ii>_x[0][j]-4.4-1.2*_h[j])&(_ii<_x[1][j]+4.4+1.2*_h[j])]=False
 for p,g in feats('vegetatieobject_punt'):
     c=g['coordinates'][0] if g['type']=='MultiPoint' else g['coordinates']; x,y=c[0]-OX,c[1]-OY
     if max(abs(x),abs(y))>rand-2: continue
