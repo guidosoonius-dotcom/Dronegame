@@ -79,7 +79,7 @@ export class Dieren {
       const w = e.schrik * e.schrik * (3 - 2 * e.schrik) * DIER.eendOpzij, h = Math.atan2(-Math.sin(a), Math.cos(a)), g = Math.min(1, e.schrik * 3), hx = Math.sin(h) * (1 - g) + e.vx * g, hz = Math.cos(h) * (1 - g) + e.vz * g;
       this.eend.plek.set([x + e.vx * w, d.h + (r ? 0.012 * Math.sin(tijd * 2.3 + i) : 0), z + e.vz * w, Math.atan2(hx, hz)], i * 4);
     }
-    this.bazen.forEach(({ g, i }, j) => { const [x, , z, h] = (g.beeld ?? g.plek).subarray(i * 4, i * 4 + 4), c = Math.cos(h), s = Math.sin(h); this.hond.plek.set([x + c * 0.62 + s * 0.3, 0, z - s * 0.62 + c * 0.3, h], j * 4); });
+    this.bazen.forEach(({ g, i }, j) => { const [x, y, z, h] = (g.beeld ?? g.plek).subarray(i * 4, i * 4 + 4), c = Math.cos(h), s = Math.sin(h); this.hond.plek.set([x + c * 0.62 + s * 0.3, y, z - s * 0.62 + c * 0.3, h], j * 4); });
     for (const i of [0, 1]) this.ballon.plek.set([BALLONNEN[i][0], BALLONNEN[i][1] + 3 * Math.sin(tijd * 0.05 + i * 2), -BALLONNEN[i][2], tijd * 0.03 + i], i * 4), this.ballon.plek[i * 4] += 30 * Math.sin(tijd * 0.012 + i);
     return op;
   }

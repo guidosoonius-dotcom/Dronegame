@@ -1,9 +1,12 @@
 // Wat er langs de routes in de tuinen en op straat staat: hagen, struiken, borders, hekjes, muurtjes, en de auto's en fietsen die er met de hand bij gezet zijn. De lijst komt uit tools/waddinxveen/straatbeeld.py.
 import { MAT, type Bouwer, type Kleur } from '../../stad/bouwer';
+import { LEEF } from '../../stad/leven';
 import type { Extra } from '../../stad/verrijk';
 import data from './data/straatbeeld.json';
 import { BLAD, bladheg, bladstruik } from './groen';
+import { hoogte, trede } from './laagte';
 import { perk, type Vlak } from './perk';
+import { GEPARKEERD, GESTALD, VERTROKKEN, VERVANGEN, VERZET, WANDELAARS } from './zuidplein';
 
 type Bakje = [x: number, y: number, straal: number, hoog: number, blad: number];
 interface Beeld {
@@ -20,9 +23,11 @@ const HART: Record<number, Kleur> = { [BLAD.koper]: [92, 56, 44], [BLAD.brons]: 
 export function metStraatbeeld(e: Extra): Extra {
   const rij = (oud: Int16Array, n: number, nieuw: number[][], maat: number[]) => { const u = new Int16Array(oud.length + nieuw.length * n); u.set(oud); nieuw.forEach((r, i) => maat.forEach((m, j) => { u[oud.length + i * n + j] = Math.round(r[j] * m); })); return u; };
   let l = Int16Array.from(e.leven); for (const [i, x, y, w, lang] of B.verleg) { l[i + 1] = x; l[i + 2] = y; l[i + 4] = w; l[i + 5] = lang; }
-  if (B.weg.length) { const houd: number[] = []; for (let i = 0; i < l.length; i += 7) if (!B.weg.some(([s, x, y]) => s === l[i] && Math.hypot(l[i + 1] / 40 - x, l[i + 2] / 40 - y) < 1)) houd.push(...l.subarray(i, i + 7)); l = Int16Array.from(houd); }
-  let q = e.plekken; if (B.wis.length) { const houd: number[] = []; for (let i = 0; i < q.length; i += 5) if (!B.wis.some(([s, x, y]) => s === q[i] && Math.hypot(q[i + 1] / 40 - x, q[i + 2] / 40 - y) < 3)) houd.push(...q.subarray(i, i + 5)); q = Int16Array.from(houd); }
-  return { ...e, plekken: rij(q, 5, B.plekken, [1, 40, 40, 400, 40]), leven: rij(l, 7, B.leven, [1, 40, 40, 40, 400, 1, 1]) };
+  { const weg = [...B.weg, ...VERTROKKEN], houd: number[] = []; for (let i = 0; i < l.length; i += 7) if (!weg.some(([s, x, y]) => s === l[i] && Math.hypot(l[i + 1] / 40 - x, l[i + 2] / 40 - y) < 1)) houd.push(...l.subarray(i, i + 7)); l = Int16Array.from(houd); }
+  let q = e.plekken; { const wis = [...B.wis, ...VERVANGEN], houd: number[] = []; for (let i = 0; i < q.length; i += 5) if (!wis.some(([s, x, y]) => s === q[i] && Math.hypot(q[i + 1] / 40 - x, q[i + 2] / 40 - y) < 3)) houd.push(...q.subarray(i, i + 5)); q = Int16Array.from(houd); }
+  q = Int16Array.from(q); for (const [s, x, y, u, v] of VERZET) for (let i = 0; i < q.length; i += 5) if (q[i] === s && Math.hypot(q[i + 1] / 40 - x, q[i + 2] / 40 - y) < 1) { q[i + 1] = u * 40; q[i + 2] = v * 40; }
+  for (let i = 0; i < l.length; i += 7) if (l[i] === LEEF.duif || l[i] === LEEF.meeuw) l[i + 3] += Math.round(hoogte(l[i + 1] / 40, l[i + 2] / 40, trede) * 40); // vogels bij het Gouweplein zitten lager
+  return { ...e, plekken: rij(q, 5, [...B.plekken, ...GEPARKEERD], [1, 40, 40, 400, 40]), leven: rij(l, 7, [...B.leven, ...GESTALD, ...WANDELAARS], [1, 40, 40, 40, 400, 1, 1]) };
 }
 export function straatbeeld(k: Bouwer, los: Bouwer) {
   k.zet(); los.zet();

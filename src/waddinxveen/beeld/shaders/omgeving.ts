@@ -9,9 +9,9 @@ export { kaartGrootte } from '../../../beeld/shaders/omgeving';
 
 const g = (v: number) => v.toFixed(3);
 let f = delfts.fragmentShader; const zet = (oud: string, nieuw: string) => { f = vervang(f, oud, nieuw); }, tussen = (van: string, tot: string, nieuw: string) => { const i = f.indexOf(van), j = f.indexOf(tot, i); if (i < 0 || j < 0) throw new Error(`shader: ${van}`); f = f.slice(0, i) + nieuw + f.slice(j); };
-zet('varying vec3 vP;', 'varying vec3 vP; flat varying float vSoort;'); // 0 de vlakke straat, 1 een helling, 2 een slootkant
+zet('varying vec3 vP;', 'varying vec3 vP, vHel; flat varying float vSoort;'); // 0 de vlakke straat, 1 een helling, 2 een slootkant; vHel is de stand van de grond in de kuil achter het Gouweplein (stad/uitpakken.ts)
 zet('if(m.r>.5) discard;', 'if(vSoort>1.5||(vSoort>.5&&m.r>.3)) m=vec3(0.,1.,0.); if(m.r>.5) discard;');
-zet('OP=vec3(0.,1.,0.); float ver', 'OP=vec3(0.,1.,0.); if(vSoort>.5){ OP=normalize(cross(dFdx(p),dFdy(p))); OP*=sign(OP.y); } float ver');
+zet('OP=vec3(0.,1.,0.); float ver', 'OP=vec3(0.,1.,0.); if(vSoort>.5){ OP=vHel.y>.5?normalize(vHel):normalize(cross(dFdx(p),dFdy(p))); OP*=sign(OP.y); } float ver');
 // grind staat met de rijweg in blauw; het vakje onder je voeten zegt of het er echt ligt, anders kreeg elke straat een randje grind
 zet('fiets=smoothstep(.066,.084,m.r)*step(m.r,.2)*(1.-groen)*(1.-weg);', `fiets=smoothstep(.066,.084,m.r)*step(m.r,.2)*(1.-groen)*(1.-weg), grof=smoothstep(.20,.27,m.b)*step(abs(texelFetch(uGrond,ivec2(k*${FIJN.grond}.),0).b-.35),.07)*(1.-groen)*(1.-weg);`);
 tussen('vec2 mk=mat2(', 'float ho=.5', `vec2 mk=e-vec2(${g(M.x)},${g(M.y)}), mr=abs(mk)-vec2(${g(M.lang)},${g(M.breed)}); float markt=smoothstep(.3,-.3,max(mr.x,mr.y))*(1.-groen); // mk: van west naar oost en van zuid naar noord over het plein\n  `);
@@ -20,7 +20,9 @@ tussen('float baan=smoothstep(', 'else if(weg>.5||fiets>.5)', `vec2 tc=vec2(mk.x
       float br=length(mk-vec2(6.,-46.)), baan=smoothstep(.34+px,.34-px,abs(mod(br,5.6)-2.8)); vec3 tk=mix(C(136.,130.,126.),mix(C(112.,102.,100.),C(162.,156.,148.),step(.62,tw)),smoothstep(.25,.35,tw)); tk=mix(mix(C(138.,130.,126.),tk,smoothstep(.16,.05,px)),C(84.,78.,78.),baan*.8);
       b=mix(b,tk*(.84+.32*w)*(.9+.2*wf)*mix(vec3(1.),tt,.5)*(1.-.42*vt),markt); go=mix(go,gt*.35,markt); ho=mix(ho,1.-vt,markt); }
     // de Oranjelaan heeft lichte klinkers en het stuk voor de school grijze; de kaart zegt waar
-    vec2 ol=abs(e-vec2(90.,376.)); if(klink>.5&&ol.x<46.&&ol.y<28.){ float vak=texelFetch(uGrond,ivec2(k*${FIJN.grond}.),0).b, geel=smoothstep(.675,.655,m.b)*step(abs(vak-.647),.016), grijs=smoothstep(.622,.602,m.b)*step(abs(vak-.588),.016), hs=dot(b,vec3(.3,.5,.2)); b=mix(b,mix(b,vec3(hs),.70)*vec3(2.35,2.02,1.62),geel); b=mix(b,vec3(hs)*vec3(1.92,1.90,1.86),grijs); } }
+    vec2 ol=abs(e-vec2(95.,377.)); if(klink>.5&&ol.x<51.&&ol.y<29.){ float vak=texelFetch(uGrond,ivec2(k*${FIJN.grond}.),0).b, geel=smoothstep(.675,.655,m.b)*step(abs(vak-.647),.016), grijs=smoothstep(.622,.602,m.b)*step(abs(vak-.588),.016), hs=dot(b,vec3(.3,.5,.2)); b=mix(b,mix(b,vec3(hs),.70)*vec3(2.35,2.02,1.62),geel); b=mix(b,vec3(hs)*vec3(1.92,1.90,1.86),grijs); }
+    // de lage kant van het Gouweplein en de weg erlangs: grijze klinkers, met om de vijftien meter een roodbruine baan van vijf meter breed, precies zoals van boven te zien is; voor de garage liggen twee rode rijlopers
+    if(klink>.5&&e.x>-478.&&e.x<-300.&&e.y>-308.&&e.y<(e.x<-455.?-90.:-214.)){ float u=abs(mod(e.x+358.875+.0345*(e.y+250.),14.95)-7.475), rood=smoothstep(2.5+px,2.5-px,u)*step(-446.,e.x)*step(e.x,-316.), l=abs(e.x+445.); if(l<4.5&&e.y>-267.) rood=step(.4,l)*step(l,3.3)*step(-266.4,e.y); b=mix(vec3(dot(b,vec3(.3,.5,.2)))*vec3(1.84,1.77,1.68),b*vec3(.90,.84,.88),rood); } }
   `);
 zet('laag-.69-.07*asf+', 'laag-.72-.07*asf-.02*markt+'); zet('(.55-ho)*.10*dicht', '(.55-ho)*.05*dicht'); zet('inRuit(p+OP*.02,normalize(rp),1.),min(fp*1.25,1.)*plas)', 'inRuit(p+OP*.02,normalize(rp),1.)*.62,min(fp,.75)*plas)'); // kleine, doffe plassen
 zet('veel=onder*.60+', 'veel=onder*.60*(1.-.76*smoothstep(32.,24.,length(e-vec2(113.,388.))))+'); // langs de Oranjelaan wordt het blad geveegd
@@ -35,6 +37,6 @@ export const water = {
 };
 
 export const grond = {
-  vertexShader: /* glsl */ `attribute vec2 aPand; varying vec3 vP; flat varying float vSoort; void main(){ vSoort=aPand.x; vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
+  vertexShader: /* glsl */ `attribute vec2 aPand; varying vec3 vP, vHel; flat varying float vSoort; void main(){ vSoort=aPand.x; vHel=aPand.y>.5?vec3(-(floor(aPand.y-1.)/64.-2.),1.,fract(aPand.y)*-4.+2.):vec3(0.); vP=(modelMatrix*vec4(position,1.)).xyz; gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
   fragmentShader: f,
 };

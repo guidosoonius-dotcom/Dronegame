@@ -15,7 +15,7 @@ export const FEITEN = {
   'Villa De Stoof': zeg('Villa uit 1934, zo vierkant als een stoof. Zo\'n kistje met kooltjes hield vroeger je voeten warm.', 'Villa from 1934, as square as a "stoof": a little box of hot coals that kept your feet warm.'),
   'De Kroon': zeg('De bibliotheek en het theater van Waddinxveen, onder een gevel als een kroon.', 'The library and theatre of Waddinxveen, under a façade like a crown.'),
   'Woonblok met de kantelen': zeg('Wonen als een kasteelheer: dit blok aan het Gouweplein heeft kantelen op het dak.', 'Living like a lord: this block on the Gouweplein has battlements on its roof.'),
-  'Gouweplein': zeg('In 2014 geopend: winkels beneden, 260 woningen erboven en de auto\'s eronder.', 'Opened in 2014: shops below, 260 homes above and the cars underneath.'),
+  'Gouweplein': zeg('Open sinds 2014. Het plein ligt drieënhalve meter boven de weg, met de auto\'s eronder.', 'Opened in 2014. The square sits three and a half metres above the road, over the car park.'),
   'De Wokkels': zeg('Twee spiralen van beeldhouwer Herman Makkink, ruim twaalf meter hoog. Kijk er eens van boven in.', 'Two spirals by sculptor Herman Makkink, over twelve metres tall. Take a look inside from above.'),
   'Gemaal Van der Breggen': zeg('Dieselgemaal uit 1934. Al in 1876 werd besloten om in Waddinxveen een gemaal Van der Breggen te bouwen.', 'Diesel pumping station from 1934. The decision to build a Van der Breggen station in Waddinxveen dates from 1876.'),
   'Boerderij aan de Kanaaldijk': zeg('Boerderij uit 1850, vlak onder de dijk. Nu een gemeentelijk monument.', 'Farmhouse from 1850, right below the dyke. Now a municipal monument.'),

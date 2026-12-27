@@ -61,29 +61,29 @@ export class Take {
 
   /** Eén simulatiestap na de vlucht. `mens`: afstand over de grond tot de dichtstbijzijnde voorbijganger. */
   stap(t: Toestand, a: Acties, dt: number, mens: number): Gebeurtenis[] {
-    const s = this.s, uit: Gebeurtenis[] = [], vaart = t.vel.length(), weg = vaart * dt, d = t.dichtst;
+    const s = this.s, uit: Gebeurtenis[] = [], vaart = t.vel.length(), weg = vaart * dt, d = t.dichtst, hoog = t.pos.y - (this.om.grond?.(t.pos) ?? 0);
     if (this.tijd === 0) { this.begin.copy(t.pos); this.beginYaw = t.yaw; }
     this.tijd += dt;
-    s.klok += dt; if (mens < T.mens && t.pos.y < T.mensHoogte) s.laag += dt; // laag over mensen heen kost het keurmerk
+    s.klok += dt; if (mens < T.mens && hoog < T.mensHoogte) s.laag += dt; // laag over mensen heen kost het keurmerk
     // rakel en flow
     const per = d < 0.6 ? 8 : d < 1.5 ? 3 : d < 3 ? 1 : 0, r = per * weg * s.flow;
     s.meters += weg; s.rakel += r; s.punten += r; if (d < 3) s.dichtbij += weg; if (d < s.dichtst) { s.dichtst = d; s.dichtstOp = this.tijd; }
-    s.lagen |= t.pos.y < 4 ? 1 : t.pos.y < 12 ? 2 : 4;
+    s.lagen |= hoog < 4 ? 1 : hoog < 12 ? 2 : 4;
     const ruk = Math.max(0, Math.abs(a.bocht - t.bocht) - 0.5), voor = Math.floor(s.flow);
     s.flow = klem(s.flow + ((per ? 0.28 : 0.05) * Math.min(1, vaart / 8) - ruk * 4) * dt, 1, 5); s.topFlow = Math.max(s.topFlow, s.flow);
     if (Math.floor(s.flow) > voor) uit.push({ soort: 'flow', stap: Math.floor(s.flow) });
-    if ((this.tel++ & 7) === 0) { this.opening(t, weg * 8, uit); this.kader(t, dt * 8, uit); this.opdracht(t, weg * 8, uit); }
+    if ((this.tel++ & 7) === 0) { this.opening(t, hoog, weg * 8, uit); this.kader(t, dt * 8, uit); this.opdracht(t, weg * 8, uit); }
     if (s.piep < T.piep.length && 1 - this.avond <= T.piep[s.piep]) uit.push({ soort: 'accu', deel: T.piep[s.piep++] });
     this.lijn.voeg(t, this.tijd, s.punten);
     if (this.tel % 24 === 0) { this.film.push({ tijd: this.tijd, t: { ...t, pos: t.pos.clone(), vel: t.vel.clone() }, s: structuredClone(s) }); if (this.film.length > (T.terug + 1) * 5) this.film.shift(); }
     return uit;
   }
 
-  private opening(t: Toestand, weg: number, uit: Gebeurtenis[]) {
+  private opening(t: Toestand, hoog: number, weg: number, uit: Gebeurtenis[]) {
     const s = this.s; zij.set(Math.cos(t.yaw), 0, -Math.sin(t.yaw)); const breed = this.om.kijk(t.pos, zij, 6) + this.om.kijk(t.pos, naar.copy(zij).negate(), 6);
-    if (breed < T.steeg && t.pos.y > 0.8) { s.steeg = Math.min(s.steeg, breed); s.steegLengte += weg; }
+    if (breed < T.steeg && hoog > 0.8) { s.steeg = Math.min(s.steeg, breed); s.steegLengte += weg; }
     else if (s.steegLengte) { if (s.steegLengte > T.steegLengte && this.nieuw(t)) this.beloon(PLAATS.smal, klem(Math.round((500 - (s.steeg - 2) * 100) / 50) * 50, 100, 500), uit); s.steeg = 99; s.steegLengte = 0; }
-    let in_ = 0; for (let i = 0; i < this.bomen.length; i += 3) { const r = this.bomen[i + 2]; if (t.pos.y > 3.4 && t.pos.y < 3.4 + r * 2.1 && Math.hypot(t.pos.x - this.bomen[i], t.pos.z - this.bomen[i + 1]) < r * 0.85) { in_ = i + 1; break; } }
+    let in_ = 0; for (let i = 0; i < this.bomen.length; i += 3) { const r = this.bomen[i + 2]; if (hoog > 3.4 && hoog < 3.4 + r * 2.1 && Math.hypot(t.pos.x - this.bomen[i], t.pos.z - this.bomen[i + 1]) < r * 0.85) { in_ = i + 1; break; } }
     if (s.boom && !in_ && !s.geweest.includes(-s.boom)) { s.geweest.push(-s.boom); this.beloon('Boomkruin', T.kruin, uit); } s.boom = in_;
   }
   /** Elke doorgang telt één keer per take: heen en weer vliegen levert niets op. Een plek is een vak van 12 bij 12 meter. */

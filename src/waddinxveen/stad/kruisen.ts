@@ -5,13 +5,14 @@ import { brugwegOp } from './brugweg';
 import verkeer from './data/verkeer.json';
 import { opBrug } from './hefbrug';
 import { HOOG, opHelling } from './helling';
+import { hoogte } from './laagte';
 import { opOverweg } from './spoor';
 
 /** Zover loopt de kaart. Daarbuiten keert iedereen om en zie je niemand. */
 export const RAND = 797;
 const buiten = (x: number, y: number) => Math.max(Math.abs(x), Math.abs(y)) > RAND;
-/** Hoe hoog de weg ligt: vlak, behalve op de hellingen, het brugdek en de bult van de overweg. */
-export function wegHoogte(x: number, y: number): number { const [u, z] = opBrug(x, y); if (Math.abs(u) < 26.2 && Math.abs(z) < 8.6) return HOOG; return Math.max(opHelling(x, y), opOverweg(x, y)) + (opBrugweg(x, y) ? 0.03 : 0); }
+/** Hoe hoog de weg ligt: vlak, behalve op de hellingen, het brugdek en de bult van de overweg, en laag achter het Gouweplein. */
+export function wegHoogte(x: number, y: number): number { const [u, z] = opBrug(x, y); if (Math.abs(u) < 26.2 && Math.abs(z) < 8.6) return HOOG; return Math.max(opHelling(x, y), opOverweg(x, y)) + (opBrugweg(x, y) ? 0.03 : 0) + hoogte(x, y); }
 /** Rijd je hier op de smalle Brugweg? */
 export const opBrugweg = (x: number, y: number) => x > 262 && Math.abs(y - brugwegOp(x)[1]) < 4.5;
 

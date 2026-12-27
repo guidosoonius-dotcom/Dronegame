@@ -13,7 +13,9 @@ import { MAT } from '../stad/bouwer';
 import { codeVan, knip, splits, vakken } from '../stad/tegels';
 import { tuning } from '../tuning';
 import { Bomen } from './bomen';
+import { DOORZICHT } from './doorzicht';
 import { kiesZichtbaar, type Blik } from './keuze';
+import { grondvlak } from './grondvlak';
 import { Kaartlaag } from './kaartlaag';
 import { lampenkaart } from './lampen';
 import { WINTERLICHT } from '../stad/markt';
@@ -104,11 +106,12 @@ export class Beeld {
     this.bomen = new Bomen(g.bomen); this.dieren = g.stad.dieren;
 
     this.wereld.matrixAutoUpdate = false; const steen = this.mat(gebouw, { side: THREE.DoubleSide });
-    const huizen = [...knip(g.stad.beeld, TEGELS.huis), ...knip(g.stad.muren, TEGELS.huis)], [blad, dicht] = splits(g.stad.detail, c => c === MAT.plant), groot = TEGELS.ver ? vakken(dicht) : [], onderdelen = TEGELS.ver ? groot.flatMap(v => [v.grof, ...v.fijn]) : knip(dicht), planten = knip(blad, 180), ookInWater = (m: THREE.Mesh) => { m.layers.enable(LAAG); m.matrixAutoUpdate = false; this.wereld.add(m); if (m.geometry.boundingBox) this.brokken.push(m); };
+    const huizen = [...knip(g.stad.beeld, TEGELS.huis), ...knip(g.stad.muren, TEGELS.huis)], [ruiten, stukken] = DOORZICHT ? splits(g.stad.detail, (c, b) => c === MAT.plant && b >= DOORZICHT![0] && b <= DOORZICHT![1]) : [null, g.stad.detail], [blad, dicht] = splits(stukken, c => c === MAT.plant), groot = TEGELS.ver ? vakken(dicht) : [], onderdelen = TEGELS.ver ? groot.flatMap(v => [v.grof, ...v.fijn]) : knip(dicht), planten = knip(blad, 180), ookInWater = (m: THREE.Mesh) => { m.layers.enable(LAAG); m.matrixAutoUpdate = false; this.wereld.add(m); if (m.geometry.boundingBox) this.brokken.push(m); };
     for (const t of huizen) ookInWater(new THREE.Mesh(t, steen));
     const detail = this.mat(model, { side: THREE.DoubleSide }), plant = this.mat(model, { side: THREE.DoubleSide, defines: { GAT: 1 } });
     for (const [lijst, m] of [[onderdelen, detail], [planten, plant]] as const) for (const t of lijst) { const x = new THREE.Mesh(t, m); this.fijn.add(x); ookInWater(x); }
     if (groot.length) { const van = new Map(this.brokken.map(m => [m.geometry, m])); for (const v of groot) this.vakken.push({ doos: v.doos, fijn: v.fijn.map(f => van.get(f)!), grof: van.get(v.grof)! }); for (const p of planten) this.vakken.push({ doos: p.boundingBox!, fijn: [van.get(p)!] }); }
+    if (ruiten) { const m = this.mat(model, { ...this.door, side: THREE.DoubleSide, defines: { GAT: 1, DOORZICHT: 1 } }); for (const t of knip(ruiten)) this.zet(new THREE.Mesh(t, m), 5.5).frustumCulled = true; } // na de lucht, dus over alles heen wat erachter staat
     this.groepen(g.stad.groepen, true); this.groepen(bouwPiloot());
     const los = this.mat(model, { side: THREE.DoubleSide, defines: { LOS: 1 } }); // eigen toestel, je vorige zelf en de rivaal
     this.los = los; for (const k of [[240, 128, 40], [255, 211, 77], [220, 44, 60]] as const) { const m = this.zet(new THREE.Mesh(bouwDrone(k), los), 1); m.visible = false; m.matrixAutoUpdate = true; this.drones.push(m); }
@@ -121,7 +124,7 @@ export class Beeld {
     for (const b of this.bomen.lagen) this.zet(new THREE.Mesh(b, groen), 1.5).layers.enable(LAAG);
     this.nabij.voeg(huizen); this.nabij.voeg(onderdelen); // wat een scherpe schaduw werpt: huizen, onderdelen en de bomen tot 122 meter
     this.nabij.voeg(this.bomen.lagen.slice(0, 2), new THREE.ShaderMaterial({ ...boomSchaduw, side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, uniforms: { uTijd: { value: 0 }, uHard: { value: 1 }, uDun: { value: SCHADUWBLAD }, uCam: this.nabij.oog, uSneeuw: this.u.uSneeuw, uTak: this.u.uTak } }));
-    const vlak = (s: Shader, y: number, maat: number) => { const m = this.zet(new THREE.Mesh(new THREE.PlaneGeometry(maat, maat, 24, 24).rotateX(-Math.PI / 2), this.mat(s)), 2); m.position.set(KAART.x + KAART.maat / 2, y, -(KAART.y + KAART.maat / 2)); m.updateMatrix(); return m; };
+    const vlak = (s: Shader, y: number, maat: number) => { const m = this.zet(new THREE.Mesh(grondvlak(maat), this.mat(s)), 2); m.position.set(KAART.x + KAART.maat / 2, y, -(KAART.y + KAART.maat / 2)); m.updateMatrix(); return m; };
     vlak(grond, 0, 1900); if (dijk) { ookInWater(new THREE.Mesh(dijk, this.mat(grond))); this.nabij.voeg([dijk]); } vlak(water, -1.1, KAART.maat).renderOrder = 2.2; for (const t of this.spiegel.proeven) this.zet(t, 2.1);
     this.zet(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), this.mat(lucht, { side: THREE.BackSide, depthWrite: false })), 5).layers.enable(LAAG);
 

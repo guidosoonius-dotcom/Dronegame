@@ -95,8 +95,8 @@ dan met `tools/stad/snoei.py` de boomkruinen uit de vlieglijn.
 
 In Waddinxveen komen daar een hefbrug bij die opengaat als er een schip aankomt of als je er zelf onderdoor wilt (`src/waddinxveen/stad/hef.ts`),
 treinen, een trekker en polderdieren. De kaart is er vier keer zo groot als die van Gouda. Daarom tekent het spel kleine dingen alleen in de buurt
-(`TEGELS` in `kaart.ts`). De kaart maak je opnieuw met `tools/waddinxveen`: eerst `bak.py`, dan `daken.py`, `verkeer.py`,
-`snoei.py` met `boomspiegels.py` (lege plantgaten dicht) en `leven.py`.
+(`TEGELS` in `kaart.ts`). De kaart maak je opnieuw met `tools/waddinxveen`: eerst `bak.py`, dan `perceel.py`
+(met `grond,bomen` erachter) en `kuilgras.py`, die het handwerk er weer overheen leggen, en daarna `daken.py`, `verkeer.py`, `snoei.py` met `boomspiegels.py` (lege plantgaten dicht) en `leven.py`.
 
 In Gouda haalt `tools/stad/kruinen.py` geen boom weg: het schuift hem een stukje op of geeft hem een hoge kruin waar je onderdoor
 vliegt, zodat je de gevels langs de route ziet. `tests/tuin.test.ts` bewaakt dat geen route meer door een kruin gaat.

@@ -27,7 +27,8 @@ describe('de gebouwen van Waddinxveen', () => {
   });
   it('hebben doorgangen waar je echt doorheen kunt', () => {
     const [x, y] = [BRUG.x, BRUG.y]; expect(dak(x, y), 'onder de hefbrug').toBeCloseTo(HOOG + VAL.onder, 1);
-    for (const [wat, a, b, h, ruim, boven] of [['tunneltje', 267.55, 164.3, 1.1, 1, 2.25], ['tussen de school en Oranjelaan 1', 100.6, 390.7, 2.1, 1.4, 80], ['Smalle doorgang', -367, -150.9, 2.6, 0.95, 80], ['tussen de Wokkels', -727, -444, 3, 4, 80], ['onder het spoor', -494, -291.5, 2, 1.5, 4.72]] as const) { expect(vrij(a, b, h), wat).toBeGreaterThan(ruim); if (boven < 80) expect(dak(a, b), wat).toBeCloseTo(boven, 0); else expect(dak(a, b), wat).toBe(81); }
+    for (const [wat, a, b, h, ruim, boven] of [['tunneltje', 267.55, 164.3, 1.1, 1, 2.25], ['onder de rode beuk', 122.6, 383, 2.9, 2.4, 80], ['Smalle doorgang', -367, -150.9, 2.6, 0.95, 80], ['tussen de Wokkels', -727, -444, 3, 4, 80], ['onder het spoor', -494, -291.5, 2, 1.5, 4.72]] as const) { expect(vrij(a, b, h), wat).toBeGreaterThan(ruim); if (boven < 80) expect(dak(a, b), wat).toBeCloseTo(boven, 0); else expect(dak(a, b), wat).toBe(81); }
+    const b = new Int16Array(lees('bomen.txt')), n = (soort: number, x: number, y: number) => { let t = 0; for (let i = 0; i < b.length; i += 3) if (Math.floor(b[i + 2] / 1000) === soort && Math.hypot(b[i] / 40 - x, b[i + 1] / 40 - y) < 6) t++; return t; }; expect([n(32, 122.7, 387.6), n(1, 122.7, 387.6), n(28, 712.9, 196.4), n(0, 712.9, 196.4)], 'de beuk en de treurwilg hebben hun eigen kruin').toEqual([4, 0, 4, 0]); // die gaan verloren als de kaart opnieuw gebakken wordt zonder perceel.py
     expect(vrij(-368, -236, 2.6), 'hal met de klok').toBeGreaterThan(1.2); expect(dak(-368, -236)).toBeGreaterThan(4.5);
   });
 });

@@ -1,11 +1,12 @@
-// Wat er op en rond het dek van het Gouweplein staat: de twee daktuinen met heggen, pergola's en speelplek, de letters op de zuidrand, de brede trap, de hal met de klok, en de spullen op de twee pleinen.
+// Wat er op en rond het dek van het Gouweplein staat: de twee daktuinen met heggen, pergola's en speelplek, de letters op de zuidrand, de trap naar de daktuin, en de spullen op de twee pleinen. De hal en de lage kant staan in hal.ts en zuidplein.ts.
 import { MAT, type Bouwer, type Kleur } from '../../stad/bouwer';
-import { opGevel, plak, type P } from '../../stad/gevelhulp';
-import { strepen, tekst, tekstBreed } from '../../stad/letters';
+import { opGevel, type P } from '../../stad/gevelhulp';
+import { strepen, tekstBreed } from '../../stad/letters';
 import { BUXUS, haag, heglijn, struik } from './groen';
+import { hal } from './hal';
 import { parasol, plantenbak } from './kroon';
-import { schijf } from './rondje';
 import { ROND } from './steen';
+import { zuidplein } from './zuidplein';
 
 export const DEK = 4.6;
 type XY = [x: number, y: number];
@@ -48,8 +49,6 @@ function west(k: Bouwer, los: Bouwer) {
 function letters(k: Bouwer) {
   const s = 'CENTRUM WADDINXVEEN', h = 1.62, a: XY = [-455.6, -257.7], b: XY = [-416, -257.7]; opGevel(k, a, b); const L = tekstBreed(s, h, 0.27), x0 = (b[0] - a[0] - L) / 2, y = DEK + 0.42; k.verf([86, 88, 92]).staaf([x0 - 0.3, y - 0.1, -0.12], [x0 + L + 0.3, y - 0.1, -0.12], 0.05, 4); for (let x = x0; x < x0 + L + 0.5; x += 2.2) k.staaf([x, DEK, -0.12], [x, y + h * 0.7, -0.12], 0.035, 4);
   k.verf([238, 236, 228], MAT.glans); for (const [x1, y1, x2, y2] of strepen(s, h, 0.27)) { const l = Math.hypot(x2 - x1, y2 - y1) || 1, e = 0.07, ux = ((x2 - x1) / l) * e, uy = ((y2 - y1) / l) * e; k.staaf([x0 + x1 - ux, y + y1 - uy, 0], [x0 + x2 + ux, y + y2 + uy, 0], 0.125, 4); }
-  // eronder de ingang van de parkeergarage: metselwerk met vier donkere gaten, een hoogtebalk en buislampen die naar binnen lopen
-  const W = opGevel(k, [-457.35, -258], [-414.25, -258]); k.verf([126, 76, 64], MAT.baksteen).blok(0, 0, 0, W, DEK + 0.02, 0.16, 'a').verf([196, 190, 178], MAT.steen).blok(-0.05, DEK - 0.1, 0, W + 0.05, DEK + 0.12, 0.26, 'a'); for (let i = 0; i < 4; i++) { const x = 3.6 + i * 9.4, w = 7.6, z = 0.175; k.verf([20, 20, 23]).vlak([x, 0, z], [x + w, 0, z], [x + w, 3, z], [x, 3, z]).verf([206, 200, 188], MAT.steen).blok(x - 0.18, 0, z, x, 3.2, 0.3, 'ao').blok(x + w, 0, z, x + w + 0.18, 3.2, 0.3, 'ao').blok(x - 0.18, 3, z, x + w + 0.18, 3.2, 0.3, 'a'); k.verf([255, 240, 206], MAT.lamp); for (const [q, y] of [[0.24, 2.5], [0.34, 2.2], [0.41, 1.95], [0.59, 1.95], [0.66, 2.2], [0.76, 2.5]]) k.blok(x + w * q - 0.4 * Math.abs(q - 0.5) - 0.05, y, z, x + w * q + 0.4 * Math.abs(q - 0.5) + 0.05, y + 0.05, z + 0.01, 'a'); if (i !== 1) continue; for (let j = 0; j < 12; j++) k.verf(j % 2 ? [30, 30, 32] : [232, 188, 40]).blok(x + (j * w) / 12, 2.42, 0.42, x + ((j + 1) * w) / 12, 2.58, 0.5); schijf(k, x - 1, 3.9, 0.17, 0.24, 0.42, [36, 84, 158], [226, 226, 222]); k.verf([240, 240, 236], MAT.glans); tekst(k, 'P', x - 1, 3.66, 0.25, 0.48, 0.3, 0.13); }
   // hek langs de rand, aan de tuinkant van de letters
   opGevel(k, a, b); k.verf([110, 114, 118]).blok(0.5, DEK, -0.9, 38.6, DEK + 0.06, -0.84); for (let x = 0.5; x <= 38.7; x += 1.9) k.staaf([x, DEK, -0.87], [x, DEK + 1.05, -0.87], 0.03, 4); k.staaf([0.5, DEK + 1.05, -0.87], [38.6, DEK + 1.05, -0.87], 0.03, 4);
 }
@@ -68,19 +67,6 @@ function trap(k: Bouwer, los: Bouwer) {
   k.zet(); los.zet(); T(-45, -48.6, 0, 2.2); k.verf([172, 168, 158], MAT.steen).blok(x0, 0, 48.6, x1, 2.2, 52, 'oa'); T(-52, -55.7, 2.2, DEK); k.verf(STAAL); for (const x of [x0 + 0.35, (x0 + x1) / 2, x1 - 0.35]) { const L: P[] = [[x, 0, 44.8], [x, 2.2, 48.6], [x, 2.2, 52], [x, DEK, 55.7]]; for (let i = 0; i < 3; i++) for (const h of [0.95, 0.62]) k.staaf([L[i][0], L[i][1] + h, L[i][2]], [L[i + 1][0], L[i + 1][1] + h, L[i + 1][2]], 0.03, 5); for (const p of L) k.staaf(p, [p[0], p[1] + 0.95, p[2]], 0.035, 5); }
 }
 
-/** De lange hal met het metalen dak op het zuidplein: van het plein loop je zo door naar de portiek met de klok. De schuifdeuren staan open. */
-function hal(k: Bouwer, los: Bouwer) {
-  const x0 = -372.6, x1 = -363.4, m = (x0 + x1) / 2, y0 = 215.2, y1 = 256.4, G = 5, N = 6.4; k.zet(); los.zet(); const dak: Kleur = [132, 142, 150];
-  for (const s of [1, -1]) { const e = s > 0 ? x1 + 0.5 : x0 - 0.5, p: P[] = [[e, G - 0.1, y1 + 0.2], [e, G - 0.1, y0 - 0.9], [m, N, y0 - 0.9], [m, N, y1 + 0.2]]; k.verf(dak, MAT.glans).vlak(...(s > 0 ? p : [...p].reverse())).verf([206, 202, 192], MAT.pleister).vlak(...(s > 0 ? [...p].reverse() : p).map(([a, b, c]): P => [a, b - 0.14, c])).verf([112, 120, 126]); for (let z = y0 - 0.4; z < y1; z += 1.3) los.verf([112, 120, 128]).staaf([e, G - 0.07, z], [m, N + 0.03, z], 0.022, 3); k.verf([96, 102, 108]).blok(Math.min(e, e - s * 0.14), G - 0.3, y0 - 0.9, Math.max(e, e - s * 0.14), G - 0.06, y1 + 0.2); }
-  for (let i = 0; i <= 8; i++) { const z = y0 + 0.4 + (i * (y1 - y0 - 1.6)) / 8; k.verf([224, 222, 214]); for (const x of [x0 + 0.15, x1 - 0.15]) k.staaf([x, 0, z], [x, G - 0.2, z], 0.13, 8); k.staaf([x0 + 0.1, G - 0.35, z], [m, N - 0.4, z], 0.08, 4).staaf([x1 - 0.1, G - 0.35, z], [m, N - 0.4, z], 0.08, 4); if (i === 8) continue; const z1 = z + (y1 - y0 - 1.6) / 8; for (const [x, s] of [[x0, -1], [x1, 1]] as const) { k.verf([124, 92, 66], MAT.steen).blok(x - 0.09, 0, z + 0.16, x + 0.09, 1.15, z1 - 0.16, 'o'); k.verf([92, 98, 104]).staaf([x, 3.4, z], [x, 3.4, z1], 0.04, 4); los.verf([255, 232, 190], MAT.lamp).blok(x - s * 0.6 - 0.05, G - 0.36, z + 0.5, x - s * 0.6 + 0.05, G - 0.3, z1 - 0.5); } }
-  // twee rolbanen naast elkaar, met zwarte leuningen
-  for (const x of [x0 + 1.7, x1 - 1.7]) { k.verf([74, 76, 80], MAT.glans).blok(x - 0.55, 0, y0 + 5, x + 0.55, 0.1, y1 - 6, 'o'); for (const s of [-0.66, 0.66]) k.verf([176, 182, 184], MAT.glans).blok(x + s - 0.05, 0, y0 + 4.6, x + s + 0.05, 0.9, y1 - 5.6, 'o').verf([26, 27, 30]).blok(x + s - 0.07, 0.9, y0 + 4.4, x + s + 0.07, 0.98, y1 - 5.4); }
-  // de portiek: licht pleister, een laag fronton met een ronde klok, en een grote glazen pui met een open midden
-  const w = opGevel(k, [x0 - 0.7, -y1], [x1 + 0.7, -y1]); opGevel(los, [x0 - 0.7, -y1], [x1 + 0.7, -y1]); const c = w / 2, P: Kleur = [230, 224, 206]; k.verf(P, MAT.pleister); for (const x of [0, w - 0.95]) k.blok(x, 0, -0.5, x + 0.95, 5.2, 0.35, 'o'); k.blok(0, 4.75, -0.5, w, 5.35, 0.35, ''); plak(k, [[-0.25, 5.35], [w + 0.25, 5.35], [w + 0.25, 5.6], [c, 7.1], [-0.25, 5.6]], -0.45, 0.42); k.verf([206, 200, 184], MAT.steen).blok(-0.12, 0, -0.55, 1.05, 0.7, 0.42, 'o').blok(w - 1.05, 0, -0.55, w + 0.12, 0.7, 0.42, 'o');
-  schijf(k, c, 6.08, 0.38, 0.5, 0.52, [240, 238, 230], [60, 62, 66]); los.verf([34, 36, 40]); for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * Math.PI; los.vlak([c + Math.sin(a) * 0.4 - 0.02, 6.08 + Math.cos(a) * 0.4 - 0.035, 0.51], [c + Math.sin(a) * 0.4 + 0.02, 6.08 + Math.cos(a) * 0.4 - 0.035, 0.51], [c + Math.sin(a) * 0.4 + 0.02, 6.08 + Math.cos(a) * 0.4 + 0.035, 0.51], [c + Math.sin(a) * 0.4 - 0.02, 6.08 + Math.cos(a) * 0.4 + 0.035, 0.51]); } los.staaf([c, 6.08, 0.52], [c + 0.13, 6.32, 0.52], 0.022, 3).staaf([c, 6.08, 0.525], [c - 0.3, 6.2, 0.525], 0.016, 3);
-  k.verf([106, 112, 118]); for (const x of [0.95, 2.15, w - 2.23, w - 1.03]) k.blok(x, 0, -0.15, x + 0.08, 4.75, 0); k.blok(0.95, 3.62, -0.15, w - 0.95, 3.72, 0); los.verf([176, 200, 206], MAT.glans); for (const [a, b] of [[1.03, 2.15], [w - 2.15, w - 1.03]]) los.blok(a, 0.05, -0.09, b, 0.13, -0.05).blok(a, 1.9, -0.09, b, 1.94, -0.05); k.verf([60, 64, 70]).blok(2.23, 3.72, -0.12, w - 2.23, 4.62, -0.04); los.verf([240, 238, 230], MAT.glans); tekst(los, 'GOUWEPLEIN', c, 3.98, -0.03, 0.4, 0.3, 0.12);
-}
-
 /** De bank van scherven: een ronde sofa in alle kleuren, voor De Kroon. */
 function sofa(k: Bouwer) {
   k.zet(-372.4, 0, 66.6, 0.32); const S: [number, number][] = [[0.5, 0], [0.56, 0.22], [0.5, 0.45], [0.06, 0.42], [-0.06, 0.56], [-0.16, 0.98], [-0.34, 1.0], [-0.46, 0.6], [-0.48, 0]], n = 16, T: Kleur[] = [[232, 232, 226], [60, 96, 170], [222, 176, 52], [190, 62, 54], [86, 146, 96], [120, 176, 206], [224, 224, 218], [206, 126, 160]], p = (i: number, j: number): P => { const u = (i / n) * 2 - 1, rand = Math.abs(u) > 0.8 ? 1 : 0, s = Math.sqrt(1 - Math.pow(Math.abs(u), 7) * 0.72), [z, y] = S[j]; return [u * 1.5, (rand && j > 1 && j < 5 ? y + 0.24 : y) * (0.9 + 0.1 * s), z * s]; };
@@ -92,8 +78,6 @@ export function straatlamp(k: Bouwer, los: Bouwer, x: number, y: number, hoek: n
 }
 function pleinen(k: Bouwer, los: Bouwer) {
   sofa(k); for (const [x, y, r] of [[-379.8, -220.3, 2.9], [-387.2, -227.7, 2.9], [-379.5, -227.8, 2.9]]) plantenbak(k, x, y, r);
-  // de lage muur met een hek langs de rand van het zuidplein
-  k.zet(); const muur = (L: XY[], h: number, hek: boolean) => { for (let i = 0; i < L.length - 1; i++) { const w = opGevel(k, L[i], L[i + 1]); k.verf([112, 80, 72], MAT.baksteen).blok(0, 0, -0.14, w, h, 0.14, 'o').verf([156, 150, 142], MAT.steen).blok(-0.05, h, -0.19, w + 0.05, h + 0.07, 0.19, 'o'); if (!hek) continue; k.verf([84, 90, 96]).staaf([0, h + 0.62, 0], [w, h + 0.62, 0], 0.03, 4).staaf([0, h + 0.36, 0], [w, h + 0.36, 0], 0.018, 3); for (let x = 0.1; x < w; x += 1.8) k.staaf([x, h + 0.05, 0], [x, h + 0.62, 0], 0.025, 4); } }; muur([[-363, -214.3], [-302.4, -212.4]], 0.5, true); muur([[-391.6, -249.6], [-393.4, -241], [-391.8, -240.6], [-390.6, -232], [-375.4, -231]], 0.5, true);
   // tegels in alle kleuren in een kring, en een slang van krijt om te hinkelen
   los.zet(); const TK: Kleur[] = [[196, 64, 52], [226, 178, 56], [66, 122, 176], [82, 152, 92], [214, 214, 206], [196, 104, 150]]; for (const [r, n] of [[0.5, 5], [0.95, 10], [1.4, 15]]) for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI, x = -387.8 + Math.cos(a) * r, z = 216.7 + Math.sin(a) * r; los.verf(TK[(i + n) % 6]).vlak([x - 0.14, 0.022, z + 0.14], [x + 0.14, 0.022, z + 0.14], [x + 0.14, 0.022, z - 0.14], [x - 0.14, 0.022, z - 0.14]); }
   for (let i = 0; i < 13; i++) { const t = i / 12, x = -394.6 + t * 3.6, z = 231.4 + Math.sin(t * 9) * 0.9; los.verf(TK[i % 4]).vlak([x - 0.17, 0.022, z + 0.17], [x + 0.17, 0.022, z + 0.17], [x + 0.17, 0.022, z - 0.17], [x - 0.17, 0.022, z - 0.17]); }
@@ -103,4 +87,4 @@ function pleinen(k: Bouwer, los: Bouwer) {
   for (let i = 0; i < 9; i++) if (i !== 3) straatlamp(k, los, -398.4 - [5.9, 3, 0, 0, 0, 0, 0, 0, 1.4][i], -96.5 - i * 16, 0, 'langs'); /* tegenover de smalle doorgang blijft de straat vrij */ for (const [x, y, h] of [[-392.4, -72, 0.8], [-352, -83.4, 0], [-341.6, -47.6, 1.57], [-337.6, -98, 1.57], [-336.4, -114, 1.57], [-335.2, -130, 1.57], [-334, -148, 1.57], [-332.3, -164, 1.57], [-349, -210.6, 0], [-309.6, -209.4, 0], [-391, -216.6, 0.8]]) straatlamp(k, los, x, y, h, y > -90 || y < -200); void ROND;
 }
 
-export function dektuin(k: Bouwer, los: Bouwer) { west(k, los); oost(k, los); letters(k); trap(k, los); hal(k, los); pleinen(k, los); k.zet(); los.zet(); }
+export function dektuin(k: Bouwer, los: Bouwer) { west(k, los); oost(k, los); letters(k); trap(k, los); hal(k, los); zuidplein(k, los); pleinen(k, los); k.zet(); los.zet(); }

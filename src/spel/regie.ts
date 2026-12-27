@@ -25,13 +25,14 @@ export class Regie {
     }
   }
 
+  private grond(p: Vector3) { return this.om.grond?.(p) ?? 0; }
   /** Zoekt naast de lijn een plek met ruimte om zich heen en vrij zicht op begin, midden en eind van het shot. */
   private plek(van: number, tot: number, soort: Soort, k: number): Vector3 | null {
     const m = this.o.op((van + tot) / 2 + 0.25, houding()), weg = new Vector3(), r = new Vector3(); let beste: Vector3 | null = null, cijfer = 0;
     for (let i = 0; i < 14; i++) {
       const kant = (i + k) % 2 ? 1 : -1, ver = soort === 'kraan' ? 7 + i * 0.7 : 2.2 + (i >> 1) * 1.1, langs = ((i % 3) - 1) * 3, f = vooruit(m.yaw, new Vector3());
-      const p = m.pos.clone().addScaledVector(f, langs); p.x += Math.cos(m.yaw) * ver * kant; p.z -= Math.sin(m.yaw) * ver * kant; p.y = soort === 'kraan' ? m.pos.y + 6 + (i % 4) * 2 : Math.max(0.5, m.pos.y - 1.6 + (i % 5) * 0.7);
-      const ruimte = this.om.afstand(p, weg); if (ruimte < 0.7 || (p.y < 0.4)) continue;
+      const p = m.pos.clone().addScaledVector(f, langs); p.x += Math.cos(m.yaw) * ver * kant; p.z -= Math.sin(m.yaw) * ver * kant; p.y = soort === 'kraan' ? m.pos.y + 6 + (i % 4) * 2 : Math.max(0.5 + this.grond(p), m.pos.y - 1.6 + (i % 5) * 0.7);
+      const ruimte = this.om.afstand(p, weg); if (ruimte < 0.7 || (p.y < 0.4 + this.grond(p))) continue;
       let zicht = 0; for (let s = 0; s <= 6; s++) { const h = this.o.op(van + ((tot - van) * s) / 6, houding()), d = r.copy(h.pos).sub(p).length(); if (d < 0.8) { zicht -= 2; continue; } if (this.om.kijk(p, r.divideScalar(d), Math.min(d, 60)) >= Math.min(d, 60) - 0.4) zicht++; }
       const c = zicht + Math.min(ruimte, 3) * 0.2; if (zicht >= 5 && c > cijfer) { cijfer = c; beste = p; }
     }

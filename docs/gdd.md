@@ -473,17 +473,19 @@ Gouweplein en de Wokkels ver uit elkaar liggen. Alleen rond de routes staat alle
 | Route | Karakter | Lengte | Accu |
 |---|---|---|---|
 | De Brugweg | Rustig: van de brug de straat in en achterlangs over de tuinen en de sloot terug | 1083 m | 115 s |
-| Rond de Oranjelaan | Speels: tussen de school en het huis ernaast door, om de Brugkerk en de Theo Thijssenschool | 754 m | 90 s |
-| Over het Gouweplein | Lastig: over het plein, door de winkelstraat en de hal met de klok, langs de daktuinen | 942 m | 125 s |
+| Rond de Oranjelaan | Speels: over straat langs de school en de voorkant van Oranjelaan 1, onder de rode beuk door, om de Brugkerk en de Theo Thijssenschool | 754 m | 90 s |
+| Over het Gouweplein | Lastig: langs de winkels, in de hal langs de roltrappen omlaag naar de lage straat, en over de daktuinen terug | 942 m | 125 s |
 | Om de hefbrug | Hoog: onder de brug door en dan tot boven de torens | 855 m | 100 s |
 | De ronde van Waddinxveen | Lang: van de Wokkels langs het gemaal en de Gouwe terug naar de Wokkels | 3283 m | 250 s |
 
 Met de hand gebouwd, naar kaart, hoogtemetingen en foto's: de hefbrug met het brugwachtershuisje, het raadhuis, de Brugkerk, de school en Oranjelaan 1
 van architect Stuurman, de Theo Thijssenschool, De Eendracht, Villa De Stoof en de rij huizen aan de Brugweg, de oude pastorie, landhuis Sonnevanck,
 de herenhuizen aan de Nesse en de Zuidkade, de Remonstrantse kerk, het gemaal, een boerderij aan de Kanaaldijk, het oorlogsmonument, het Gouweplein met
-De Kroon en de Wokkels. De brug gaat echt open, voor een duwbak met zand of voor jou als je er laag onderdoor wilt. Auto's en fietsers wachten dan voor
-de slagboom, en het verkeer op de kruising stopt voor rood. Er rijden treinen en er is een trekker onderweg. Er zitten eenentwintig grapjes verstopt; bij het
-oorlogsmonument natuurlijk niet.
+De Kroon en de Wokkels. Dat plein ligt in het echt drieënhalve meter boven de weg aan de zuidkant, met de auto's eronder. Dat hoogteverschil zit er
+ook in: roltrappen in de hal, een brede trap ernaast, een keermuur, de inrit van de garage en de lage straat erachter. Hoe laag de grond ergens ligt staat op
+één plek (`laagte.ts`), zodat beeld, botsing, mensen en verkeer dezelfde hoogte gebruiken. De brug gaat echt open, voor een duwbak met zand of voor jou
+als je er laag onderdoor wilt. Auto's en fietsers wachten dan voor de slagboom, en het verkeer op de kruising stopt voor rood. Er rijden treinen en er
+is een trekker onderweg. Er zitten eenentwintig grapjes verstopt; bij het oorlogsmonument natuurlijk niet.
 
 Ook de gewone huizen kloppen. Van ruim tweehonderd panden aan de Brugweg, de Oranjelaan, de Kerkweg-Oost, de Nesse en de Noordkade zijn de breedte,
 de goot, de nok, de dakvorm, de ramen, de deuren, de kleuren, de dakkapellen en de zonnepanelen stuk voor stuk afgelezen van de open luchtfoto's uit

@@ -1,6 +1,7 @@
 // Bomen in vier lagen, van dichtbij naar ver steeds minder driehoeken. Een kruin bestaat uit vlakken met een foto van een volle tak.
 // Verder weg blijven er minder over en worden ze groter; de shader laat ze geleidelijk krimpen en groeien, dus van laag wisselen zie je niet.
 import * as THREE from 'three';
+import { laagte } from '../stad/laagte';
 import { boomMaat } from '../stad/tuin';
 import type { Blik } from './keuze';
 import type { Podium } from './levend';
@@ -66,6 +67,9 @@ function bolvorm(): THREE.InstancedBufferGeometry {
   const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return g;
 }
 
+/** In stapjes van zoveel meter staat een boom lager dan de straat (de shader van die stad telt ze af). */
+export const LAGER = 0.25;
+
 export class Bomen {
   /** Van dichtbij naar ver: steeds minder driehoeken. */
   readonly lagen: THREE.InstancedBufferGeometry[]; readonly alle: THREE.InstancedBufferGeometry;
@@ -73,6 +77,7 @@ export class Bomen {
 
   constructor(a: Int16Array) {
     const n = a.length / 3; this.plek = Float32Array.from({ length: n * 4 }, (_, i) => { const v = a[Math.floor(i / 4) * 3 + Math.min(i % 4, 2)]; return i % 4 < 2 ? v / 40 : i % 4 < 3 ? boomMaat(v).straal : boomMaat(v).soort; });
+    if (laagte) for (let i = 0; i < this.plek.length; i += 4) this.plek[i + 3] += 64 * Math.round(laagte.hoogte(this.plek[i], this.plek[i + 1]) / -LAGER); // hoeveel kwart meter de voet onder de straat staat
     const zet = (g: THREE.InstancedBufferGeometry) => { g.setAttribute('aBoom', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0; return g; };
     const nodig = (van: number, alles: number) => Math.min(alles, Math.ceil(deelOp(van - 4) * alles)); // zoveel takken staan er aan het begin van een laag nog
     this.lagen = [0, ...GRENS.slice(0, 3)].map((van, l) => zet(vorm(van ? nodig(van, TAKKEN) : TAKKEN, van ? nodig(van, KAAL) : KAAL, l < 1 ? 2 : l < 2 ? 1 : 0, l < 2))); this.alle = zet(bolvorm());

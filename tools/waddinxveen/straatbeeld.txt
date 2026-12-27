@@ -345,7 +345,7 @@ auto 60 : 144.7,414
 boom 2.8 0 : 144.6,418.6
 boom 3.3 0 : 155.5,416
 struik 2 2.6 liguster : 138.8,414.2
-struik 2.4 2.6 donker : 133.6,403.2
+struik 1.1 1.2 liguster : 134.4,407
 struik 1.6 2 liguster : 130.2,405.4 137,411.4
 
 # wandelaars die anders door een nieuwe haag, bloembak of gevel zouden lopen
@@ -364,3 +364,14 @@ verleg 0 0 0 0 3 : 57.5,422.1
 verleg 0 0 0 0 4.2 : 182,370.6
 verleg 1 2.4 0 : 170.6,319
 verleg 30 -.8 -.4 : 53.4,373.7
+verleg 30 -1.3 -0.9 : 174.2,122.1
+
+# --- de hoek van de Oranjelaan en de Noordkade, waar de route langs komt: de tuin met de haag, en de voortuin van het hoekhuis
+heg 1.15 .55 klimop : 140.3,385.6 141.5,392.4 144.8,397.3 149.6,402.7 151.8,406.6
+struik 1.7 2.2 rood : 145.2,390.8
+struik 1.2 1.7 rood : 148.6,398.6
+struik 1.1 .9 geelgroen : 142.6,386.4
+struik 1.2 1.3 donker : 145.4,395.2 152.4,403
+struik 1.3 1.4 liguster : 148.4,385.6 127.6,397.6
+struik 1.2 1.2 koper : 130.2,398.8
+verleg 1 0 0 0 9.6 : 152.9,413.8

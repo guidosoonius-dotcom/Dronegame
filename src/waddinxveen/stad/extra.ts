@@ -6,6 +6,7 @@ import { BIJ, KLIP as K } from '../../stad/mens';
 import { WIE as W } from '../../stad/wie';
 import { BAAN, MARKT } from './plattegrond';
 import { GEMAAL } from './polder';
+import { opRondje, RIJDER, RONDJE } from './roltrap';
 import { VERSTOPT as V } from './verstopt';
 import { TAFEL } from './wokkels';
 export type { Extra } from '../../stad/extra';
@@ -18,6 +19,8 @@ const altijd = (goud: number, winter: number, klip: number, x: number, y: number
 const opIjs = (wie: number, klip: number, u: number, v: number, naar: number, meer: Partial<Extra> = {}): Extra => op('pijpaarde', wie, klip, MARKT.x + BAAN.a + u, MARKT.y - BAAN.b + v, naar, { h: IJS, ...meer });
 /** Een kringetje rond een vuurkorf, met iets warms. */
 const bijVuur = (x: number, y: number, wie: number[], van: number): Extra[] => wie.map((w, i) => { const h = van + i * 1.15; return op('pijpaarde', w, i % 3 === 1 ? K.praat : K.slok, x + Math.cos(h) * 1.2, y + Math.sin(h) * 1.2, h + Math.PI, i % 3 === 1 ? {} : { bij: BIJ.beker }); });
+/** Wie er op de roltrappen van het Gouweplein staan, met een vaste afstand ertussen: herfst- en winterkleren, en hoe ze lopen. */
+const opRoltrap = ([[W.jas, W.parka, K.wandel], [W.trui, W.puffer, K.loop], [W.grijs, W.grijs, K.wandel], [W.hijab, W.hijab, K.loop], [W.rugzak, W.muts, K.loop], [W.blazer, W.wol, K.wandel], [W.meisje, W.meisje, K.loop], [W.vest, W.jas, K.wandel], [W.jas, W.wol, K.loop], [W.puffer, W.puffer, K.wandel], [W.trui, W.muts, K.wandel]] as const).flatMap(([goud, winter, klip], i, l) => { const t = ((i + 0.31 * (i % 3)) / l.length) * RONDJE, r = opRondje(t, 0); return altijd(goud, winter, klip, r.x, -r.z, NOORD, { h: r.h, lang: RIJDER + t }); });
 const bijWaaier = (u: number, v: number): [number, number] => [...GEMAAL.punt(-7.8 + u, 2.4 + v)], stil = { bij: BIJ.niets };
 
 export const EXTRA: Extra[] = [
@@ -30,6 +33,7 @@ export const EXTRA: Extra[] = [
   ...bijVuur(-380.8, -84.6, [W.grijs, W.muts], 0.95), ...bijVuur(-370.9, -83.9, [W.parka, W.jas, W.puffer], 0.3), ...bijVuur(-399.6, -80.6, [W.wol, W.puffer, W.oma], 2.2),
   // de kerstman bij zijn slee onder de boom, en twee kinderen die hem gezien hebben
   op('pijpaarde', W.kerstman, K.zwaai, -399.6, -76.6, OOST - 0.4), op('pijpaarde', W.meisje, K.juich, -397.7, -76.5, WEST + 0.1), op('pijpaarde', W.jongen, K.kijk, -397.9, -77.7, WEST - 0.4),
+  ...opRoltrap,
   // bij de verstopte grapjes: de brugwachter op zijn krukje, oma op de trampoline, Kees met zijn zwembadpas, en wie erbij staat te kijken
   ...altijd(W.grijs, W.grijs, K.vis, V.brugwachter.x, V.brugwachter.y, V.brugwachter.w - NOORD, { ...stil, h: V.brugwachter.h + 0.03 }), ...altijd(W.oma, W.oma, K.juich, V.oma.x, V.oma.y, V.oma.w - NOORD, { ...stil, h: V.oma.h + 0.02, hop: 1.15 }),
   ...altijd(W.meisje, W.meisje, K.ballon, V.vlieger.x - 0.2, V.vlieger.y - 0.17, 0.71, { ...stil }), ...altijd(W.jongen, W.jongen, K.ballon, V.vliegertje.x - 0.14, V.vliegertje.y - 0.2, 0.98, { ...stil }), ...altijd(W.trui, W.parka, K.kijk, -53.6, 211.9, 0.9, { ...stil }),

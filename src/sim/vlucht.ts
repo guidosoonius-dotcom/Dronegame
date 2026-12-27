@@ -10,6 +10,8 @@ export interface Omgeving {
   kijk(p: Vector3, richting: Vector3, max: number): number;
   /** Hoe hard je op een plek gaat, als deel van gewoon. Weglaten is overal even hard. */
   tempo?(p: Vector3): number;
+  /** Hoe hoog de grond onder deze plek ligt. Weglaten is overal nul. */
+  grond?(p: Vector3): number;
 }
 
 export interface Toestand {
@@ -87,7 +89,7 @@ export function stap(t: Toestand, a: Acties, om: Omgeving, dt: number): boolean 
   }
   t.pos.addScaledVector(t.vel, dt);
 
-  if (t.pos.y < V.vloer) { t.pos.y = V.vloer; t.vel.y = Math.max(0, t.vel.y); }
+  const vloer = V.vloer + (om.grond?.(t.pos) ?? 0); if (t.pos.y < vloer) { t.pos.y = vloer; t.vel.y = Math.max(0, t.vel.y); }
   if (t.pos.y > V.plafond) { t.pos.y = V.plafond; t.vel.y = Math.min(0, t.vel.y); }
   const ver = Math.hypot(t.pos.x, t.pos.z);
   if (ver > V.bereik) { // aan de rand van het speelveld draait de drone vanzelf terug
