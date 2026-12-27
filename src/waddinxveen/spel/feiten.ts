@@ -17,7 +17,7 @@ export const FEITEN = {
   'Woonblok met de kantelen': zeg('Wonen als een kasteelheer: dit blok aan het Gouweplein heeft kantelen op het dak.', 'Living like a lord: this block on the Gouweplein has battlements on its roof.'),
   'Gouweplein': zeg('In 2014 geopend: winkels beneden, 260 woningen erboven en de auto\'s eronder.', 'Opened in 2014: shops below, 260 homes above and the cars underneath.'),
   'De Wokkels': zeg('Twee spiralen van beeldhouwer Herman Makkink, ruim twaalf meter hoog. Kijk er eens van boven in.', 'Two spirals by sculptor Herman Makkink, over twelve metres tall. Take a look inside from above.'),
-  'Gemaal Van der Breggen': zeg('Dieselgemaal uit 1934. Het eerste gemaal op deze plek draaide al in 1876.', 'Diesel pumping station from 1934. The first one on this spot was running by 1876.'),
+  'Gemaal Van der Breggen': zeg('Dieselgemaal uit 1934. Al in 1876 werd besloten om in Waddinxveen een gemaal Van der Breggen te bouwen.', 'Diesel pumping station from 1934. The decision to build a Van der Breggen station in Waddinxveen dates from 1876.'),
   'Boerderij aan de Kanaaldijk': zeg('Boerderij uit 1850, vlak onder de dijk. Nu een gemeentelijk monument.', 'Farmhouse from 1850, right below the dyke. Now a municipal monument.'),
   'Remonstrantse kerk': zeg('De eerste steen kwam in 1835, een jaar later was de kerk al in gebruik. Een rijksmonument.', 'The first stone was laid in 1835, and a year later the church was in use. A national monument.'),
   'Zuidkade 33 en 34': zeg('Een tweeling aan het water, in 1913 ontworpen door H. Dogterom.', 'Twins on the waterfront, designed by H. Dogterom in 1913.'),
