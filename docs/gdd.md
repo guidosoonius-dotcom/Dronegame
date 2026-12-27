@@ -360,8 +360,15 @@ grote gloed en een spoor van pijlen, zodat je ze niet met de versiering verwart.
 | **Daken en torens** | 737 m | Hoog | Agnietenkapel, Arti Legi en Sint-Janskerk | Vijf tellen met de rem ingedrukt langs het carillon | Van boven de daken de Markt op duiken, met het Stadhuis in beeld |
 | **Chocoladefabriek** | 752 m | Pittig | De Doelen, het regenboogpad en de Chocoladefabriek | De grote trap van de bibliotheek op en onder de pergola door naar buiten | Het dakterras af met de toren van de Sint-Jan recht vooruit |
 
-Het keuzescherm toont de route als rode lijn over het witte stadsmodel, met drie stippen voor de opdrachten. Een gehaalde
-opdracht blijft gehaald. In het spel zie je de drie stippen onder je punten, en bij elk doel hangt een klein bordje. Alle
+De bibliotheek in de Chocoladefabriek is van binnen nagebouwd naar foto's, met de zittrap, de vide en het café Kruim: de bar van groene
+tegels onder de witte luifel, de krijtborden, de broodwand, de hoge tafels en de leunstoelen boven aan de trap. De naam en het logo zijn van
+Kruim. Merken, titels en prijzen uit de foto's zijn weggelaten, en de balie bij de ingang staat zo dat er een drone langs kan
+([`src/stad/kruim.ts`](../src/stad/kruim.ts)).
+
+Boven aan het keuzescherm staan alle routes naast elkaar als tegels: de echte vorm van de route als rode lijn, een korte naam en
+drie stippen voor de opdrachten. De gekozen tegel is rood en wijst naar de uitleg eronder, en op het witte stadsmodel erachter ligt
+dezelfde route. Zo zie je in één oogopslag dat er iets te kiezen valt. Dezelfde rij staat op het scorebord en in de racekamer; daar
+kiest degene die de race start. Een gehaalde opdracht blijft gehaald. In het spel zie je de drie stippen onder je punten, en bij elk doel hangt een klein bordje. Alle
 routes zijn vanaf het begin open. Kaarslicht en het glas blijven op de plank.
 
 ![Het keuzescherm met de route Turfmarkt en Gouwe](concept/routes.webp)
@@ -506,7 +513,7 @@ met en een beeld zonder over elkaar, dan zie je het verschil niet. Gemeten met d
 | Rekentijd, midden en zwaarste | 485 en 729 ms | 439 en 580 ms |
 
 Voor die uitbreiding waren dat in Gouda 655.000 en 1.014.000 driehoeken, 260 en 435 tekenopdrachten, en 472 en 689 ms. De route door de bibliotheek vraagt
-iets minder dan de andere: in het midden 705.000 driehoeken en 413 ms.
+iets minder dan de andere: in het midden 705.000 driehoeken en 413 ms. Het café Kruim kost binnen hooguit 27.000 driehoeken en geen enkele extra tekenopdracht.
 
 In de winter is Waddinxveen nog wat lichter. Het verkeer met de brug en de treinen kost samen een kwart milliseconde per beeld.
 

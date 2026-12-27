@@ -3,8 +3,8 @@
 **Rakelings** is een FPV-dronegame door het historische centrum van Gouda, voor iPhone en iPad in de browser.
 
 Speel op <https://rakelings.vercel.app>, het liefst op een iPhone. Kies een van zes routes en vlieg een take door
-Gouda zolang je accu het volhoudt: 75 seconden. De zesde route gaat door de bibliotheek in de Chocoladefabriek en krijgt er
-25 seconden bij. Elke route heeft drie opdrachten, en onderweg zitten eenentwintig Goudse grapjes verstopt. Daarna race je tegen je
+Gouda zolang je accu het volhoudt: 75 seconden. De zesde route gaat door de bibliotheek in de Chocoladefabriek, langs het café
+Kruim, en krijgt er 25 seconden bij. Elke route heeft drie opdrachten, en onderweg zitten eenentwintig Goudse grapjes verstopt. Daarna race je tegen je
 eigen lijn, of live tegen vrienden: tot acht drones tegelijk, met een code.
 
 ![De Markt in het gouden uur](docs/concept/spel-markt.webp)
@@ -127,7 +127,7 @@ De sleutel in `src/online/server.ts` is de openbare sleutel. Zet een geheime sle
 
 Bekijk de presentatie lokaal met `cd docs && python3 -m http.server` en open <http://localhost:8000>.
 
-Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen, Delft en Waddinxveen: AHN via PDOK (CC0). Gevels, daken en tuinen in Waddinxveen en de kleuren van gevels en daken in Gouda: afgelezen van de open luchtfoto's van 2025 en 2026 van Beeldmateriaal Nederland (CC BY 4.0). Monumenten in Gouda: ook foto's en beschrijvingen van de Rijksdienst voor het Cultureel Erfgoed (CC BY 4.0). Waar winkels en cafés zitten: BAG via PDOK (CC0). Muziek gemaakt met Suno.
+Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen, Delft en Waddinxveen: AHN via PDOK (CC0). Gevels, daken en tuinen in Waddinxveen en de kleuren van gevels en daken in Gouda: afgelezen van de open luchtfoto's van 2025 en 2026 van Beeldmateriaal Nederland (CC BY 4.0). Monumenten in Gouda: ook foto's en beschrijvingen van de Rijksdienst voor het Cultureel Erfgoed (CC BY 4.0). Waar winkels en cafés zitten: BAG via PDOK (CC0). De naam en het logo van Kruim zijn van Kruim. Muziek gemaakt met Suno.
 
 De stadsbestanden in `src/stad/data/` maak je opnieuw met `bash tools/stad/maak.sh WERKMAP src/stad/data`. De proefvlucht in
 `docs/` heeft een eigen kopie.

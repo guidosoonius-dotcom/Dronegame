@@ -100,7 +100,7 @@ export const BANEN: Baan[] = [
       [426, 94.4, 11.8], [412, 90, 14], [398, 82, 14.6], [385, 71.5, 12.2], [374.5, 60, 8.4], [367, 47, 4.8], [364, 33, 3], [364.5, 18, 2.5], [366.5, 3, 2.4], [368.4, -12, 2.4], [369.6, -25, 2.6], [366.8, -36, 3.2], [359, -43.4, 3.7], [348.5, -45.6, 3.8], [336, -45.2, 3.8], [323, -43, 3.8],
       [310, -40, 3.8], [296, -39, 3.8], [281, -40, 3.7], [266, -41.4, 3.6], [250, -40.6, 3.2], [236, -40.2, 3], [225, -41, 3.8], [215, -41.6, 5.4], [207.4, -39, 6], [202.8, -32, 5.7], [201, -23, 4.8], [199.5, -13.5, 4], [200.6, -6.6, 3.4], [205, -1.8, 3.1],
     ],
-    haltes: [['Lange Tiendeweg', 255.5, 30], ['Tiendewegbrug', 343, 92.6], ['Chocoladefabriek', 433.7, 84.8], ['Dakterras', 436.3, 95.1], ['Houtmansplantsoen', 366.5, 3], ['Raoul Wallenbergplantsoen', 234, -40.2], ['Je piloot', 212, 1.4]],
+    haltes: [['Lange Tiendeweg', 255.5, 30], ['Tiendewegbrug', 343, 92.6], ['Chocoladefabriek', 433.7, 84.8], ['Kruim', 453.4, 87.5], ['Dakterras', 436.3, 95.1], ['Houtmansplantsoen', 366.5, 3], ['Raoul Wallenbergplantsoen', 234, -40.2], ['Je piloot', 212, 1.4]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film De Doelen, het regenboogpad en de Chocoladefabriek', 'Film De Doelen, the rainbow crossing and the Chocolate Factory'), doel: { wat: 'iconen', namen: ['De Doelen', 'Regenboogpad', 'Chocoladefabriek'] } },
       { soort: 'precies', tekst: zeg('Vlieg de grote trap op en onder de pergola door naar buiten', 'Fly up the big stairs, then out underneath the pergola'), doel: { wat: 'stegen', stegen: [{ naam: 'Grote trap', a: kaart(17.5, 46.4), b: kaart(17.5, 33.2), bord: 3.1 }, { naam: 'Pergola', a: kaart(7, 56), b: kaart(-4, 60.6), top: 12.6, bord: 11.7 }] } },
