@@ -307,6 +307,13 @@ verschillen van elkaar, en minder dan een op de tien huizen is wit. Kale muren a
 geschilderde muurreclames met verzonnen namen. Aan de lantaarns op de Markt hangen bloemenmanden; in pijpaarde hangen er kransen en
 loopt er een lichtsnoer onder elke lijst.
 
+**Het gevelboek** laat die gevels zoveel mogelijk kloppen met het echte Gouda. Van 282 huizen langs de zes routes zijn de kleur van de muur, het
+aantal ramen naast elkaar en, waar het te zien was, de raamvorm, de lijst en de top met het oog afgelezen van de open schuine luchtfoto's van
+Beeldmateriaal Nederland en van de foto's van de Rijksdienst voor het Cultureel Erfgoed. Van nog eens 355 huizen is alleen de kleur van de muur
+gemeten. De kleur van het dak klopt voor alle panden, want die staat op elke luchtfoto. Winkels en cafés zitten in de panden waar ze volgens de BAG
+ook echt zitten; wat er in de etalage ligt en wat er op de gevel staat, is verzonnen. Al het andere past bij het bouwjaar. De tabel staat in
+`tools/stad/gevelboek.txt`, zonder adressen, en `gevelboek.py` maakt er `gevelboek.json` van.
+
 **Het Stadhuis brandt in de game wel.** Het echte gebouw staat in de steigers tot ongeveer midden 2027. De
 kaarsen van Gouda bij Kaarslicht, normaal zo'n 1.500 achter de ramen van het Stadhuis, branden er dit jaar
 niet. In Rakelings staat het er zonder steigers, met alle kaarsen aan. Dat is een sterk verhaal voor de

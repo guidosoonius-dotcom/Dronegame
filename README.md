@@ -124,7 +124,7 @@ De sleutel in `src/online/server.ts` is de openbare sleutel. Zet een geheime sle
 
 Bekijk de presentatie lokaal met `cd docs && python3 -m http.server` en open <http://localhost:8000>.
 
-Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen, Delft en Waddinxveen: AHN via PDOK (CC0). Gevels, daken en tuinen in Waddinxveen: nagemeten op de open luchtfoto's van 2026 van Beeldmateriaal Nederland (CC BY 4.0). Muziek gemaakt met Suno.
+Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen, Delft en Waddinxveen: AHN via PDOK (CC0). Gevels, daken en tuinen in Waddinxveen en de kleuren van gevels en daken in Gouda: afgelezen van de open luchtfoto's van 2025 en 2026 van Beeldmateriaal Nederland (CC BY 4.0). Monumenten in Gouda: ook foto's en beschrijvingen van de Rijksdienst voor het Cultureel Erfgoed (CC BY 4.0). Waar winkels en cafés zitten: BAG via PDOK (CC0). Muziek gemaakt met Suno.
 
 De stadsbestanden in `src/stad/data/` maak je opnieuw met `bash tools/stad/maak.sh WERKMAP src/stad/data`. De proefvlucht in
 `docs/` heeft een eigen kopie.

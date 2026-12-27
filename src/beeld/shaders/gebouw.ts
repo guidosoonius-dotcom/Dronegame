@@ -1,3 +1,4 @@
+import { SMAL } from '../../stad/gevelboek';
 import { muurGlsl } from '../../stad/stijlen';
 import { gedeeld } from './gedeeld';
 
@@ -58,7 +59,7 @@ void main(){
     vec3 kozijn=iKoz==0?C(236.,232.,222.):iKoz==1?C(228.,210.,168.):iKoz==2?C(48.,78.,64.):C(98.,66.,50.), lijstk=iKoz==1?C(230.,214.,176.):C(234.,229.,217.), houtk=verfkleur(zaad);
     if(huis&&w>1.5){ // verdiepingen en ramen volgen uit goothoogte en gevelbreedte
       float winkelpand=zij?0.:step(abs(fract(jaar)-.5),.3)*step(3.2,w), et=max(1.,floor(goot/3.05+.5)), eh=goot/et; bool pui=p.y<eh;
-      float ko=pui&&winkelpand>.5?max(1.,floor(w/2.1)):max(1.,floor(w/(1.45+float(iVak)*.15+float(iVak*iVak)*.02))), kb=w/ko; cel=vec2(floor(u/kb),floor(p.y/eh)); q=vec2(u-(cel.x+.5)*kb,p.y-(cel.y+.5)*eh);
+      float ko=pui&&winkelpand>.5?max(1.,floor(w/2.1)):max(1.,floor(w/(${SMAL ? `iVak==7?${SMAL}:` : ''}1.45+float(iVak)*.15+float(iVak*iVak)*.02))), kb=w/ko; cel=vec2(floor(u/kb),floor(p.y/eh)); q=vec2(u-(cel.x+.5)*kb,p.y-(cel.y+.5)*eh);
       bool omlijst=iRand==1||iRand==2||iRand==4;
       float ok=step(cel.y+1.,et+.01)*step(cel.x+1.,ko+.01)*(zij?step(blind?2.:steeg?.42:.72,h2(cel+zaad*3.1)):1.); hs=vec2(min(iRuit==4?1.15:iRuit==5?.90:.60,kb*(iRuit==4||iRuit==5?.36:iLuik>0?.25:.31)),min(1.14,eh*(iRuit==2?.375:iRuit==3?.355:iRuit==4?.25:.34))*(cel.y>1.5?(iRuit==2?.76:.86):1.)); diepte=iRuit==4?.09:.17; q.y+=.02;
       if(pui){ if(winkelpand>.5){ winkel=1.; if(h1(zaad*6.3)<.34) houtk=C(236.,229.,212.); kozijn=min(houtk*1.25,vec3(.86)); deur=step(abs(cel.x-floor(h1(zaad*8.)*ko)),.1);

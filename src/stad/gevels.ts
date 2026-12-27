@@ -3,6 +3,7 @@
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from 'three';
 import { BANEN } from '../route';
 import { Bouwer, MAT, type Kleur } from './bouwer';
+import { boek } from './gevelboek';
 import { isIcoon } from './iconen';
 import { tekst, tekstBreed } from './letters';
 import { RECLAME, WAREN, winkelkans } from './plattegrond';
@@ -21,19 +22,19 @@ export function leesGevels(a: Int16Array): Gevel[] {
 /** Vast toeval per pand, zodat Gouda elke keer hetzelfde is. */
 export const kans = (nr: number, k: number) => { let h = Math.imul(nr + 1, 374761393) ^ Math.imul(k + 7, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 
-/** Panden met een winkel eronder. Waar die vooral zitten, staat in plattegrond.ts. */
+/** Panden met een winkel eronder. Waar die zitten, staat in het gevelboek, en anders hoe vaak in plattegrond.ts. */
 export function winkelpanden(gevels: Gevel[]): Set<number> {
   const uit = new Set<number>();
   for (const g of gevels) {
     if (!g.straat || isIcoon(g.nr) || g.w < 3.4 || Math.min(g.links, g.rechts) < 3.6) continue;
     const mx = g.x + (g.tx * g.w) / 2, my = g.y + (g.ty * g.w) / 2;
-    if (kans(g.nr, 1) < winkelkans(mx, my)) uit.add(g.nr);
+    if (boek ? boek.winkel(g.nr) : kans(g.nr, 1) < winkelkans(mx, my)) uit.add(g.nr);
   }
   return uit;
 }
 
 /** Wat er in de etalage ligt: kaas, brood, boeken, een café, bloemen of kleding. */
-export const waar = (nr: number) => Math.floor(kans(nr, 12) * 6);
+export const waar = (nr: number) => boek?.waar(nr, kans(nr, 12)) ?? Math.floor(kans(nr, 12) * 6);
 
 /** Muurstukken die dezelfde shader gebruiken als de stad, dus met dezelfde steen en ramen als het huis eronder. */
 class Muren {
@@ -85,6 +86,9 @@ const LANGS = BANEN.flatMap(b => Array.from({ length: Math.ceil(b.lengte / 8) },
 /** Of een plek op de kaart binnen `m` meter van een van de routes ligt. */
 export const nabij = (x: number, y: number, m: number) => LANGS.some(p => Math.abs(p.x - x) < m * p.f && Math.abs(p.z + y) < m * p.f && Math.hypot(p.x - x, p.z + y) < m * p.f);
 export const langsRoute = (g: Gevel, m = 65) => nabij(g.x + (g.tx * g.w) / 2, g.y + (g.ty * g.w) / 2, m);
+/** De winkels uit het gevelboek staan waar ze echt staan, dus soms pal langs een vlieglijn (ook langs de weg terug naar de start). Daar komt niets te hangen dat in de weg zit. */
+const SPOOR = boek && BANEN.flatMap(b => { const n = Math.ceil(b.lengte / 1.5), p = Array.from({ length: n + 1 }, (_, i) => b.lijn.getPointAt(i / n)), om = [p[n], ...b.terug, p[0]]; return [...p, ...om.slice(1).flatMap((q, i) => { const m = Math.ceil(q.distanceTo(om[i]) / 1.5); return Array.from({ length: m }, (_, j) => om[i].clone().lerp(q, j / m)); })]; });
+const inDeWeg = (g: Gevel, y: number, uit: number) => !!SPOOR?.some(p => { const dx = p.x - g.x, dy = -p.z - g.y, u = dx * g.tx + dy * g.ty, v = dx * g.ty - dy * g.tx; return v > 0 && Math.hypot(Math.max(0, -u, u - g.w), Math.max(0, v - uit), Math.max(0, Math.abs(p.y - y) - 0.6)) < 2.7; });
 
 /** Kop van een klokgevel of neorenaissancegevel: een fronton, een ronde of een rechte lijst, met bollen en pieken. */
 function kop(b: Bouwer, soort: Top, l: Lijn, cx: number, piek: number, v: number, a: number, jaar: number, fijn: boolean, ver: boolean, r: (k: number) => number) {
@@ -164,7 +168,7 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
       }
     }
     if (g.straat && winkels.has(g.nr) && w > 3.2 && !metLuifel.has(g.nr)) {
-      metLuifel.add(g.nr); const eh = goot / Math.max(1, Math.floor(goot / 3.05 + 0.5)), y = Math.min(3.1, eh * 0.9 - 0.2); if (fijn) naambord(b, g, w, y + 0.1, r);
+      metLuifel.add(g.nr); const eh = goot / Math.max(1, Math.floor(goot / 3.05 + 0.5)), y = Math.min(3.1, eh * 0.9 - 0.2); if (fijn) naambord(b, g, w, y + 0.1, r); if (inDeWeg(g, y, 1.3)) continue;
       if (r(5) < 0.26) { // scherm van één kleur, met dichte zijkanten
         const k = EFFEN[Math.floor(r(6) * EFFEN.length)], d = 0.9 + 0.4 * r(7), y1 = y - 0.55, x0 = 0.2, x1 = w - 0.2, k2: Kleur = [k[0] * 0.84, k[1] * 0.84, k[2] * 0.84]; b.verf(k, MAT.doek).vlak([x0, y1, d], [x1, y1, d], [x1, y, 0.06], [x0, y, 0.06]).verf(k2, MAT.doek).vlak([x0, y1 - 0.22, d], [x1, y1 - 0.22, d], [x1, y1, d], [x0, y1, d]).drie([x0, y1, 0.06], [x0, y1, d], [x0, y, 0.06]).drie([x1, y1, d], [x1, y1, 0.06], [x1, y, 0.06]);
       } else if (r(5) < 0.55) { // gestreepte luifel

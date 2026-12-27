@@ -1,0 +1,286 @@
+# Gouda: hoe de gevels langs de routes er in het echt uitzien. Alleen de buitenkant, per pandnummer van het spel (de volgorde in src/stad/data/stad.txt), zonder adressen.
+# Afgelezen van de open schuine luchtfoto's van Beeldmateriaal Nederland (2025 en 2026, CC BY) en, bij monumenten, van de foto's en beschrijvingen van de Rijksdienst voor het Cultureel Erfgoed (CC BY).
+# nummer  muur  raamassen (? = niet te zien)  [eigenschap=waarde ...]      Wat er niet staat kiest het spel zelf, passend bij het bouwjaar.
+# muur: rood bruin donker zwart lichtrood zalm geel beige grauw paars oranje (steen) | witsteen blauwsteen antraciet grijssteen cremesteen (geverfde steen) | wit creme oker groen blauw roze grijs leisteen zand mos boter terra (pleister)
+2      creme      5  ruit=T boog=getoogd lijst=console rand=omlijst
+93     wit        3  ruit=zes lijst=wit
+96     wit        3  ruit=T lijst=console boog=getoogd
+158    zalm       3  lijst=wit
+165    grauw      ?
+171    wit        3  ruit=T lijst=console rand=omlijst
+172    donker     2  ruit=T lijst=tand
+173    grauw      3  ruit=zes lijst=console
+174    bruin      3  ruit=fijn boog=getoogd lijst=console
+175    creme      3  ruit=T
+176    wit        3  ruit=zes
+177    creme      2  ruit=T lijst=console boog=getoogd
+178    wit        3  ruit=fijn lijst=console top=klok
+179    bruin      3  ruit=zes rand=witte band=2 lijst=console
+180    bruin      3  ruit=fijn lijst=console
+181    bruin      5  ruit=fijn boog=getoogd lijst=fronton rand=omlijst
+193    rood       6  ruit=fijn lijst=console
+194    cremesteen 3  lijst=console
+195    wit        2  ruit=T
+196    wit        4  ruit=zes lijst=console
+201    donker     2
+202    grauw      2
+204    beige      2
+235    wit        2  ruit=zes lijst=wit
+241    grijs      4  ruit=zes lijst=wit
+248    grijs      3
+250    wit        3
+252    wit        2  lijst=wit
+260    grijs      2  ruit=T lijst=wit boog=getoogd
+264    wit        2  ruit=zes
+265    grijs      3  ruit=zes lijst=wit
+269    grauw      3
+322    wit        2
+324    grauw      8  ruit=modern
+326    donker     4  ruit=T boog=getoogd rand=omlijst lijst=wit
+327    zwart      3  ruit=zes
+328    donker     2  ruit=glas
+329    wit        5  ruit=zes lijst=wit
+330    donker     4  ruit=fijn lijst=console
+336    lichtrood  3  ruit=modern
+358    grauw      1
+360    bruin      3  ruit=T
+364    bruin      2  ruit=fijn lijst=wit
+367    oranje     5  ruit=modern
+370    grijs      3
+377    bruin      3  ruit=zes
+388    grauw      3  ruit=zes
+390    wit        3  ruit=T lijst=wit
+392    bruin      3  ruit=T rand=omlijst band=2 lijst=console
+397    donker     2  top=klok
+399    zalm       3
+405    grijs      3  lijst=console
+406    rood       3  stijl=neorenaissance
+408    bruin      2  ruit=modern
+414    wit        3  ruit=zes lijst=wit
+416    creme      5  ruit=T lijst=console rand=omlijst
+417    wit        2  ruit=zes
+418    lichtrood  3  ruit=zes lijst=console
+419    wit        2  ruit=T rand=omlijst lijst=wit
+420    donker     2  top=klok
+421    grijs      4  ruit=T lijst=console
+422    creme      2  ruit=T lijst=wit
+424    wit        4  ruit=zes top=tuit
+427    grauw      3  ruit=T lijst=console boog=getoogd
+431    creme      3  ruit=zes lijst=wit
+434    bruin      2  ruit=lood boog=getoogd
+437    grauw      3  ruit=lood stijl=jugendstil
+439    wit        5  ruit=zes lijst=wit
+443    beige      3  ruit=zes lijst=wit
+445    grauw      3  ruit=T lijst=wit rand=omlijst
+446    bruin      3  ruit=T lijst=wit rand=omlijst
+449    grauw      5
+451    beige      3  ruit=zes lijst=wit
+452    bruin      6  ruit=zes lijst=console
+470    bruin      3  ruit=zes lijst=console
+471    grauw      2  ruit=fijn lijst=console
+473    wit        2
+490    grauw      2  ruit=T
+493    grijs      3  ruit=T
+497    grauw      5
+521    donker     3
+524    bruin      3  ruit=lood
+533    rood       2  top=trap
+537    beige      2  ruit=lood
+538    bruin      2  ruit=lood
+539    grijs      3  ruit=zes
+540    grijs      2  ruit=zes top=tuit
+543    zand       2
+565    bruin      2
+567    grauw      3  ruit=zes lijst=wit
+569    wit        3  ruit=T lijst=wit rand=omlijst
+570    bruin      2
+572    donker     2  ruit=zes lijst=wit
+574    grauw      2
+588    grauw      3  ruit=zes
+599    lichtrood  3  lijst=wit
+600    lichtrood  2  ruit=zes top=tuit
+601    lichtrood  2
+602    bruin      5  ruit=zes lijst=console
+603    lichtrood  3  ruit=T boog=getoogd rand=witte
+604    wit        3  ruit=zes lijst=wit
+605    wit        2  ruit=zes
+606    grijs      3  lijst=wit
+607    creme      2
+609    wit        4
+610    wit        4  ruit=zes lijst=wit
+614    grijs      3  lijst=wit
+616    zand       3
+619    zwart      2  top=klok
+625    wit        3  ruit=T lijst=console
+626    wit        3  ruit=T
+627    grauw      3  ruit=zes
+628    creme      3
+632    grauw      3  ruit=zes
+635    grijs      4  ruit=T lijst=wit
+638    wit        3  ruit=zes
+645    zalm       3  ruit=T
+649    beige      3  lijst=wit
+652    bruin      7  ruit=modern
+655    grijs      3  ruit=zes lijst=wit
+658    wit        2
+666    roze       2
+725    grauw      2  top=klok
+726    grauw      2
+764    grauw      2
+768    grijs      2
+769    grijs      2
+770    grauw      2
+774    wit        2  ruit=T boog=getoogd
+775    wit        4  ruit=zes lijst=wit
+778    grauw     13  ruit=T lijst=tand
+816    grauw      2  ruit=fijn
+820    grijs      2
+823    creme      2  ruit=T lijst=wit
+833    wit        2
+835    wit        6  ruit=zes lijst=wit
+837    grijs      5  ruit=T lijst=console rand=omlijst
+839    grauw      2
+858    wit        3  ruit=zes lijst=wit
+864    wit        3  ruit=zes
+865    wit        3  ruit=zes
+867    wit        3  ruit=zes
+869    wit        3  ruit=zes lijst=wit
+870    zalm       9  ruit=T lijst=console boog=getoogd
+872    wit        3  ruit=zes
+873    beige      4  ruit=T lijst=console
+875    creme      3
+877    donker     5
+881    grijssteen 4  ruit=T
+889    grijs      2  lijst=wit
+892    grauw      4  ruit=T lijst=wit
+894    beige      3
+905    wit        3
+906    wit        2
+909    grauw      2  ruit=T rand=omlijst
+910    grauw      3  ruit=T lijst=console
+912    grauw      2  ruit=lood
+915    grauw      2  ruit=lood
+917    grauw      3  ruit=lood
+919    rood       2
+921    witsteen   4  ruit=modern
+931    grijssteen 5  lijst=wit
+932    wit        2
+949    creme      2
+953    creme      4  ruit=zes lijst=wit
+967    wit        3  ruit=zes lijst=wit
+968    wit        3  ruit=zes top=hals
+969    grijs      3  ruit=zes
+970    grauw      3  ruit=T lijst=wit
+972    wit        2
+976    wit        2  ruit=zes top=trap
+989    wit        3
+993    grijs      2
+995    grijs      2
+996    grauw      3
+1048   grauw      3
+1053   grijs      3  ruit=zes lijst=wit
+1055   grijs      3  ruit=zes lijst=wit
+1057   grauw      3  ruit=zes lijst=wit
+1059   grauw      3  ruit=zes lijst=wit
+1060   grauw      3  ruit=T
+1061   bruin      2  ruit=T rand=omlijst lijst=wit
+1080   wit        3  ruit=zes top=hals
+1087   grijs      2
+1088   grauw      3
+1091   boter      3  ruit=zes
+1092   bruin      3  ruit=T boog=getoogd rand=omlijst lijst=wit
+1099   zalm       2  top=klok
+1104   grauw      5
+1106   bruin      3  ruit=zes
+1108   grijs      3
+1110   grauw      2
+1116   bruin      3  ruit=zes lijst=console
+1118   bruin      3  rand=blokken
+1120   roze       3  ruit=T
+1121   wit        3  ruit=T
+1138   creme      5
+1143   creme      2
+1144   wit        2
+1145   creme      5  ruit=zes lijst=wit
+1146   creme      3  ruit=T
+1147   zand       2
+1148   grauw      3  ruit=zes lijst=console
+1149   roze       6  ruit=T boog=getoogd lijst=console rand=omlijst
+1151   creme      3  ruit=fijn boog=rond lijst=fronton rand=omlijst
+1154   wit        3
+1160   bruin      2  ruit=modern
+1166   grijs      3  ruit=zes lijst=wit
+1168   wit        3  ruit=T
+1171   roze       2  ruit=T lijst=wit
+1173   creme      3  ruit=T
+1174   lichtrood  3  ruit=T
+1175   grauw      2  stijl=neorenaissance
+1190   oranje     3  ruit=modern
+1227   wit        4  ruit=T lijst=wit
+1228   oranje     6  ruit=T
+1229   grijs      4
+1237   zalm       4
+1239   grijssteen 2
+1247   wit        6
+1248   wit        3
+1251   beige      2
+1252   wit        3
+1253   wit        2  ruit=T
+1255   donker     3  ruit=lood
+1257   rood       5  ruit=lood
+1258   groen      4
+1259   grijs      5  ruit=modern
+1261   wit        3
+1264   wit        2
+1268   wit        2
+1270   wit        3
+1273   roze       4  lijst=wit
+1278   grijs      2
+1279   grijs      3
+1291   beige      3  ruit=T
+1292   grauw      2  ruit=T
+1294   wit        2
+1295   grauw      3  ruit=T
+1367   wit        3  ruit=zes
+1368   grauw      3  ruit=lood
+1376   wit        2  lijst=wit
+1399   grijssteen 3  ruit=T
+1401   wit        3
+1403   wit        2
+1408   grijssteen 3  ruit=zes
+1410   witsteen   2  ruit=T top=tuit
+1412   rood       5  ruit=T boog=getoogd rand=witte band=1 lijst=console
+1464   wit        5  ruit=T
+1487   creme      2
+1488   creme      2
+1489   creme      4
+1506   wit        3  ruit=modern
+1588   lichtrood  8  ruit=glas
+1589   grijs      3  ruit=T
+1590   wit        3  ruit=zes
+1591   grijs      3  ruit=zes
+1593   grijs      2
+1595   wit        4  ruit=T lijst=console
+1596   grauw      3  ruit=T
+1597   grijs      4  ruit=modern
+1898   rood       5  band=1
+1899   grauw      4  band=1
+2012   grijs      4  ruit=T lijst=wit
+2058   wit        2  ruit=zes top=hals
+2061   wit        2
+2074   grijs      3  ruit=T
+2125   grijssteen 8  ruit=modern
+2143   lichtrood  5  ruit=T
+2148   wit        4
+2497   wit        6  ruit=modern
+2523   grauw      5  ruit=T
+2524   grauw      5  ruit=T
+2525   grauw      5  ruit=T boog=getoogd
+2526   grauw      3  ruit=T boog=getoogd
+2527   grauw      3  ruit=T boog=getoogd
+2528   grauw      2  ruit=T
+2529   grauw      2  ruit=T
+2530   bruin      2  ruit=T
+2531   bruin      2  ruit=T
+2543   grauw      4  ruit=T
+2613   grauw      4  ruit=T

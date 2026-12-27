@@ -1,6 +1,7 @@
 // Geeft elk huis een bouwstijl die past bij zijn jaartal en anders is dan die van de buren.
 // De shader tekent muur, ramen, omlijsting en luiken; gevels.ts zet er de top, de lijst en de losse onderdelen op. Beide lezen hetzelfde getal.
 import type { Kleur } from './bouwer';
+import { boek, SMAL } from './gevelboek';
 import { kans, type Gevel, type Pand } from './gevels';
 
 /** Muurkleuren. Tot BAKSTEEN is het kale steen, tot PLEISTER geverfde steen, daarna pleisterwerk. */
@@ -13,7 +14,7 @@ export const BAKSTEEN = 11, PLEISTER = 16;
 /** Dezelfde kleuren voor de shaders, alvast omgerekend naar licht. */
 export const muurGlsl = `const vec3 MUUR[${MUUR.length}]=vec3[${MUUR.length}](${MUUR.map(k => `vec3(${k.map(v => ((v / 255) ** 2.2).toFixed(4)).join()})`).join()});\n`;
 /** Breedte van één raamvak, in meters. De shader rekent met dezelfde formule. */
-export const vakBreed = (i: number) => 1.45 + 0.15 * i + 0.02 * i * i;
+export const vakBreed = (i: number) => (SMAL && i === 7 ? SMAL : 1.45 + 0.15 * i + 0.02 * i * i);
 
 /** Waar de ramen van een gevel zitten, met dezelfde sommen als de shader: per verdieping de middens, de halve breedte, onderkant en bovenkant. */
 export function ramen(s: Stijlkeuze, w: number, goot: number, laag: number) {
@@ -64,10 +65,10 @@ export function kiesStijlen(gevels: Gevel[], panden: Pand[]): Stijlkeuze[] {
   }
   const uit: Stijlkeuze[] = [], licht = (m: number) => m === 11 || m === 16;
   panden.forEach((p, nr) => {
-    const jaar = p.jaar < 1400 ? 1700 + 200 * kans(nr, 199) : p.jaar, past = STIJLEN.filter(s => jaar >= s.van && jaar <= s.tot), naast = [...(buren.get(nr) ?? [])].filter(b => b < nr).map(b => uit[b]); let best: Stijlkeuze | undefined, punten = 1e9;
+    const jaar = p.jaar < 1400 ? 1700 + 200 * kans(nr, 199) : p.jaar, past = boek?.stijlen(nr, STIJLEN, jaar) ?? STIJLEN.filter(s => jaar >= s.van && jaar <= s.tot), naast = [...(buren.get(nr) ?? [])].filter(b => b < nr).map(b => uit[b]); let best: Stijlkeuze | undefined, punten = 1e9;
     for (let i = 0; i < 10 && punten > 0; i++) {
       const s = maakStijl(past[Math.floor(kans(nr, 200 + i * 13) * past.length)], n => kans(nr, 200 + i * 13 + n)); let q = 0;
-      for (const b of naast) q += (b.muur === s.muur ? 4 : 0) + (b.stijl === s.stijl ? 2 : 0) + (licht(b.muur) && licht(s.muur) ? 3 : 0) + (b.top === s.top ? 0.5 : 0); if (q < punten) { punten = q; best = s; }
+      for (const b of naast) q += (b.muur === s.muur ? 4 : 0) + (b.stijl.naam === s.stijl.naam ? 2 : 0) + (licht(b.muur) && licht(s.muur) ? 3 : 0) + (b.top === s.top ? 0.5 : 0); if (q < punten) { punten = q; best = s; }
     }
     uit.push(best!);
   });
