@@ -68,7 +68,6 @@ let regie: { r: Regie; o: Opname; tijd: number; avond: [number, number] } | null
 let fase: Fase = 'menu', besturing: Besturing = 'duimen', ronde: Ronde | null = null, nul: Nulstand | null = null;
 let tijd = 0, rest = 0, faseTijd = 0, stilTijd = 0, rustPunt: readonly number[] = [0, 0, 0], klok = 0, vorigNu = 0, uitlegAf = false, hervat = false, zonderKantel = '', meterTijd = 0, sensorOud = 0;
 
-document.documentElement.style.setProperty('--routes', String(BANEN.length)); // zoveel haltes aan de rode lijn
 let baan: Baan = BANEN[0], rondeGids: Gids, gids: Gids | null = null, topRonden = 0, kwijt = 0, wijst = false; // het lichtspoor en de pijl aan de rand
 /** Elke route heeft zijn eigen slinger lichtjes en zijn eigen lichtspoor; die berekenen we één keer. */
 const hangt = new Map<BaanId, { teller: Teller; gids: Gids }>();

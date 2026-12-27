@@ -1,9 +1,9 @@
-// Het keuzescherm: links de routes als haltes aan de rode lijn, met de opdrachten van de gekozen route, rechts de gekozen route als rode lijn over het witte kleimodel van Gouda.
+// Het keuzescherm: links een tegel per route met de opdrachten van de gekozen route eronder, rechts de gekozen route als rode lijn over het witte kleimodel van de stad.
 import { Vector3 } from 'three';
 import type { Beeld } from '../beeld/beeld';
 import { baanStand, type Bewaard } from '../opslag';
-import { BANEN, baanVan, KORT, type Baan } from '../route';
-import { halte } from './halte';
+import { BANEN, baanVan, type Baan } from '../route';
+import { gekozen, tegels } from './tegels';
 import type { Gids } from '../spel/gids';
 import type { Bijschrift } from '../spel/kaart';
 import { merken, SOORTNAAM, type Soort } from '../spel/opdrachten';
@@ -43,10 +43,9 @@ export class Routes {
 
   private kies(b: Baan) {
     this.baan = b; const S = baanStand(this.bewaard, b.id), g = this.gids(b);
-    if ($('routelijst').childElementCount) [...$('routelijst').children].forEach((e, i) => e.setAttribute('aria-pressed', String(BANEN[i] === b))); // de knop blijft staan, dan blijft ook de focus
-    else $('routelijst').replaceChildren(...BANEN.map(x => { const k = el('button', 'route'); k.append(el('i'), el('span', halte(x.id), KORT[x.id]), trio([])); k.setAttribute('aria-pressed', String(x === b)); k.onclick = () => { if (x !== this.baan) this.kies(x); }; return k; }));
+    if (!$('routelijst').childElementCount) tegels($('routelijst'), x => { if (x !== this.baan) this.kies(x); }, () => trio([])); gekozen($('routelijst'), b);
     [...$('routelijst').children].forEach((e, i) => e.querySelector('.trio')!.replaceWith(trio(baanStand(this.bewaard, BANEN[i].id).gehaald)));
-    $('routenaam').textContent = b.naam; $('routezwaar').textContent = b.zwaar; $('routewat').textContent = b.wat; const beste = [S.shot && `${zeg('Beste take', 'Best take')} ${nl(S.shot.punten)}`, S.race && `${zeg('snelste race', 'fastest race')} ${nl(S.race.tijd, 1)} s`].filter(Boolean).join(', '); $('routebeste').textContent = beste; $('routebeste').hidden = !beste;
+    $('routenaam').textContent = b.naam; $('routenaam').style.setProperty('--n', String(b.naam.length)); $('routezwaar').textContent = b.zwaar; $('routewat').textContent = b.wat; const beste = [S.shot && `${zeg('Beste take', 'Best take')} ${nl(S.shot.punten)}`, S.race && `${zeg('snelste race', 'fastest race')} ${nl(S.race.tijd, 1)} s`].filter(Boolean).join(', '); $('routebeste').textContent = beste; $('routebeste').hidden = !beste;
     $('opdrachten').replaceChildren(...b.opdrachten.map((o, i) => { const li = el('li', S.gehaald[i] ? 'aan' : ''); li.append(teken(o.soort, S.gehaald[i]), el('span', 'stem', `${SOORTNAAM[o.soort]}${S.gehaald[i] ? zeg(', gehaald', ', complete') : ''}: `), el('span', '', o.tekst)); return li; }));
     $('routerace').hidden = !S.shot;
     this.kaart?.toon(false); this.kaart = routeKaart(this.beeld, b, g, this.rustig, $('routes'));

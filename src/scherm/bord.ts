@@ -1,8 +1,8 @@
 // Het scorebord: per route de beste takes en de snelste races, van deze week of van altijd.
 import type { Beeld } from '../beeld/beeld';
 import type { Bord, BordSoort, Rij } from '../online/bord';
-import { BANEN, KORT, type Baan } from '../route';
-import { halte } from './halte';
+import { BANEN, type Baan } from '../route';
+import { gekozen, tegels } from './tegels';
 import type { Gids } from '../spel/gids';
 import { EN, rang, zeg } from '../taal';
 import { $, nl } from './hud';
@@ -17,14 +17,14 @@ export class Bordscherm {
   private readonly beeld: Beeld; private readonly rustig: boolean; private readonly bord: Bord; private readonly gids: (b: Baan) => Gids;
   constructor(beeld: Beeld, rustig: boolean, bord: Bord, gids: (b: Baan) => Gids) {
     this.beeld = beeld; this.rustig = rustig; this.bord = bord; this.gids = gids;
-    $('bordbaan').replaceChildren(...BANEN.map(b => { const k = el('button', halte(b.id), ''); k.append(el('i'), KORT[b.id]); k.onclick = () => { this.baan = b; void this.toon(); }; return k; }));
+    tegels($('bordbaan'), b => { this.baan = b; void this.toon(); });
     for (const k of $('bordkeus').querySelectorAll('button')) k.onclick = () => { const v = k.dataset.v!; if (v === 'take' || v === 'race') this.soort = v; else this.week = v === 'week'; void this.toon(); };
   }
   open(baan: Baan, soort: BordSoort) { this.baan = baan; this.soort = soort; $('bord').hidden = false; void this.toon(); }
   dicht() { this.beurt++; $('bord').hidden = true; this.kaart?.toon(false); this.kaart = this.getekend = null; }
 
   private async toon() {
-    const beurt = ++this.beurt; [...$('bordbaan').children].forEach((k, i) => k.setAttribute('aria-pressed', String(BANEN[i] === this.baan))); for (const k of $('bordkeus').querySelectorAll('button')) k.setAttribute('aria-pressed', String(k.dataset.v === this.soort || k.dataset.v === (this.week ? 'week' : 'altijd')));
+    const beurt = ++this.beurt; gekozen($('bordbaan'), this.baan); for (const k of $('bordkeus').querySelectorAll('button')) k.setAttribute('aria-pressed', String(k.dataset.v === this.soort || k.dataset.v === (this.week ? 'week' : 'altijd')));
     if (this.getekend !== this.baan) { this.kaart?.toon(false); this.kaart = routeKaart(this.beeld, this.baan, this.gids(this.baan), this.rustig, $('bord')); this.getekend = this.baan; }
     const lijst = $('bordlijst'), tekst = $('bordtekst'); lijst.replaceChildren(); tekst.textContent = zeg('Scores ophalen', 'Fetching scores'); const s = await this.bord.lees(this.baan.id, this.soort, this.week); if (beurt !== this.beurt) return;
     if (!s) { tekst.textContent = zeg('Het scorebord is nu niet bereikbaar. Je scores blijven op je toestel staan en gaan later mee.', 'The scoreboard can\'t be reached right now. Your scores stay on your device and will be sent later.'); return; }

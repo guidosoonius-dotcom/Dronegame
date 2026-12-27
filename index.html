@@ -71,8 +71,8 @@
   </div>
   <div id="routes" hidden>
     <div class="slip">
-      <h2 class="stem">Kies je route</h2>
-      <div class="keuzelijn" id="routelijst" role="group" aria-label="Route"></div>
+      <h2 id="routekies">Kies je route</h2>
+      <div class="tegels" id="routelijst" role="group" aria-labelledby="routekies"></div>
       <div id="routekop"><h3 id="routenaam"></h3><small id="routezwaar"></small></div>
       <p id="routewat"></p><p id="routebeste" hidden></p>
       <ul id="opdrachten"></ul>
@@ -96,7 +96,7 @@
         <div class="zaalkop"><h2 id="zaalcode" aria-label="Code"></h2><button class="knop stil" id="zaaldeel">Deel</button></div>
         <p id="zaalwat" role="status"></p>
         <ul id="zaalleden"></ul>
-        <div class="keuzelijn" id="zaalroutes" role="group" aria-label="Route"></div>
+        <div class="tegels" id="zaalroutes" role="group" aria-label="Route"></div>
         <div class="knoppen"><button class="knop" id="zaalstart">Start</button><button class="knop stil" id="zaaluit">Verlaten</button></div>
       </div>
     </div>
@@ -104,7 +104,7 @@
   <div id="bord" hidden>
     <div class="slip">
       <h2>Scorebord</h2>
-      <div class="keuzelijn" id="bordbaan" role="group" aria-label="Route"></div>
+      <div class="tegels" id="bordbaan" role="group" aria-label="Route"></div>
       <div id="bordkeus"><div role="group" aria-label="Soort"><button class="tab" data-v="take">Vliegen</button><button class="tab" data-v="race">Samen racen</button></div><div role="group" aria-label="Periode"><button class="tab" data-v="week">Deze week</button><button class="tab" data-v="altijd">Altijd</button></div></div>
       <ol id="bordlijst"></ol>
       <p id="bordtekst" role="status"></p>
