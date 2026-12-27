@@ -5,6 +5,7 @@ import { Kamer, MAX, netteCode, type KamerOren, type Weigering } from '../online
 import { netteNaam } from '../online/server';
 import { PLAATS } from '../plaats';
 import { BANEN, baanVan, KORT, type Baan, type BaanId } from '../route';
+import { halte } from './halte';
 import type { Gids } from '../spel/gids';
 import { css } from '../spel/kleuren';
 import { zeg } from '../taal';
@@ -26,7 +27,7 @@ export class Kamerscherm {
     this.beeld = beeld; this.rustig = rustig; this.bord = bord; this.gids = gids; this.doen = doen;
     this.code.oninput = () => { this.code.value = netteCode(this.code.value); this.knoppen(); if (this.code.value.length === 5) this.meld(''); };
     $('kamervorm').onsubmit = e => { e.preventDefault(); void this.binnen(this.code.value); }; $('kamernieuw').onclick = () => void this.binnen();
-    $('zaalroutes').replaceChildren(...BANEN.map(b => { const k = el('button', '', ''); k.append(el('i'), KORT[b.id]); k.onclick = () => this.kamer?.zetBaan(b.id); return k; }));
+    $('zaalroutes').replaceChildren(...BANEN.map(b => { const k = el('button', halte(b.id), ''); k.append(el('i'), KORT[b.id]); k.onclick = () => this.kamer?.zetBaan(b.id); return k; }));
     $('zaalstart').onclick = () => void this.start(); $('zaaldeel').onclick = () => void this.deel(); $('zaaluit').onclick = () => { this.verlaat(); this.toon(); };
   }
 

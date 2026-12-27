@@ -494,13 +494,17 @@ boven niet te zien is, zoals een achtermuur in een steeg, is een redelijke gok. 
 volgens het ontwerp.
 
 Zo'n grote kaart mag een telefoon niet meer kosten. Daarom is de stad in grotere tegels geknipt en krijgt alles voorbij 170 meter een eenvoudige versie
-zonder dorpels, roeden en dakgoten. Gemeten met dezelfde nagebootste grafische kaart, acht plekken per route:
+zonder dorpels, roeden en dakgoten. Toen de kaart van Gouda groter werd voor de Chocoladefabriek, kreeg die stad dat ook, voorbij 180 meter. Leg je een beeld
+met en een beeld zonder over elkaar, dan zie je het verschil niet. Gemeten met dezelfde nagebootste grafische kaart, acht plekken per route:
 
 | Per beeld, gouden uur | Gouda | Waddinxveen |
 |---|---|---|
-| Driehoeken, midden en zwaarste | 663.000 en 1.007.000 | 501.000 en 761.000 |
-| Tekenopdrachten, midden en zwaarste | 262 en 435 | 226 en 364 |
-| Rekentijd, midden en zwaarste | 515 en 664 ms | 403 en 592 ms |
+| Driehoeken, midden en zwaarste | 766.000 en 995.000 | 601.000 en 875.000 |
+| Tekenopdrachten, midden en zwaarste | 253 en 399 | 233 en 363 |
+| Rekentijd, midden en zwaarste | 485 en 729 ms | 439 en 580 ms |
+
+Voor die uitbreiding waren dat in Gouda 655.000 en 1.014.000 driehoeken, 260 en 435 tekenopdrachten, en 472 en 689 ms. De route door de bibliotheek vraagt
+iets minder dan de andere: in het midden 705.000 driehoeken en 413 ms.
 
 In de winter is Waddinxveen nog wat lichter. Het verkeer met de brug en de treinen kost samen een kwart milliseconde per beeld.
 
