@@ -89,6 +89,8 @@ def boek():
         for naam, tabel, sleutel in (('ruit', RUIT, 'r'), ('boog', BOOG, 'b'), ('rand', RAND, 'd')):
             if naam in meer: h[sleutel] = tabel[meer.pop(naam)]
         if 'band' in meer: h['n'] = int(meer.pop('band'))
+        if 'lagen' in meer: h['e'] = int(meer.pop('lagen'))  # verdiepingen; zonder dit volgen ze uit de hoogte
+        if 'goot' in meer: h['g'] = float(meer.pop('goot'))
         if 'top' in meer: h['t'] = meer.pop('top'); assert h['t'] in TOP
         if 'lijst' in meer: h['l'] = meer.pop('lijst'); assert h['l'] in LIJST
         assert not meer, (nr, meer); huis[nr] = h

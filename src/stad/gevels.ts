@@ -8,9 +8,10 @@ import { isIcoon } from './iconen';
 import { tekst, tekstBreed } from './letters';
 import { RECLAME, WAREN, winkelkans } from './plattegrond';
 import { BAKSTEEN, MUUR, PLEISTER, ramen, type Lijst, type Stijlkeuze, type Top } from './stijlen';
+import { lagen } from './vrij';
 
 const Q = 40;
-export interface Gevel { x: number; y: number; tx: number; ty: number; w: number; links: number; rechts: number; piek: number; plek: number; achter: [number, number]; nr: number; straat: boolean; punt: boolean; recht: boolean; raster?: { van: number; breed: number } }
+export interface Gevel { x: number; y: number; tx: number; ty: number; w: number; links: number; rechts: number; piek: number; plek: number; achter: [number, number]; nr: number; straat: boolean; punt: boolean; recht: boolean; raster?: { van: number; breed: number; goot?: number } }
 
 export function leesGevels(a: Int16Array): Gevel[] {
   return Array.from({ length: a.length / 12 }, (_, i) => {
@@ -139,9 +140,9 @@ export interface Pand { jaar: number; goot: number; soort: number; stijl?: Stijl
 export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], winkels: Set<number>, b: Bouwer, los: Bouwer, blind: Gevel[] = []) {
   const muren = new Muren(), as = new Matrix4();
   const plaats = (g: Gevel, k: Bouwer) => k.matrix(as.set(g.tx, 0, g.ty, g.x, 0, 1, 0, 0, -g.ty, 0, g.tx, -g.y, 0, 0, 0, 1));
-  const metLuifel = new Set<number>();
+  const metLuifel = new Set<number>(), hoogte = (g: Gevel) => g.raster?.goot ?? panden[g.nr].goot; // een rechte muur die boven de rest van zijn pand uitsteekt, heeft zijn eigen goot
   for (const g of gevels) {
-    const { jaar, goot } = panden[g.nr], w = g.w, r = (k: number) => kans(g.nr, k); if ((!g.straat && !g.punt) || isIcoon(g.nr)) continue; const fijn = langsRoute(g), ver = !fijn && !langsRoute(g, 120);
+    const { jaar } = panden[g.nr], vol = hoogte(g), goot = vol % 100, w = g.w, r = (k: number) => kans(g.nr, k); if ((!g.straat && !g.punt) || isIcoon(g.nr)) continue; const fijn = langsRoute(g), ver = !fijn && !langsRoute(g, 120);
     plaats(g, b); plaats(g, los); b.nr = g.nr;
     if (g.punt) {
       const soort = w < 3.4 || w > 13 ? 'recht' : panden[g.nr].stijl!.top;
@@ -168,7 +169,7 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
       }
     }
     if (g.straat && winkels.has(g.nr) && w > 3.2 && !metLuifel.has(g.nr)) {
-      metLuifel.add(g.nr); const eh = goot / Math.max(1, Math.floor(goot / 3.05 + 0.5)), y = Math.min(3.1, eh * 0.9 - 0.2); if (fijn) naambord(b, g, w, y + 0.1, r); if (inDeWeg(g, y, 1.3)) continue;
+      metLuifel.add(g.nr); const eh = goot / lagen(vol), y = Math.min(3.1, eh * 0.9 - 0.2); if (fijn) naambord(b, g, w, y + 0.1, r); if (inDeWeg(g, y, 1.3)) continue;
       if (r(5) < 0.26) { // scherm van één kleur, met dichte zijkanten
         const k = EFFEN[Math.floor(r(6) * EFFEN.length)], d = 0.9 + 0.4 * r(7), y1 = y - 0.55, x0 = 0.2, x1 = w - 0.2, k2: Kleur = [k[0] * 0.84, k[1] * 0.84, k[2] * 0.84]; b.verf(k, MAT.doek).vlak([x0, y1, d], [x1, y1, d], [x1, y, 0.06], [x0, y, 0.06]).verf(k2, MAT.doek).vlak([x0, y1 - 0.22, d], [x1, y1 - 0.22, d], [x1, y1, d], [x0, y1, d]).drie([x0, y1, 0.06], [x0, y1, d], [x0, y, 0.06]).drie([x1, y1, d], [x1, y1, 0.06], [x1, y, 0.06]);
       } else if (r(5) < 0.55) { // gestreepte luifel
@@ -185,8 +186,8 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
   }
   const STEEN: Kleur[] = [[172, 44, 40], [52, 86, 130], [212, 168, 74], [70, 108, 74], [120, 74, 48]], IJZER: Kleur = [24, 24, 26], stoep = new Set<number>();
   for (const g of gevels) { // jaartalankers, een hijsbalk, een gevelsteen en een hardstenen stoep met paaltjes: wat je aan bijna elke Goudse gevel ziet
-    const { jaar, goot } = panden[g.nr], w = g.w, r = (k: number) => kans(g.nr, k); if (!g.straat || isIcoon(g.nr) || w < 3.2 || !langsRoute(g)) continue;
-    plaats(g, b); plaats(g, los); b.nr = g.nr; const et = Math.max(1, Math.floor(goot / 3.05 + 0.5)), eh = goot / et, uit = g.punt ? 0.075 : 0.012;
+    const { jaar } = panden[g.nr], vol = hoogte(g), goot = vol % 100, w = g.w, r = (k: number) => kans(g.nr, k); if (!g.straat || isIcoon(g.nr) || w < 3.2 || !langsRoute(g)) continue;
+    plaats(g, b); plaats(g, los); b.nr = g.nr; const et = lagen(vol), eh = goot / et, uit = g.punt ? 0.075 : 0.012;
     if (g.punt && w <= 13 && g.piek - goot > 2.2 && jaar < 1935) {
       const cx = g.plek * w;
       if (jaar < 1790 && r(50) < 0.6) { b.verf(IJZER); [...String(jaar)].forEach((c, i) => tekst(b, c, w / 2 + (i - 1.5) * Math.min(1.15, w * 0.17) + (i < 2 ? -0.32 : 0.32), goot + 0.62, uit + 0.03, 0.62, 0.3, 0.075)); }
@@ -205,7 +206,7 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
   for (const g of gevels) { // echte kapjes boven de ramen, en bloembakken op de vensterbank
     const s = panden[g.nr].stijl!, r = (k: number) => kans(g.nr, k), w = g.w; if (!g.straat || isIcoon(g.nr) || w < 3 || w > 20 || !langsRoute(g)) continue;
     plaats(g, b); plaats(g, los); b.nr = g.nr; const winkel = winkels.has(g.nr), bak = !winkel && r(90) < 0.2 || winkel && r(90) < 0.14, uit = g.punt ? 0.07 : 0; if (s.rand !== 4 && !bak) continue;
-    const ra = g.raster ?? { van: 0, breed: w }; for (let i = winkel ? 1 : 0; i < ramen(s, w, panden[g.nr].goot, 0).et; i++) { const m = ramen(s, ra.breed, panden[g.nr].goot, i); m.x = m.x.map(x => x + ra.van).filter(x => x > m.b && x < w - m.b); if (s.rand === 4) { b.verf(WIT); for (const x of m.x) if (i || r(91) < 0.5) b.blok(x - m.b - 0.27, m.top + 0.2, uit, x + m.b + 0.27, m.top + 0.34, uit + 0.2, 'a'); }
+    const ra = g.raster ?? { van: 0, breed: w }; for (let i = winkel ? 1 : 0; i < ramen(s, w, hoogte(g), 0).et; i++) { const m = ramen(s, ra.breed, hoogte(g), i); m.x = m.x.map(x => x + ra.van).filter(x => x > m.b && x < w - m.b); if (s.rand === 4) { b.verf(WIT); for (const x of m.x) if (i || r(91) < 0.5) b.blok(x - m.b - 0.27, m.top + 0.2, uit, x + m.b + 0.27, m.top + 0.34, uit + 0.2, 'a'); }
       if (bak && i === 1) for (const x of m.x) los.plant([[x - m.b - 0.06, m.onder - 0.16, uit + 0.2], [x + m.b + 0.06, m.onder - 0.16, uit + 0.2], [x + m.b + 0.06, m.onder + 0.52, uit + 0.24], [x - m.b - 0.06, m.onder + 0.52, uit + 0.24]], 0, (x * 10) % 2 < 1); }
   }
   for (const g of gevels) { // klimop tegen een deel van de woonhuizen, aan één kant van de gevel
@@ -220,13 +221,18 @@ export function bouwGevels(gevels: Gevel[], nokken: Int16Array, panden: Pand[], 
     los.verf(vlak, MAT.pleister).vlak([c - b2, y0, 0.02], [c + b2, y0, 0.02], [c + b2, top, 0.02], [c - b2, top, 0.02]).verf([226, 208, 168], MAT.pleister); for (const [a, e] of [[y0 + 0.08, y0 + 0.14], [top - 0.14, top - 0.08]]) los.vlak([c - b2 + 0.08, a, 0.03], [c + b2 - 0.08, a, 0.03], [c + b2 - 0.08, e, 0.03], [c - b2 + 0.08, e, 0.03]);
     if (langsRoute(g, 120)) t.forEach((s, i) => tekst(los, s, c, top - 0.3 - (i + 1) * h * 1.45 + h * 0.35, 0.03, h, 0.26, 0.085));
   }
-  // schoorstenen op de uiteinden van de nok
-  b.zet();
+  // schoorstenen op de uiteinden van de nok, altijd achter de voorgevel: bij een plat dak ligt de nok soms precies op de rand
+  b.zet(); const wanden = new Map<number, Gevel[]>(); for (const g of gevels) { const rij = wanden.get(g.nr); if (rij) rij.push(g); else wanden.set(g.nr, [g]); }
   for (let i = 0; i < nokken.length; i += 6) {
     const [x0, y0, x1, y1, z] = Array.from(nokken.subarray(i, i + 5), v => v / Q), nr = nokken[i + 5], l = Math.hypot(x1 - x0, y1 - y0), r = (k: number) => kans(nr, k), hoek = Math.atan2(y1 - y0, x1 - x0);
     b.nr = nr; if (panden[nr].jaar > 1965 || isIcoon(nr) || r(20) < 0.2) continue;
     for (const kant of l > 7 && r(21) < 0.6 ? [0, 1] : [r(22) < 0.5 ? 0 : 1]) {
-      const s = kant ? l - 0.7 : 0.7, d = 0.36 + 0.14 * r(23 + kant), h = 0.95 + 0.5 * r(25 + kant), x = x0 + ((x1 - x0) * s) / l, y = y0 + ((y1 - y0) * s) / l, ly = d * 1.35, dicht = nabij(x, y, 60);
+      const s = kant ? l - 0.7 : 0.7, d = 0.36 + 0.14 * r(23 + kant), h = 0.95 + 0.5 * r(25 + kant), ly = d * 1.35, tx = (x1 - x0) / l, ty = (y1 - y0) / l; let x = x0 + tx * s, y = y0 + ty * s;
+      for (const g of wanden.get(nr) ?? []) {
+        const u = (x - g.x) * g.tx + (y - g.y) * g.ty, om = (d + 0.06) * Math.abs(tx * g.ty - ty * g.tx) + (ly + 0.06) * Math.abs(tx * g.tx + ty * g.ty), uit = (x - g.x) * g.ty - (y - g.y) * g.tx + om + 0.25; // hoe ver hij door deze muur steekt
+        if (uit > 0 && uit < 1.6 && u > -0.4 && u < g.w + 0.4 && Math.max(g.links, g.rechts, g.piek) > z - 1) { x -= g.ty * uit; y += g.tx * uit; }
+      }
+      const dicht = nabij(x, y, 60);
       b.zet(x, z, -y, hoek).verf(r(27) < 0.7 ? [150, 78, 56] : [196, 176, 150], MAT.baksteen).blok(-d, -0.9, -ly, d, h, ly, 'o'); if (!dicht && !nabij(x, y, 110)) continue; // verderop is een schoorsteen alleen een blok
       b.verf([120, 108, 98], MAT.steen).blok(-d - 0.06, h, -ly - 0.06, d + 0.06, h + 0.1, ly + 0.06, 'o'); if (!dicht) continue; b.verf([186, 96, 62]); for (const o of [-0.45, 0.45]) b.ring(0, o * ly * 1.1, 0.13, 0.1, h + 0.1, h + 0.48, 6);
     }

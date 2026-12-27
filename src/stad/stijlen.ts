@@ -3,6 +3,7 @@
 import type { Kleur } from './bouwer';
 import { boek, SMAL } from './gevelboek';
 import { kans, type Gevel, type Pand } from './gevels';
+import { lagen } from './vrij';
 
 /** Muurkleuren. Tot BAKSTEEN is het kale steen, tot PLEISTER geverfde steen, daarna pleisterwerk. */
 export const MUUR: Kleur[] = [
@@ -18,7 +19,7 @@ export const vakBreed = (i: number) => (SMAL && i === 7 ? SMAL : 1.45 + 0.15 * i
 
 /** Waar de ramen van een gevel zitten, met dezelfde sommen als de shader: per verdieping de middens, de halve breedte, onderkant en bovenkant. */
 export function ramen(s: Stijlkeuze, w: number, goot: number, laag: number) {
-  const et = Math.max(1, Math.floor(goot / 3.05 + 0.5)), eh = goot / et, n = Math.max(1, Math.floor(w / vakBreed(s.vak))), kb = w / n, b = Math.min(s.ruit === 4 ? 1.15 : s.ruit === 5 ? 0.9 : 0.6, kb * (s.ruit === 4 || s.ruit === 5 ? 0.36 : s.luik ? 0.25 : 0.31));
+  const et = lagen(goot), eh = (goot % 100) / et, n = Math.max(1, Math.floor(w / vakBreed(s.vak))), kb = w / n, b = Math.min(s.ruit === 4 ? 1.15 : s.ruit === 5 ? 0.9 : 0.6, kb * (s.ruit === 4 || s.ruit === 5 ? 0.36 : s.luik ? 0.25 : 0.31));
   const h = Math.min(1.14, eh * (s.ruit === 2 ? 0.375 : s.ruit === 3 ? 0.355 : s.ruit === 4 ? 0.25 : 0.34)) * (laag > 1 ? (s.ruit === 2 ? 0.76 : 0.86) : 1), y = (laag + 0.5) * eh - 0.02;
   return { et, eh, x: Array.from({ length: n }, (_, i) => (i + 0.5) * kb), b, onder: y - h, top: y + h };
 }

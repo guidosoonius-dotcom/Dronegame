@@ -5,9 +5,9 @@ import data from './data/gevelboek.json';
 import daken from './data/daken.json';
 import type { Bouwstijl, Lijst, Top } from './stijlen';
 
-/** m muurkleur, v raamvak, s welke bouwstijlen passen (letters: a is de eerste), r ruit, b boog, d rand, u luik, n band, t top, l lijst. */
-interface Huis { m: number; s: string; v?: number; r?: number; b?: number; d?: number; u?: number; n?: number; t?: string; l?: string }
-export interface Boek { /** De stijlen waaruit dit pand mag kiezen, met alles wat vaststaat al ingevuld. */ stijlen(nr: number, alle: Bouwstijl[], jaar: number): Bouwstijl[]; winkel(nr: number): boolean; /** Wat er in de etalage ligt, zie gevels.ts. */ waar(nr: number, kans: number): number }
+/** m muurkleur, e hoeveel verdiepingen, g goothoogte als de kaart die verkeerd heeft, v raamvak, s welke bouwstijlen passen (letters: a is de eerste), r ruit, b boog, d rand, u luik, n band, t top, l lijst. */
+interface Huis { m: number; s: string; e?: number; g?: number; v?: number; r?: number; b?: number; d?: number; u?: number; n?: number; t?: string; l?: string }
+export interface Boek { /** De stijlen waaruit dit pand mag kiezen, met alles wat vaststaat al ingevuld. */ stijlen(nr: number, alle: Bouwstijl[], jaar: number): Bouwstijl[]; winkel(nr: number): boolean; /** Verdiepingen en goothoogte, als die bekend zijn. */ maat(nr: number): { lagen?: number; goot?: number }; /** Wat er in de etalage ligt, zie gevels.ts. */ waar(nr: number, kans: number): number }
 
 /** De smalste raamas, in meters: veel Goudse huizen hebben drie ramen op vier meter. Vervangt de breedste van de acht maten. */
 export const SMAL: number | undefined = 1.12;
@@ -22,5 +22,6 @@ export const boek: Boek | undefined = {
     }));
   },
   winkel: nr => data.gebruik[nr] !== '0',
+  maat: nr => ({ lagen: HUIS[nr]?.e, goot: HUIS[nr]?.g }),
   waar: (nr, kans) => (data.gebruik[nr] === '2' ? 3 : ETALAGE[Math.floor(kans * ETALAGE.length)]),
 };

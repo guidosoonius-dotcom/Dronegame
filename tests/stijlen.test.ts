@@ -7,6 +7,7 @@ import { kans, leesGevels, waar, winkelpanden, type Pand } from '../src/stad/gev
 import { isIcoon } from '../src/stad/iconen';
 import { LICHTSNOER, MARKTPANDEN, snoerUit } from '../src/stad/marktpanden';
 import { kiesStijlen, maakStijl, MUUR, ramen, STIJLEN, vakBreed } from '../src/stad/stijlen';
+import { lagen } from '../src/stad/vrij';
 import { lees, stad } from './hulp';
 
 const d = new DataView(lees('stad.txt')), n = d.getUint32(4, true), panden: Pand[] = Array.from({ length: n }, (_, i) => ({ jaar: d.getUint16(16 + i * 6, true), goot: d.getUint16(18 + i * 6, true) / 40, soort: d.getUint16(20 + i * 6, true) }));
@@ -49,6 +50,15 @@ describe('het gevelboek', () => {
   it('zet winkels waar ze volgens de BAG zijn, en een café alleen waar horeca zit', () => {
     const w = winkelpanden(gevels); expect(w.size).toBeGreaterThan(200); for (const nr of w) { expect(boek.gebruik[nr], String(nr)).not.toBe('0'); expect(waar(nr) === 3, String(nr)).toBe(boek.gebruik[nr] === '2'); }
   });
+});
+
+describe('de verdiepingen', () => {
+  const m = stad.beeld.getAttribute('aMuur'), p = stad.beeld.getAttribute('aPand'), muren = new Map<number, Set<number>>(); for (let i = 0; i < m.count; i++) if (m.getY(i) > 0.01) (muren.get(p.getX(i)) ?? muren.set(p.getX(i), new Set()).get(p.getX(i))!).add(m.getZ(i));
+  it('kloppen met de foto\'s: hoge oude huizen hebben er minder dan een nieuw huis van die hoogte', () => {
+    for (const [nr, hoog, n] of [[446, 11.8, 3], [1148, 11.7, 3], [816, 11.6, 3], [2, 12, 3], [330, 15.1, 4], [1151, 9.2, 2], [326, 8.8, 2], [325, 8.8, 2], [969, 7.7, 2]]) expect([...muren.get(nr)!].some(z => Math.abs((z % 100) - hoog) < 0.1 && lagen(z) === n), `${nr}: ${[...muren.get(nr)!].join(' ')}`).toBe(true);
+  });
+  it('gaan tot bovenaan, ook in een toren die op een laag blok staat', () => { const z = Math.max(...[...muren.get(2633)!].map(v => v % 100)); expect(z).toBeGreaterThan(36); expect(z).toBeLessThan(44); });
+  it('zijn nooit lager dan een mens of hoger dan een zaal', () => { for (const [nr, s] of muren) for (const z of s) { const h = (z % 100) / lagen(z); if (z % 100 > 3 && (h < 2 || h > 6.6)) throw new Error(`${nr}: ${z}`); } });
 });
 
 describe('de gevels van de foto\'s', () => {

@@ -32,7 +32,7 @@ vec3 klei(vec3 b){ return uEffen>.5?mix(b*1.12+.02,C(226.,222.,216.)*(.80+.34*do
 void main(){
   vec3 n=normalize(vN), p=vP, gloed=vec3(0.), basis; if(!gl_FrontFacing) n=-n;
   vec3 naar=p-uCam; float ver=length(naar); vec3 V=naar/ver;
-  float zaad=vPand.x, soort=vPand.y, ik=soort-10., u=vU, w=vMaat.x, goot=vMaat.y, jaar=vMaat.z;
+  float zaad=vPand.x, soort=vPand.y, ik=soort-10., u=vU, w=vMaat.x, goot=mod(vMaat.y,100.), jaar=vMaat.z;
   float glans=0., ao=1., zonBias=.05; vec3 nl=n; bool muur=w>.01, zij=w>500., steeg=w>1500.&&w<2500., blind=w>2500., plat=abs(n.y)>.97; if(zij) w-=blind?3000.:steeg?2000.:1000.;
   vec3 pz=p+n*.6; // een kroonlijst steekt uit en staat dus vóór de muur op de kaart; kijk daar voorbij, anders krijgt de schaduw tandjes
   bool icoon=ik>-.5; if(icoon) soort=0.; // een bekend pand houdt zijn eigen kleuren
@@ -58,7 +58,7 @@ void main(){
     float raam=0., diepte=0., brandt=0., deur=0., winkel=0., glasin=0., bol=0.; vec2 q=vec2(9.), hs=vec2(1.), cel=vec2(0.); float cz=zaad;
     vec3 kozijn=iKoz==0?C(236.,232.,222.):iKoz==1?C(228.,210.,168.):iKoz==2?C(48.,78.,64.):C(98.,66.,50.), lijstk=iKoz==1?C(230.,214.,176.):C(234.,229.,217.), houtk=verfkleur(zaad);
     if(huis&&w>1.5){ // verdiepingen en ramen volgen uit goothoogte en gevelbreedte
-      float winkelpand=zij?0.:step(abs(fract(jaar)-.5),.3)*step(3.2,w), et=max(1.,floor(goot/3.05+.5)), eh=goot/et; bool pui=p.y<eh;
+      float winkelpand=zij?0.:step(abs(fract(jaar)-.5),.3)*step(3.2,w), et=max(1.,floor(goot/3.05+.5)), eh=goot/et; if(vMaat.y>100.){ et=floor(vMaat.y*.01); eh=goot/et; } bool pui=p.y<eh;
       float ko=pui&&winkelpand>.5?max(1.,floor(w/2.1)):max(1.,floor(w/(${SMAL ? `iVak==7?${SMAL}:` : ''}1.45+float(iVak)*.15+float(iVak*iVak)*.02))), kb=w/ko; cel=vec2(floor(u/kb),floor(p.y/eh)); q=vec2(u-(cel.x+.5)*kb,p.y-(cel.y+.5)*eh);
       bool omlijst=iRand==1||iRand==2||iRand==4;
       float ok=step(cel.y+1.,et+.01)*step(cel.x+1.,ko+.01)*(zij?step(blind?2.:steeg?.42:.72,h2(cel+zaad*3.1)):1.); hs=vec2(min(iRuit==4?1.15:iRuit==5?.90:.60,kb*(iRuit==4||iRuit==5?.36:iLuik>0?.25:.31)),min(1.14,eh*(iRuit==2?.375:iRuit==3?.355:iRuit==4?.25:.34))*(cel.y>1.5?(iRuit==2?.76:.86):1.)); diepte=iRuit==4?.09:.17; q.y+=.02;
@@ -81,7 +81,7 @@ void main(){
         vec2 qb=boogje(q,bol,hs.x); float bo=qb.y-hs.y, zijk=abs(q.x)-hs.x, naast=smoothstep(.17+fw.x,.15,zijk);
         // strek of boog boven het raam: schuin gezette stenen, bij latere gevels met witte blokken
         float strek=iRand==7?0.:naast*smoothstep(-.01,.01,bo)*smoothstep(.27,.25,bo)*dicht, ks=(q.x/(1.+max(bo,0.)*.9))/.072+.5, kop=abs(fract(ks)-.5);
-        vec3 lat=basis*vec3(1.16,1.06,.98)*mix(1.,.72,smoothstep(.40,.48,kop)*smoothstep(.03,.012,fw.x)), blokk=C(226.,214.,190.)*(.7+.3*txl); if(iRand==3||iRand==5) lat=mix(lat,blokk,max(lijn(q.x,.085,fw.x),smoothstep(-.09,-.07,zijk)));
+        vec3 lat=basis*vec3(1.16,1.06,.98)*mix(1.,.72,smoothstep(.40,.48,kop)*smoothstep(.03,.012,fw.x)), blokk=C(226.,214.,190.)*(.7+.3*txl); if(iRand==3||iRand==5) lat=mix(lat,blokk,max(lijn(q.x,.085,fw.x),iBoog==2?0.:smoothstep(-.09,-.07,zijk)));
         if(iRand==6) lat=mix(C(222.,196.,140.),C(56.,98.,82.),step(1.,mod(floor(ks/2.),2.)))*(.7+.3*txl); if(steen>.5||iRand==6) basis=mix(basis,lat,strek);
         if(iRand==3){ float blok=naast*step(-.02,zijk)*step(q.y,hs.y)*smoothstep(.03,.01,abs(mod(q.y+hs.y,.62)-.31)-.10); basis=mix(basis,blokk,blok*dicht); }
         if(omlijst&&deur<.5||deur>.5){ float d=max(zijk,bo), br=iRand==2?.13:iRand==4?.10:.15, om=smoothstep(br+fw.x,br-.01,d); vec3 wit=deur>.5?C(216.,208.,190.):lijstk*.94; bool kapje=iRand==4&&deur<.5;

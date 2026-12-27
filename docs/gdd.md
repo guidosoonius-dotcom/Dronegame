@@ -312,7 +312,9 @@ aantal ramen naast elkaar en, waar het te zien was, de raamvorm, de lijst en de 
 Beeldmateriaal Nederland en van de foto's van de Rijksdienst voor het Cultureel Erfgoed. Van nog eens 355 huizen is alleen de kleur van de muur
 gemeten. De kleur van het dak klopt voor alle panden, want die staat op elke luchtfoto. Winkels en cafés zitten in de panden waar ze volgens de BAG
 ook echt zitten; wat er in de etalage ligt en wat er op de gevel staat, is verzonnen. Zes huizen die in de 3D-kaart een verdieping te hoog waren,
-zijn verlaagd. Al het andere past bij het bouwjaar. De tabel staat in
+zijn verlaagd. Elke muur heeft zijn eigen goothoogte uit de 3D-kaart, zodat een hoge voorgevel tot bovenaan ramen heeft, ook als er een laag
+achterhuis bij hoort. Oude huizen krijgen het aantal verdiepingen dat er op foto's te tellen is: een gevel van elf tot dertien meter heeft er drie,
+niet vier. Al het andere past bij het bouwjaar. De tabel staat in
 `tools/stad/gevelboek.txt`, zonder adressen, en `gevelboek.py` maakt er `gevelboek.json` van.
 
 **Het Stadhuis brandt in de game wel.** Het echte gebouw staat in de steigers tot ongeveer midden 2027. De

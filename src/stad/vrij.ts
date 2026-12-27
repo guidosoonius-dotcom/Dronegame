@@ -5,7 +5,9 @@ import straten from './data/straten.json';
 
 /** Wat er bij de breedte in de geometrie komt; de shader leest daaruit hoeveel ramen er passen. */
 export const MUUR = { gevel: 0, dicht: 1000, steeg: 2000, blind: 3000 } as const;
-export interface Muurstuk { nr: number; huis: boolean; nx: number; nz: number; tx: number; tz: number; x: number; z: number; min: number; max: number; laag: number; hoog: number; rand: [number, number][]; soort: number; straat: boolean; ruim: number }
+/** Hoeveel verdiepingen een muur heeft. Staat het aantal vast, dan zit het in de honderdtallen van de goothoogte; de shader leest het net zo. */
+export const lagen = (goot: number) => Math.floor(goot / 100) || Math.max(1, Math.floor(goot / 3.05 + 0.5));
+export interface Muurstuk { nr: number; huis: boolean; nx: number; nz: number; tx: number; tz: number; x: number; z: number; min: number; max: number; laag: number; hoog: number; rand: [number, number][]; vlak: number[]; soort: number; straat: boolean; ruim: number; goot?: number }
 type P3 = [number, number, number];
 
 export class Muren {
@@ -16,8 +18,8 @@ export class Muren {
   bij(nr: number, huis: boolean, nx: number, nz: number, p: P3[], los = false): Muurstuk {
     const h = Math.hypot(nx, nz) || 1; nx /= h; nz /= h; const rij = this.per.get(nr) ?? this.per.set(nr, []).get(nr)!;
     let m = los ? undefined : rij.find(m => m.nx * nx + m.nz * nz > 0.994 && p.every(q => Math.abs((q[0] - m.x) * m.nx + (q[2] - m.z) * m.nz) < 0.5));
-    if (!m) { m = { nr, huis, nx, nz, tx: -nz, tz: nx, x: p[0][0], z: p[0][2], min: Infinity, max: -Infinity, laag: 99, hoog: 0, rand: [], soort: MUUR.gevel, straat: false, ruim: 0 }; rij.push(m); this.alle.push(m); }
-    for (const [x, y, z] of p) { const u = x * m.tx + z * m.tz; m.min = Math.min(m.min, u); m.max = Math.max(m.max, u); m.laag = Math.min(m.laag, y); m.hoog = Math.max(m.hoog, y); m.rand.push([u, y]); }
+    if (!m) { m = { nr, huis, nx, nz, tx: -nz, tz: nx, x: p[0][0], z: p[0][2], min: Infinity, max: -Infinity, laag: 99, hoog: 0, rand: [], vlak: [], soort: MUUR.gevel, straat: false, ruim: 0 }; rij.push(m); this.alle.push(m); }
+    m.vlak.push(m.rand.length); for (const [x, y, z] of p) { const u = x * m.tx + z * m.tz; m.min = Math.min(m.min, u); m.max = Math.max(m.max, u); m.laag = Math.min(m.laag, y); m.hoog = Math.max(m.hoog, y); m.rand.push([u, y]); }
     return m;
   }
 
@@ -31,6 +33,17 @@ export class Muren {
       m.straat = m.laag < 1 && ruim > 2.4 && aanStraat(mx, -mz, m.nx, -m.nz, ruim); const vast = isStraat(m.nr, m.nx, m.nz, m.x * m.nx + m.z * m.nz);
       m.soort = vast || (m.laag < 1 && ruim > 3) ? MUUR.gevel : m.laag < 1 && ruim > 1.1 ? MUUR.steeg : MUUR.dicht;
     }
+  }
+
+  /** De goothoogte van één muur. De kaart geeft er één per pand: het midden van al zijn dakranden. Een rechte muur die daar een verdieping of meer bovenuit steekt, bleef van boven kaal en krijgt daarom zijn eigen hoogte. */
+  rechtop(m: Muurstuk, goot: number): number {
+    const w = m.max - m.min, N = 16; if (w < 2.6 || m.hoog < goot + 2.2) return goot; let recht = 0, boven = 0;
+    for (let i = 0; i < N; i++) {
+      const u = m.min + (w * (i + 0.5)) / N; let top = 0;
+      m.vlak.forEach((a, j) => { const b = m.vlak[j + 1] ?? m.rand.length; for (let k = a; k < b; k++) { const [u0, y0] = m.rand[k], [u1, y1] = m.rand[k + 1 < b ? k + 1 : a]; if (u0 <= u !== u1 <= u) top = Math.max(top, y0 + ((y1 - y0) * (u - u0)) / (u1 - u0)); } });
+      if (top > goot + 0.4) boven++; if (top > m.hoog - 0.6) recht++;
+    }
+    return (recht * w) / N >= 2.4 && recht >= boven * 0.75 ? m.hoog : goot;
   }
 
   /** Straatgevels die de bakstap niet kende, in dezelfde vorm als `leesGevels`. */
@@ -47,8 +60,8 @@ export class Muren {
   }
 
   /** Het muurstuk achter een gevel, gerekend vanaf het begin van die gevel: de shader verdeelt daar de ramen over, dus wat eronder of erboven hangt moet dat ook doen. */
-  raster(g: Gevel): { van: number; breed: number } {
-    for (const m of this.per.get(g.nr) ?? []) { const u = g.x * m.tx - g.y * m.tz; if (g.ty * m.nx + g.tx * m.nz > 0.94 && Math.abs((g.x - m.x) * m.nx + (-g.y - m.z) * m.nz) < 0.9 && u - m.max < 0.4 && u - g.w - m.min > -0.4) return { van: u - m.max, breed: m.max - m.min }; }
+  raster(g: Gevel): { van: number; breed: number; goot?: number } {
+    for (const m of this.per.get(g.nr) ?? []) { const u = g.x * m.tx - g.y * m.tz; if (g.ty * m.nx + g.tx * m.nz > 0.94 && Math.abs((g.x - m.x) * m.nx + (-g.y - m.z) * m.nz) < 0.9 && u - m.max < 0.4 && u - g.w - m.min > -0.4) return { van: u - m.max, breed: m.max - m.min, goot: m.goot }; }
     return { van: 0, breed: g.w };
   }
 

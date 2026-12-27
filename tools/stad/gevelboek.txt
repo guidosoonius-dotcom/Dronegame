@@ -36,7 +36,8 @@
 269    grauw      3
 322    wit        2
 324    grauw      8  ruit=modern
-326    donker     4  ruit=T boog=getoogd rand=omlijst lijst=wit
+325    grauw      ?  ruit=T boog=getoogd lagen=2
+326    donker     4  ruit=T boog=getoogd rand=omlijst lijst=wit lagen=2
 327    zwart      3  ruit=zes
 328    donker     2  ruit=glas
 329    wit        5  ruit=zes lijst=wit
@@ -157,7 +158,7 @@
 905    wit        3
 906    wit        2
 909    grauw      2  ruit=T rand=omlijst
-910    grauw      3  ruit=T lijst=console
+910    grauw      3  ruit=T lijst=console lagen=2
 912    grauw      2  ruit=lood
 915    grauw      2  ruit=lood
 917    grauw      3  ruit=lood
@@ -169,7 +170,7 @@
 953    creme      4  ruit=zes lijst=wit
 967    wit        3  ruit=zes lijst=wit
 968    wit        3  ruit=zes top=hals
-969    grijs      3  ruit=zes
+969    grijs      3  ruit=zes lagen=2
 970    grauw      3  ruit=T lijst=wit
 972    wit        2
 976    wit        2  ruit=zes top=trap
@@ -206,7 +207,7 @@
 1147   zand       2
 1148   grauw      3  ruit=zes lijst=console
 1149   roze       6  ruit=T boog=getoogd lijst=console rand=omlijst
-1151   creme      3  ruit=fijn boog=rond lijst=fronton rand=omlijst
+1151   creme      3  ruit=fijn boog=rond lijst=fronton rand=omlijst lagen=2 goot=9.2
 1154   wit        3
 1160   bruin      2  ruit=modern
 1166   grijs      3  ruit=zes lijst=wit
@@ -227,7 +228,7 @@
 1252   wit        3
 1253   wit        2  ruit=T
 1255   donker     3  ruit=lood
-1257   rood       5  ruit=lood
+1257   rood       5  ruit=lood lagen=2
 1258   groen      4
 1259   grijs      5  ruit=modern
 1261   wit        3
@@ -270,7 +271,7 @@
 2061   wit        2
 2074   grijs      3  ruit=T
 2125   grijssteen 8  ruit=modern
-2143   lichtrood  5  ruit=T
+2143   lichtrood  5  ruit=T lagen=2
 2148   wit        4
 2497   wit        6  ruit=modern
 2523   grauw      5  ruit=T
