@@ -473,7 +473,7 @@ async function laad() {
     await voorfilm.klaarOmTeLaden; const g = await laadStad(bewaard.stijl, () => { voorfilm.naar(0.72, 3); return voorfilm.adem(); });
     omgeving = maakOmgeving(g.stad.bots, g.stad.botsStijl, () => bewaard.stijl); zetBaan(BANEN[0]);
     voorfilm.naar(0.95, 5); await voorfilm.adem(); beeld = new Beeld($<HTMLCanvasElement>('doek'), g, teller.lichtjes); beeld.zetLichtjes(teller.aan, false); menuLicht(); await beeld.klaar();
-    mensen = g.stad.groepen.filter(x => x.loopt || x.rond || x.mens); bomen = Float32Array.from([...g.bomen].flatMap((v, i, a) => (i % 3 || boomMaat(a[i + 2]).soort % 2 < 1 && boomMaat(a[i + 2]).soort ? [] : [v / 40, -a[i + 1] / 40, boomMaat(a[i + 2]).straal]))); kwaliteit.kies(bewaard.beeld);
+    mensen = g.stad.groepen.filter(x => x.loopt || x.rond || x.mens); bomen = Float32Array.from([...g.bomen].flatMap((v, i, a) => (i % 3 || boomMaat(a[i + 2]).soort > 0 && boomMaat(a[i + 2]).soort % 2 < 1 ? [] : [v / 40, -a[i + 1] / 40, boomMaat(a[i + 2]).straal]))); kwaliteit.kies(bewaard.beeld);
     maat(); $('start').hidden = false; menuTekst(); menubeeld = new Menubeeld(beeld, rustig); const spoor = (b: Baan) => slingerVan(b).gids; routes = new Routes(beeld, rustig, bewaard, spoor); bordscherm = new Bordscherm(beeld, rustig, scores, spoor); kamerscherm = new Kamerscherm(beeld, rustig, scores, spoor, {
       get begin() { return bewaard.baan; }, klaarzetten: async () => { samenMet = await klaarzetten(besturingNu()); },
       oren: { anders: () => kamerscherm.toon(), start: startSamen, plek: (van, d) => samen?.anderen.get(van)?.plekken(d, raceNu()), stand: (van, s, e, uit) => samen?.hoor(van, s, e, uit), dicht: () => { kamerscherm.kamer = null; if (samen) naarMenu(); else kamerscherm.toon(); } },

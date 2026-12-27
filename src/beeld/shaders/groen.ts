@@ -3,8 +3,8 @@ import { gedeeld } from './gedeeld';
 
 const [GOUD, ORANJE, ROOD, KEER] = PLAATS.herfst.map(v => v.toFixed(3));
 const HASH = 'float h(float n){ return fract(sin(n*12.9898)*43758.5453); }';
-// aBoom: oost, noord, straal, soort. Elke boom krijgt een eigen draai, hoogte en kleur uit zijn plek.
-const boomMaat = /* glsl */ `float z=h(aBoom.x*.37+aBoom.y*.71), rr=aBoom.z*1.12, ds=mod(aBoom.w,2.), stam=aBoom.w<.5||ds>.5?2.5+z*1.3:.12, hoog=rr*(1.08+z*.3), dr=z*6.2831; mat2 R=mat2(cos(dr),sin(dr),-sin(dr),cos(dr));`;
+// aBoom: oost, noord, straal, soort. Elke boom krijgt een eigen draai, hoogte en kleur uit zijn plek. Soort -1 is een gewone boom met een hoge kruin: daar vlieg je onderdoor (tools/stad/kruinen.py).
+const boomMaat = /* glsl */ `float z=h(aBoom.x*.37+aBoom.y*.71), rr=aBoom.z*1.12, ds=mod(aBoom.w,2.), stam=aBoom.w<.5||ds>.5?2.5+z*1.3:.12, hoog=rr*(1.08+z*.3), dr=z*6.2831; if(aBoom.w<-.5) stam+=4.2; mat2 R=mat2(cos(dr),sin(dr),-sin(dr),cos(dr));`;
 /** Hoeveel takken er op een afstand staan en hoe groot ze zijn. De maten horen bij deelOp en GRENS in bomen.ts. uDun: de spiegel en de schaduw doen het met minder, grotere takken. */
 const plaats = (schaduw: boolean) => /* glsl */ `
 attribute vec4 aBoom, aDeel; attribute vec3 aHoek; varying vec3 vP,vN; varying vec2 vK; flat varying vec3 vSoort; flat varying float vZaad,vDiep; uniform float uTijd, uSneeuw, uDun; uniform vec3 uCam;

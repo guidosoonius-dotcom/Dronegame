@@ -12,9 +12,9 @@ subprocess.run(['gcc','-O3','-march=native','-ffast-math','-fopenmp','-shared','
 b=np.frombuffer(zlib.decompress(base64.b64decode((O/'bomen.txt').read_bytes()),-15),'<i2').reshape(-1,3)/40
 T=np.zeros((N,N),np.float32); B=np.full((N,N),99,np.float32); y,x=np.mgrid[0:N,0:N].astype(np.float32)
 for bx,by,r in b: # boven de 25 zit er een soort bij de straal op, zie boomMaat in src/stad/tuin.ts
-    r%=25
+    hoger=4.2*(r//25==9); r%=25 # soort 9 heeft een hoge kruin
     i,j=(bx-X0)*PX,(by-Y0)*PX; k=int(r*1.15*PX)+2; a=slice(max(0,int(j)-k),int(j)+k),slice(max(0,int(i)-k),int(i)+k)
-    h=np.sqrt(np.maximum(0,1-((x[a]-i)**2+(y[a]-j)**2)/(r*1.1*PX)**2)); m=h>0; hart=3.4+r*1.0
+    h=np.sqrt(np.maximum(0,1-((x[a]-i)**2+(y[a]-j)**2)/(r*1.1*PX)**2)); m=h>0; hart=3.4+r*1.0+hoger
     T[a][m]=np.maximum(T[a][m],(hart+h*r*1.2)[m]); B[a][m]=np.minimum(B[a][m],(hart-h*r*1.1)[m])
 az,el=np.radians(238),np.radians(17); zon=np.array([np.sin(az)*np.cos(el),np.cos(az)*np.cos(el),np.sin(el)],np.float32)
 lib=ctypes.CDLL(str(so)); F=np.ctypeslib.ndpointer(np.float32,flags='C'); lib.bak.argtypes=[F]*7+[ctypes.c_int]

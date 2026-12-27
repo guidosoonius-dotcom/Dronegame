@@ -26,5 +26,5 @@ export const LEZERS: Extra[] = [
   // tweede verdieping: een groepje aan de hoge tafel, iemand aan de werkbank, en lezers bij het raam
   op(W.trui, W.trui, K.praat, 13, 47.2, ZUID, E2), op(W.rugzak, W.grijs, K.klets, 14.2, 44.2, NOORD, E2), op(W.vest, W.parka, K.wacht, 16.6, 46.4, OOST, E2), op(W.grijs, W.wol, K.lees, 2.92, 52.9, WEST, E2, KRANT), op(W.hijab, W.jas, K.zit, 1.48, 51.9, OOST, E2),
   // en op het dakterras, met het hele oude Gouda voor je
-  op(W.jas, W.parka, K.slok, 10.6, 61.7, WEST, TERRAS.vloer, BEKER), op(W.puffer, W.puffer, K.praat, 11.8, 61, WEST - 0.4, TERRAS.vloer), op(W.jongen, W.meisje, K.juich, 13.6, 62.2, WEST, TERRAS.vloer),
+  op(W.jas, W.parka, K.slok, 12, 61.4, WEST, TERRAS.vloer, BEKER), op(W.puffer, W.puffer, K.praat, 12.6, 60.2, WEST - 0.4, TERRAS.vloer), op(W.jongen, W.meisje, K.juich, 8.85, 61.3, ZUID, TERRAS.vloer + 0.62, { hop: 0.34 }), // en die springt op het bed
 ].flat();

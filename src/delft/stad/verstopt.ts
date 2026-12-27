@@ -2,7 +2,7 @@
 import { Matrix4, Vector3, type BufferGeometry } from 'three';
 import type { Groep } from '../../stad/aankleding';
 import { Bouwer, MAT, type Kleur } from '../../stad/bouwer';
-import { eend, fiets, op, plek, snoer, stand, type Plaats, type Roerend, type V3 } from '../../stad/grapvormen';
+import { eend, fiets, kat, op, plek, snoer, stand, type Plaats, type Roerend, type V3 } from '../../stad/grapvormen';
 import { tekst } from '../../stad/letters';
 import { bol } from '../../stad/rond';
 import { opKaart } from './kantoor';
@@ -26,15 +26,8 @@ function magneet(k: Bouwer, los: Bouwer) {
 }
 
 /** De kat die in het ronde gat van de kubus woont. */
-function kat(b: Bouwer, p: Plaats) {
-  const V0: Kleur = [214, 132, 58], S: Kleur = [168, 92, 36], W: Kleur = [250, 240, 224]; op(b, p, 0, 0, 0.06).verf(V0, MAT.dier).romp([[-0.42, 0.24, 0.2, -0.1], [-0.2, 0.27, 0.23, -0.06], [0.02, 0.23, 0.2], [0.14, 0.15, 0.15, 0.02]], 12).verf(W, MAT.dier).romp([[-0.36, 0.13, 0.06, 0.1], [-0.1, 0.15, 0.07, 0.14], [0.08, 0.1, 0.06, 0.13]], 9); // borst en bef
-  b.verf(V0, MAT.dier).romp([[0.06, 0.09, 0.08, 0.05], [0.12, 0.2, 0.17, 0.05], [0.24, 0.255, 0.215, 0.05], [0.36, 0.235, 0.2, 0.04], [0.45, 0.14, 0.13, 0.03], [0.48, 0.03, 0.03, 0.03]], 14).verf(W, MAT.dier); bol(b, -0.055, 0.17, 0.235, 0.07, 9, 5); bol(b, 0.055, 0.17, 0.235, 0.07, 9, 5); b.verf([226, 130, 130], MAT.dier); bol(b, 0, 0.215, 0.29, 0.026, 6, 4);
-  for (const s of [-1, 1]) { b.verf([150, 190, 84], MAT.glans); bol(b, s * 0.1, 0.3, 0.215, 0.05, 9, 5); b.verf(ZWART, MAT.glans); bol(b, s * 0.1, 0.3, 0.255, 0.024, 6, 4); const o = (x: number, y: number, z: number): V3 => [s * x, y, z], T = o(0.21, 0.66, 0.03), a = o(0.07, 0.45, 0.06), c = o(0.245, 0.34, 0.05), e = o(0.17, 0.4, -0.06); b.verf(V0, MAT.dier); for (const [f, g, h] of s > 0 ? [[a, c, T], [c, e, T], [e, a, T]] : [[c, a, T], [e, c, T], [a, e, T]]) b.drie(f, g, h); b.verf([232, 160, 140], MAT.dier).drie(o(0.11, 0.45, 0.075), s > 0 ? o(0.215, 0.38, 0.075) : T, s > 0 ? T : o(0.215, 0.38, 0.075));
-    b.verf(W, MAT.dier); for (const j of [-1, 0, 1]) b.staaf(o(0.07, 0.175, 0.26), o(0.33, 0.17 + j * 0.05, 0.24), 0.0045, 3); b.verf(V0, MAT.dier).staaf(o(0.12, -0.2, 0.12), o(0.13, -0.08, 0.36), 0.065, 8); b.verf(W, MAT.dier); bol(b, s * 0.13, -0.075, 0.38, 0.08, 9, 5); }
-  b.verf(S, MAT.dier); for (const x of [-0.07, 0, 0.07]) b.staaf([x, 0.47 - Math.abs(x) * 0.5, 0.1], [x * 0.8, 0.385, 0.205], 0.014, 4);
-}
 function kamer(k: Bouwer, los: Bouwer) {
-  kat(los, V.kamer); op(k, V.bord); for (const s of [-1, 1]) k.verf(HOUT).staaf([s * 0.72, 0, 0], [s * 0.72, 1.95, 0], 0.04, 5); k.verf(WIT).blok(-0.86, 1.02, 0.04, 0.86, 1.9, 0.08); op(los, V.bord).verf([28, 40, 58]); tekst(los, 'TE HUUR', 0, 1.47, 0.086, 0.27); los.verf([206, 36, 40]).vlak([-0.82, 1.1, 0.088], [0.82, 1.1, 0.088], [0.82, 1.38, 0.088], [-0.82, 1.38, 0.088]).verf(WIT); tekst(los, 'VERHUURD', 0, 1.15, 0.094, 0.18);
+  kat(los, stand(V.kamer, 0, 0, 0.06)); op(k, V.bord); for (const s of [-1, 1]) k.verf(HOUT).staaf([s * 0.72, 0, 0], [s * 0.72, 1.95, 0], 0.04, 5); k.verf(WIT).blok(-0.86, 1.02, 0.04, 0.86, 1.9, 0.08); op(los, V.bord).verf([28, 40, 58]); tekst(los, 'TE HUUR', 0, 1.47, 0.086, 0.27); los.verf([206, 36, 40]).vlak([-0.82, 1.1, 0.088], [0.82, 1.1, 0.088], [0.82, 1.38, 0.088], [-0.82, 1.38, 0.088]).verf(WIT); tekst(los, 'VERHUURD', 0, 1.15, 0.094, 0.18);
 }
 
 /** Officieel is dit een plat dak: een bank, een vloerkleed, een schemerlamp, een zwembadje, een barbecue, en een pion die daar niet hoort. */

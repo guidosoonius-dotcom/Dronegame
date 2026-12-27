@@ -42,6 +42,9 @@ export const PERGOLA = { u: [1.14, 4.9, 9.5], dik: 0.36, onder: 12.46, top: 12.9
 /** Kolommen (u, v) per verdieping. */
 export const KOLOMMEN: readonly (readonly [number, number])[][] = [0, 1, 2].map(l => [5.2, 13.4].flatMap(u => Array.from({ length: 11 }, (_, i): readonly [number, number] => [u, spant(i)]).filter(([u, v]) => (l < 2 || (v < 56 && v > 6)) && !(u < 6 && v > KERN.v0 - 1 && v < KERN.v1 + 1) && (l > 0 || v > KERN.v0 - 1))));
 
+/** Boven de leesplekken hangt een bordje dat je hier niet mag vliegen: de onderkant, met de voorkant naar de trap. */
+export const STIL = { u: 18.4, v: 20.4, h: VLOER[1] + 1.75 } as const;
+
 /** Zo loopt de vlieglijn door het gebouw: u, v en hoogte. De bochten binnen zijn ronder dan een looproute, want met je drone haal je geen haakse hoek. */
 const boog = (u: number, v: number, r: number, van: number, tot: number, n: number, h0: number, h1 = h0): [number, number, number][] => Array.from({ length: n }, (_, i) => { const t = i / (n - 1), a = van + (tot - van) * t; return [u + r * Math.cos(a), v + r * Math.sin(a), h0 + (h1 - h0) * t]; });
 const H = Math.PI / 2;

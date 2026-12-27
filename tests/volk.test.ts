@@ -39,7 +39,7 @@ describe('de mensen van Gouda', () => {
         else if (k.mond!.mee[f] === 1) { const { arm, bij: b } = k.mond!, [y, z] = w.mond!; bij(arm + 2, ...new Vector3(b[0], y + b[1], z + b[2]).applyQuaternion(om(5)).add(waar(5)).toArray()); } } }
   });
   it('hebben alles in hun handen wat ze horen te hebben', () => {
-    const er = new Set(los.map(d => `${d.naam} ${wie[d.wie].naam}`)); for (const stijl of STIJLEN) for (const m of buiten(stijl).l) if (m.bij !== undefined) expect(er.has(`${naam(BIJ, m.bij)} ${naam(WIE, m.wie)}`), `${naam(BIJ, m.bij)} ${heet(m)}`).toBe(true);
+    const er = new Set(los.map(d => `${d.naam} ${wie[d.wie].naam}`)); for (const stijl of STIJLEN) for (const m of buiten(stijl).l) if (m.bij !== undefined && m.bij !== BIJ.niets) expect(er.has(`${naam(BIJ, m.bij)} ${naam(WIE, m.wie)}`), `${naam(BIJ, m.bij)} ${heet(m)}`).toBe(true);
   });
   it('staan niet in een muur, in het vuur of in elkaar', () => {
     const uit = new Vector3(), p = new Vector3(), mis: string[] = [];

@@ -4,9 +4,11 @@ import type { Groep, Pak } from '../stad/aankleding';
 import type { Wie } from '../stad/dieren';
 import { beeldVan, pakUit } from '../stad/halen';
 import type { Stad } from '../stad/uitpakken';
+import { ROEREND } from '../stad/verstopt';
 import { Volk } from '../stad/volk';
 import type { Bieb } from './bieb';
 import { Gloed } from './gloed';
+import { Grapjes } from './grapjes';
 import type { Blik } from './keuze';
 import mensenFoto from './later/mensen.webp?url';
 import mensenUrl from './later/mensen.txt?url';
@@ -48,12 +50,13 @@ export class Stadsleven implements Levend {
   get bewoond() { return !!this.volk; }
 }
 
-/** Gouda zelf: met de bibliotheek in de Chocoladefabriek, die pas komt als het menu er al staat. */
+/** Gouda zelf: met de verstopte grapjes die bewegen, en met de bibliotheek in de Chocoladefabriek, die pas komt als het menu er al staat. */
 class Goudsleven extends Stadsleven {
-  private bieb: Bieb | null = null;
-  constructor(p: Podium, groepen: Groep[]) { super(p, groepen); void import('./bieb').then(async m => { await adem(); const b = new m.Bieb(p); await warm(p, b.beelden); b.toon(); this.bieb = b; }).catch(e => console.warn('De bibliotheek bleef dicht:', e)); }
+  private bieb: Bieb | null = null; private readonly grapjes: Grapjes;
+  constructor(p: Podium, groepen: Groep[]) { super(p, groepen); this.grapjes = new Grapjes(p, ROEREND); void import('./bieb').then(async m => { await adem(); const b = new m.Bieb(p); await warm(p, b.beelden); b.toon(); this.bieb = b; }).catch(e => console.warn('De bibliotheek bleef dicht:', e)); }
   protected override plek(p: Podium): Podium { return { gl: p.gl, cam: p.cam, wereld: p.wereld, u: p.u, zet: (o, orde) => p.zet(o, orde), spiegelt: p.spiegelt, mat: (s, e = {}) => p.mat(s, { ...e, defines: { ...e.defines, BINNEN: 1 } }) }; }
-  protected override erbij() { this.bieb?.stap(this.kegel); }
+  protected override erbij(tijd: number) { this.bieb?.stap(this.kegel); this.grapjes.stap(this.p.cam.position, tijd, this.kegel); }
+  override sfeer(stijl: Stijl) { super.sfeer(stijl); this.grapjes.sfeer(stijl); }
 }
 
 export const bouwLevend = (p: Podium, s: Stad): Levend | null => new Goudsleven(p, s.groepen);

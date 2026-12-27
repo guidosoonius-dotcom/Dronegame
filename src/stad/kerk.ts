@@ -6,6 +6,7 @@ import { Bouwer, MAT, type Kleur } from './bouwer';
 import { anker, GOUD, IJZER, om, plak, venster, WIT, type Muur } from './gevelhulp';
 import { boogLijn, wand, type Gat } from './landmarks';
 import { bouwOost } from './oost';
+import { verstop } from './verstopt';
 
 type P = [number, number, number]; type UV = [number, number];
 const KM = new Matrix4().makeRotationY(0.045).setPosition(49.3, 0, 84.9), M = new Matrix4();
@@ -192,6 +193,7 @@ export function bouwKerk(k: Bouwer, los: Bouwer) {
   blok(20, 27, -19.3, -14.8, 4.6, 7.6, ROOD, LEI); vloer(k); k.verf(...STEEN).blok(80, 0, -24.7, 82, 19.6, -21.4, 'ob').verf(LEI, MAT.lei); { const y = 19.6, m: P = [81, 22, -23.05]; dak(k, [79.8, y, -24.9], [82.2, y, -24.9], m); dak(k, [82.2, y, -24.9], [82.2, y, -21.2], m); dak(k, [82.2, y, -21.2], [79.8, y, -21.2], m); }
   zakkendragers(k); kraamvrouwen(k); vormkapel(k); deuren(los);
   bouwOost(k, los); // en wat er in het oosten met de hand is neergezet
+  verstop(k, los); // en wat je zelf moet vinden
 }
 /** De Van der Vormkapel uit 1934 in de tuin, met een lage gang naar de kerk. */
 function vormkapel(k: Bouwer) {

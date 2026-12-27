@@ -311,7 +311,8 @@ loopt er een lichtsnoer onder elke lijst.
 aantal ramen naast elkaar en, waar het te zien was, de raamvorm, de lijst en de top met het oog afgelezen van de open schuine luchtfoto's van
 Beeldmateriaal Nederland en van de foto's van de Rijksdienst voor het Cultureel Erfgoed. Van nog eens 355 huizen is alleen de kleur van de muur
 gemeten. De kleur van het dak klopt voor alle panden, want die staat op elke luchtfoto. Winkels en cafés zitten in de panden waar ze volgens de BAG
-ook echt zitten; wat er in de etalage ligt en wat er op de gevel staat, is verzonnen. Al het andere past bij het bouwjaar. De tabel staat in
+ook echt zitten; wat er in de etalage ligt en wat er op de gevel staat, is verzonnen. Zes huizen die in de 3D-kaart een verdieping te hoog waren,
+zijn verlaagd. Al het andere past bij het bouwjaar. De tabel staat in
 `tools/stad/gevelboek.txt`, zonder adressen, en `gevelboek.py` maakt er `gevelboek.json` van.
 
 **Het Stadhuis brandt in de game wel.** Het echte gebouw staat in de steigers tot ongeveer midden 2027. De
@@ -500,6 +501,16 @@ zonder dorpels, roeden en dakgoten. Gemeten met dezelfde nagebootste grafische k
 | Rekentijd, midden en zwaarste | 515 en 664 ms | 403 en 592 ms |
 
 In de winter is Waddinxveen nog wat lichter. Het verkeer met de brug en de treinen kost samen een kwart milliseconde per beeld.
+
+### Goudse grapjes
+
+Langs de zes routes zitten eenentwintig grapjes verstopt, van een siroopwafel die op een schoorsteen warm ligt te worden tot de drone die in de
+bibliotheek niet welkom is. Vlieg je er dichtbij genoeg langs en kijk je er even naar, dan heb je er een gevonden: een belletje, een kaartje met
+twee zinnen, en in het menu een lijstje van wat je al hebt. Punten levert het niet op, en in een race telt het niet mee. Eentje houdt van sneeuw en
+is er alleen in pijpaarde. Wat er op de kaartjes over vroeger en nu staat klopt: de 72 ramen en de 123 meter van de Sint-Jan, de stadsrechten van
+1272, de drie millimeter per jaar waarmee de binnenstad zakt. De figuren zijn zelf gemaakt ([`src/stad/grapfiguren.ts`](../src/stad/grapfiguren.ts));
+waar alles staat, staat in [`src/stad/verstopt.ts`](../src/stad/verstopt.ts). Een test controleert dat je ze allemaal kunt zien als je de routes vliegt, en
+dat er niets in de vlieglijn staat.
 
 ### Kaartjes
 
@@ -879,7 +890,7 @@ Dat is geen bewijs, wel een vaste maat: verslechtert een aanpassing het vluchtge
 | Sturen rond het midden | rechtlijnig | rustiger, bij 30° gelijk |
 
 **Wat de toets nog moet uitwijzen:** of echte mensen het zonder uitleg kunnen, met kantelen en met duimen apart. En de
-beeldsnelheid op een iPhone 13; het meetpaneel onder Instellingen laat die zien. Bomen zijn geen obstakel: door een kruin vliegen mag en levert punten op.
+beeldsnelheid op een iPhone 13; het meetpaneel onder Instellingen laat die zien. Bomen zijn geen obstakel: door een kruin vliegen mag en levert punten op. De routes zelf gaan er niet meer doorheen, want dan zie je de stad niet: bomen vlak bij de vlieglijn staan iets opzij of hebben een hoge kruin waar je onderdoor vliegt.
 
 ### Grootste risico's
 

@@ -4,8 +4,8 @@
 
 Speel op <https://rakelings.vercel.app>, het liefst op een iPhone. Kies een van zes routes en vlieg een take door
 Gouda zolang je accu het volhoudt: 75 seconden. De zesde route gaat door de bibliotheek in de Chocoladefabriek en krijgt er
-25 seconden bij. Elke route heeft drie opdrachten. Daarna race je tegen je eigen lijn,
-of live tegen vrienden: tot acht drones tegelijk, met een code.
+25 seconden bij. Elke route heeft drie opdrachten, en onderweg zitten eenentwintig Goudse grapjes verstopt. Daarna race je tegen je
+eigen lijn, of live tegen vrienden: tot acht drones tegelijk, met een code.
 
 ![De Markt in het gouden uur](docs/concept/spel-markt.webp)
 
@@ -97,6 +97,9 @@ In Waddinxveen komen daar een hefbrug bij die opengaat als er een schip aankomt 
 treinen, een trekker en polderdieren. De kaart is er vier keer zo groot als die van Gouda. Daarom tekent het spel kleine dingen alleen in de buurt
 (`TEGELS` in `kaart.ts`). De kaart maak je opnieuw met `tools/waddinxveen`: eerst `bak.py`, dan `daken.py`, `verkeer.py`,
 `snoei.py` met `boomspiegels.py` (lege plantgaten dicht) en `leven.py`.
+
+In Gouda haalt `tools/stad/kruinen.py` geen boom weg: het schuift hem een stukje op of geeft hem een hoge kruin waar je onderdoor
+vliegt, zodat je de gevels langs de route ziet. `tests/tuin.test.ts` bewaakt dat geen route meer door een kruin gaat.
 
 Om het vlot te houden tekent het spel wat ver weg is met minder punten, en zoekt het vooraf uit wat er in het water te zien kan
 zijn (`waterkaart.ts`). Wat eenmaal op de grafische chip staat, gaat uit het werkgeheugen (`zuinig.ts`). Pakt de telefoon de
