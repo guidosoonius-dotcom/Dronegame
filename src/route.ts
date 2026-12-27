@@ -5,7 +5,7 @@ import { kaart, LIJN } from './stad/bieb';
 import { zeg } from './taal';
 
 export type BaanId = 'gracht' | 'haven' | 'stegen' | 'turfmarkt' | 'daken' | 'chocola';
-export const KORT: Record<BaanId, string> = { gracht: zeg('Gracht', 'Canal'), haven: zeg('Haven', 'Harbour'), stegen: zeg('Stegen', 'Alleys'), turfmarkt: 'Turfmarkt', daken: zeg('Daken', 'Rooftops'), chocola: zeg('Chocola', 'Chocolate') };
+export const KORT: Record<BaanId, string> = { gracht: zeg('Gracht', 'Canal'), haven: zeg('Haven', 'Harbour'), stegen: zeg('Stegen', 'Alleys'), turfmarkt: 'Turfmarkt', daken: zeg('Daken', 'Roofs'), chocola: zeg('Chocola', 'Cocoa') };
 export type Baan = Basis<BaanId>;
 
 /** Door de bibliotheek in de Chocoladefabriek: de maten staan bij het gebouw (src/stad/bieb.ts). */
