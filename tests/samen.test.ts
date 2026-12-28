@@ -92,7 +92,7 @@ describe('de stand', () => {
 describe.each(BANEN)('racen op $naam', b => {
   const g = rondeLijn(hangLichtjes(gouda, b), b), lijn = rondeOpname(g, b);
   it('gaat de hele ronde rond, door poorten die iedereen kan halen', () => {
-    const r = new Race(lijn, gouda, []); expect(Math.abs(r.lengte - g.lengte)).toBeLessThan(g.lengte * 0.02); expect(r.poorten.length).toBeGreaterThan(13); expect(r.poorten.at(-1)!.pos.distanceTo(b.start.pos)).toBeLessThan(3);
+    const r = new Race(lijn, gouda, []); expect(Math.abs(r.lengte - g.lengte)).toBeLessThan(g.lengte * 0.02); expect(r.poorten.length).toBeGreaterThan(b.lengte > 500 ? 13 : 9); expect(r.poorten.at(-1)!.pos.distanceTo(b.start.pos)).toBeLessThan(3);
     const t = nieuweToestand(), h: Houding = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 }; zetNeer(t, b.start.pos, b.start.yaw); let uit: string | null = null; for (let s = 0; s < lijn.duur + 1 && uit !== 'klaar'; s += 1 / 120) { lijn.op(s, h); t.pos.copy(h.pos); t.yaw = h.yaw; uit = r.stap(t, 1 / 120); expect(uit).not.toBe('mis'); } expect(uit).toBe('klaar'); expect(r.gemist).toBe(0);
   });
   it('geeft acht drones een eigen plek op de start, even ver van de eerste poort', () => {

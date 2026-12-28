@@ -10,8 +10,11 @@ import { spits } from './gevelhulp';
 import { wand } from './landmarks';
 import { tekst } from './letters';
 import { bol } from './rond';
+import { DRAAI, kaart as kerkplek } from './sintjan';
 
 const inBieb = (u: number, v: number, h: number, w: number): Plaats => { const [x, y] = kaart(u, v); return { x, y, h, w: HOEK + w }; };
+/** In de Sint-Jan, in de maten van de kerk; `w` is waar het naar kijkt, met een kwart slag voor het koor. */
+const inKerk = (u: number, v: number, h: number, w: number): Plaats => { const [x, y] = kerkplek(u, v); return { x, y, h, w: DRAAI + w }; };
 /** Waar het verstopt zit, met de voorkant naar waar je vandaan komt. Het water ligt op -1,1. */
 export const VERSTOPT = {
   muizen: { x: 154.35, y: 78.85, h: 0, w: 0.405 }, schaal: { x: 55, y: 69.5, h: 0, w: -0.8 }, siroop: { x: 57, y: 116, h: 13.4, w: 2.45 }, rolmaat: { x: 110.2, y: -82.16, h: 27.95, w: 0.045 },
@@ -19,6 +22,7 @@ export const VERSTOPT = {
   bezorger: { x: -62, y: -192.5, h: 0, w: 0.5 }, olifant: { x: 17, y: -136.3, h: 0, w: -0.1 }, pijp: { x: 24, y: -81, h: 9.5, w: -0.24 }, turf: { x: -94.6, y: 75.3, h: 0, w: -2.75 },
   zon: { x: 82.5, y: -244.8, h: 15, w: -1.4 }, badkuip: { x: 138, y: -257.5, h: -1.1, w: -2.5 }, wieg: { x: 61, y: -169, h: -1.1, w: 0.6 },
   regenboog: { x: 376.8, y: 96.8, h: 0, w: -1.79 }, vrijheid: { x: 361.8, y: 43, h: -1.1, w: 2.5 }, kabouters: { x: 349.5, y: -50, h: 0, w: 2.22 },
+  kerkmuis: inKerk(13, 3.7, 0, 1.9), glas: inKerk(41.1, 22.6, 9.7, Math.PI),
   bed: inBieb(9.3, 61.7, TERRAS.vloer + 0.02, 0), stil: inBieb(STIL.u, STIL.v, STIL.h, Math.PI),
 } satisfies Record<string, Plaats>;
 const V = VERSTOPT, ROOD: Kleur = [178, 36, 40], GROEN: Kleur = [38, 78, 58], KLEI: Kleur = [236, 230, 218], CHOCO: Kleur = [84, 48, 30], STEENROOD: Kleur = [122, 70, 56], NUL: Plaats = { x: 0, y: 0, h: 0, w: 0 };
@@ -184,6 +188,17 @@ function kabouters(los: Bouwer) {
   op(los, p, 0.6, 0, -0.95).verf(HOUT); for (const x of [-1.15, 1.15]) los.staaf([x, 0, 0], [x, 2.75, 0], 0.05, 6); bord(los, '3 MM PER JAAR', 0, 2.45, 0.07, 2.9, 0.56, 0.24, [246, 242, 228], [40, 40, 44]);
 }
 
+/** De kerkmuis: in koorkleed op een stapel kazen, met zijn liedboek, en hij zingt mee met het orgel. */
+const kaastroon = maak(b => { kaas(b, T(), 0.78, 0.42, KAAS, 28); kaas(b, T(0.05, 0.42, -0.03, 0, 0.6), 0.66, 0.36, [196, 52, 40], 26); kaas(b, T(-0.03, 0.78, 0.02, 0, 1.3), 0.5, 0.29, [214, 150, 52], 24); for (const [x, z, k] of [[0.95, 0.42, 0.4], [-0.9, 0.55, -0.7]]) kaas(b, T(x, 0, z, 0, k), 0.3, 0.17, KAAS, 18); });
+const kerkmuis = maak(b => {
+  const m = T(), V0 = VACHT[1], R: Kleur = [158, 26, 34]; b.verf(R, MAT.doek).net([[0, 0.25, 0.23], [0.06, 0.245, 0.225], [0.26, 0.18, 0.165], [0.44, 0.12, 0.11], [0.52, 0.07, 0.07]], Array.from({ length: 20 }, (_, i) => (i / 20) * TAU), (h, y) => ({ r: 0.012 * sin(h * 9) * (1 - y / 0.55), k: R }));
+  b.verf(WIT, MAT.doek).net([[0.2, 0.205, 0.19], [0.3, 0.178, 0.163], [0.46, 0.122, 0.112], [0.535, 0.072, 0.07]], Array.from({ length: 20 }, (_, i) => (i / 20) * TAU), (h, y) => ({ r: 0.01 * sin(h * 7) * (1 - y / 0.6), k: WIT })).romp([[0.5, 0.05, 0.05], [0.515, 0.13, 0.125], [0.545, 0.135, 0.13], [0.56, 0.06, 0.06]], 18);
+  b.verf(V0, MAT.dier); ei(b, 0, 0.67, 0.03, 0.13, 0.125, 0.14, 12, 7); ei(b, 0, 0.655, 0.165, 0.055, 0.045, 0.08, 9, 5); b.verf([96, 26, 30], MAT.dier); ei(b, 0, 0.6, 0.165, 0.032, 0.04, 0.03, 8, 5); b.verf([232, 156, 148], MAT.dier); bol(b, 0, 0.668, 0.248, 0.024, 7, 4);
+  for (const s of [-1, 1]) { b.verf(V0, MAT.dier); ei(b, s * 0.13, 0.84, 0, 0.11, 0.115, 0.024, 12, 6); b.verf([232, 156, 148], MAT.dier).rondel(s * 0.13, 0.84, 0.028, 0.08, 12); b.verf(ZWART, MAT.glans); bol(b, s * 0.066, 0.715, 0.135, 0.022, 7, 5); b.verf(ZWART, MAT.dier); for (const j of [-1, 0, 1]) b.staaf([s * 0.04, 0.655, 0.2], [s * 0.2, 0.655 + j * 0.03, 0.2], 0.0035, 3); b.verf(WIT, MAT.doek); lid(b, m, [[s * 0.1, 0.48, 0.03], [s * 0.2, 0.37, 0.12], [s * 0.1, 0.39, 0.24]], [0.05, 0.058, 0.045], 8); b.verf(V0, MAT.dier); bol(b, s * 0.085, 0.395, 0.262, 0.036, 7, 5); ei(b, s * 0.085, 0.025, 0.2, 0.05, 0.03, 0.08, 8, 4); }
+  b.matrix(T(0, 0.43, 0.29, -0.75)).verf([70, 34, 26], MAT.doek).blok(-0.15, -0.1, -0.02, 0.15, 0.1, -0.006).verf([250, 246, 232]); for (const s of [-1, 1]) b.matrix(T(0, 0.43, 0.29, -0.75).multiply(T(0, 0, 0, 0, s * 0.16))).blok(s > 0 ? 0.002 : -0.14, -0.09, -0.004, s > 0 ? 0.14 : -0.002, 0.09, 0.008);
+  b.verf([232, 156, 148], MAT.dier); lid(b, m, [[0, 0.06, -0.2], [0.12, 0.05, -0.36], [0.02, 0.06, -0.52], [0.12, 0.16, -0.62]], [0.026, 0.02, 0.014, 0.008], 6);
+});
+
 /** Een hotelbed op het dakterras, opgemaakt en wel, met een chocolademunt op het kussen. */
 function bed(los: Bouwer) {
   const p = V.bed, L: Kleur = [246, 244, 238]; op(los, p).verf([70, 44, 34]).blok(-1.05, 0.1, -1.1, 1.05, 0.34, 1.1).verf(L, MAT.doek).blok(-1, 0.34, -1.08, 1, 0.58, 1.08, 'o').verf([250, 249, 246], MAT.doek); los.net([[0.5, 1.04, 0.86, 0.26], [0.6, 1.06, 0.88, 0.26], [0.68, 1, 0.82, 0.26], [0.7, 0.6, 0.5, 0.26], [0.705, 0.01, 0.01, 0.26]], Array.from({ length: 24 }, (_, i) => (i / 24) * TAU), h => ({ r: 0.012 * sin(h * 9) }), { hoekig: 7 });
@@ -205,5 +220,6 @@ export const ROEREND: Roerend[] = [
   { vorm: bezorger, bij: { ...V.bezorger, h: 1.4 }, ver: 130, straal: 2.4, stand: t => stand(V.bezorger, 0.5 * sin(t * 0.7), 4.3 + 0.3 * sin(t * 1.3), 0.35 * cos(t * 0.5), 0.07 * sin(t * 1.1), 0.35 * sin(t * 0.23), 0.09 * sin(t * 0.9)), nat: true },
   { vorm: maak(b => { vaas(b, T(), 2, 1.25, 4); }), bij: V.olifant, ver: 60, straal: 2, stand: t => { const a = 0.13 * sin(t * 3.4) * (0.6 + 0.4 * sin(t * 0.5)); return stand(V.olifant, WANKEL[0], Math.abs(a) * 0.12, WANKEL[2], a * 0.4, 0, a); } }, ...[0, 0.34, 0.67].map((van): Roerend => ({ vorm: rook, bij: { ...V.pijp, h: V.pijp.h + 3 }, ver: 120, straal: 4, stand: kringel(van) })),
   { vorm: badkuip, bij: V.badkuip, ver: 110, straal: 3, nat: true, stand: t => stand(V.badkuip, 0.3 * sin(t * 0.21), 0.035 * sin(t * 1.3) - 0.02, 0.2 * cos(t * 0.17), 0.03 * sin(t * 0.9), 0.3 + 0.18 * sin(t * 0.2), 0.035 * sin(t * 1.1), 1.35) }, { vorm: wieg, bij: V.wieg, ver: 110, straal: 2.5, nat: true, stand: t => stand(V.wieg, 0.25 * sin(t * 0.19), 0.03 * sin(t * 1.2) - 0.1, 0.12 * cos(t * 0.23), 0.025 * sin(t * 0.8), 0.12 * sin(t * 0.17), 0.03 * sin(t)) },
+  { vorm: kaastroon, bij: V.kerkmuis, ver: 48, straal: 1.6, stand: () => stand(V.kerkmuis) }, { vorm: kerkmuis, bij: V.kerkmuis, ver: 48, straal: 1.6, stand: t => stand(V.kerkmuis, 0, 1.07 + 0.02 * Math.abs(sin(t * 2.93)), 0, 0.03 * sin(t * 1.47), 0.12 * sin(t * 0.73), 0.07 * sin(t * 1.47), 1.25) },
   { vorm: vrijheid, bij: V.vrijheid, ver: 170, straal: 2.8, nat: true, stand: () => stand(V.vrijheid) },
 ];

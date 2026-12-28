@@ -2,14 +2,17 @@
 // Meters oost, noord en hoog ten opzichte van RD (108500, 447230). In three.js is dat (x, z, -y).
 import { baan, type Baan as Basis } from './baan';
 import { kaart, LIJN } from './stad/bieb';
+import { kaart as kerk, LIJN as KERKLIJN } from './stad/sintjan';
 import { zeg } from './taal';
 
-export type BaanId = 'gracht' | 'haven' | 'stegen' | 'turfmarkt' | 'daken' | 'chocola';
-export const KORT: Record<BaanId, string> = { gracht: zeg('Gracht', 'Canal'), haven: zeg('Haven', 'Harbour'), stegen: zeg('Stegen', 'Alleys'), turfmarkt: 'Turfmarkt', daken: zeg('Daken', 'Roofs'), chocola: zeg('Chocola', 'Cocoa') };
+export type BaanId = 'gracht' | 'haven' | 'stegen' | 'turfmarkt' | 'daken' | 'sintjan' | 'chocola';
+export const KORT: Record<BaanId, string> = { gracht: zeg('Gracht', 'Canal'), haven: zeg('Haven', 'Harbour'), stegen: zeg('Stegen', 'Alleys'), turfmarkt: 'Turfmarkt', daken: zeg('Daken', 'Roofs'), sintjan: zeg('Sint-Jan', 'St John\'s'), chocola: zeg('Chocola', 'Cocoa') };
 export type Baan = Basis<BaanId>;
 
 /** Door de bibliotheek in de Chocoladefabriek: de maten staan bij het gebouw (src/stad/bieb.ts). */
 const binnendoor = LIJN.map(([u, v, h]): [number, number, number] => { const [x, y] = kaart(u, v); return [x, y, h]; });
+/** Door de Sint-Janskerk: naar binnen in de zuidbeuk, naar buiten onder de toren (src/stad/sintjan.ts). */
+const kerkdoor = KERKLIJN.map(([u, v, h]): [number, number, number] => { const [x, y] = kerk(u, v); return [x, y, h]; });
 
 export const BANEN: Baan[] = [
   baan({
@@ -90,6 +93,20 @@ export const BANEN: Baan[] = [
       { soort: 'iconen', tekst: zeg('Film de Agnietenkapel, Arti Legi en de Sint-Janskerk', 'Film St Agnes Chapel, Arti Legi and St John\'s Church'), doel: { wat: 'iconen', namen: ['Agnietenkapel', 'Arti Legi', 'Sint-Janskerk'] } },
       { soort: 'precies', tekst: zeg('Zweef met je rem ingedrukt vijf tellen langs het carillon', 'Hold the brake and drift past the carillon for five seconds'), doel: { wat: 'zweef', om: 'Toren van de Sint-Jan', x: 49.3, z: 84.9, straal: 34, laag: 28, traag: 7.6, sec: 5 } },
       { soort: 'film', tekst: zeg('Duik van boven de daken de Markt op, met het Stadhuis in beeld', 'Dive from above the rooftops onto the Markt, with the Town Hall in shot'), doel: { wat: 'duik', toon: 'Stadhuis', van: 21, tot: 10, sec: 5 } },
+    ],
+  }),
+  baan({ // de Wijdstraat uit, de kerk door, en door de Kerksteeg terug naar de Markt
+    id: 'sintjan', naam: zeg('Door de Sint-Jan', 'Through St John\'s'), wat: zeg('De kerk in, langs de Goudse Glazen en onder het orgel door', 'Into the church, past the Gouda Windows and out beneath the organ'), zwaar: zeg('Kerk in', 'Into church'), piloot: { x: 20.9, y: -48.4, kijkt: -2.72 }, klim: 4.6, strak: true, tussen: 9, accu: 90,
+    punten: [
+      [17.3, -50, 3], [16.7, -58, 2.9], [16.4, -68, 2.8], [16.3, -79, 2.7], [16.3, -90, 2.6], [17, -99, 2.6], [19.6, -105, 2.6], [24.4, -107.2, 2.5], [30.2, -105.8, 2.4], [36, -103.3, 2.3], [40.8, -100.4, 2.2], [44, -97.2, 2.1], [47, -95.2, 2],
+      ...kerkdoor,
+      [42.9, -84.3, 2.05], [41.4, -82.6, 2.2], [40.9, -80.2, 2.4], [41.7, -77.5, 2.7], [43.4, -74.7, 3], [45.2, -71.5, 3.3], [46.2, -68, 3.5], [46, -64.8, 3.6], [43.6, -61.5, 3.6], [40.2, -57.2, 3.6], [36.8, -53, 3.7], [32.6, -48.4, 3.8], [27.4, -44.6, 3.9], [22.4, -44, 3.7], [18.8, -46.2, 3.3],
+    ],
+    haltes: [['Wijdstraat', 16.4, -68], ['Torenstraat', 33, -104.6], ['Zuidbeuk', ...kerk(20, 10.3)], ['Goudse Glazen', ...kerk(74, 4)], ['Kooromgang', ...kerk(98, -9.9)], ['Koorhek', ...kerk(79.5, 0)], ['Orgel', ...kerk(10.5, 0)], ['Kerksteeg', 41, -58.2], ['Je piloot', 17.3, -50]],
+    opdrachten: [
+      { soort: 'iconen', tekst: zeg('Film de Goudse Glazen, het koorhek en het orgel', 'Film the Gouda Windows, the choir screen and the organ'), doel: { wat: 'iconen', namen: ['Goudse Glazen', 'Koorhek', 'Orgel'] } },
+      { soort: 'precies', tekst: zeg('Vlieg door het koorhek en onder het orgel door naar buiten', 'Fly through the choir screen, then out beneath the organ'), doel: { wat: 'stegen', stegen: [{ naam: 'Koorhek', a: kerk(86.5, 0), b: kerk(73.5, 0), top: 3.75, bord: 5.9 }, { naam: 'Onder het orgel', a: kerk(14, 0), b: kerk(-3.8, 0), top: 4.6, bord: 5 }] } },
+      { soort: 'film', tekst: zeg('Stijg na het koorhek op, met het orgel in beeld', 'Climb after the choir screen, with the organ in shot'), merk: zeg('Stijg op naar het orgel', 'Climb towards the organ'), hoog: 11, doel: { wat: 'kraan', toon: 'Orgel', van: 3.4, tot: 7.6, sec: 9 } },
     ],
   }),
   baan({ // de stad uit over de Lange Tiendeweg, door de bibliotheek heen, en laag over de singel terug

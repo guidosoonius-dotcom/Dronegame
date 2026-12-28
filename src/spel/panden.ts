@@ -1,5 +1,6 @@
 // De bekende panden die je kunt filmen, met een feit voor op het kaartje. Zuivere gegevens, zonder browser.
 import { Vector3 } from 'three';
+import { kaart } from '../stad/sintjan';
 import { FEITEN, type Pandnaam } from './feiten';
 
 export interface Landmark { naam: string; pos: Vector3; straal: number; feit: string }
@@ -26,5 +27,8 @@ export const LANDMARKS: Landmark[] = [
   pand('De Doelen', 309, 76.3, 7, 10),
   pand('Regenboogpad', 371.6, 97.2, 0.6, 5),
   pand('Chocoladefabriek', 440.4, 80, 6.5, 17),
+  pand('Goudse Glazen', ...kaart(74.05, -21.5), 12.5, 8), // het grote glas in het noorden van het dwarspand
+  pand('Koorhek', ...kaart(78.8, 0), 3.4, 5),
+  pand('Orgel', ...kaart(8.6, 0), 9, 6),
 ];
 export const vind = (naam: string): Landmark => { const l = LANDMARKS.find(x => x.naam === naam); if (!l) throw new Error(`onbekend pand: ${naam}`); return l; };

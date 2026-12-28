@@ -171,6 +171,7 @@ function aanloop(dt: number) {
     if (klaar) nul = maakNulstand(u, draai.stand);
   }
   if (!klaar) return;
+  if (faseTijd < 30 && !beeld.gereed(baan.id)) return hud.aanloop(zeg('De deuren gaan open', 'The doors are opening')); // de zaal komt nog binnen
   hud.aanloop(null); if (samen) { kamer()?.gereed(); naarFase('start'); return; }
   naarFase('vliegt');
   if (take && baan.gas) hud.meld(zeg('Geef gas, dan haal je de ronde op één accu', 'Hit the gas and one battery lasts the whole lap'), 3.4); else if (race) hud.meld(`${zeg('Versla', 'Beat')} ${naam(rivaal!.naam)}`, 2.5); else if (take && bewaard.takes > 1) hud.meld(`Take ${bewaard.takes + 1}`, 1.4); else if (!uitlegAf) hud.meld(gids ? (take ? zeg('Volg het lichtspoor en scheer langs de gevels', 'Follow the lights and skim the walls') : zeg('Volg het lichtspoor', 'Follow the lights')) : zeg('Scheer langs de gevels', 'Skim the walls'), 3);
@@ -446,7 +447,7 @@ function lus(nu: number) {
     if (race && rivaal) { const toon = (i: number, g: Tegenstander | null) => { if (!g || fase === 'klaar') return beeld.zetDrone(i, null); race!.geest(g, geest); beeld.zetDrone(i, geest.pos.distanceTo(oog.pos) > 1.1 ? geest : null, 2.2); }; toon(2, rivaal); const eigen = race.tegen.find(g => g.deel === 1)!; toon(1, eigen === rivaal ? null : eigen); }
     if (fase !== 'klaar') { klokStand(); hud.nabij(fase === 'vliegt' ? t.dichtst : 99, t.kant, t.bocht, bewaard.comfort.rustigeRand); hud.pedalen(acties.gas, acties.rem, oog.vaart, fase === 'vliegt' ? tip() : null, duimen.gebruiktNu); }
   }
-  geluid.volg(fase === 'vliegt' || fase === 'aanloop' || fase === 'start', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2), beeld.gerommel); geluid.muziek.volg(MOMENT[fase], oog.vaart, take ? take.s.flow : 1, fase === 'uitslag' ? record : !!race);
+  geluid.volg(fase === 'vliegt' || fase === 'aanloop' || fase === 'start', oog.vaart, t.bocht, Math.max(0, (1.2 - t.dichtst) / 1.2), beeld.gerommel); geluid.zaal(fase === 'vliegt' || fase === 'aanloop' || fase === 'start' ? beeld.klinkt : null); geluid.muziek.volg(MOMENT[fase], oog.vaart, take ? take.s.flow : 1, fase === 'uitslag' ? record : !!race);
   if (kantel.u) sensorOud += (performance.now() - kantel.tijdstip - sensorOud) * 0.05;
   if (fase === 'vliegt') { const s = straten.stap(t.pos, t.vel, omgeving, dt); if (s) hud.straat(s); } else hud.straat(null);
   wijsWeg(dt); if (!getekend) beeld.teken(oog, klok, dt, bewaard.comfort); if (beeld.opgevlogen > 1 && fase === 'vliegt') geluid.wieken();

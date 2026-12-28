@@ -1,5 +1,6 @@
-// Wie er in Gouda voor het oog bij komt op de Markt: kaasdragers, een kringetje bij het vuur, de kerstman bij zijn slee. En de lezers in de Chocoladefabriek (lezers.ts). Het spel rekent niet met ze (src/stad/volk.ts zet ze neer).
+// Wie er in Gouda voor het oog bij komt op de Markt: kaasdragers, een kringetje bij het vuur, de kerstman bij zijn slee. En de lezers in de Chocoladefabriek (lezers.ts) en wie er in de Sint-Jan is (kerkgangers.ts). Het spel rekent niet met ze (src/stad/volk.ts zet ze neer).
 import type { Stijl } from './aankleding';
+import { KERKGANGERS } from './kerkgangers';
 import { LEZERS } from './lezers';
 import { opMarkt } from './markt';
 import type { Plaats } from './grapvormen';
@@ -8,8 +9,8 @@ import { naast, VERSTOPT as V } from './verstopt';
 import { WIE } from './wie';
 
 const W = WIE, K = KLIP, kwart = Math.PI / 2;
-/** Iemand die er alleen voor het oog bij is: op de strook van de Markt (a, b), of op de kaart (oost, noord). `naar`: waar hij heen kijkt of loopt, `lang`: hoeveel meter hij heen en weer loopt, `h`: hoe hoog hij staat, `hop`: hoe hoog hij daar op en neer springt. */
-export interface Extra { a: number; b: number; naar: number; wie: number; klip: number; bij?: number; lang?: number; vaart?: number; stijl: Stijl; kaart?: boolean; h?: number; hop?: number }
+/** Iemand die er alleen voor het oog bij is: op de strook van de Markt (a, b), of op de kaart (oost, noord). `naar`: waar hij heen kijkt of loopt, `lang`: hoeveel meter hij heen en weer loopt, `h`: hoe hoog hij staat, `hop`: hoe hoog hij daar op en neer springt, `zaal`: binnen in de kerk; alleen te zien als je daar binnenkijkt. */
+export interface Extra { a: number; b: number; naar: number; wie: number; klip: number; bij?: number; lang?: number; vaart?: number; stijl: Stijl; kaart?: boolean; h?: number; hop?: number; zaal?: boolean }
 const M = 1.279, HEEN = M, TERUG = M + Math.PI, STADHUIS = M - kwart, WEST = M + kwart; // richtingen op de strook: langs, terug, naar het Stadhuis en ervan af
 const op = (stijl: Stijl, wie: number, klip: number, a: number, b: number, naar: number, meer: Partial<Extra> = {}): Extra => ({ a, b, naar, wie, klip, stijl, ...meer });
 /** Een kringetje rond een vuurkorf, met iets warms. */
@@ -29,6 +30,6 @@ export const EXTRA: Extra[] = [
   // de turfverkoper met zijn krant, de glazenwasser van de Sint-Jan, een toerist bij de wegwijzer, en een boer die de weegschaal niet vertrouwt
   ...bijGrap(V.turf, W.grijs, W.wol, K.lees, 1.95, 0.3, 1.95, 9, { bij: BIJ.krant }), ...bijGrap(V.gondel, W.vest, W.vest, K.zeem, -0.55, 0, -0.55, -9, { h: V.gondel.h + 0.09 }),
   ...bijGrap(V.wijzer, W.rugzak, W.parka, K.foto, 1.6, -1.7, 0, 0, { bij: BIJ.toestel }), ...bijGrap(V.schaal, W.kaasboer, W.jas, K.kijk, -3.4, 0.9, 0, 0, { bij: BIJ.niets }),
-  ...LEZERS,
+  ...LEZERS, ...KERKGANGERS,
 ];
 export const plekVan = (e: Extra): [number, number] => (e.kaart ? [e.a, e.b] : opMarkt(e.a, e.b));

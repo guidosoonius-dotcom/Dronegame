@@ -14,7 +14,7 @@ const a = new Vector3(), b = new Vector3(), n = new Vector3();
 
 export class Bouwer {
   private pos: number[] = []; private nor: number[] = []; private kl: number[] = []; private pnd: number[] = [];
-  private m = new Matrix4();
+  protected m = new Matrix4();
   kleur: Kleur = [255, 255, 255];
   mat = 0;
   nr = -1; // bij welk pand dit hoort, voor de spiegeling in het water

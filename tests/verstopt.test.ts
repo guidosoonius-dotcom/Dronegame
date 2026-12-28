@@ -14,7 +14,7 @@ const LIJNEN = BANEN.map(b => ({ id: b.id, p: b.lijn.getSpacedPoints(Math.round(
 
 describe('de Goudse grapjes', () => {
   it('hebben elk een eigen naam en een eigen plek', () => {
-    expect(VONDSTEN).toHaveLength(21); expect(new Set(VONDSTEN.map(v => v.id)).size).toBe(21); expect(VONDSTEN.map(v => v.id).sort()).toEqual(Object.keys(VERSTOPT).sort()); expect(VONDSTEN.filter(v => v.stijl).map(v => v.id)).toEqual(['sneeuwpop']);
+    expect(VONDSTEN).toHaveLength(23); expect(new Set(VONDSTEN.map(v => v.id)).size).toBe(23); expect(VONDSTEN.map(v => v.id).sort()).toEqual(Object.keys(VERSTOPT).sort()); expect(VONDSTEN.filter(v => v.stijl).map(v => v.id)).toEqual(['sneeuwpop']);
     for (const [i, a] of VONDSTEN.entries()) for (const b of VONDSTEN.slice(i + 1)) expect(Math.hypot(a.pos[0] - b.pos[0], a.pos[2] - b.pos[2]), `${a.id} en ${b.id}`).toBeGreaterThan(4);
   });
   it('zijn in twee talen verteld, en kort genoeg', async () => {

@@ -278,6 +278,7 @@ export class Beeld {
     this.wie = oog.pos; this.schets(tijd, c.kleineHoek ? 0 : snel);
   }
 
+  readonly straal = (glsl: string, uniforms: Record<string, THREE.IUniform>) => this.na.voegStralen(glsl, uniforms);
   readonly spiegelt: Podium['spiegelt'] = (x0, z0, x1, z1, hoog) => this.mooi && this.rijk && this.spiegel.raakt(this.cam.position, x0, z0, x1, z1, hoog);
   /** Laat de mensen lopen en houd alleen over wat in beeld kan komen, met ruimte voor de lange schaduwen. */
   private kies(tijd: number) {
@@ -317,5 +318,9 @@ export class Beeld {
   get gerommel() { return this.levend?.gerommel ?? 0; }
   /** Of de mensen er al zijn: tot die tijd kun je ook niemand raken. */
   get bewoond() { return this.levend?.bewoond ?? true; }
+  /** Hoe het klinkt waar je bent, als dat anders is dan gewoon buiten. */
+  get klinkt() { return this.levend?.klinkt ?? null; }
+  /** Of de zalen waar deze route doorheen gaat al binnen zijn. */
+  gereed(route: string) { return this.levend?.gereed?.(route) ?? true; }
   get cijfers() { return { ...this.telling, px: this.px, mooi: this.mooi }; }
 }

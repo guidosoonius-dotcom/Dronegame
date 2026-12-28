@@ -42,11 +42,15 @@ const HARD = 0.5; // zo blijven klokken, wind en motor erboven te horen
 export class Muziek {
   private c: AudioContext | null = null; private zeef!: BiquadFilterNode; private hard!: GainNode; private duik!: GainNode; private lagen: GainNode[] = [];
   private deck: Deck | null = null; private nummer: Nummer | null = null; private bezig: Nummer | null = null; private bytes: { n: Nummer; p: Promise<ArrayBuffer[]> } | null = null;
+  /** Hoe ver de muziek op de achtergrond moet blijven, van 0 tot 1: in de kerk speelt het orgel. */
+  demp = 0; private gedempt = 0;
   private mag = false; private vorige: Menging | null = null; private moment: Moment = 'rust'; private laatst = -1;
 
   /** De grondtoon van het klokkenspel op dit moment. */
   get toon() { const p = this.plek; let t = 523.25; if (this.deck) for (const [vanaf, hertz] of this.deck.n.toon) if (p >= vanaf) t = hertz; return t; }
   get speelt() { return !!this.deck; }
+  /** Hoe lang een tel nu duurt, en hoe lang het duurt tot de volgende maat. */
+  get maat(): { tel: number; tot: number } { const d = this.deck; if (!d) return { tel: 0.535, tot: 0 }; const m = d.n.maten, p = this.plek; let i = m.length - 2; while (i > 0 && m[i] > p) i--; return { tel: (m[i + 1] - m[i]) / 4, tot: Math.max(0, m[i + 1] - p) }; }
   /** Waar het nummer nu is, in seconden. */
   get plek() { return this.deck && this.c ? bandOp(this.deck.band, this.c.currentTime, lus(this.deck.n)) : 0; }
 
@@ -84,9 +88,9 @@ export class Muziek {
   /** Elk beeld: wat je doet, hoe hard je gaat, en je flow van 1 tot 5. */
   volg(m: Moment, vaart: number, flow: number, alles: boolean) {
     const c = this.c, d = this.deck; if (!c || !d) return; if (this.moment === 'leeg' && m !== 'leeg') { this.begin(d.n, d.buffers, d.n.maten[0], c.currentTime + 0.05, 0.05); this.vorige = null; }
-    const nieuw = m !== this.moment || !this.vorige, g = meng(m, vaart, flow, alles), o = this.vorige, nu = c.currentTime; this.moment = m;
+    const nieuw = m !== this.moment || !this.vorige || Math.abs(this.demp - this.gedempt) > 0.04, w = meng(m, vaart, flow, alles), z = this.demp, g = z ? { ...w, hard: w.hard * (1 - 0.88 * z), open: Math.min(w.open, 18000 * 0.035 ** z) } : w, o = this.vorige, nu = c.currentTime; this.moment = m;
     if (!nieuw && (nu - this.laatst < 0.09 || (Math.abs(g.slag - o!.slag) < 0.02 && Math.abs(g.open / o!.open - 1) < 0.04 && g.hard === o!.hard))) return;
-    const t = nu + 0.02; this.laatst = nu; this.vorige = g; this.hard.gain.setTargetAtTime(g.hard, t, g.vlot); this.lagen[1].gain.setTargetAtTime(g.slag, t, g.vlot * 1.6); this.zeef.frequency.setTargetAtTime(Math.min(g.open, c.sampleRate * 0.45), t, g.vlot);
+    const t = nu + 0.02; this.laatst = nu; this.vorige = g; this.gedempt = z; this.hard.gain.setTargetAtTime(g.hard, t, g.vlot); this.lagen[1].gain.setTargetAtTime(g.slag, t, g.vlot * 1.6); this.zeef.frequency.setTargetAtTime(Math.min(g.open, c.sampleRate * 0.45), t, g.vlot);
     const b = this.deck!.band; if (g.loop !== b.naar) { const e = Math.exp(-Math.max(0, t - b.op) / b.tau); this.deck!.band = { op: t, bij: bandOp(b, t, lus(d.n)), van: b.naar + (b.van - b.naar) * e, naar: g.loop, tau: g.vlot }; for (const s of this.deck!.bron) s.playbackRate.setTargetAtTime(g.loop, t, g.vlot); }
   }
   /** Even wat zachter, zodat je het carillon hoort. */

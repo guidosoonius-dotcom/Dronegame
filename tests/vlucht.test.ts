@@ -14,7 +14,7 @@ describe('stad', () => {
   it.each(BANEN)('laat op $naam overal ruimte', b => {
     const uit = new Vector3(); let krapst = 99;
     for (let i = 0; i <= 400; i++) krapst = Math.min(krapst, gouda.afstand(b.lijn.getPointAt(i / 400), uit));
-    expect(krapst).toBeGreaterThan(b.id === 'gracht' ? 1.2 : 0.5); expect(b.lengte).toBeGreaterThan(500);
+    expect(krapst).toBeGreaterThan(b.id === 'gracht' ? 1.2 : 0.5); expect(b.lengte).toBeGreaterThan(400);
   });
 });
 

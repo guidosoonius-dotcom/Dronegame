@@ -18,7 +18,7 @@ export const BALLONNEN: [x: number, h: number, y: number][] = [[-120, 92, 270], 
 /** De brug met een witte houten leuning. */
 export const WITTE_BRUG: { x: number; y: number } | null = { x: 114.5, y: 120 };
 /** Plekken uit de kaart die een stukje verschoven zijn: de oude plek, de nieuwe plek en eventueel hoeveel meter iemand daar loopt. */
-export const VERZET: number[][] = [[127.75, 26.575, 128.65, 25.45], [151.25, 44.9, 152.3, 43.75], [36.1, 13.425, 35.345, 16.231], [34.9, 10.25, 32.594, 3.14, 26], [40.875, 29.375, 40.875, 29.375, 9]];
+export const VERZET: number[][] = [[127.75, 26.575, 128.65, 25.45], [151.25, 44.9, 152.3, 43.75], [36.1, 13.425, 35.345, 16.231], [34.9, 10.25, 32.594, 3.14, 26], [40.875, 29.375, 40.875, 29.375, 9], [47.65, -92.95, 45.35, -91.2]];
 
 /** Wat er op de winkels staat: kaas, brood, boeken, een café, bloemen of kleding. Verzonnen, dus geen echte winkelnamen. */
 export const WAREN = [['KAAS', 'KAASHANDEL', 'BOTER EN KAAS', 'KAASKAMER'], ['BAKKERIJ', 'BROOD', 'STROOPWAFELS', 'BANKET'], ['BOEKEN', 'BOEKHANDEL', 'PAPIER EN INKT', 'OUDE PRENTEN'], ['KOFFIE', 'EETCAFE', 'PROEFLOKAAL', 'THEEHUIS'], ['BLOEMEN', 'PLANTEN', 'BLOEMHUIS', 'ZADEN'], ['MODE', 'STOFFEN', 'KLEERMAKER', 'WOL EN GAREN']];

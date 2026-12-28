@@ -4,6 +4,7 @@ import { Matrix4 } from 'three';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { kans } from './gevels';
 import { boogLijn, wand, type Gat } from './landmarks';
+import { TOREN } from './sintjan';
 
 type P = [number, number, number];
 const STEEN: Kleur = [128, 84, 70], ZAND: Kleur = [104, 95, 82], LICHT: Kleur = [160, 149, 128], ROOM: Kleur = [196, 187, 166], LEI: Kleur = [66, 72, 88], LOOD: Kleur = [112, 122, 138], ZWART: Kleur = [20, 21, 25], GOUD: Kleur = [238, 188, 74], BRONS: Kleur = [66, 72, 74], ROOD: Kleur = [178, 30, 44], WIT: Kleur = [242, 238, 230];
@@ -21,6 +22,17 @@ function maaswerk(k: Bouwer, g: Gat, z: number, dik = 0.045) {
 }
 /** Vlakke rand langs de kop van een nis. */
 function rand(k: Bouwer, g: Gat, dik: number, z: number, kleur: Kleur, mat: number) { const A = boogLijn(g, 8), C = boogLijn(g, 8, dik); k.verf(kleur, mat); for (let i = 0; i < 8; i++) k.vlak([A[i][0], A[i][1], z], [A[i + 1][0], A[i + 1][1], z], [C[i + 1][0], C[i + 1][1], z], [C[i][0], C[i][1], z]); }
+
+/** De ingang onder de toren: een diepe spitse nis van verweerde zandsteen met ronde profielen, onderin de open deur met een korfboog en daarboven een hoog raam. Het vlak erachter staat 0,45 meter terug; daar begint de kerk (TOREN in sintjan.ts). */
+const NIS: Gat = { x: 0, b: 3.5, onder: 0, top: 8.3, boog: 2.5, punt: true, leeg: true, kruis: false };
+function ingang(k: Bouwer) {
+  const D = -0.45, h = TOREN.b / 2, H = NIS.b / 2, ys = NIS.top - NIS.boog!, S: Kleur = [172, 160, 136], T: Kleur = [140, 128, 108], n = 10, boog = (d: number) => boogLijn(NIS, n, d), deur = Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (1 - i / 8); return [Math.cos(a) * h, TOREN.top - 0.5 + Math.sin(a) * 0.5]; });
+  k.verf(S, MAT.steen); for (const s of [-1, 1]) k.vlak([Math.min(s * h, s * H), 0, D], [Math.max(s * h, s * H), 0, D], [Math.max(s * h, s * H), 4.3, D], [Math.min(s * h, s * H), 4.3, D]); for (let i = 0; i < 8; i++) k.vlak([deur[i][0], deur[i][1], D], [deur[i + 1][0], deur[i + 1][1], D], [deur[i + 1][0], 4.3, D], [deur[i][0], 4.3, D]);
+  k.blok(-H, 4.3, D, H, 4.62, D + 0.2, 'abo'); const B = boog(-0.3), R = boog(0); k.verf([30, 32, 38], MAT.lood).vlak([B[0][0], 4.62, D + 0.01], [B[n][0], 4.62, D + 0.01], ...[...B].reverse().map(([x, y]): P => [x, y, D + 0.01])); // het raam: glas in lood tussen twee stijlen
+  k.verf(S, MAT.steen); for (let i = 0; i < n; i++) k.vlak([B[i][0], B[i][1], D + 0.02], [B[i + 1][0], B[i + 1][1], D + 0.02], [R[i + 1][0], R[i + 1][1], D + 0.02], [R[i][0], R[i][1], D + 0.02]); for (const s of [-1, 1]) k.vlak([Math.min(s * (H - 0.3), s * H), 4.62, D + 0.02], [Math.max(s * (H - 0.3), s * H), 4.62, D + 0.02], [Math.max(s * (H - 0.3), s * H), ys, D + 0.02], [Math.min(s * (H - 0.3), s * H), ys, D + 0.02]).blok(s * 0.5 - 0.06, 4.62, D, s * 0.5 + 0.06, 7.35, D + 0.13, 'alr'); k.blok(-H + 0.3, 5.9, D, H - 0.3, 5.98, D + 0.09, 'abo');
+  for (const [d, z, r] of [[-0.09, -0.32, 0.075], [-0.03, -0.17, 0.09], [0.05, -0.02, 0.075], [0.2, 0.04, 0.05]]) { const A = boog(d); for (const s of [-1, 1]) { const x = s * (H + d); k.verf(S, MAT.steen).ring(x, z, r, r, 0.9, ys, 7).verf(T, MAT.steen).ring(x, z, r * 1.5, r * 1.15, 0.75, 1, 7).ring(x, z, r * 1.1, r * 1.5, ys - 0.12, ys + 0.04, 7); } k.verf(S, MAT.steen); for (let i = 0; i < n; i++) k.staaf([A[i][0], A[i][1], z], [A[i + 1][0], A[i + 1][1], z], r, 5); }
+  for (const s of [-1, 1]) k.verf(T, MAT.steen).blok(Math.min(s * (H - 0.16), s * (H + 0.5)), 0, D, Math.max(s * (H - 0.16), s * (H + 0.5)), 0.78, 0.12); blokken(k, -H - 0.62, -H - 0.22, 0.8, ys, [S, T, [122, 108, 90]], 0.75, 41); blokken(k, H + 0.22, H + 0.62, 0.8, ys, [S, T, [122, 108, 90]], 0.75, 47);
+}
 
 /** Wijzerplaat: zwart bord met gouden Romeinse cijfers, een minutenring en krullen aan de grote wijzer. */
 function wijzerplaat(k: Bouwer, y: number, z: number, r: number) {
@@ -41,7 +53,7 @@ export function bouwToren(k: Bouwer) {
     kant(i); const nis = (x: number, b: number, onder: number, top: number, boog: number, kleur: Kleur, op: Partial<Gat> = {}): Gat => ({ x, b, onder, top, boog, dicht: kleur, kruis: false, ...op });
     // onderbouw: baksteen met hoge blinde nissen, daarboven een verdieping met drie nissen en maaswerk
     const laag = [-2.45, 0, 2.45].map(x => nis(x, 1.5, 8.6, 15.2, 0.75, [116, 74, 62], { rond: true })), mid = [-2.42, 0, 2.42].map(x => nis(x, 1.9, 17.4, 23.9, 1.35, [142, 94, 76]));
-    wand(k, -B, B, 0, 16.15, laag, [STEEN, MAT.baksteen], 0.22); wand(k, -B, B, 16.15, 24.65, mid, [[122, 82, 68], MAT.baksteen], 0.34);
+    const door = i === 3 ? NIS : i === 1 ? { ...NIS, b: TOREN.oost + 0.3, top: TOREN.oosttop + 0.25, boog: 1.2, punt: false, rond: true } : null; wand(k, -B, B, door ? 8.5 : 0, 16.15, laag, [STEEN, MAT.baksteen], 0.22); if (door) wand(k, -B, B, 0, 8.5, [door], [STEEN, MAT.baksteen], 0.45); if (i === 3) ingang(k); wand(k, -B, B, 16.15, 24.65, mid, [[122, 82, 68], MAT.baksteen], 0.34);
     for (const g of mid) { rand(k, g, 0.2, 0.03, [120, 84, 68], MAT.steen); k.verf([104, 82, 70], MAT.steen); const v = g.top - g.boog!; for (let j = 0; j < 8; j++) { const A = boogLijn(g, 8); k.vlak([A[j][0], v - 0.12, -0.3], [A[j + 1][0], v - 0.12, -0.3], [A[j + 1][0], A[j + 1][1], -0.3], [A[j][0], A[j][1], -0.3]); } maaswerk(k, g, -0.18); }
     k.verf(LICHT, MAT.steen); for (const x of [-1.21, 1.21]) for (let y = 17; y < 22.6; y += 1.9) k.vlak([x - 0.24, y, 0.012], [x + 0.24, y, 0.012], [x + 0.24, y + 0.22, 0.012], [x - 0.24, y + 0.22, 0.012]);
     for (const s of [-1, 1]) { k.verf([168, 156, 132], MAT.steen); for (let y = 0.7, j = 0; y < 24.3; y += 0.62, j++) { const b = j % 2 ? 0.34 : 0.62, x0 = s < 0 ? -B - 0.01 : B - b, x1 = s < 0 ? -B + b : B + 0.01; k.vlak([x0, y, 0.015], [x1, y, 0.015], [x1, y + 0.3, 0.015], [x0, y + 0.3, 0.015]); } }

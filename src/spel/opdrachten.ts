@@ -90,7 +90,7 @@ export function merken(o: Opdracht, s: OpStand = nieuweStand(), gefilmd: (naam: 
     case 'stegen': return d.stegen.map((x, i) => ({ naam: x.naam, tekst: heet(x.naam), pos: new Vector3(x.a[0], x.bord ?? H ?? 5.2, -x.a[1]), ver: 45, open: open && s.h[i * 2] !== 9 }));
     case 'onder': { const v = d.vakken[1]; return [{ naam: d.plek, tekst: merk(zeg('Onder dit dak door', 'Fly under this roof')), pos: new Vector3(v.b[0], H ?? 4.4, -v.b[1]), ver: 60, open }]; }
     case 'rondje': return [{ naam: d.om, tekst: merk(zeg('Rondje om de toren', 'Circle the tower')), pos: new Vector3(d.x, H ?? 48, d.z), ver: 90, open }];
-    case 'kraan': return [{ naam: d.toon, tekst: merk(zeg(`Stijg op bij de ${d.toon}`, `Climb by the ${heet(d.toon)}`)), pos: boven(d.toon, 14), ver: 100, open }];
+    case 'kraan': return [{ naam: d.toon, tekst: merk(zeg(`Stijg op bij de ${d.toon}`, `Climb by the ${heet(d.toon)}`)), pos: H ? vind(d.toon).pos.clone().setY(H) : boven(d.toon, 14), ver: 100, open }];
     case 'onthulling': return [{ naam: d.toon, tekst: merk(heet(d.toon)), pos: d.ver ? new Vector3(d.steeg.b[0], H ?? 14, -d.steeg.b[1]) : boven(d.toon, 14), ver: 0, open }]; // wijst zichzelf
     case 'volg': return [{ naam: d.toon, tekst: merk(zeg(`Houd de ${d.toon} in beeld`, `Keep the ${heet(d.toon)} in shot`)), pos: new Vector3(d.langs[2][0], H ?? 7, -d.langs[2][1]), ver: 110, open }];
     case 'zweef': return [{ naam: d.om, tekst: merk(zeg('Rem af bij het carillon', 'Brake by the carillon')), pos: new Vector3(d.x, H ?? 48, d.z), ver: 90, open }];

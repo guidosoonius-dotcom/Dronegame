@@ -10,6 +10,7 @@ import { loop, rijd, zetStijl, type Stijl } from '../src/stad/aankleding';
 import { rijdRit } from '../src/stad/leven';
 import { WINTERLICHT } from '../src/stad/markt';
 import { BIJ, KLIP, type Mens } from '../src/stad/mens';
+import { terug as inKerk } from '../src/stad/sintjan';
 import { EXTRA, plekVan, Volk, WIE } from '../src/stad/volk';
 import { lees, stad } from './hulp';
 
@@ -18,8 +19,8 @@ const zet = (stijl: Stijl, t: number) => { for (const g of stad.groepen) { zetSt
 /** Iedereen die in deze stijl buiten is, een tijdje nadat de stad begon te leven. */
 const buiten = (stijl: Stijl, t = 20) => { zet(stijl, t); const v = new Volk(stad.groepen, wie, stijl); v.stap(t, null); return { v, l: v.mensen.filter(m => !m.weg) }; };
 
-/** Wie in de bibliotheek aan tafel zit: tafel en stoelen zijn voor de botsingen samen één blok. */
-const aanTafel = (m: Mens) => { const [u, v] = terug(m.x, -m.z); return TAFELS.some(([l, a, b]) => Math.abs(m.h - VLOER[l]) < 0.5 && Math.abs(u - a) < 1.25 && Math.abs(v - b) < 1.25); };
+/** Wie in de bibliotheek aan tafel zit, of in de kerk op een stoel of een koorbank: tafels en rijen stoelen zijn voor de botsingen samen één blok. */
+const aanTafel = (m: Mens) => { if (m.binnen) { const [u, v] = inKerk(m.x, -m.z); return u > 29.2 && u < 66.9 && Math.abs(v) > 1.46 && Math.abs(v) < 4.25 || u > 84 && u < 92 && Math.abs(v) < 4.4; } const [u, v] = terug(m.x, -m.z); return TAFELS.some(([l, a, b]) => Math.abs(m.h - VLOER[l]) < 0.5 && Math.abs(u - a) < 1.25 && Math.abs(v - b) < 1.25); };
 
 describe('de mensen van Gouda', () => {
   it('komen heel uit de doos: zelfde namen, gewone lengte, en elke driehoek aan een bot', () => {
@@ -49,7 +50,7 @@ describe('de mensen van Gouda', () => {
     expect(mis).toEqual([]);
   });
   it('hebben op de Markt gezelschap dat nergens in de vlieglijn staat', () => {
-    const laag = BANEN.flatMap(b => Array.from({ length: 900 }, (_, i) => b.lijn.getPointAt(i / 900)).filter(p => p.y < 4.7)), binnen = BANEN.find(b => b.id === 'chocola')!.lijn.getSpacedPoints(1500); expect(EXTRA.length).toBeGreaterThan(15); // wie in de bibliotheek zit of staat (h) telt alleen op zijn eigen verdieping
+    const laag = BANEN.flatMap(b => Array.from({ length: 900 }, (_, i) => b.lijn.getPointAt(i / 900)).filter(p => p.y < 4.7)), binnen = BANEN.filter(b => b.id === 'chocola' || b.id === 'sintjan').flatMap(b => b.lijn.getSpacedPoints(1500)); expect(EXTRA.length).toBeGreaterThan(15); // wie in de bibliotheek of de kerk zit of staat (h) telt alleen op zijn eigen verdieping
     for (const e of EXTRA) { const [x, y] = plekVan(e), c = Math.cos(e.naar), s = Math.sin(e.naar); for (let d = 0; d <= (e.lang ?? 0); d += 0.5) for (const p of e.h === undefined ? laag : binnen) if (e.h === undefined || Math.abs(p.y - e.h - 1) < 2.2) expect(Math.hypot(p.x - x - c * d, p.z + y + s * d), `${naam(WIE, e.wie)} ${x.toFixed(1)}, ${y.toFixed(1)}`).toBeGreaterThan(e.h === undefined ? 2.5 : 1.7); }
   });
   it('lopen vloeiend, ook waar ze omkeren', () => {

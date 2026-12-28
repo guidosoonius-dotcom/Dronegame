@@ -22,6 +22,9 @@ export const FEITEN = {
   'De Doelen': zeg('Het onderkomen van de schutters van Sint-Joris. Later kazerne, gymnasium, hbs en kleuterschool.', 'Home of the civic guards of St George. Later barracks, grammar school, high school and nursery school.'),
   'Regenboogpad': zeg('Bij de Tiendewegbrug steek je de singel over in alle kleuren. In 2016 lag het pad er al.', 'By the Tiendeweg bridge you cross in every colour. The crossing was already here in 2016.'),
   'Chocoladefabriek': zeg('Hier maakten ze chocoladesigaretten en -munten. Sinds 2014 is het de bibliotheek.', 'They once made chocolate cigarettes and coins here. It has been the library since 2014.'),
+  'Goudse Glazen': zeg('Dit glas van twintig meter hoog is in 1557 geschonken door koning Filips II.', 'This window, twenty metres tall, was given by King Philip II in 1557.'),
+  'Koorhek': zeg('Van rood en wit marmer met koperen spijlen. Het jaartal 1782 staat er in Romeinse cijfers op.', 'Red and white marble with brass bars. Its date, 1782, is up there in Roman numerals.'),
+  'Orgel': zeg('Het grote orgel klinkt hier sinds 1736. Koning David zit bovenop, met zijn harp.', 'The great organ has sounded here since 1736. King David sits on top with his harp.'),
 } as const;
 export type Pandnaam = keyof typeof FEITEN;
 

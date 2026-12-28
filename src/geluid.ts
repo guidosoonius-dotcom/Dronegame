@@ -1,12 +1,13 @@
 // Motor, wind en een zoef bij rakelingse passages, live gemaakt. Start pas na een tik, zoals browsers eisen.
 import { Muziek } from './muziek';
+import type { Klinkt, Zaalklank } from './orgel';
 
 export class Geluid {
   aan = true; readonly muziek = new Muziek();
   private c: AudioContext | null = null;
   private vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode; private dreun!: GainNode; private brom!: GainNode;
   private readonly motor: [OscillatorNode, number][] = [];
-  private ruisB!: AudioBuffer; private galm!: ConvolverNode;
+  private ruisB!: AudioBuffer; private galm!: ConvolverNode; private hal: Zaalklank | null = null; private haalt = false;
 
   start() {
     if (this.c) { if (this.c.state !== 'running' && !document.hidden) void this.c.resume().catch(() => {}); return; }
@@ -39,6 +40,12 @@ export class Geluid {
     this.zet(this.vol.gain, vliegt && this.aan ? 0.5 : 0); this.zet(this.brom.gain, this.muziek.speelt ? 0.55 : 1, 0.5);
     const f = 88 + vaart * 7 + Math.abs(bocht) * 16; for (const [o, k] of this.motor) this.zet(o.frequency, f * k);
     this.zet(this.filter.frequency, 500 + vaart * 70); this.zet(this.wind.gain, 0.02 + vaart * vaart * 0.0007); this.zet(this.zoef.gain, nabij * 0.22, 0.04); this.zet(this.dreun.gain, dreun * 0.9, 0.4);
+  }
+
+  /** Hoe het klinkt waar je bent: in een grote ruimte galmt alles na en speelt het orgel, en houdt de muziek zich stil. Zonder muziek zwijgt ook het orgel. */
+  zaal(z: Klinkt | null) {
+    if (!this.c) return; const hoor = !!z && this.aan && z.galm + z.orgel > 0; if (!this.hal) { if (hoor && !this.haalt) { this.haalt = true; void import('./orgel').then(m => { this.hal = new m.Zaalklank(this.c!, this.vol); }, () => {}); } return; }
+    const speelt = hoor && this.muziek.aan ? z.orgel : 0, { tel, tot } = this.muziek.maat; this.muziek.demp = speelt ? z!.galm : 0; this.hal.stap(hoor ? { ...z, orgel: speelt } : { galm: 0, orgel: 0, helder: 0 }, this.muziek.toon, tel, tot);
   }
 
   private toon(van: number, naar: number, sterk: number, duur: number, vorm: OscillatorType) {

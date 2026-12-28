@@ -23,7 +23,7 @@ export interface Rol { v: Vorm; doet?: 'klant' | 'terras' | 'bank' | 'boot' | 'r
 export const LEEG = new BufferGeometry();
 
 // Twee lantaarns stonden midden in de Stoofsteeg; die staan nu tegen de muur, zodat je erlangs kunt vliegen. Aan de westkant van het Stadhuis gaan een lantaarn
-// en twee wandelaars opzij voor de luifel met fietsen. Per rij: oude plek, nieuwe plek en eventueel hoe ver iemand loopt.
+// en twee wandelaars opzij voor de luifel met fietsen, en voor het zuidportaal van de Sint-Jan staat er geen meer in de weg. Per rij: oude plek, nieuwe plek en eventueel hoe ver iemand loopt.
 export const leesPlekken = (a: Int16Array): Plek[] => Array.from({ length: a.length / 5 }, (_, i) => { const x = a[i * 5 + 1] / 40, y = a[i * 5 + 2] / 40, v = VERZET.find(v => v[0] === x && v[1] === y); return { soort: a[i * 5], x: v ? v[2] : x, y: v ? v[3] : y, hoek: a[i * 5 + 3] / 400, extra: v?.[4] ?? a[i * 5 + 4] / 40 }; });
 
 const IJZER: Kleur = [34, 44, 42], HOUT: Kleur = [150, 104, 66], VERF: Kleur = [255, 255, 255];

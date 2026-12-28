@@ -15,12 +15,13 @@ export class Nabewerking {
   private lagen: THREE.WebGLRenderTarget[] = [];
   private stralenDoel: THREE.WebGLRenderTarget | null = null; private hoekDoel: THREE.WebGLRenderTarget[] = [];
   private readonly oog = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
+  private readonly blik; private eigen: THREE.ShaderMaterial | null = null; private readonly kleurig = { aan: false };
   private readonly omlaag; private readonly omhoog; private readonly stralen; private readonly hoeken; private readonly veeg; private readonly wen; private readonly af; private vorige = -9;
   readonly u;
 
   constructor(gl: THREE.WebGLRenderer, vul: Vlakvuller, gedeeld: Record<string, THREE.IUniform>) {
     this.gl = gl; this.vul = vul;
-    const t = () => ({ value: null as THREE.Texture | null }), v2 = () => ({ value: new THREE.Vector2() }), v3 = () => ({ value: new THREE.Vector3() }), blik = { uDiep: t(), uKijk: { value: new THREE.Vector4() }, uBereik: v2(), uZonS: v3() };
+    const t = () => ({ value: null as THREE.Texture | null }), v2 = () => ({ value: new THREE.Vector2() }), v3 = () => ({ value: new THREE.Vector3() }), blik = { uDiep: t(), uKijk: { value: new THREE.Vector4() }, uBereik: v2(), uZonS: v3() }; this.blik = blik;
     this.omlaag = vul.materiaal(`uniform sampler2D uBron; uniform vec2 uTexel; uniform float uEerst; varying vec2 vUv;
       vec3 s(vec2 o){ vec3 c=min(texture(uBron,vUv+o*uTexel).rgb,vec3(14.)); if(uEerst>.5){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.95,2.6,l); } return c; }
       void main(){ vec3 c=s(vec2(0.))*.25+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,-2.))+s(vec2(0.,2.)))*.0625; gl_FragColor=vec4(c,1.); }`,
@@ -54,14 +55,14 @@ export class Nabewerking {
         gl_FragColor=vec4(z/16.,uEffen>.5?1.:clamp(pow(.38/exp(l/36.),.30),.80,1.42),0.,uMeng); }`, // op de witte kaart ligt het licht vast
       { ...blik, uHoofd: t(), uMeng: { value: 1 }, uBel: gedeeld.uBel, uEffen: gedeeld.uEffen });
     Object.assign(this.wen, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
-    this.af = vul.materiaal(`uniform sampler2D uHoofd, uGloedT, uStraalT, uHoekT, uOog; uniform vec2 uTexel, uDoel, uPunt; uniform vec3 uZonK, uZonS; uniform float uHoekAan, uStralen, uBel, uTijd, uSnel, uSneeuw, uVervaag, uFlits, uScherp; uniform vec2 uFilm; varying vec2 vUv;
+    this.af = vul.materiaal(`uniform sampler2D uHoofd, uGloedT, uStraalT, uHoekT, uOog; uniform vec2 uTexel, uDoel, uPunt; uniform vec3 uZonK, uZonS; uniform float uHoekAan, uKleurig, uStralen, uBel, uTijd, uSnel, uSneeuw, uVervaag, uFlits, uScherp; uniform vec2 uFilm; varying vec2 vUv;
       ${diepte} ${toon}
       float vlek(vec2 p, float r){ return smoothstep(r,r*.72,length(p)); }
       void main(){ vec2 c=vUv-uDoel; float r=dot(c,c); vec3 k=texture(uHoofd,vUv).rgb; vec4 oog=texture(uOog,vec2(.5));
         vec3 b=(texture(uHoofd,vUv+vec2(uPunt.x,0.)).rgb+texture(uHoofd,vUv-vec2(uPunt.x,0.)).rgb+texture(uHoofd,vUv+vec2(0.,uPunt.y)).rgb+texture(uHoofd,vUv-vec2(0.,uPunt.y)).rgb)*.25; k=max(k+clamp((k-b)*uScherp,-k*.22,k*.30),0.);
         if(uVervaag>.5&&uSnel>.01){ float kracht=uSnel*smoothstep(.05,.38,r)*.055; if(kracht>.0005){ for(int i=1;i<6;i++) k+=min(texture(uHoofd,vUv-c*kracht*float(i)/5.).rgb,vec3(12.)); k/=6.; } }
         vec2 t=uTexel*.5; float d=ver(vUv); if(uHoekAan>.5){ float som=0., w=1e-4; for(int i=0;i<4;i++){ vec2 h=textureLod(uHoekT,vUv+vec2(i<2?-t.x:t.x,(i&1)==0?-t.y:t.y),0.).rg; float g=1./(1.+abs(h.y-d)/d*60.)+.001; som+=h.x*g; w+=g; } k*=mix(vec3(1.),pow(vec3(som/w),vec3(.94,1.,1.05)),.88); }
-        t=uTexel*2.; float s=(texture(uStraalT,vUv+vec2(t.x,t.y)).r+texture(uStraalT,vUv+vec2(-t.x,t.y)).r+texture(uStraalT,vUv+vec2(t.x,-t.y)).r+texture(uStraalT,vUv-t).r)*.25;
+        t=uTexel*2.; vec3 s=(texture(uStraalT,vUv+vec2(t.x,t.y)).rgb+texture(uStraalT,vUv+vec2(-t.x,t.y)).rgb+texture(uStraalT,vUv+vec2(t.x,-t.y)).rgb+texture(uStraalT,vUv-t).rgb)*.25; if(uKleurig<.5) s=s.rrr;
         k+=uZonK*s*uStralen*.36; k+=texture(uGloedT,vUv).rgb*mix(.042,.15,uSneeuw);
         if(uZonS.z>0.&&oog.r>.004){ // de zon schijnt in de lens: een gloed, een zachte ring en een paar vlekken op de lijn door het midden
           vec2 m=vec2(uKijk.x/uKijk.y,1.), z=(uZonS.xy-.5)*m, p=(vUv-.5)*m; float l=length(p-z), a=atan(p.y-z.y,p.x-z.x), f=oog.r*uZonS.z*(1.-uSneeuw*.75); vec3 g=uZonK*(.012/(l*l*40.+.045)+.022*pow(max(1.-l*2.1,0.),3.)*(.6+.4*sin(a*9.+1.)*sin(a*5.)))*.5;
@@ -69,7 +70,7 @@ export class Nabewerking {
         k*=oog.g; vec3 g=toon(k); g*=1.-.20*smoothstep(.14,.66,dot(vUv-.5,vUv-.5)*1.25);
         float l=dot(g,vec3(.25,.6,.15)); g+=(1.-uSneeuw)*mix(vec3(-.006,.001,.008),vec3(.012,.003,-.016),smoothstep(.12,.72,l))*smoothstep(0.,.10,l)*smoothstep(1.,.8,l); // koele schaduw, warm licht
         g+=(fract(sin(dot(gl_FragCoord.xy+uTijd,vec2(12.9898,78.233)))*43758.5453)-.5)*.016; g=mix(g,vec3(1.),uFlits); gl_FragColor=vec4(g,1.); }`,
-      { ...blik, uHoofd: t(), uGloedT: t(), uStraalT: t(), uHoekT: t(), uHoekAan: { value: 1 }, uOog: { value: this.oog.texture }, uTexel: v2(), uPunt: v2(), uDoel: { value: new THREE.Vector2(0.5, 0.5) }, uSnel: { value: 0 }, uVervaag: { value: 1 }, uFlits: { value: 0 }, uScherp: { value: 0.42 }, uZonK: gedeeld.uZonK, uStralen: gedeeld.uStralen, uBel: gedeeld.uBel, uFilm: gedeeld.uFilm, uTijd: gedeeld.uTijd, uSneeuw: gedeeld.uSneeuw });
+      { ...blik, uHoofd: t(), uGloedT: t(), uStraalT: t(), uHoekT: t(), uHoekAan: { value: 1 }, uKleurig: { value: 0 }, uOog: { value: this.oog.texture }, uTexel: v2(), uPunt: v2(), uDoel: { value: new THREE.Vector2(0.5, 0.5) }, uSnel: { value: 0 }, uVervaag: { value: 1 }, uFlits: { value: 0 }, uScherp: { value: 0.42 }, uZonK: gedeeld.uZonK, uStralen: gedeeld.uStralen, uBel: gedeeld.uBel, uFilm: gedeeld.uFilm, uTijd: gedeeld.uTijd, uSneeuw: gedeeld.uSneeuw });
     this.u = this.af.uniforms;
   }
 
@@ -82,10 +83,13 @@ export class Nabewerking {
     this.stralenDoel = new THREE.WebGLRenderTarget(...kwart, { ...o, format: THREE.RedFormat }); this.hoekDoel = [0, 1].map(() => new THREE.WebGLRenderTarget(...half, { ...o, format: THREE.RGFormat })); this.vorige = -9;
   }
   weg() { this.hoofd?.depthTexture?.dispose(); this.hoofd?.dispose(); this.stralenDoel?.dispose(); this.hoekDoel.forEach(l => l.dispose()); this.lagen.forEach(l => l.dispose()); this.lagen = []; this.hoekDoel = []; this.hoofd = this.stralenDoel = null; }
+  /** Stralen in kleur, voor een zaal met gebrandschilderd glas. De plek van de camera en de diepte van het beeld worden hier ingevuld. */
+  voegStralen(glsl: string, uniforms: Record<string, THREE.IUniform>) { const { uX, uY, uZ } = this.stralen.uniforms; this.eigen = this.vul.materiaal(`${diepte} ${glsl}`, { ...this.blik, ...uniforms, uX, uY, uZ }); return this.kleurig; }
   /** Na een sprong van de camera went het oog meteen. */
   opnieuw() { this.vorige = -9; }
 
   teken(scene: THREE.Scene, cam: THREE.PerspectiveCamera, schaduw: THREE.Texture, zon: THREE.Vector3, tijd: number, uit: THREE.WebGLRenderTarget | null = null, hoeken = true) {
+    const kleur = this.kleurig.aan && !!this.eigen; if (kleur && this.stralenDoel!.texture.format === THREE.RedFormat) { const { width, height } = this.stralenDoel!; this.stralenDoel!.dispose(); this.stralenDoel = new THREE.WebGLRenderTarget(width, height, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, depthBuffer: false }); }
     const h = this.hoofd!, gl = this.gl, vul = this.vul, L = this.lagen, S = this.stralenDoel!, [H, G] = this.hoekDoel, a = this.af.uniforms, P = cam.projectionMatrix.elements;
     gl.setRenderTarget(h); gl.render(scene, cam); gl.setRenderTarget(uit);
     a.uDiep.value = h.depthTexture; a.uKijk.value.set(1 / P[0], 1 / P[5], P[8], P[9]); a.uBereik.value.set(cam.near, cam.far); // de andere stappen delen deze waarden
@@ -97,7 +101,7 @@ export class Nabewerking {
     for (let i = LAGEN - 2; i >= 0; i--) { p.uBron.value = L[i * 2].texture; p.uGrof.value = bron.texture; p.uTexel.value.set(1 / bron.width, 1 / bron.height); vul.teken(this.omhoog, L[i * 2 + 1]); bron = L[i * 2 + 1]; }
     const s = this.stralen.uniforms, m = cam.matrixWorld.elements, ty = 1 / P[5], tx = 1 / P[0];
     s.uSchaduw.value = schaduw; s.uX.value.set(m[0], m[1], m[2]).multiplyScalar(tx); s.uY.value.set(m[4], m[5], m[6]).multiplyScalar(ty); s.uZ.value.set(-m[8], -m[9], -m[10]).addScaledVector(s.uX.value, P[8]).addScaledVector(s.uY.value, P[9]);
-    vul.teken(this.stralen, S);
+    a.uKleurig.value = kleur ? 1 : 0; vul.teken(kleur ? this.eigen! : this.stralen, S);
     a.uHoekAan.value = hoeken ? 1 : 0; if (hoeken) { this.hoeken.uniforms.uTexel.value.set(1 / H.width, 1 / H.height); vul.teken(this.hoeken, G); this.veeg.uniforms.uBron.value = G.texture; this.veeg.uniforms.uTexel.value.set(1 / H.width, 1 / H.height); vul.teken(this.veeg, H); }
     const w = this.wen.uniforms, dt = tijd - this.vorige; w.uHoofd.value = h.texture; w.uMeng.value = dt < 0 || dt > 0.5 ? 1 : 1 - Math.exp(-dt * 3.2); this.vorige = tijd; vul.teken(this.wen, this.oog);
     a.uHoofd.value = h.texture; a.uGloedT.value = bron.texture; a.uStraalT.value = S.texture; a.uHoekT.value = H.texture; a.uTexel.value.set(1 / H.width, 1 / H.height); a.uPunt.value.set(1 / h.width, 1 / h.height);

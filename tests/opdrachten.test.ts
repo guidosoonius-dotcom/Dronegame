@@ -25,7 +25,7 @@ const recht = (a: readonly [number, number], b: readonly [number, number], hoog:
 
 describe('de opdrachten', () => {
   it('elke route heeft er drie, van elk soort een, over plekken die bestaan', () => {
-    expect(BANEN.map(b => b.id)).toEqual(['gracht', 'haven', 'stegen', 'turfmarkt', 'daken', 'chocola']);
+    expect(BANEN.map(b => b.id)).toEqual(['gracht', 'haven', 'stegen', 'turfmarkt', 'daken', 'sintjan', 'chocola']);
     for (const b of BANEN) { expect(b.opdrachten.map(o => o.soort)).toEqual(['iconen', 'precies', 'film']); for (const o of b.opdrachten) for (const m of merken(o)) { expect(m.open).toBe(true); expect(Number.isFinite(m.pos.x + m.pos.y + m.pos.z)).toBe(true); } }
     expect(new Set(LANDMARKS.map(l => l.naam)).size).toBe(LANDMARKS.length); expect(() => vind('Domtoren')).toThrow();
   });
