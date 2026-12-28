@@ -167,7 +167,7 @@ const rondvlucht = (t: number) => { const a = t * 0.55; return stand(V.vogel, Ma
 /** De noten zweven uit de galmgaten naar buiten en lossen boven de bomen op. */
 const zweef = (i: number) => (t: number) => { const f = (t / 9 + i / 4) % 1, m = Math.max(0.001, Math.min(1, f * 6, (1 - f) * 5)) * 1.55; return stand(V.orgel, -1.9 + i * 1.15 + 0.5 * Math.sin(f * 5 + i * 2), f * 5.4, 2.1 + f * 2.4, 0, 0.35 * Math.sin(t * 0.9 + i), 0.2 * Math.sin(t * 1.4 + i * 1.7), m); };
 /** De steen glijdt van huis naar huis, remt af, wacht even en krijgt dan een zetje terug. */
-export const KAT = { x: 0, y: 0 };
+export const KAT = { x: V.curling.x, y: V.curling.y - 0.9 };
 const glij = (t: number) => { const D = 11, f = (t % (2 * D)) / D, heen = f < 1, u = Math.min(1, (f % 1) / 0.72), s = (1 - (1 - u) ** 2) * 2 - 1, x = (heen ? s : -s) * (BAAN.lang / 2 - 2.6), h = (heen ? 0 : Math.PI) + Math.PI / 2 + 0.9 * u; KAT.x = V.curling.x + x; KAT.y = V.curling.y - 0.9; return stand(V.curling, x, 0, 0.9, 0, h, 0, 1.35); };
 
 /** Een ruitvlieger met een staart vol strikken, `d` van de hand die hem vasthoudt. Het draaipunt is die hand, zodat vlieger en touw samen zwieren. */

@@ -584,7 +584,7 @@ Alles wat je haalt, komt in je album. In het menu ligt een waaiertje met je laat
 
 Er worden geen films bewaard. Het album onthoudt alleen het stukje vlucht rond de opdracht, een paar kilobyte, en tekent het beeld opnieuw in de
 stad van nu ([`src/spel/album.ts`](../src/spel/album.ts), [`src/scherm/album.ts`](../src/scherm/album.ts)). Bij de kaartjes en de grapjes kiest
-[`src/spel/uitkijk.ts`](../src/spel/uitkijk.ts) zelf een plek met vrij zicht. Alles blijft op je eigen toestel. Had je al opdrachten gehaald voordat
+[`src/spel/uitkijk.ts`](../src/spel/uitkijk.ts) zelf een plek met vrij zicht; wat rijdt of glijdt kijkt de camera na. Alles blijft op je eigen toestel. Had je al opdrachten gehaald voordat
 het album er was, dan zoekt het die moment voor moment terug in je beste take.
 
 ---

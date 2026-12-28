@@ -45,7 +45,7 @@ export class Albumscherm {
   /** De foto's die al ontwikkeld zijn, zolang het spel open blijft. */
   private readonly klaar = new Map<string, HTMLCanvasElement[]>();
   private bezig: { ding: Ding; standen: Opstelling[]; i: number; tel: number; tijd: number; fotos: HTMLCanvasElement[] } | null = null; private readonly gezien = new Set<Stijl>(); private wacht = 0;
-  private readonly plekken = new Map<string, { pos: Vector3; hoek: number; zwaai: number }>(); private readonly geest: Houding = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 }; private readonly p = new Vector3(); private readonly q = new Vector3(); private lijnen: Vector3[] | null = null;
+  private readonly plekken = new Map<string, { pos: Vector3; doel: Vector3; zwaai: number }>(); private readonly geest: Houding = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 }; private readonly p = new Vector3(); private readonly q = new Vector3(); private lijnen: Vector3[] | null = null;
 
   constructor(s: Spullen) {
     this.s = s; this.gezien.add(s.bewaard.stijl); $('filmterug').onclick = () => this.dichtFilm(); $('filmvorige').onclick = () => this.blader(-1); $('filmvolgende').onclick = () => this.blader(1); $('filmvlieg').onclick = () => { const b = this.open_?.ding.baan; if (b) s.vlieg(b); };
@@ -124,15 +124,15 @@ export class Albumscherm {
 
   /** Een pand of een vondst, van een mooie plek gezien. Tik je hem aan, dan zweeft de camera er rustig voor heen en weer. */
   private kijkje(id: string, kop: string, tekst: string, doel: () => Doelwit, stijl: Stijl): Ding {
-    const zet = (zw: number, dicht: number) => { const d = doel(), P = this.plek(id, d), { beeld } = this.s; this.q.copy(P.pos).sub(d.pos); this.q.applyAxisAngle(OP, zw * P.zwaai).multiplyScalar(dicht).add(d.pos); beeld.zetDrone(0, null); beeld.film(this.q, d.pos, P.hoek, 0, this.s.klok()); };
-    const avond = menuAvond(stijl); return { id, stijl, kop, sub: '', tekst, baan: null, fotos: [], klaar: false, vak: null, standen: () => [{ stijl, avond, schiet: () => { zet(0, 1); return undefined; } }], speel: (dt, nieuw) => { this.tijd = nieuw ? 0 : this.tijd + dt; this.s.beeld.zetSfeer(stijl, avond); zet(this.s.rustig ? 0 : Math.sin(this.tijd * 0.32), this.s.rustig ? 1 : 0.95 + 0.05 * Math.cos(this.tijd * 0.21)); return false; } };
+    const zet = (zw: number, dicht: number, ruim = 12) => { const d = doel(), P = this.plek(id, d, ruim), { beeld } = this.s, hoek = beeldhoek(d, P.pos.distanceTo(d.pos), VERH, beeld.cam.aspect); this.q.copy(P.pos).sub(d.pos); this.q.applyAxisAngle(OP, zw * P.zwaai).multiplyScalar(dicht).add(d.pos); beeld.zetDrone(0, null); beeld.film(this.q, d.pos, hoek, 0, this.s.klok()); };
+    const avond = menuAvond(stijl); return { id, stijl, kop, sub: '', tekst, baan: null, fotos: [], klaar: false, vak: null, standen: () => [{ stijl, avond, schiet: () => { zet(0, 1); return undefined; } }], speel: (dt, nieuw) => { this.tijd = nieuw ? 0 : this.tijd + dt; this.s.beeld.zetSfeer(stijl, avond); zet(this.s.rustig ? 0 : Math.sin(this.tijd * 0.32), this.s.rustig ? 1 : 0.95 + 0.05 * Math.cos(this.tijd * 0.21), nieuw ? 12 : 30); return false; } };
   }
-  /** Zoekt de plek één keer op, en meet hoever de camera opzij kan zonder achter een gevel te verdwijnen. */
-  private plek(id: string, d: Doelwit) {
-    let P = this.plekken.get(id); if (P) return P; const { omgeving: om, beeld, bomen } = this.s, zon = beeld.u.uZon.value as Vector3; this.lijnen ??= BANEN.flatMap(b => { const g = this.s.gids(b); return Array.from({ length: Math.floor(g.lengte / 4) }, (_, i) => g.op(i * 4, new Vector3())); });
-    const u = uitkijk(om, d, this.lijnen, zon, bomen), pos = u?.pos ?? d.pos.clone().add(new Vector3(d.ver * 0.6, d.ver * 0.6, d.ver * 0.6)), aspect = beeld.cam.aspect, ver = pos.distanceTo(d.pos), r = new Vector3(), w = new Vector3(); let zwaai = 0;
+  /** Zoekt de plek één keer op, en meet hoever de camera opzij kan zonder achter een gevel te verdwijnen. Wat rijdt, vaart of glijdt kijkt hij na; pas als het verder dan `ruim` meter weg is, zoekt hij een nieuwe plek. */
+  private plek(id: string, d: Doelwit, ruim: number) {
+    let P = this.plekken.get(id); if (P && P.doel.distanceTo(d.pos) < ruim) return P; const { omgeving: om, beeld, bomen } = this.s, zon = beeld.u.uZon.value as Vector3; this.lijnen ??= BANEN.flatMap(b => { const g = this.s.gids(b); return Array.from({ length: Math.floor(g.lengte / 4) }, (_, i) => g.op(i * 4, new Vector3())); });
+    const u = uitkijk(om, d, this.lijnen, zon, bomen), pos = u?.pos ?? d.pos.clone().add(new Vector3(d.ver * 0.6, d.ver * 0.6, d.ver * 0.6)), r = new Vector3(), w = new Vector3(); let zwaai = 0;
     for (const a of [0.05, 0.09, 0.14, 0.2, 0.26]) { const goed = [-a, a].every(h => { r.copy(pos).sub(d.pos).applyAxisAngle(OP, h).add(d.pos); if (om.afstand(r, w) < 0.6) return false; w.copy(d.pos).sub(r); const l = w.length(); return om.kijk(r, w.divideScalar(l), l) >= Math.max(l * 0.55, l - d.rand); }); if (!goed) break; zwaai = a; }
-    P = { pos, hoek: beeldhoek(d, ver, VERH, aspect), zwaai }; this.plekken.set(id, P); return P;
+    P = { pos, doel: d.pos.clone(), zwaai }; this.plekken.set(id, P); return P;
   }
 
   // ---- de film
