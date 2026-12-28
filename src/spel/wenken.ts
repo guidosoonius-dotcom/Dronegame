@@ -87,11 +87,13 @@ export class Wenker {
     this.sinds += dt; if (st.every(s => s.klaar)) return { nummer: -1, doe: zeg('Alles gehaald', 'All complete'), wat: zeg('Zoek je eindshot', 'Find your final shot'), stand: '', ver: null };
     const knop = knopTip(this.o, st, t); let best: { nummer: number; naam: string } | null = null, cijfer = 1e9, ver: number | null = null;
     const kies = (nummer: number, naam: string, d: number, v: number | null) => { const c = d - (this.nu?.nummer === nummer && this.nu.naam === naam ? 12 : 0); if (c < cijfer) { cijfer = c; best = { nummer, naam }; ver = v; } };
-    for (const p of this.plekken) { const v = this.tot(p, t), o = this.o[p.nummer], w = o.doel.wat, eigen = w === 'stegen' ? st[p.nummer].h[o.doel.stegen.findIndex(q => q.naam === p.naam) * 2] : 1; kies(p.nummer, p.naam, this.bezig(o, st[p.nummer], Math.abs(v)) && (eigen === 1 || eigen === -1) ? -200 : (w === 'sprint' && knop === 'gas') || (w === 'zweef' && knop === 'rem') ? Math.min(v, -60) : v, Math.max(0, v)); }
+    for (const p of this.plekken) { const v = this.tot(p, t), w = this.o[p.nummer].doel.wat; kies(p.nummer, p.naam, this.druk(p, st, v) ? -200 : (w === 'sprint' && knop === 'gas') || (w === 'zweef' && knop === 'rem') ? Math.min(v, -60) : v, Math.max(0, v)); }
     this.o.forEach((o, i) => { if (o.doel.wat === 'rakel' && !st[i].klaar) kies(i, '', t.dichtst < o.doel.binnen ? 20 : 70, null); }); // dit kan overal: het staat er als er niets anders dichtbij is
     const B = best as { nummer: number; naam: string } | null, oud = this.plekken.find(q => q.nummer === this.nu?.nummer && q.naam === this.nu.naam); if (B && (!this.nu || st[this.nu.nummer].klaar || this.sinds > 1.2 || cijfer < -50 || (oud && this.tot(oud, t) > cijfer + 60)) && (this.nu?.nummer !== B.nummer || this.nu.naam !== B.naam)) { this.nu = B; this.sinds = 0; }
-    const N = this.nu!, p = this.plekken.find(q => q.nummer === N.nummer && q.naam === N.naam); return { nummer: N.nummer, ...stapNu(this.o[N.nummer], st[N.nummer], t, N.naam), ver: p ? Math.max(0, this.tot(p, t)) : ver };
+    const N = this.nu!, p = this.plekken.find(q => q.nummer === N.nummer && q.naam === N.naam); return { nummer: N.nummer, ...stapNu(this.o[N.nummer], st[N.nummer], t, N.naam), ver: p ? (this.druk(p, st, this.tot(p, t)) ? 0 : Math.max(0, this.tot(p, t))) : ver };
   }
+  /** Ben je op deze plek al bezig? Van twee stegen telt alleen die waar je in zit. */
+  private druk(p: Plek, st: readonly OpStand[], v: number) { const o = this.o[p.nummer], d = o.doel, in_ = d.wat === 'stegen' ? st[p.nummer].h[d.stegen.findIndex(q => q.naam === p.naam) * 2] : 1; return this.bezig(o, st[p.nummer], Math.abs(v)) && Math.abs(in_) === 1; }
   /** Meters tot een plek: langs de route, of recht eropaf als het een pand is dat je van hier kunt filmen, ook als je het net voorbij vloog. */
   private tot(p: Plek, t: Toestand) { const L = this.r.lengte, v = ((p.s - this.r.s + TIL + L * 2) % L) - TIL, recht = p.pand ? Math.hypot(p.pand.x - t.pos.x, p.pand.z - t.pos.z) : 1e9; return recht < 60 ? Math.min(v, recht) : v; }
   /** De naam van het bordje dat nu aan de beurt is. */

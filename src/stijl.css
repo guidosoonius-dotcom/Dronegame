@@ -234,14 +234,14 @@ dialog::backdrop{background:none}:root:has(dialog.vel[open]) :is(#beste,#vondstk
 @keyframes in{from{transform:translateX(-24px);opacity:0}}
 @keyframes op{from{opacity:0}}
 #doel{--y:12px;position:absolute;right:calc(16px + var(--vr));top:calc(var(--y) + var(--vb));display:flex;align-items:center;gap:9px;max-width:calc(50cqw - 104px - var(--vr));min-height:46px;padding:4px 14px 5px 6px;border-radius:24px;background:rgba(var(--donker),.6);color:#fff6e4;line-height:1.12;white-space:nowrap;pointer-events:none;text-shadow:none;animation:doelin .4s cubic-bezier(.2,.9,.3,1)}
-#doel p{min-width:0}#doeldoe{display:block;color:var(--kaars);font-size:13px;font-weight:600}#doelwat{display:block;overflow:hidden;text-overflow:ellipsis;font:400 19px/1.15 var(--kop)}#doelver{margin-left:5px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
-#doelteken{width:36px;height:36px}#doelteken .teken{width:86%;height:86%}
+#doel p{min-width:0}#doeldoe{display:block;color:var(--kaars);font-size:max(13px,calc(13*var(--u)));font-weight:600}#doelwat{display:block;overflow:hidden;text-overflow:ellipsis;font:400 max(19px,calc(19*var(--u)))/1.15 var(--kop)}#doelver{margin-left:5px;font-size:max(15px,calc(15*var(--u)));font-weight:700;font-variant-numeric:tabular-nums}
+#doelteken{width:max(36px,calc(36*var(--u)));height:max(36px,calc(36*var(--u)))}#doelteken .teken{width:86%;height:86%}
 #doel.vlak{box-shadow:0 0 0 2px var(--kaars)}@keyframes doelin{from{transform:translateX(30px);opacity:0}}
 #hud:has(#nul:not([hidden]))~:is(#doel,#kiek){--y:66px}
 /* De foto van een gehaald moment hangt even onder je opdracht, aan de rand. */
-#kiek{--y:12px;position:absolute;right:calc(20px + var(--vr));top:calc(var(--y) + 54px + var(--vb));width:174px;margin:0;padding:5px 5px 0;border-radius:3px;background:#fffaf0;color:var(--inkt);box-shadow:0 6px 22px rgba(var(--donker),.55);transform:rotate(2deg);pointer-events:none;animation:kiekin .5s cubic-bezier(.2,1.25,.4,1)}
+#kiek{--y:12px;position:absolute;right:calc(20px + var(--vr));top:calc(var(--y) + max(46px,calc(46*var(--u))) + 9px + var(--vb));width:max(174px,calc(174*var(--u)));margin:0;padding:5px 5px 0;border-radius:3px;background:#fffaf0;color:var(--inkt);box-shadow:0 6px 22px rgba(var(--donker),.55);transform:rotate(2deg);pointer-events:none;animation:kiekin .5s cubic-bezier(.2,1.25,.4,1)}
 #kiek canvas{display:block;width:100%;aspect-ratio:1.6;border-radius:1px;animation:belicht .9s ease-out}
-#kiektekst{padding:4px 3px 6px;line-height:1.15}#kiektekst b{display:block;font:400 16px/1.15 var(--kop)}#kiektekst span{font-size:12px;font-weight:600;color:var(--zacht)}
+#kiektekst{padding:4px 3px 6px;line-height:1.15}#kiektekst b{display:block;font:400 max(16px,calc(16*var(--u)))/1.15 var(--kop)}#kiektekst span{font-size:max(12px,calc(12*var(--u)));font-weight:600;color:var(--zacht)}
 #kiek.klaar{background:var(--kaars)}#kiek.klaar #kiektekst span{color:inherit}#kiek.uit{transform:translateX(120%) rotate(9deg);opacity:0;transition:transform .32s cubic-bezier(.6,0,.9,.4),opacity .32s}
 @keyframes kiekin{from{transform:translate(70%,-18%) rotate(14deg);opacity:0}}@keyframes belicht{from{filter:brightness(3.2) saturate(.2)}}
 /* De shotlijst voor de start: je drie opdrachten als haltes aan één lijn, tussen je duimen. */

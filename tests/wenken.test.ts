@@ -26,6 +26,7 @@ describe('de opdracht die aan de beurt is', () => {
   });
   it('wijst per stap wat er moet: eerst de steeg in, dan het Stadhuis in beeld', () => {
     const o = baanVan('stegen').opdrachten[2], s = nieuweStand(), t = nieuweToestand(); expect(stapNu(o, s, t)).toMatchObject({ doe: 'Vlieg door', wat: 'Kerksteeg' }); s.deel = 0.5; expect(stapNu(o, s, t)).toMatchObject({ doe: 'Kom eruit en film', wat: 'Stadhuis' });
+    const B = baanVan('stegen'), r = route('stegen'), W = new Wenker(B.opdrachten, r), st = B.opdrachten.map(nieuweStand), q = nieuweToestand(); W.vers(st, () => false); st[2].deel = 0.5; q.pos.copy(r.zet(60)); expect(W.stap(st, q, 0.1)).toMatchObject({ doe: 'Kom eruit en film', ver: 0 }); // geen afstand tot de steeg waar je net uit komt
     const d = baanVan('daken').opdrachten[2]; t.pos.y = 6; expect(stapNu(d, nieuweStand(), t).doe).toMatch(/^Eerst hoog/); t.pos.y = 26; expect(stapNu(d, nieuweStand(), t).doe).toBe('Duik en film');
     const v = baanVan('turfmarkt').opdrachten[1], h = nieuweStand(); h.h = [62.4]; h.deel = 0.4; expect(stapNu(v, h, t).stand).toBe('62 van 150 m'); expect(gevorderd(v, h)).toBe('40%');
   });
