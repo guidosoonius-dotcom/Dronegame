@@ -30,11 +30,11 @@ describe.each(BANEN)('de gids op $naam', baan => {
   it('haakt weer aan als je een heel eind verderop de route kruist', () => { const g = gids(); g.s = 40; const doel = g.haltes[3].s; g.volg(g.op(doel, p)); expect(Math.abs(g.s - doel)).toBeLessThan(6); expect(g.naast).toBeLessThan(4); });
   it('wie het spoor volgt vliegt de hele ronde zonder crash', () => {
     const g = gids(), t = nieuweToestand(), a = nieuweActies(28); zetNeer(t, start.pos, start.yaw); let af = 0, was = 0, tijd = 0;
-    while (af < g.lengte && tijd < 90) {
+    while (af < g.lengte && tijd < baan.accu + 15) {
       g.volg(t.pos); af += ((g.s - was + g.lengte * 1.5) % g.lengte) - g.lengte / 2; was = g.s; g.op(g.s + (baan.strak ? 6 : 9), p); const w = Math.atan2(t.pos.x - p.x, t.pos.z - p.z), d = Math.atan2(Math.sin(w - t.yaw), Math.cos(w - t.yaw));
       a.bocht = Math.max(-1, Math.min(1, -d * 2)); a.hoogte = Math.max(-1, Math.min(1, (p.y - t.pos.y) * 0.5)); a.gas = baan.gas && Math.abs(d) < 0.2 ? 1 : 0; a.rem = baan.strak ? Math.min(1, Math.max(0, Math.abs(d) - 0.4) * 1.8) : 0; for (let i = 0; i < 4; i++) { expect(stap(t, a, gouda, 1 / 120), `na ${tijd.toFixed(1)} s bij ${t.pos.toArray().map(Math.round)}`).toBeFalsy(); tijd += 1 / 120; }
     }
-    expect(af).toBeGreaterThanOrEqual(g.lengte); expect(tijd).toBeLessThan(75); // binnen één take terug bij je piloot
+    expect(af).toBeGreaterThanOrEqual(g.lengte); expect(tijd).toBeLessThan(baan.accu); // voor je accu leeg is terug bij je piloot
   });
 });
 

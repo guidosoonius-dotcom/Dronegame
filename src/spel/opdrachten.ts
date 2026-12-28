@@ -15,11 +15,11 @@ export type Doel =
   | { wat: 'onder'; plek: string; hoog: number; meters: number; vakken: { a: Plek; b: Plek; diep: number }[] }
   | { wat: 'rondje'; om: string; x: number; z: number; straal: number }
   | { wat: 'onthulling'; steeg: Steeg; toon: string; sec: number; ver?: number } // `ver`: ook in beeld als het verder weg is dan gewoonlijk
-  | { wat: 'kraan'; toon: string; van: number; tot: number; sec: number }
+  | { wat: 'kraan'; toon: string; van: number; tot: number; sec: number; ver?: number; bij?: Plek } // `bij`: waar het bordje hangt als het pand zelf ver weg staat
   | { wat: 'sprint'; meters: number; snel: number; hoog: number; langs: Plek[][]; breed: number } // aan één stuk hard en laag langs een van de lijnen
   | { wat: 'volg'; toon: string; meters: number; hoog: number; ver: number; langs: Plek[]; breed: number } // aan één stuk laag langs de lijn, met iets hoogs in de verte in beeld
   | { wat: 'zweef'; om: string; x: number; z: number; straal: number; laag: number; traag: number; sec: number } // langzaam langs een toren
-  | { wat: 'duik'; toon: string; van: number; tot: number; sec: number };
+  | { wat: 'duik'; toon: string; van: number; tot: number; sec: number; bij?: Plek };
 export type Soort = 'iconen' | 'precies' | 'film';
 /** `merk`: wat er op het bordje in de lucht staat, als dat anders is dan gewoonlijk; `hoog`: hoe hoog dat bordje hangt. */
 export interface Opdracht { soort: Soort; tekst: string; doel: Doel; merk?: string | string[]; hoog?: number }
@@ -67,7 +67,7 @@ export function stapOpdracht(o: Opdracht, s: OpStand, k: Kijk): string | null {
     }
     case 'kraan': {
       const y = k.t.pos.y; if (y < d.van) { h[0] = k.tijd; s.deel = 0; return null; } if (h[0] === undefined || k.tijd - h[0] > d.sec) { s.deel = 0; return null; }
-      s.deel = Math.min(0.96, (y - d.van) / (d.tot - d.van)); return y > d.tot && k.inBeeld(d.toon) ? af('') : null;
+      s.deel = Math.min(0.96, (y - d.van) / (d.tot - d.van)); return y > d.tot && k.inBeeld(d.toon, d.ver) ? af('') : null;
     }
     case 'sprint': case 'volg': case 'zweef': { // aan één stuk volhouden: h[0] is hoe ver je bent, h[1] wanneer het voor het laatst goed ging
       const { x, y, z } = k.t.pos, snel = k.t.vel.length(), goed = d.wat === 'sprint' ? snel >= d.snel && y < d.hoog && d.langs.some(l => naast(x, -z, l) < d.breed) : d.wat === 'volg' ? y < d.hoog && naast(x, -z, d.langs) < d.breed && k.inBeeld(d.toon, d.ver) : snel < d.traag && y > d.laag && Math.hypot(x - d.x, z - d.z) < d.straal;
@@ -90,11 +90,11 @@ export function merken(o: Opdracht, s: OpStand = nieuweStand(), gefilmd: (naam: 
     case 'stegen': return d.stegen.map((x, i) => ({ naam: x.naam, tekst: heet(x.naam), pos: new Vector3(x.a[0], x.bord ?? H ?? 5.2, -x.a[1]), ver: 45, open: open && s.h[i * 2] !== 9 }));
     case 'onder': { const v = d.vakken[1]; return [{ naam: d.plek, tekst: merk(zeg('Onder dit dak door', 'Fly under this roof')), pos: new Vector3(v.b[0], H ?? 4.4, -v.b[1]), ver: 60, open }]; }
     case 'rondje': return [{ naam: d.om, tekst: merk(zeg('Rondje om de toren', 'Circle the tower')), pos: new Vector3(d.x, H ?? 48, d.z), ver: 90, open }];
-    case 'kraan': return [{ naam: d.toon, tekst: merk(zeg(`Stijg op bij de ${d.toon}`, `Climb by the ${heet(d.toon)}`)), pos: H ? vind(d.toon).pos.clone().setY(H) : boven(d.toon, 14), ver: 100, open }];
+    case 'kraan': return [{ naam: d.toon, tekst: merk(zeg(`Stijg op bij de ${d.toon}`, `Climb by the ${heet(d.toon)}`)), pos: d.bij ? new Vector3(d.bij[0], H ?? 9, -d.bij[1]) : H ? vind(d.toon).pos.clone().setY(H) : boven(d.toon, 14), ver: 100, open }];
     case 'onthulling': return [{ naam: d.toon, tekst: merk(heet(d.toon)), pos: d.ver ? new Vector3(d.steeg.b[0], H ?? 14, -d.steeg.b[1]) : boven(d.toon, 14), ver: 0, open }]; // wijst zichzelf
     case 'volg': return [{ naam: d.toon, tekst: merk(zeg(`Houd de ${d.toon} in beeld`, `Keep the ${heet(d.toon)} in shot`)), pos: new Vector3(d.langs[2][0], H ?? 7, -d.langs[2][1]), ver: 110, open }];
     case 'zweef': return [{ naam: d.om, tekst: merk(zeg('Rem af bij het carillon', 'Brake by the carillon')), pos: new Vector3(d.x, H ?? 48, d.z), ver: 90, open }];
-    case 'duik': return [{ naam: d.toon, tekst: merk(zeg('Duik de Markt op', 'Dive onto the Markt')), pos: boven(d.toon, 14), ver: 85, open }];
+    case 'duik': return [{ naam: d.toon, tekst: merk(zeg('Duik de Markt op', 'Dive onto the Markt')), pos: d.bij ? new Vector3(d.bij[0], H ?? 14, -d.bij[1]) : boven(d.toon, 14), ver: 85, open }];
     case 'sprint': return d.langs.map((l, i) => ({ naam: merk(['Turfmarkt', 'Gouwe'][i], i), tekst: zeg('Vol gas', 'Full throttle'), pos: new Vector3(l[1][0], H ?? 6.5, -l[1][1]), ver: 70, open }));
     case 'rakel': return [];
   }

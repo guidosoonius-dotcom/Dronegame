@@ -285,3 +285,121 @@
 2531   bruin      2  ruit=T
 2543   grauw      4  ruit=T
 2613   grauw      4  ruit=T
+# Kleiweg, van zuid naar noord
+1602   wit        3  ruit=T lijst=wit
+1542   rood       3  ruit=T lijst=console
+1545   wit        2  ruit=T
+1543   creme      2  ruit=T lijst=console
+1544   wit        5  ruit=T lijst=wit
+1546   wit        4  ruit=zes lijst=wit
+1547   wit        2  ruit=T
+1548   beige      2  ruit=T
+1549   wit        2  ruit=T lijst=wit
+1550   bruin      2  ruit=T lijst=goot
+1904   grauw      1  ruit=modern lijst=plat
+1809   grauw      3  ruit=T lijst=wit
+1810   wit        2  ruit=T lijst=wit
+1811   wit        3  ruit=T lijst=wit
+1813   rood       3  ruit=T lijst=goot
+1823   beige      1  ruit=T lijst=wit
+1825   beige      ?  ruit=T lijst=wit
+1651   creme      5  ruit=T lijst=wit
+1733   wit        3  ruit=T lijst=wit
+1734   grauw      3  ruit=T lijst=goot
+1735   wit        2  ruit=T
+1736   bruin      2  ruit=T lijst=goot
+1737   creme      2  ruit=T
+1738   wit        2  ruit=T lijst=wit
+1740   donker     2  ruit=T
+1732   bruin      2  ruit=modern
+1701   bruin      ?  ruit=modern lijst=plat
+1702   grijs      7  ruit=modern lijst=plat
+1256   bruin      ?  ruit=T rand=strek
+# Kleiwegstraat
+1632   rood       2  ruit=T lijst=goot
+1635   beige      3  ruit=T
+1636   beige      2  ruit=T lijst=wit
+1638   grijs      2  ruit=T lijst=wit
+1641   grauw      3  ruit=T
+1642   wit        2  ruit=T lijst=wit
+1643   creme      3  ruit=zes lijst=wit
+1647   beige      2  ruit=T
+1649   wit        2  ruit=T lijst=wit
+1817   grauw      2  ruit=T
+1815   grauw      2  ruit=T lijst=wit
+1818   bruin      2  ruit=T
+1821   bruin      2  ruit=T
+1822   grauw      ?  ruit=T
+1827   bruin      2  ruit=T
+1828   bruin      ?  ruit=T
+2014   grauw      2  ruit=T lijst=wit
+# Nieuwehaven, de rij in de zon
+1776   grauw      2  ruit=T lijst=goot
+1778   wit        2  ruit=T lijst=wit
+1683   wit        2  ruit=zes lijst=wit
+1680   grauw      3  ruit=T
+1678   bruin      1  ruit=T
+1677   grauw      3  ruit=T
+1676   grauw      3  ruit=T lijst=wit
+1493   beige      2  ruit=T lijst=goot
+1492   bruin      2  ruit=T
+1491   creme      2  ruit=zes top=tuit
+1490   rood       2  ruit=T
+1454   rood       2  ruit=T lijst=goot
+1453   rood       2  ruit=T lijst=goot
+1452   zalm       2  ruit=modern lijst=goot
+1775   grauw      2  ruit=zes lijst=goot
+1772   bruin      2  ruit=T lijst=goot
+1771   beige      2  ruit=T lijst=goot
+1770   rood       2  ruit=T lijst=goot
+1769   grauw      2  ruit=T lijst=wit
+1755   grauw      2  ruit=T lijst=goot
+1754   grauw      2  ruit=zes lijst=goot
+1700   bruin      1  ruit=modern
+1699   rood       4  ruit=T lijst=wit
+1572   bruin      1  ruit=T
+1570   rood       2  ruit=T
+1509   donker     1  ruit=modern
+1661   beige      1  ruit=T lijst=goot
+1659   beige      2  ruit=T lijst=wit
+1656   beige      2  ruit=T lijst=goot
+1552   rood       2  ruit=T lijst=wit
+1339   wit        2  ruit=zes lijst=wit
+1340   wit        1  ruit=zes
+# Nieuwehaven, de overkant
+1434   donker     9  ruit=T lijst=wit
+1419   bruin      ?  ruit=modern lijst=goot
+1417   bruin      4  ruit=T lijst=goot
+1414   bruin      2  ruit=T
+1418   donker     2  ruit=T
+1416   grauw      2  ruit=T lijst=wit
+1432   grauw      2  ruit=T lijst=wit
+1433   grauw      2  ruit=T
+1430   bruin      2  ruit=T lijst=goot
+1429   donker     2  ruit=T
+1436   bruin      2  ruit=T lijst=goot
+1437   bruin      2  ruit=T lijst=goot
+1440   bruin      2  ruit=T lijst=goot
+1443   bruin      2  ruit=T lijst=goot
+1445   bruin      2  ruit=T lijst=goot
+1438   bruin      2  ruit=T lijst=goot
+1441   bruin      2  ruit=T lijst=goot
+1444   bruin      2  ruit=zes lijst=goot
+1447   grauw      3  ruit=modern
+841    donker     1  ruit=T
+842    grijs      2  ruit=T lijst=goot
+843    bruin      2  ruit=T lijst=wit
+1201   donker     2  ruit=T
+1202   grauw      1  ruit=T
+1208   donker     3  ruit=modern lijst=plat
+2015   bruin      2  ruit=zes lijst=wit
+# Nieuwe Markt
+1494   grauw      2  ruit=T
+1495   bruin      3  ruit=T
+1496   donker     2  ruit=T
+1497   bruin      2  ruit=zes
+1498   grauw      2  ruit=T
+1499   grauw      3  ruit=T
+1516   grauw      2  ruit=T
+1517   donker     2  ruit=T
+1520   bruin      3  ruit=T

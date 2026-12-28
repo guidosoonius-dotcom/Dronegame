@@ -1,12 +1,12 @@
-// De zes routes door Gouda, elk een ronde die eindigt waar hij begint, met drie opdrachten.
+// De negen routes door Gouda, van makkelijk naar moeilijk, elk een ronde die eindigt waar hij begint, met drie opdrachten.
 // Meters oost, noord en hoog ten opzichte van RD (108500, 447230). In three.js is dat (x, z, -y).
 import { baan, type Baan as Basis } from './baan';
 import { kaart, LIJN } from './stad/bieb';
 import { kaart as kerk, LIJN as KERKLIJN } from './stad/sintjan';
 import { zeg } from './taal';
 
-export type BaanId = 'gracht' | 'haven' | 'stegen' | 'turfmarkt' | 'daken' | 'sintjan' | 'chocola';
-export const KORT: Record<BaanId, string> = { gracht: zeg('Gracht', 'Canal'), haven: zeg('Haven', 'Harbour'), stegen: zeg('Stegen', 'Alleys'), turfmarkt: 'Turfmarkt', daken: zeg('Daken', 'Roofs'), sintjan: zeg('Sint-Jan', 'St John\'s'), chocola: zeg('Chocola', 'Cocoa') };
+export type BaanId = 'gracht' | 'haven' | 'kleiweg' | 'turfmarkt' | 'daken' | 'groeneweg' | 'stegen' | 'sintjan' | 'chocola';
+export const KORT: Record<BaanId, string> = { gracht: zeg('Gracht', 'Canal'), haven: zeg('Haven', 'Harbour'), kleiweg: 'Kleiweg', stegen: zeg('Stegen', 'Alleys'), turfmarkt: 'Turfmarkt', daken: zeg('Daken', 'Roofs'), groeneweg: zeg('Tuinen', 'Gardens'), sintjan: zeg('Sint-Jan', 'St John\'s'), chocola: zeg('Chocola', 'Cocoa') };
 export type Baan = Basis<BaanId>;
 
 /** Door de bibliotheek in de Chocoladefabriek: de maten staan bij het gebouw (src/stad/bieb.ts). */
@@ -47,19 +47,24 @@ export const BANEN: Baan[] = [
       { soort: 'film', tekst: zeg('Stijg van het water tot boven de daken, met de Gouwekerk in beeld', 'Climb from the water to above the rooftops, with the Gouwe Church in shot'), doel: { wat: 'kraan', toon: 'Gouwekerk', van: 4.5, tot: 24, sec: 10 } },
     ],
   }),
-  baan({
-    id: 'stegen', naam: zeg('Stegen', 'Alleys'), wat: zeg('Krap tussen de gevels, langs kapel en poortjes', 'A tight squeeze between the walls, past a chapel and old gates'), zwaar: zeg('Lastig', 'Hard'), piloot: { x: 97.6, y: 29.8, kijkt: -0.48 }, strak: true,
+  baan({ // de winkelstraat uit, langs de toren en de hofjes, over de daken naar de Turfmarkt en tussen de huizen door over het water terug
+    id: 'kleiweg', naam: zeg('Kleiweg en hofjes', 'Kleiweg and almshouses'), wat: zeg('Door de winkelstraat naar de Vrouwetoren en twee oude hofjes', 'Up the shopping street to an old tower and two almshouses'), zwaar: zeg('Ruim', 'Roomy'), piloot: { x: 67.9, y: 145, kijkt: 1.2 }, klim: 4.6, accu: 120,
     punten: [
-      [103, 27, 3.2], [111, 21.5, 3], [117, 20, 2.8], [121.5, 22.4, 2.7], [127.4, 27.2, 2.6], [135.2, 32.2, 2.5], [147, 41.7, 2.5], [158.6, 50.9, 2.6], [163.6, 55.2, 3], [168.2, 55.4, 3.2], [170.8, 51.6, 3.2], [172.4, 45.5, 3], [176.8, 34, 2.9], [184, 22, 2.9], [193, 9, 3], [197.5, -4, 3.3],
-      [200.5, -17, 3.5], [203.6, -34, 3.9], [205, -50, 4.2], [206.5, -66, 4.4], [208.5, -82, 4.6], [210.5, -95, 4.6], [208.5, -104.5, 4.7], [200.5, -108, 4.8], [190, -104.5, 4.8], [178, -100.5, 4.4], [165, -101, 4], [150, -104.2, 3.8],
-      [136, -108.2, 3.6], [122, -110.2, 3.5], [113, -110.4, 3.5], [104, -110, 3.5], [92.5, -110.4, 3.7], [84.5, -111.8, 3.8], [79.4, -111.7, 3.8], [77, -111.1, 3.9], [75.4, -110.3, 3.9], [73.6, -108.8, 3.9], [69.5, -106.3, 3.9], [54, -104.2, 4], [48.6, -102.8, 4.1], [45, -98.5, 4.1], [41.6, -91, 4.2], [41.2, -83.5, 4.2], [43.3, -77.2, 4.2], [45.2, -71.5, 4.1], [46, -66, 4], [43.2, -61, 4],
-      [38.4, -55.1, 4], [32.4, -48.5, 4.1], [26, -40.5, 4.4], [21.5, -30, 5.2], [25, -18.5, 6.8], [37, -13, 8.2], [56, -11, 9.2], [73, -1, 9], [82, 14, 7.8], [92, 26, 5],
+      [70, 150.4, 3.1], [77.4, 157, 3.2], [85.6, 162.4, 3.2], [94.2, 168.7, 3.3], [101, 175.4, 3.4], [102.4, 183.6, 3.6], [97.6, 191.6, 3.8], [89, 194.9, 3.9], [80.6, 191.2, 3.8], [73.4, 184, 3.6], [69, 175.6, 3.5],
+      [66.4, 168.2, 3.4], [62, 162.6, 3.4], [55.6, 161.6, 3.4], [48.3, 164.7, 3.4], [39.4, 168.8, 3.4], [30.2, 172.9, 3.4], [20.9, 176.4, 3.4], [12, 178.6, 3.5], [4.6, 182.6, 3.5], [1.2, 190.4, 3.5], [0.2, 201, 3.4],
+      [-0.4, 213, 3.3], [-1.3, 226, 3.2], [-2.2, 238, 3.2], [-3.1, 250, 3.2], [-4.1, 262, 3.2], [-4.6, 274, 3.2], [-4.8, 287, 3.3], [-4.5, 298.5, 3.5], [-4.5, 307, 3.6], [-5.7, 311.4, 3.6], [-8.1, 313.8, 3.6],
+      [-11.4, 314.6, 3.6], [-15.5, 313, 3.6], [-21, 308.8, 3.6], [-30, 301.3, 3.6], [-42.1, 290.6, 3.6], [-53.8, 280.9, 3.6], [-62.5, 274.5, 3.6], [-71, 269.2, 3.7], [-80.4, 263, 3.8], [-92, 257.4, 4], [-105, 252.2, 4.1],
+      [-117, 247.4, 4], [-129.3, 241.3, 3.9], [-143.2, 228.7, 3.7], [-158.7, 216, 3.6], [-174.1, 203.1, 3.5], [-189.2, 190.1, 3.4], [-204.3, 176.9, 3.3], [-220, 164.4, 3.2], [-235.6, 152.1, 3.2], [-251.2, 139.6, 3.2], [-265.9, 125.7, 3.2],
+      [-273.4, 119.3, 3.3], [-281.2, 112.9, 3.6], [-290, 106.8, 4.6], [-297.8, 99.8, 6.4], [-302, 91.4, 8.8], [-301.4, 82.6, 11.2], [-296, 74, 13.2], [-287, 65, 14.6], [-276, 56, 15.4], [-263, 46.5, 15.8], [-250, 36, 16],
+      [-238, 24.5, 16.6], [-228, 13.5, 17], [-219, 5, 16.8], [-210, 0.6, 14], [-200.5, 2.6, 10], [-190, 10.3, 6.6], [-176, 21.5, 4.3], [-161, 33.4, 4], [-148, 43.4, 3.2], [-135, 52.6, 2.6], [-121, 63.4, 2.5],
+      [-107, 74.4, 2.5], [-94, 84.4, 2.9], [-82, 94, 3.7], [-72, 102.4, 4.1], [-62, 110.4, 3.8], [-52, 117.6, 3.1], [-40, 126.6, 2.8], [-27, 136.4, 3], [-14, 146.6, 3.6], [-4, 153.2, 4.2], [5, 156.6, 4.5],
     ],
-    haltes: [['Stoofsteeg', 140, 36], ['Bostelbrug', 194, 6], ['Jeruzalemkapel', 209, -86], ['Lazaruspoortje', 122, -109], ['Kerksteeg', 34.4, -51], ['Stadhuis', 40, -12], ['Je piloot', 103, 27]],
+    terug: [[13, 156.4, 4.1], [21, 155.4, 3.7], [28.5, 154.2, 3.6], [36, 152.6, 3.7], [43, 150, 3.3], [49.5, 148.2, 3], [56.5, 146.3, 2.9], [63.5, 146.3, 3]],
+    haltes: [['Agnietenkapel', 94.2, 168.7], ['Kleiweg', -1.3, 226], ['Kleiwegstraat', -42.1, 290.6], ['Vrouwetoren', -129.3, 241.3], ['Hofje van Cincq', -265.9, 125.7], ['Hofje van Letmaet', -281.2, 112.9], ['Turfmarkt', -190, 10.3], ['Vrouwebrug', -72, 102.4], ['Je piloot', 70, 150.4]],
     opdrachten: [
-      { soort: 'iconen', tekst: zeg('Film het Weeshuis, de Jeruzalemkapel en het Lazaruspoortje', 'Film the Orphanage, the Jerusalem Chapel and the Lazarus Gate'), doel: { wat: 'iconen', namen: ['Weeshuis', 'Jeruzalemkapel', 'Lazaruspoortje'] } },
-      { soort: 'precies', tekst: zeg('Vlieg de Stoofsteeg en de Kerksteeg helemaal uit', 'Fly all the way through Stoofsteeg and Kerksteeg'), doel: { wat: 'stegen', stegen: [{ naam: 'Stoofsteeg', a: [120.7, 19.8], b: [159, 52] }, { naam: 'Kerksteeg', a: [42.2, -59.8], b: [26.6, -42.1] }] } },
-      { soort: 'film', tekst: zeg('Kom de Kerksteeg uit met het Stadhuis in beeld', 'Leave Kerksteeg with the Town Hall in shot'), doel: { wat: 'onthulling', steeg: { naam: 'Kerksteeg', a: [42.2, -59.8], b: [26.6, -42.1] }, toon: 'Stadhuis', sec: 5 } },
+      { soort: 'iconen', tekst: zeg('Film de Vrouwetoren en de hofjes van Cincq en Letmaet', 'Film Our Lady\'s Tower and the Cincq and Letmaet almshouses'), doel: { wat: 'iconen', namen: ['Vrouwetoren', 'Hofje van Cincq', 'Hofje van Letmaet'] } },
+      { soort: 'precies', tekst: zeg('Vlieg het smalle water achter de huizen helemaal uit', 'Fly all the way along the narrow canal behind the houses'), doel: { wat: 'stegen', stegen: [{ naam: 'Smalle water', a: [10, 156.4], b: [62, 146.6], top: 5.4, bord: 6.4 }] } },
+      { soort: 'film', tekst: zeg('Stijg na de hofjes tot boven de daken, met de Sint-Jan in beeld', 'Climb past the almshouses to above the rooftops, with St John\'s in shot'), merk: zeg('Stijg tot boven de daken', 'Climb above the rooftops'), hoog: 12, doel: { wat: 'kraan', toon: 'Toren van de Sint-Jan', van: 5, tot: 14.4, sec: 10, ver: 420, bij: [-297, 78] } },
     ],
   }),
   baan({ // ruim een kilometer: zonder gas ben je niet voor het eind van je accu terug
@@ -93,6 +98,38 @@ export const BANEN: Baan[] = [
       { soort: 'iconen', tekst: zeg('Film de Agnietenkapel, Arti Legi en de Sint-Janskerk', 'Film St Agnes Chapel, Arti Legi and St John\'s Church'), doel: { wat: 'iconen', namen: ['Agnietenkapel', 'Arti Legi', 'Sint-Janskerk'] } },
       { soort: 'precies', tekst: zeg('Zweef met je rem ingedrukt vijf tellen langs het carillon', 'Hold the brake and drift past the carillon for five seconds'), doel: { wat: 'zweef', om: 'Toren van de Sint-Jan', x: 49.3, z: 84.9, straal: 34, laag: 28, traag: 7.6, sec: 5 } },
       { soort: 'film', tekst: zeg('Duik van boven de daken de Markt op, met het Stadhuis in beeld', 'Dive from above the rooftops onto the Markt, with the Town Hall in shot'), doel: { wat: 'duik', toon: 'Stadhuis', van: 21, tot: 10, sec: 5 } },
+    ],
+  }),
+  baan({ // om het plantsoen de Groeneweg in, over het hofje en de daken, en door de stille museumtuin langs de kerk terug
+    id: 'groeneweg', naam: zeg('Tuinen achter de kerk', 'Gardens behind the church'), wat: zeg('Over een hofje uit 1692 en door de stille museumtuin', 'Over an almshouse from 1692 and through the quiet museum garden'), zwaar: zeg('Groen', 'Green'), piloot: { x: 166.4, y: -97.4, kijkt: -0.55 }, klim: 4.6,
+    punten: [
+      [172, -100.8, 3.2], [182, -102.7, 4.35], [192, -101.7, 4.6], [200.4, -96.4, 4.6], [206.4, -88.2, 4.6], [210.4, -79, 4.5], [214.8, -70, 4.2], [221.6, -62, 4.2], [230.4, -54.6, 4.2], [240.8, -49.6, 4.1], [251.6, -48.2, 3.8],
+      [261, -49.6, 3.7], [267.4, -54.6, 3.6], [270.2, -63, 3.6], [270.9, -74, 3.5], [272, -85.4, 3.6], [274.4, -96.4, 3.6], [276.2, -108, 3.7], [277.2, -119, 4], [276.9, -129, 5.4], [273.6, -137.6, 7.8], [267, -143, 8.3],
+      [259, -144.8, 6.4], [251, -145, 5.4], [243.5, -145.8, 6.4], [236, -147.6, 9.4], [229.4, -149.6, 12.2], [222, -151, 14], [213.5, -151, 14.8], [204, -150, 14.2], [195, -147.8, 13.6], [185.5, -143.8, 13], [176, -138.6, 12],
+      [167.4, -133.4, 9.8], [159.4, -128.6, 7], [151.5, -124.2, 4.8], [144.2, -120.4, 3.8], [136.6, -118, 3.5], [131.7, -121.4, 3.4], [122.9, -122.2, 3.4], [117.9, -125.2, 3.4], [108.2, -128.3, 3.4], [97.3, -129.4, 3.4], [89.8, -126.4, 3.4],
+      [85.1, -120.3, 3.4], [82.1, -118.9, 3.4], [86.9, -115.4, 3.4], [93.5, -111, 3.4], [104, -111.2, 3.4], [112, -111.2, 3.4], [120, -111.3, 3.4],
+    ],
+    terug: [[128.4, -110, 3.4], [138, -107.6, 3.3], [149, -105.2, 3.2], [160.6, -102.4, 3.2]],
+    haltes: [['Willem Vroesentuin', 200.6, -95.8], ['Raoul Wallenbergplantsoen', 230.4, -54.6], ['Latijnse School', 276.2, -108], ['Swanenburghshofje', 259, -144.8], ['Spieringstraat', 222, -151], ['Museumtuin', 116, -127.4], ['Lazaruspoortje', 120, -111.3], ['Je piloot', 172, -100.8]],
+    opdrachten: [
+      { soort: 'iconen', tekst: zeg('Film de Latijnse School, het Swanenburghshofje en het Lazaruspoortje', 'Film the Latin School, the Swanenburgh almshouses and the Lazarus Gate'), doel: { wat: 'iconen', namen: ['Latijnse School', 'Swanenburghshofje', 'Lazaruspoortje'] } },
+      { soort: 'precies', tekst: zeg('Vlieg laag door de museumtuin en door het straatje achter de kerk', 'Fly low through the museum garden and the lane behind the church'), doel: { wat: 'stegen', stegen: [{ naam: 'Museumtuin', a: [121.5, -126.2], b: [95, -126.8], top: 6, bord: 5.6 }, { naam: 'Achter de Kerk', a: [93, -110.6], b: [126, -110.8], top: 6, bord: 5.6 }] } },
+      { soort: 'film', tekst: zeg('Duik van de daken de tuinen in, met de Sint-Jan in beeld', 'Dive from the rooftops into the gardens, with St John\'s in shot'), merk: zeg('Duik de tuinen in', 'Dive into the gardens'), hoog: 14, doel: { wat: 'duik', toon: 'Sint-Janskerk', van: 10.5, tot: 5, sec: 7, bij: [162, -130] } },
+    ],
+  }),
+  baan({
+    id: 'stegen', naam: zeg('Stegen', 'Alleys'), wat: zeg('Krap tussen de gevels, langs kapel en poortjes', 'A tight squeeze between the walls, past a chapel and old gates'), zwaar: zeg('Lastig', 'Hard'), piloot: { x: 97.6, y: 29.8, kijkt: -0.48 }, strak: true,
+    punten: [
+      [103, 27, 3.2], [111, 21.5, 3], [117, 20, 2.8], [121.5, 22.4, 2.7], [127.4, 27.2, 2.6], [135.2, 32.2, 2.5], [147, 41.7, 2.5], [158.6, 50.9, 2.6], [163.6, 55.2, 3], [168.2, 55.4, 3.2], [170.8, 51.6, 3.2], [172.4, 45.5, 3], [176.8, 34, 2.9], [184, 22, 2.9], [193, 9, 3], [197.5, -4, 3.3],
+      [200.5, -17, 3.5], [203.6, -34, 3.9], [205, -50, 4.2], [206.5, -66, 4.4], [208.5, -82, 4.6], [210.5, -95, 4.6], [208.5, -104.5, 4.7], [200.5, -108, 4.8], [190, -104.5, 4.8], [178, -100.5, 4.4], [165, -101, 4], [150, -104.2, 3.8],
+      [136, -108.2, 3.6], [122, -110.2, 3.5], [113, -110.4, 3.5], [104, -110, 3.5], [92.5, -110.4, 3.7], [84.5, -111.8, 3.8], [79.4, -111.7, 3.8], [77, -111.1, 3.9], [75.4, -110.3, 3.9], [73.6, -108.8, 3.9], [69.5, -106.3, 3.9], [54, -104.2, 4], [48.6, -102.8, 4.1], [45, -98.5, 4.1], [41.6, -91, 4.2], [41.2, -83.5, 4.2], [43.3, -77.2, 4.2], [45.2, -71.5, 4.1], [46, -66, 4], [43.2, -61, 4],
+      [38.4, -55.1, 4], [32.4, -48.5, 4.1], [26, -40.5, 4.4], [21.5, -30, 5.2], [25, -18.5, 6.8], [37, -13, 8.2], [56, -11, 9.2], [73, -1, 9], [82, 14, 7.8], [92, 26, 5],
+    ],
+    haltes: [['Stoofsteeg', 140, 36], ['Bostelbrug', 194, 6], ['Jeruzalemkapel', 209, -86], ['Lazaruspoortje', 122, -109], ['Kerksteeg', 34.4, -51], ['Stadhuis', 40, -12], ['Je piloot', 103, 27]],
+    opdrachten: [
+      { soort: 'iconen', tekst: zeg('Film het Weeshuis, de Jeruzalemkapel en het Lazaruspoortje', 'Film the Orphanage, the Jerusalem Chapel and the Lazarus Gate'), doel: { wat: 'iconen', namen: ['Weeshuis', 'Jeruzalemkapel', 'Lazaruspoortje'] } },
+      { soort: 'precies', tekst: zeg('Vlieg de Stoofsteeg en de Kerksteeg helemaal uit', 'Fly all the way through Stoofsteeg and Kerksteeg'), doel: { wat: 'stegen', stegen: [{ naam: 'Stoofsteeg', a: [120.7, 19.8], b: [159, 52] }, { naam: 'Kerksteeg', a: [42.2, -59.8], b: [26.6, -42.1] }] } },
+      { soort: 'film', tekst: zeg('Kom de Kerksteeg uit met het Stadhuis in beeld', 'Leave Kerksteeg with the Town Hall in shot'), doel: { wat: 'onthulling', steeg: { naam: 'Kerksteeg', a: [42.2, -59.8], b: [26.6, -42.1] }, toon: 'Stadhuis', sec: 5 } },
     ],
   }),
   baan({ // de Wijdstraat uit, de kerk door, en door de Kerksteeg terug naar de Markt

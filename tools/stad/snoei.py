@@ -22,13 +22,15 @@ for r in json.loads(SP.read_text()):
     p = np.array(r['p'], float); d = np.r_[p[1:], p[:1]]; lijn += [p + (d - p) * k for k in (0, .25, .5, .75)]
 L = np.concatenate(lijn)
 
-def kruin(x, y, r, soort):
-    s = np.sin((x * .37 + y * .71) * 12.9898) * 43758.5453; z = s - np.floor(s); rr = r * 1.12; hoog = rr * (1.08 + z * .3) * {20: 1.35, 18: .58, 28: .63, 30: .63, 32: .72, 31: 1.8}.get(soort, 1)
+def kruin(r, soort, z):
+    rr = r * 1.12; hoog = rr * (1.08 + z * .3) * {20: 1.35, 18: .58, 28: .63, 30: .63, 32: .72, 31: 1.8}.get(soort, 1)
     return rr, hoog, (6.3 + z * .7 if soort == 22 else 1.65 if soort == 31 else 5.4 if soort == 32 else 7.3 if soort == 28 else 1.9 + z * .3 if soort == 30 else 4.6 if soort > 23 else 6.7 + z * 1.3 if soort == 9 else 1.5 if soort in (10, 20) else .8 if soort == 12 else 2.5 + z * 1.3 if soort == 0 or soort % 2 else .12) + hoog * .78 # 9: de hoge kruin uit kruinen.py, 10 en hoger: de extra soorten van Waddinxveen
-def krap(x, y, r, soort, Q):
-    """Kleiner dan 1: de lijn gaat door de kruin."""
+def krap(x, y, r, soort, Q, marge=.35):
+    """Kleiner dan 1: de lijn gaat door de kruin. Hoe hoog een boom precies is loot de videokaart, dus laag, midden en hoog moeten alle drie kunnen."""
     if not len(Q): return 9.
-    rr, hoog, c = kruin(x, y, r, soort); return float(np.sqrt((np.hypot(Q[:, 0] - x, Q[:, 1] - y) / (rr + .35)) ** 2 + ((Q[:, 2] - c) / (hoog + .35)) ** 2).min())
+    ver, uit = np.hypot(Q[:, 0] - x, Q[:, 1] - y), 9.
+    for z in (0, .5, 1): rr, hoog, c = kruin(r, soort, z); uit = min(uit, float(np.sqrt((ver / (rr + marge)) ** 2 + ((Q[:, 2] - c) / (hoog + marge)) ** 2).min()))
+    return uit
 def kan(x, y, r):
     i, j = int((x - X0) * PX), int((y - Y0) * PX)
     return 0 <= i < N and 0 <= j < N and huisv[j, i] > min(1.6, r * .6) and wat[j, i] < 60 and weg[j, i] < 90
@@ -36,7 +38,7 @@ def kan(x, y, r):
 uit, sch, kl, weg_ = [], 0, 0, 0; XY = rauw[:, :2] / 40
 for i, (a, c, v) in enumerate(rauw):
     x, y, soort, r = a / 40, c / 40, v // 1000, (v % 1000) / 40; Q = L[(np.abs(L[:, 0] - x) < r * 1.2 + 4) & (np.abs(L[:, 1] - y) < r * 1.2 + 4)]
-    if krap(x, y, r, soort, Q) >= 1: uit.append((a, c, v)); continue
+    if krap(x, y, r, soort, Q, 0) >= .99: uit.append((a, c, v)); continue
     best = None; anders = np.delete(XY, i, 0)
     for maat in (1, .85, .7, .58):
         for ver in np.arange(0, 3.4, .4):

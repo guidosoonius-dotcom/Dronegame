@@ -12,7 +12,7 @@ const ZWART: Kleur = [30, 32, 34], STEEN: Kleur = [150, 146, 134], BRONS: Kleur 
 /** Soort boom, in de duizendtallen van de straal: 0 straatboom, 1 rode beuk met stam, 2 groene heester, 3 zijkruin van de beuk, 4 heester in herfstkleur. */
 export const boomMaat = (v: number) => ({ soort: v >= 9000 ? -1 : Math.floor(v / 1000), straal: (v % 1000) / 40 });
 const BEUK: Punt = [187, -84.4], KRUIN: [number, number, number][] = [[3.6, 0.8, 3.7], [-1.2, 3.7, 3.5], [-3.7, -0.6, 3.6], [1, -3.6, 3.7]];
-const HEESTERS: [x: number, y: number, straal: number, soort: 2 | 4][] = [[202.6, -72, 1.35, 2], [203.4, -76.2, 1.1, 4], [203.9, -83, 1.4, 2], [204.2, -87.2, 1.05, 4], [204.3, -93, 1.3, 2], [202.2, -98.6, 1.15, 4], [189.2, -97.1, 1.2, 2], [176.4, -87.2, 1.35, 2], [178.4, -93, 1.1, 4], [181.6, -109, 1.2, 2], [184.2, -113, 1.05, 4]];
+const HEESTERS: [x: number, y: number, straal: number, soort: 2 | 4][] = [[202.6, -72, 1.35, 2], [203.4, -76.2, 1.1, 4], [203.9, -83, 1, 2], [204.2, -87.2, 0.85, 4], [204.5, -93, 1, 2], [202.2, -98.6, 1.15, 4], [189.2, -97.1, 1.2, 2], [176.4, -87.2, 1.35, 2], [178.4, -93, 1.1, 4], [181.6, -109, 1.2, 2], [184.2, -113, 1.05, 4]];
 /** Zet de rode beuk op zijn plek en plant de heesters. */
 export function metTuin(bomen: Int16Array): Int16Array {
   const q = (x: number, y: number, straal: number, soort: number) => [Math.round(x * 40), Math.round(y * 40), Math.round(straal * 40) + soort * 1000];

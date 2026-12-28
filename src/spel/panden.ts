@@ -27,6 +27,11 @@ export const LANDMARKS: Landmark[] = [
   pand('De Doelen', 309, 76.3, 7, 10),
   pand('Regenboogpad', 371.6, 97.2, 0.6, 5),
   pand('Chocoladefabriek', 440.4, 80, 6.5, 17),
+  pand('Vrouwetoren', -119.6, 227, 13, 13),
+  pand('Hofje van Cincq', -268.4, 129.6, 4.4, 7),
+  pand('Hofje van Letmaet', -282.8, 116.9, 3.6, 7),
+  pand('Latijnse School', 278.8, -106, 5, 9),
+  pand('Swanenburghshofje', 259, -142, 3.4, 8),
   pand('Goudse Glazen', ...kaart(74.05, -21.5), 12.5, 8), // het grote glas in het noorden van het dwarspand
   pand('Koorhek', ...kaart(78.8, 0), 3.4, 5),
   pand('Orgel', ...kaart(8.6, 0), 9, 6),

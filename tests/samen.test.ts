@@ -105,7 +105,7 @@ describe('vastzitten', () => {
   it('zet je na een botsing op de lijn, waar ook je tegen de muur hing, en daar botst het niet opnieuw', () => {
     for (const b of BANEN) {
       const g = rondeLijn(hangLichtjes(gouda, b), b), r = new Race(rondeOpname(g, b), gouda, []), t = nieuweToestand(), h: Houding = { pos: new Vector3(), yaw: 0, rol: 0, klim: 0 }, w = new Vector3();
-      for (let x = 0; x < r.lijn.duur; x += 0.7) {
+      for (let x = 0; x < r.poorten.at(-1)!.tijd; x += 0.7) {
         r.bij = r.poorten.findIndex(p => p.tijd > x); r.lijn.op(x, h); const kant = new Vector3(Math.cos(h.yaw), 0, -Math.sin(h.yaw)), muur = h.pos.clone(); for (let i = 0; i < 40 && gouda.afstand(muur, w) > 0.3; i++) muur.addScaledVector(kant, 0.25); // schuif opzij tot je tegen een gevel hangt
         const straf = r.straf; t.pos.copy(muur); r.botsing(t); expect(r.straf).toBe(straf + 1); expect(gouda.afstand(t.pos, w)).toBeGreaterThan(0.45); expect(t.pos.distanceTo(muur)).toBeLessThan(45); let naast = Infinity; for (let y = r.poorten[r.bij - 1]?.tijd ?? 0; y <= r.poorten[r.bij].tijd; y += 0.02) naast = Math.min(naast, r.lijn.op(y, h).pos.distanceTo(t.pos)); expect(naast).toBeLessThan(0.3); // op de lijn, en nog voor de volgende poort
       }
