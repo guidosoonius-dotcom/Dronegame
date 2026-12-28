@@ -114,6 +114,16 @@
       <div class="knoppen"><button class="knop" id="bordvlieg">Vlieg</button></div>
     </div>
   </div>
+  <div id="album" hidden>
+    <div id="albumblad"><header id="albumkop"><h2>Album</h2><div id="albumtabs" role="group" aria-label="Soort"></div></header><div id="albumlijst"></div></div>
+    <div id="albumfilm" hidden>
+      <button id="filmterug"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Album</button>
+      <div id="filmbalk">
+        <div id="filmtekstvak" role="status"><b id="filmkop"></b><small id="filmsub"></small><p id="filmwat"></p></div>
+        <div id="filmdoe"><div id="filmblader"><button id="filmvorige" aria-label="Vorige"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="filmtel"></span><button id="filmvolgende" aria-label="Volgende"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div><button class="knop" id="filmvlieg">Vlieg deze route</button></div>
+      </div>
+    </div>
+  </div>
   <button id="naarmenu" aria-label="Naar het menu" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h12V10"/></svg>Menu</button>
   <div id="kaartrand" aria-hidden="true" hidden><svg id="kaartlijn"></svg><div id="bijschriften"></div></div>
   <pre id="meter" hidden></pre>
@@ -134,7 +144,7 @@
   <div id="talen" class="pilrij" role="group" aria-label="Taal"><button data-v="nl" lang="nl" aria-label="Nederlands">NL</button><button data-v="en" lang="en" aria-label="English">EN</button></div>
   <div class="blad">
     <header><h1>Rakelings</h1><p id="intro">Vlieg een drone door Gouda, in één take.</p><p id="tip"></p></header>
-    <p id="beste" hidden></p><button id="vondstknop" hidden></button>
+    <button id="albumknop" hidden><span id="waaier" aria-hidden="true"></span><b>Album</b><span id="albumstand"></span></button>
     <div id="laad"><progress class="stem" id="laadbalk" max="1" value="0" aria-label="Gouda laden"></progress><p id="laadt"><span>Aan het laden</span><i></i><i></i><i></i></p><div id="weet"><h2 id="weetkop">Gouda</h2><p id="laadtekst">Een ogenblik, de stad wordt gebouwd.</p></div>
       <p class="bron">Gebouwen: © 3DBAG by tudelft3d and 3DGI, bewerkt. Water, bruggen en bomen: BGT via PDOK.</p></div>
     <nav id="start" aria-label="Menu" hidden>
@@ -169,12 +179,6 @@
     <p id="naamfout" role="alert"></p>
     <p id="naamtip">Iedereen kan het scorebord lezen. Kies dus een bijnaam of alleen je voornaam.</p>
   </form>
-</dialog>
-
-<dialog id="vondstvel" class="vel" aria-labelledby="vondstkop">
-  <form method="dialog" class="kop"><h2 id="vondstkop">Verstopt</h2><button class="knop">Terug</button></form>
-  <p>Goed gekeken. Dit heb je al gevonden:</p>
-  <ul id="vondsten"></ul>
 </dialog>
 
 <dialog id="proef" class="vel" aria-labelledby="proefkop">

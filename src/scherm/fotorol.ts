@@ -1,5 +1,5 @@
 // De foto's van je take. Haal je een opdracht, dan bewaart het spel het beeld van dat moment, laat het even zien en zet het op de uitslag.
-// Een foto is een verkleinde kopie van het beeld dat er net staat; dat kost bijna niets en er gaat niets het toestel uit.
+// Een foto is een verkleinde kopie van het beeld dat er net staat; dat kost bijna niets en er gaat niets het toestel uit. In het album (album.ts) kun je ze later terugzien.
 import { zeg } from '../taal';
 import { $ } from './hud';
 

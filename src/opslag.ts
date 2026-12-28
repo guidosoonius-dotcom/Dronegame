@@ -4,6 +4,7 @@ import type { Besturing } from './invoer/duimen';
 import type { Stijl } from './beeld/sfeer';
 import type { Melding, Speler } from './online/bord';
 import { BANEN, type BaanId } from './route';
+import { leesAlbum, type Album } from './spel/album';
 import type { Ronde } from './spel/proef';
 import type { Taal } from './taal';
 import type { Gevoeligheid } from './tuning';
@@ -45,4 +46,8 @@ export function lees(): Bewaard {
   };
   try { const oud = haalOver(JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Record<string, unknown>); return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }
 }
+/** Het album staat apart: wordt het ooit te groot, dan blijven je scores en instellingen gewoon staan. */
+const ALBUM = 'rakelings.album';
+export function leesPlakboek(): Album { try { return leesAlbum(localStorage.getItem(ALBUM)); } catch { return leesAlbum(null); } }
+export function bewaarPlakboek(a: Album) { try { localStorage.setItem(ALBUM, JSON.stringify(a)); } catch { /* privévenster, of de opslag is vol */ } }
 export function bewaar(b: Bewaard) { try { localStorage.setItem(SLEUTEL, JSON.stringify(b)); } catch { /* privévenster: dan onthouden we niets */ } }

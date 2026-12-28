@@ -9,7 +9,7 @@ export function vorm(b: Baan): [x: number, y: number][] {
   const p = b.lijn.getSpacedPoints(80), x = p.map(q => q.x), z = p.map(q => q.z), [x0, x1, z0, z1] = [Math.min(...x), Math.max(...x), Math.min(...z), Math.max(...z)], m = Math.min((B - 2 * RAND) / (x1 - x0), (H - 2 * RAND) / (z1 - z0));
   return p.map(q => [(q.x - (x0 + x1) / 2) * m + B / 2, (q.z - (z0 + z1) / 2) * m + H / 2]);
 }
-function tekening(b: Baan) {
+export function tekening(b: Baan) {
   const s = document.createElementNS(SVG, 'svg'), lijn = document.createElementNS(SVG, 'path'), start = document.createElementNS(SVG, 'circle'), v = vorm(b); s.setAttribute('viewBox', `0 0 ${B} ${H}`); s.setAttribute('aria-hidden', 'true');
   lijn.setAttribute('d', `M${v.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`); lijn.setAttribute('pathLength', '1'); start.setAttribute('cx', v[0][0].toFixed(1)); start.setAttribute('cy', v[0][1].toFixed(1)); start.setAttribute('r', '3'); s.append(lijn, start); return s;
 }

@@ -15,7 +15,7 @@ export const PAREN: [nl: string, en: string][] = [
     'The scoreboard only shows the name you choose and your scores. If you don\'t fly for a year, they disappear. When you race together, your devices connect directly and can see each other\'s internet address, so do that with people you know.'],
   ['Gebouwen:', 'Buildings:'], [', bewerkt. Water, bruggen en bomen: BGT via PDOK. Straatnamen: NWB. Inspiratie: @into.thewildt. Muziek gemaakt met Suno.', ', edited. Water, bridges and trees: BGT via PDOK. Street names: NWB. Inspiration: @into.thewildt. Music made with Suno.'],
   ['Je naam op het scorebord', 'Your name on the scoreboard'], ['Bewaar', 'Save'], ['Liever niet', 'No thanks'], ['Iedereen kan het scorebord lezen. Kies dus een bijnaam of alleen je voornaam.', 'Anyone can read the scoreboard, so pick a nickname or just your first name.'], ['Terug', 'Back'],
-  ['Verstopt', 'Hidden gems'], ['Goed gekeken. Dit heb je al gevonden:', 'Sharp eyes. This is what you have found:'],
+  ['Vorige', 'Previous'], ['Volgende', 'Next'], ['Vlieg deze route', 'Fly this route'],
 ];
 
 /** Zet een tekst om met behoud van de ruimte eromheen. */

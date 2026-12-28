@@ -66,9 +66,11 @@ export class Sintjan {
   private zetLicht() { const l = this.licht[this.stijl]; if (l) { this.u.uKerkL.value = l.l; this.eigen.uKerkV.value = l.v; } }
   /** Onthoudt de stijl; pas als je in de buurt bent wordt gehaald en gebouwd wat daarvoor nodig is. */
   sfeer(stijl: Stijl) { this.wil = stijl; }
-  private wissel() { const s = (this.stijl = this.wil); if (this.licht[s]) this.zetLicht(); else void this.haalLicht(s).catch(e => console.warn('Het licht in de kerk bleef weg:', e)); if (s === 'pijpaarde') this.maakKerst(); this.zonnekaart.opnieuw(); }
+  private wissel() { const s = (this.stijl = this.wil); if (this.licht[s]) this.zetLicht(); else void this.haalLicht(s).catch(e => { console.warn('Het licht in de kerk bleef weg:', e); this.zonder = true; }); if (s === 'pijpaarde') this.maakKerst(); this.zonnekaart.opnieuw(); }
 
-  get gereed() { return this.klaar; }
+  private zonder = false;
+  /** De zaal staat er, met het licht van deze stijl. Bleef dat licht weg, dan vlieg je met het andere. */
+  get gereed() { return this.klaar && (!!this.licht[this.stijl] || this.zonder); }
 
   /** Kijkt wat er vanuit deze camera te zien is. Doe dit na het verplaatsen van de camera en voor het tekenen. */
   stap(kegel: THREE.Frustum) {

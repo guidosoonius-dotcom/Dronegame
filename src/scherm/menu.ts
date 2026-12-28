@@ -1,5 +1,5 @@
 // Het startscherm. De menupunten zijn gewone knoppen; de rode lijn in de stad loopt precies door hun punten,
-// draait dan om de toren van de Sint-Jan en eindigt bij de drone. Elke schermmaat krijgt zo zijn eigen lijn.
+// draait dan om de toren van de Sint-Jan en eindigt bij de drone, onder het album. Elke schermmaat krijgt zo zijn eigen lijn.
 import { Vector3 } from 'three';
 import type { Beeld, Stand } from '../beeld/beeld';
 import type { Stijl } from '../beeld/sfeer';
@@ -50,7 +50,7 @@ export class Menubeeld {
     const lijn = staand
       ? [uit(-0.08, eerste.y - 0.1, 24), uit(eerste.x * 0.55, eerste.y - 0.05, 26), ...haltes.map((p, i) => uit(p.x, p.y, 28 + i * 7)), uit(laatste.x + 0.05, laatste.y + (laag - laatste.y) * 0.62, 60), uit(tx - 0.3, laag + 0.005, 74)]
       : [uit(-0.04, eerste.y + 0.14, 11), ...haltes.map(p => uit(p.x, p.y, 12 + 90 * p.x)), ...(laatste.x < 0.68 ? [uit((laatste.x + 0.79) / 2, laatste.y + (laag - laatste.y) * 0.45, (48 + 45 * laatste.x) * VER)] : [])]; // halverwege het laatste menupunt en het rondje; twee punten vlak bij elkaar geven een knik
-    lijn.push(...RONDJE, ...(staand ? [uit(0.78, 0.585 - this.stand.hef * 0.1, 62), uit(0.8, 0.52, 50), uit(0.86, 0.45, 38)] : [uit(0.8, 0.42, 66), uit(0.89, 0.4, 56), uit(0.95, 0.3, 40)]));
+    lijn.push(...RONDJE, ...(staand ? [uit(0.78, 0.585 - this.stand.hef * 0.1, 62), uit(0.8, 0.52, 50), uit(0.86, 0.45, 38)] : [uit(0.8, 0.455, 66), uit(0.885, 0.47, 56), uit(0.952, 0.435, 40)]));
     this.beeld.lint.leg(lijn, 0.07, (staand ? 1.7 : 1.5) * klem(b / (staand ? 393 : 852), 1, 1.6) / f);
   }
 

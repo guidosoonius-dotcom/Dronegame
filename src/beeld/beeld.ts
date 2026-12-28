@@ -320,6 +320,9 @@ export class Beeld {
   get bewoond() { return this.levend?.bewoond ?? true; }
   /** Hoe het klinkt waar je bent, als dat anders is dan gewoon buiten. */
   get klinkt() { return this.levend?.klinkt ?? null; }
+  /** De stijl die er nu staat, en of een stijl al helemaal binnen is. */
+  get stijlNu() { return this.stijl; }
+  compleet(stijl: Stijl) { return !!this.eigen[stijl]; }
   /** Of de zalen waar deze route doorheen gaat al binnen zijn. */
   gereed(route: string) { return this.levend?.gereed?.(route) ?? true; }
   get cijfers() { return { ...this.telling, px: this.px, mooi: this.mooi }; }

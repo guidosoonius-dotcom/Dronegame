@@ -385,7 +385,8 @@ pas geladen als het menu er al staat, en wie binnen is, tekent de stad buiten ni
 **Kleiweg en hofjes** loopt van de Agnietenkapel door de winkelstraat naar de Vrouwetoren, de toren van een verdwenen kapel, en langs de
 Nieuwehaven terug, waar het Hofje van Cincq en het Hofje van Letmaet staan. In de hofjes wonen mensen. Daarom blijven de poorten dicht en
 vlieg je er alleen langs. **Tuinen achter de kerk** gaat langs de Latijnse School met zijn poort uit 1666, over het Swanenburghshofje en
-door de tuin van het museum naar het Lazaruspoortje. De poorten, opschriften en topgevels zijn nagemaakt naar de foto's en beschrijvingen
+door de tuin van het museum naar het Lazaruspoortje. Daar loopt een steunbeer van de kerk als boog over de straat, zodat je er gewoon onderdoor
+kunt; waar hij staat komt van de kaart, de vorm van de boog is een eigen invulling. De poorten, opschriften en topgevels zijn nagemaakt naar de foto's en beschrijvingen
 van de Rijksdienst voor het Cultureel Erfgoed ([`src/stad/noord.ts`](../src/stad/noord.ts), [`src/stad/achter.ts`](../src/stad/achter.ts)).
 De winkelnamen op de Kleiweg zijn verzonnen. Achter de singel, waar de kaart ophoudt, staan de echte panden van de stationsbuurt als eenvoudige
 blokken met een dak, zodat de straat ergens op uitkijkt ([`tools/stad/noordrand.py`](../tools/stad/noordrand.py)).
@@ -560,7 +561,7 @@ In de winter is Waddinxveen nog wat lichter. Het verkeer met de brug en de trein
 
 Langs de negen routes zitten achtentwintig grapjes verstopt, van een siroopwafel die op een schoorsteen warm ligt te worden tot de drone die in de
 bibliotheek niet welkom is. Vlieg je er dichtbij genoeg langs en kijk je er even naar, dan heb je er een gevonden: een belletje, een kaartje met
-twee zinnen, en in het menu een lijstje van wat je al hebt. Punten levert het niet op, en in een race telt het niet mee. Eentje houdt van sneeuw en
+twee zinnen, en een foto in je album. Punten levert het niet op, en in een race telt het niet mee. Eentje houdt van sneeuw en
 is er alleen in pijpaarde. Wat er op de kaartjes over vroeger en nu staat klopt: de 72 ramen en de 123 meter van de Sint-Jan, de stadsrechten van
 1272, de drie millimeter per jaar waarmee de binnenstad zakt. De figuren zijn zelf gemaakt ([`src/stad/grapfiguren.ts`](../src/stad/grapfiguren.ts));
 waar alles staat, staat in [`src/stad/verstopt.ts`](../src/stad/verstopt.ts). Een test controleert dat je ze allemaal kunt zien als je de routes vliegt, en
@@ -571,6 +572,20 @@ dat er niets in de vlieglijn staat.
 Elk landmark dat je goed kadert, levert een kaartje op met jouw eigen shot, één feit en de bron. Zo leer je
 Gouda kennen zonder ooit een leesscherm te openen. Tijdens het vliegen staat het feit als ondertitel onder in beeld, over de
 straat heen, zodat het pand en de gevels ernaast vrij blijven. Het laatste kaartje nodigt je uit om de route te lopen.
+
+### Album
+
+Alles wat je haalt, komt in je album. In het menu ligt een waaiertje met je laatste drie foto's; tik erop en je bladert door drie tabbladen:
+
+- **Takes.** Per route een rij met de drie opdrachten. Heb je er een gehaald, dan staat er een foto van dat moment, en tik je erop dan
+  vliegt je eigen take nog een keer. Wat je nog niet hebt, staat er als leeg vakje met wat je moet doen.
+- **Kaartjes.** De gebouwen die je goed hebt gekaderd, met hun feit en bron.
+- **Verstopt.** De grapjes die je hebt gevonden. De rest blijft een raadsel.
+
+Er worden geen films bewaard. Het album onthoudt alleen het stukje vlucht rond de opdracht, een paar kilobyte, en tekent het beeld opnieuw in de
+stad van nu ([`src/spel/album.ts`](../src/spel/album.ts), [`src/scherm/album.ts`](../src/scherm/album.ts)). Bij de kaartjes en de grapjes kiest
+[`src/spel/uitkijk.ts`](../src/spel/uitkijk.ts) zelf een plek met vrij zicht. Alles blijft op je eigen toestel. Had je al opdrachten gehaald voordat
+het album er was, dan zoekt het die moment voor moment terug in je beste take.
 
 ---
 
