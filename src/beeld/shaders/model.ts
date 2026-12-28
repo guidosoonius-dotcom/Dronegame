@@ -44,7 +44,7 @@ void main(){ int m=int(vK.a*255.+.5);
     float d=.66*pow(max(1.-u.y,0.),.62)*smoothstep(-.02,.20,u.y)-abs(u.x)-(g-.42)*.62*u.y, a=smoothstep(0.,.10,d); if(a<.03) discard; vec3 k=mix(C(255.,74.,10.),C(255.,168.,52.),smoothstep(.02,.26,d)); k=mix(k,C(255.,232.,164.),smoothstep(.16,.46,d)*(1.-u.y*.7));
     vec4 w=af(mist(k*(2.5+4.5*smoothstep(0.,.3,d)),vN),vN); gl_FragColor=vec4(w.rgb,uHard>.5?1.:a); return; }
 #endif
-  vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing) n=-n; float ver=distance(p,uCam); vec3 b=uitFoto(vK.rgb), extra=vec3(0.); float glans=0., bias=.2;
+  vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing) n=-n; float ver=distance(p,uCam); vec3 b=uitFoto(binnen1(vK.rgb)), extra=vec3(0.); float glans=0., bias=.2;
   vec3 t=abs(n.y)>.97?vec3(1,0,0):normalize(vec3(-n.z,0.,n.x)), op=cross(n,t); if(op.y<0.) op=-op; vec2 q=vec2(dot(p,t),dot(p,op)), fw=max(fwidth(q),vec2(.003)); float dicht=smoothstep(.12,.02,max(fw.x,fw.y));
 #ifdef GAT
   if(m==8){ // plant: uitgeknipt plaatje, zacht belicht en een beetje doorschijnend

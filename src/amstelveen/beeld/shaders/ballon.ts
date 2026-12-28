@@ -22,7 +22,7 @@ void main(){ vec3 p=vP, n=normalize(vN), V=normalize(p-uCam); if(!gl_FrontFacing
     if(wit) k=vec3(.70,.68,.67); else { k=mix(k,vec3(.84,.88,.96),uSneeuw*smoothstep(.62,.9,n.y+(ruis(vec2(a*14.,hoog*3.))-.5)*.22)*(gl_FrontFacing?1.:0.));
       vec3 van=vec3(vL.x,vL.y-${f(MAAT.mond + 0.6)},vL.z); float d2=dot(van,van), gloed=uVlam*(.92+.08*sin(uTijd*19.))*34./(d2+22.); extra=k*vec3(2.5,1.18,.42)*gloed*(gl_FrontFacing?.30+.62*uLampen:.7+1.5*uLampen); // de vlam schijnt door het doek
       extra+=k*uZonK*(max(-dot(n,uZon),0.)*.30+.05)*zonlicht(p,-n,.05)*(gl_FrontFacing?.8:1.); if(!gl_FrontFacing) k*=.62; }
-  } else { k=uitFoto(vK.rgb);
+  } else { k=uitFoto(binnen1(vK.rgb));
     if(m==${STOF.riet}){ vec2 q=vec2(abs(vL.x)>abs(vL.z)?vL.z:vL.x,vL.y)*vec2(11.,19.); float w=max(fwidth(q.x),fwidth(q.y)), rij=floor(q.y), v=fract(q.y)-.5, o=sin((q.x+mod(rij,2.))*3.1416), l=(.62+.38*o)*(1.-2.2*v*v); k*=mix(.72,l*1.12,smoothstep(1.1,.3,w)); n=normalize(n+vec3(0.,v*.7,0.)*smoothstep(1.1,.3,w)); }
     if(wit) k=vec3(.70,.68,.67); else extra=k*vec3(2.4,1.1,.4)*uVlam*(.10+.35*uLampen)*max(0.,.4+.6*n.y); }
   vec3 v=volume(p+n*1.2); float z=zonlicht(p,n,.12); k=k*schijn(n,p,v,z)+extra; if(!wit){ vec3 r=reflect(V,n); k+=uZonK*z*pow(max(dot(r,uZon),0.),26.)*(m==${STOF.doek}?.035:.12); }

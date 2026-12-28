@@ -54,7 +54,7 @@ export const fiets = {
 varying vec3 vP, vN; varying vec4 vK;
 void main(){ vec3 p=position, n=normal; trap(p,n); p+=aPlek.xyz; vP=p; vN=n; float verf=step(.995,min(aKleur.r,min(aKleur.g,aKleur.b))); vK=vec4(mix(aKleur.rgb,aRit.yzw,verf),aKleur.a*255.); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
   fragmentShader: gedeeld + /* glsl */ `varying vec3 vP, vN; varying vec4 vK;
-void main(){ vec3 p=vP, V=normalize(p-uCam), n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 b=uitFoto(vK.rgb); if(uEffen>.5) b=vec3(.70,.68,.67); vec3 v=volume(p+n*.5+vec3(0.,.3,0.)), r=reflect(V,n); float z=zonlicht(p,n,.1), g=step(1.5,vK.a), F=g*(.07+.6*pow(1.-max(-dot(V,n),0.),5.)), s=max(dot(r,uZon),0.); s*=s; s*=s; s*=s; s*=s;
+void main(){ vec3 p=vP, V=normalize(p-uCam), n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 b=uitFoto(binnen1(vK.rgb)); if(uEffen>.5) b=vec3(.70,.68,.67); vec3 v=volume(p+n*.5+vec3(0.,.3,0.)), r=reflect(V,n); float z=zonlicht(p,n,.1), g=step(1.5,vK.a), F=g*(.07+.6*pow(1.-max(-dot(V,n),0.),5.)), s=max(dot(r,uZon),0.); s*=s; s*=s; s*=s; s*=s;
   vec3 k=mix(b*schijn(n,p,v,z),uitLucht(vec3(r.x,abs(r.y),r.z),2.5)*v.x,F)+g*uZonK*z*s*s*s*.5; if(vK.a>.5&&vK.a<1.5) k=b*(1.5+5.*uLampen); gl_FragColor=af(mist(k,p),p); }`,
 };
 export const fietsSchaduw = {

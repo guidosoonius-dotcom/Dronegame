@@ -41,6 +41,8 @@ float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float ruis(vec2 p){ vec2 i=floor(p), f=p-i; return textureLod(uRuis,(i+f*f*(3.-2.*f)+.5)/1024.,0.).g; }
 float wolk(vec2 p){ return textureLod(uRuis,p/64.,0.).r; }
 vec3 uitFoto(vec3 c){ return c*(c*(c*.3053+.6822)+.0125); } // van foto naar licht: vrijwel gelijk aan tot de macht 2,2, maar veel sneller
+// Aan een heel dunne rand rekent de grafische chip een kleur of getal uit voor een punt net naast de driehoek. Zo'n waarde kan ver buiten de grenzen liggen; hier komt hij er weer binnen.
+vec3 binnen1(vec3 c){ return clamp(c,0.,1.); }
 
 vec3 steenkleur(float z, float jaar){ float a=h1(z*1.7+.3), b=h1(z*3.1+7.);
   vec3 k = a<.20?C(176.,116.,94.): a<.36?C(154.,112.,98.): a<.48?C(190.,134.,106.): a<.57?C(164.,140.,124.): a<.66?C(190.,158.,118.): a<.84?C(232.,224.,208.): a<.92?C(220.,202.,166.): C(168.,172.,168.);
@@ -117,5 +119,6 @@ vec3 mist(vec3 k, vec3 p){ vec3 v=p-uCam; float d=length(v); v/=d; float laag=ex
   float f=1.-exp(-pow(d*uMist.x,uMist.y)*laag); if(f<.004) return k; float z=max(dot(v,uZon),0.); z*=z; z*=z; z*=z; float z2=z*z; return mix(k,nevelkleur(v)+uGloed*(z*.06+z2*z2*z*.14),min(f,.97)); }
 
 ${toon}
-vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(toon(k),1.); return vec4(min(k,vec3(40.)),1.); }
+// Licht is er nooit minder dan niets. Eén punt met te weinig rood en te veel blauw werd anders door de nagloed uitgesmeerd tot een blauw vierkant.
+vec4 af(vec3 k, vec3 p){ if(uDirect>.5) return vec4(toon(k),1.); return vec4(min(max(k,0.),vec3(40.)),1.); }
 ${binnenGlsl && `#if defined(BINNEN) || defined(LOS)\n${binnenGlsl}\n#endif\n`}`;

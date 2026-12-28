@@ -18,7 +18,7 @@ attribute vec4 aKleur; varying vec3 vP, vN; varying vec4 vK; ${atrium ? 'uniform
 void main(){ vec3 p=position; vK=aKleur; ${atrium ? `float m=aKleur.a*255.; if(m>${BIN.kooilicht}.-.5||abs(m-${BIN.kooi}.)<.5) p.y+=uKooi;` : ''} vP=p; vN=normal; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`;
 
 /** Wat elk stuk nodig heeft: de blik, de weerspiegeling en langs welke kant een muur loopt. */
-const begin = /* glsl */ `int m=int(vK.a*255.+.5); vec3 p=vP, n=normalize(vN), V=p-uCam, k, extra=vec3(0.); float ver=length(V); V/=ver; if(!gl_FrontFacing) n=-n; float nv=max(-dot(V,n),0.), fr=1.-nv, w=max(ver*.0011/max(nv,.14),.0008), sh; fr*=fr*fr*fr*fr; vec2 e=vec2(p.x,-p.z), sg; vec3 b=uitFoto(vK.rgb), R=reflect(V,n), T=abs(n.y)>.97?vec3(1.,0.,0.):normalize(vec3(n.z,0.,-n.x)); float u=dot(p,T), dicht=smoothstep(26.,5.,ver);`;
+const begin = /* glsl */ `int m=int(vK.a*255.+.5); vec3 p=vP, n=normalize(vN), V=p-uCam, k, extra=vec3(0.); float ver=length(V); V/=ver; if(!gl_FrontFacing) n=-n; float nv=max(-dot(V,n),0.), fr=1.-nv, w=max(ver*.0011/max(nv,.14),.0008), sh; fr*=fr*fr*fr*fr; vec2 e=vec2(p.x,-p.z), sg; vec3 b=uitFoto(binnen1(vK.rgb)), R=reflect(V,n), T=abs(n.y)>.97?vec3(1.,0.,0.):normalize(vec3(n.z,0.,-n.x)); float u=dot(p,T), dicht=smoothstep(26.,5.,ver);`;
 
 /** De garage. uVakken: per parkeervak de kleur van de auto die er staat, en in de alfa of er een vak is (.5) en of het bezet is (1). */
 export const garage = {

@@ -33,7 +33,7 @@ export const kerk = {
 varying vec3 vP, vQ, vN; varying vec4 vK; uniform sampler2D uKerkV;
 void main(){ int m=int(vK.a*255.+.5); vec3 p=vP, q=vQ, n=normalize(vN), V=p-uCam, k, extra=vec3(0.); float ver=length(V); V/=ver; vec3 v=kr(V); if(!gl_FrontFacing) n=-n; float nv=max(-dot(v,n),0.), fr=1.-nv, w=max(ver*.0011/max(nv,.14),.0008), sh=1., F=0., ruw=.3, ao=1.; fr*=fr*fr*fr*fr;
   if(m==S_VLAM){ float a=sin(uTijd*8.7+q.x*17.+q.z*9.)*sin(uTijd*13.1+q.x*5.+q.y*3.); gl_FragColor=af(mix(vec3(1.,.60,.20),vec3(1.,.80,.48),.5+.3*a)*mix(3.6,8.5,uSneeuw)*(.88+.16*a),p); return; }
-  vec3 b=uitFoto(vK.rgb), tx=vec3(1.), nn=n; vec2 sg=vec2(0.); float ligt=abs(n.y), opx=step(abs(n.z),abs(n.x)), u=opx>.5?q.z:q.x, dicht=smoothstep(30.,6.,ver); vec2 vl=ligt>.7?q.xz:vec2(u,q.y);
+  vec3 b=uitFoto(binnen1(vK.rgb)), tx=vec3(1.), nn=n; vec2 sg=vec2(0.); float ligt=abs(n.y), opx=step(abs(n.z),abs(n.x)), u=opx>.5?q.z:q.x, dicht=smoothstep(30.,6.,ver); vec2 vl=ligt>.7?q.xz:vec2(u,q.y);
   if(m==S_VLOER){ // blauwgrijze zerken en plavuizen, uitgesleten door vijf eeuwen voeten; hier en daar een rozet of een rand
     vec2 e=q.xz; float soort=floor(vK.r*255.+.5); if(soort>1.5) e=e.yx; float breed=1.04, rij=floor(e.y/breed), lot0=h1(rij*3.71+2.), lang=lot0>.82?.70:lot0>.45?1.30:2.12, x=(e.x+lot0*7.)/lang, kol=floor(x), lot=h2(vec2(kol,rij*1.7+3.)), lot2=h1(lot*37.3); vec2 z=vec2((fract(x)-.5)*lang,(fract(e.y/breed)-.5)*breed), r=vec2(lang,breed)*.5-abs(z); float rand_=min(r.x,r.y);
     tx=stof(e*.55+lot*3.,2,sh,sg); float wo=wolk(e*.42), wo2=wolk(e*2.1+9.), korrel=ruis(e*55.); vec3 a=lot2<.70?vec3(.150,.160,.170):lot2<.86?vec3(.185,.175,.155):vec3(.105,.115,.130); b=a*(.72+.52*lot)*(.80+.40*wo2)*mix(vec3(1.),tx,.45*dicht)*(.94+.12*korrel*dicht); b*=mix(.86,1.18,wo);

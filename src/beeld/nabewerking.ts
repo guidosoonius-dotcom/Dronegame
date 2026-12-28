@@ -23,7 +23,7 @@ export class Nabewerking {
     this.gl = gl; this.vul = vul;
     const t = () => ({ value: null as THREE.Texture | null }), v2 = () => ({ value: new THREE.Vector2() }), v3 = () => ({ value: new THREE.Vector3() }), blik = { uDiep: t(), uKijk: { value: new THREE.Vector4() }, uBereik: v2(), uZonS: v3() }; this.blik = blik;
     this.omlaag = vul.materiaal(`uniform sampler2D uBron; uniform vec2 uTexel; uniform float uEerst; varying vec2 vUv;
-      vec3 s(vec2 o){ vec3 c=min(texture(uBron,vUv+o*uTexel).rgb,vec3(14.)); if(uEerst>.5){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.95,2.6,l); } return c; }
+      vec3 s(vec2 o){ vec3 c=min(max(texture(uBron,vUv+o*uTexel).rgb,0.),vec3(14.)); if(uEerst>.5){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.95,2.6,l); } return c; }
       void main(){ vec3 c=s(vec2(0.))*.25+(s(vec2(-1.,-1.))+s(vec2(1.,-1.))+s(vec2(-1.,1.))+s(vec2(1.,1.)))*.125+(s(vec2(-2.,0.))+s(vec2(2.,0.))+s(vec2(0.,-2.))+s(vec2(0.,2.)))*.0625; gl_FragColor=vec4(c,1.); }`,
       { uBron: t(), uTexel: v2(), uEerst: { value: 0 } });
     this.omhoog = vul.materiaal(`uniform sampler2D uBron, uGrof; uniform vec2 uTexel; varying vec2 vUv;
@@ -51,7 +51,7 @@ export class Nabewerking {
     // één beeldpunt dat onthoudt hoeveel van de zon te zien is en hoe licht het beeld is; het loopt achter, zoals een oog
     this.wen = vul.materiaal(`${diepte} uniform sampler2D uHoofd; uniform vec3 uZonS; uniform float uMeng, uBel, uEffen; varying vec2 vUv;
       void main(){ float z=0., l=0.; if(uZonS.z>0.) for(int i=0;i<16;i++){ float a=float(i)*2.3999632, r=sqrt((float(i)+.5)/16.)*.022; vec2 u=uZonS.xy+vec2(cos(a)*r*uKijk.y/uKijk.x,sin(a)*r); z+=(u.x<0.||u.y<0.||u.x>1.||u.y>1.)?0.:step(1000.,ver(u)); }
-        for(int i=0;i<36;i++){ vec2 u=(vec2(float(i%6),float(i/6))+.5)/6.; vec3 c=min(textureLod(uHoofd,u,0.).rgb,vec3(4.)); l+=log(dot(c,vec3(.25,.6,.15))*uBel+.02); }
+        for(int i=0;i<36;i++){ vec2 u=(vec2(float(i%6),float(i/6))+.5)/6.; vec3 c=min(max(textureLod(uHoofd,u,0.).rgb,0.),vec3(4.)); l+=log(dot(c,vec3(.25,.6,.15))*uBel+.02); }
         gl_FragColor=vec4(z/16.,uEffen>.5?1.:clamp(pow(.38/exp(l/36.),.30),.80,1.42),0.,uMeng); }`, // op de witte kaart ligt het licht vast
       { ...blik, uHoofd: t(), uMeng: { value: 1 }, uBel: gedeeld.uBel, uEffen: gedeeld.uEffen });
     Object.assign(this.wen, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
