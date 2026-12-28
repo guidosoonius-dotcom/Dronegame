@@ -5,7 +5,7 @@ import { BANEN } from '../src/route';
 import { rondeLijn } from '../src/spel/gids';
 import { hangLichtjes } from '../src/spel/lichtjes';
 import { KERKGANGERS } from '../src/stad/kerkgangers';
-import { DWARS, kaart, klinkt, KRONEN, LIJN, POORT, SMAL, terug, TOREN, waar, ZUILEN } from '../src/stad/sintjan';
+import { DWARS, kaart, klinkt, KRONEN, LIJN, POORT, SMAL, STRAATBOOG, terug, TOREN, waar, ZUILEN } from '../src/stad/sintjan';
 import { tempo } from '../src/stad/tempo';
 import { gouda, lees } from './hulp';
 import { toeval } from './toeval';
@@ -37,6 +37,11 @@ describe('de Sint-Jan van binnen', () => {
     expect(weg).toEqual([]); expect(door).toBeLessThan(120);
   });
   it('laat andere routes met rust', () => { for (const b of BANEN) if (b !== route) for (const p of ring(b)) { expect(plek(p), b.id).toBe(0); expect(tempo!(p.x, -p.z, p.y) < 0.99 && Math.abs(p.x - 108) < 72, b.id).toBe(false); } });
+  it('laat de straat naar het Lazaruspoortje vrij: je loopt en vliegt onder de steunbeer door', () => {
+    const { u, v, pijler, voet } = STRAATBOOG, midden = (v + pijler) / 2; for (const h of [0.4, 1, 1.8, 2.6, voet]) for (const dv of [-0.6, 0, 0.6]) { const p = punt(u, midden + dv, h); expect(gouda.afstand(p, uit), `${h} ${dv}`).toBeGreaterThan(0.27); expect(gouda.kijk(punt(u - 2.5, midden + dv, h), punt(u + 2.5, midden + dv, h).sub(punt(u - 2.5, midden + dv, h)).normalize(), 5)).toBe(5); }
+    expect(gouda.kijk(punt(u - 2, pijler + 0.4, 2), punt(u + 2, pijler + 0.4, 2).sub(punt(u - 2, pijler + 0.4, 2)).normalize(), 4)).toBeLessThan(2); // de pijler zelf staat er wel
+    const L = ring(BANEN.find(b => b.id === 'stegen')!), door = L.filter(p => { const [a, b] = terug(p.x, -p.z); return Math.abs(a - u) < 0.6 && b > v && b < pijler; }); expect(door.length).toBeGreaterThan(1);
+  });
   it('klinkt binnen vol en buiten alleen vlak voor de deur', () => {
     const [x, y] = kaart(10, 0), [a, b] = kaart(110, 9), [c, d] = kaart(POORT.buiten - 4, POORT.v), [e, f] = kaart(-60, 0), orgel = klinkt(x, y, 5)!, koor = klinkt(a, b, 5)!, deur = klinkt(c, d, 2)!;
     expect(orgel.galm).toBe(1); expect(orgel.orgel).toBeGreaterThan(0.9); expect(koor.orgel).toBeLessThan(0.55); expect(koor.galm).toBe(1); expect(deur.galm).toBe(0); expect(deur.orgel).toBeGreaterThan(0.05); expect(deur.orgel).toBeLessThan(0.3); expect(klinkt(e, f, 2)).toBeNull();

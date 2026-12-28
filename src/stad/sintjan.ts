@@ -20,6 +20,9 @@ export const SMAL = { n: -13.7, z: 13.9, wn: 0.8, wz: 0.6 } as const, WIJD = { n
 /** Naar binnen door het portaal van de zuidbeuk, naar buiten onder de toren door. */
 export const POORT = { v: 9.9, b: 2.7, top: 3.9, buiten: -0.5 } as const, TOREN = { b: 2.5, top: 3.9, buiten: -3.7, u0: -2.9, u1: 2.9, v: 2.5, y: 6.2, oost: 3, oosttop: 4.5 } as const;
 
+/** De steunbeer op de zuidwesthoek staat met zijn pijler aan de overkant van de straat: Achter de Kerk loopt er onderdoor. `v` is de kerkmuur, `pijler` en `uit` zijn de binnen- en buitenkant van de pijler (zo ingemeten in de BGT en de 3DBAG); hoe de boog zelf loopt is naar eigen inzicht. */
+export const STRAATBOOG = { u: 26.96, b: 1.12, v: 23.54, pijler: 25.61, uit: 26.36, voet: 3.3, top: 4.75, h: 12.2 } as const;
+
 /** Waar de zuilen staan langs het schip, langs de brede zijbeuken en langs het koor; het koor eindigt in een halve kring. */
 export const RIJ = [10.7, 18.7, 27, 37.5, 47.9, 58.1] as const, KOORRIJ = [86.3, 92.6, 98.9, 105.1] as const, VIER = [68.55, 79.5] as const;
 const kring = (r: number, graden: number): UV => [KOOR.u1 + r * Math.cos((graden * Math.PI) / 180), r * Math.sin((graden * Math.PI) / 180)];
