@@ -1,6 +1,6 @@
 """Leven en aankleding in het oosten van Gouda: de Lange Tiendeweg, het Leo Vromanpark, het plein voor de Chocoladefabriek, de singel en het Raoul Wallenbergplantsoen.
 Gebruik: oost.py WERKMAP DATAMAP BANEN PUNTEN. BANEN is een json met per route de lijn als [oost, noord, hoog] per meter en de plek van de piloot; PUNTEN komt van punten.py.
-Vult plekken.txt, dingen.txt en leven.txt aan en laat staan wat er al stond. Alles achter de regel met soort 99 komt van hier; draai het gerust nog eens.
+Vult plekken.txt, dingen.txt en leven.txt aan en laat staan wat er al stond. Alles achter de regel met soort 99 komt van hier; draai het gerust nog eens, en daarna altijd noord.py.
 De soorten en de getallen zijn die van leven.py, dingen.py en aankleding.py; iedereen blijft uit de buurt van elke lage vlieglijn."""
 import sys,json,zlib,base64,numpy as np
 from scipy import ndimage as nd

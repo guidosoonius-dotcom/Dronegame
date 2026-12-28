@@ -26,8 +26,8 @@ export class Kaart {
     this.lijn = P.map(p => p.pos); this.alle = [...this.lijn, ...bij.map(b => b.pos)];
   }
 
-  /** Het vrije stuk van het beeld, naast de uitslag. */
-  private get vak(): Vak { const { b, h } = this.maat, links = b > 560 ? this.paneel.offsetWidth : 0, rand = parseFloat(getComputedStyle($('kaartrand')).paddingRight) || 0; return links ? { l: links + 24, b: 14, r: b - Math.max(14, rand), o: h - 16 } : { l: 14, b: 14, r: b - 14, o: Math.max(h * 0.3, this.paneel.offsetTop + ([...this.paneel.children] as HTMLElement[]).find(e => e.offsetHeight > 4)!.offsetTop - 34) }; }
+  /** Het vrije stuk van het beeld: naast het vlak met tekst, en onder de rij met niveaus. */
+  private get vak(): Vak { const { b, h } = this.maat, links = b > 560 ? this.paneel.offsetWidth : 0, rand = parseFloat(getComputedStyle($('kaartrand')).paddingRight) || 0, rij = this.paneel.querySelector<HTMLElement>('.niveaus'), onder = rij?.offsetHeight ? rij.offsetTop + rij.offsetHeight + 12 : 14; return links ? { l: links + 24, b: onder, r: b - Math.max(14, rand), o: h - 16 } : { l: 14, b: 14, r: b - 14, o: Math.max(h * 0.3, this.paneel.offsetTop + ([...this.paneel.children] as HTMLElement[]).find(e => e.offsetHeight > 4)!.offsetTop - 34) }; }
 
   legUit(b: number, h: number) {
     this.maat = { b, h }; const v = this.vak, m = Math.min(46, (v.o - v.b) * 0.13); this.stand = kadreer(this.alle, b, h, { l: v.l + 22, r: v.r - 14, b: v.b + m, o: v.o - m }, YAW, NEUS);

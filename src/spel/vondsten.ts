@@ -27,6 +27,11 @@ export const VONDSTEN: Vondst[] = [
   { id: 'badkuip', kop: zeg('Historisch schip', 'Historic vessel'), tekst: zeg('Bouwjaar 1962, nog helemaal origineel. De douche is de mast.', 'Built in 1962, still entirely original. The shower is the mast.'), pos: op(V.badkuip, 1.4), straal: 40 },
   { id: 'wieg', kop: zeg('Enkele reis Rotterdam', 'One way to Rotterdam'), tekst: zeg('Volgens een oude spreuk is Erasmus in Gouda verwekt en in Rotterdam geboren. De wieg ligt klaar.', 'An old saying has Erasmus conceived in Gouda and born in Rotterdam. The cradle is ready to sail.'), pos: op(V.wieg, 1.3), straal: 26 },
   { id: 'regenboog', kop: zeg('Het eind van de regenboog', 'End of the rainbow'), tekst: zeg('Daar staat een pot met goud. In Gouda is het chocolade.', 'There is always a pot of gold. In Gouda it is chocolate.'), pos: op(V.regenboog, 1.2), straal: 26 },
+  { id: 'laars', kop: zeg('Vastgelopen', 'Stuck'), tekst: zeg('De Kleiweg heet niet voor niets zo. Iemand loopt nu op één sok.', 'Kleiweg means clay road, and not without reason. Someone is walking home in one sock.'), pos: op(V.laars, 1.2), straal: 28 },
+  { id: 'vlecht', kop: zeg('De vrouw van de Vrouwetoren', 'The lady of the tower'), tekst: zeg('Trappen lopen vindt ze niets. Een drone mag ook.', 'She does not care for stairs. A drone will do nicely.'), pos: op(V.vlecht, -5.4), straal: 34 },
+  { id: 'eendenhof', kop: zeg('Hofje van Kwaak', 'Quack Almshouses'), tekst: zeg('Vrij wonen aan het water, voor eenden op leeftijd. Brood inbegrepen.', 'Free waterside homes for elderly ducks. Bread included.'), pos: op(V.eendenhof, 1.9), straal: 32 },
+  { id: 'erasmuis', kop: zeg('Erasmuis', 'Erasmouse'), tekst: zeg('Erasmus ging in Gouda naar school. Zijn klasgenoot schreef de Lof der Kaas.', 'Erasmus went to school in Gouda. His classmate wrote In Praise of Cheese.'), pos: op(V.erasmuis, 1.2), straal: 28 },
+  { id: 'denker', kop: zeg('De Denker van Gouda', 'The Thinker of Gouda'), tekst: zeg('Jong, belegen of oud? Hij is er nog niet uit.', 'Young, mature or extra old? He has yet to decide.'), pos: op(V.denker, 1.7), straal: 28 },
   { id: 'kerkmuis', kop: zeg('De kerkmuis', 'The church mouse'), tekst: zeg('Zo arm als een kerkmuis? Niet in Gouda.', 'Poor as a church mouse? Not in Gouda.'), pos: op(V.kerkmuis, 1.5), straal: 26 },
   { id: 'glas', kop: zeg('Haring en wittebrood', 'Herring and white bread'), tekst: zeg('Zo ging dat dus, bij het Leidens Ontzet. Het staat gewoon op het glas.', 'So that is how they did it at the Relief of Leiden. It is right there in the glass.'), pos: op(V.glas, 0), straal: 32 },
   { id: 'stil', kop: zeg('Sst!', 'Shh!'), tekst: zeg('Vier propellers in de stilteruimte. Dat gaat je je lenerspas kosten.', 'Four propellers in the quiet zone. That will cost you your library card.'), pos: op(V.stil, 0.6), straal: 22 },
@@ -35,7 +40,7 @@ export const VONDSTEN: Vondst[] = [
   { id: 'kabouters', kop: zeg('Gouda zakt', 'That sinking feeling'), tekst: zeg('De binnenstad zakt gemiddeld drie millimeter per jaar. De kabouters merken het als eerste.', 'The old town sinks about three millimetres a year. The gnomes are the first to notice.'), pos: op(V.kabouters, 1), straal: 28 },
 ];
 /** Waar je moet zoeken; staat in het lijstje zolang je ze niet allemaal hebt. */
-export const ZOEK = zeg('Kijk op de daken, op het water, langs de singel, in de kerk en in de bibliotheek.', 'Look on the roofs, on the water, along the canals, in the church and in the library.');
+export const ZOEK = zeg('Kijk op de daken, op het water, in de straten en tuinen, in de kerk en in de bibliotheek.', 'Look on the roofs, on the water, in streets and gardens, in the church and in the library.');
 /** De maker van het spel, die in een andere stad op elke route één keer opduikt. Telt apart. */
 export const MAKERS: Vondst[] = [];
 /** Wat erbij staat zolang je de maker nog niet overal zag, en als dat wel zo is. */

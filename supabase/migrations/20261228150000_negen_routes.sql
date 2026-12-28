@@ -10,7 +10,7 @@ declare
   h bytea := prive.hash(p_sleutel); n text := prive.nette_naam(p_naam); w date := prive.deze_week();
   tegoed timestamptz; oud integer; beter boolean;
   -- de ronde in meters; harder dan 20 meter per seconde kan het toestel niet
-  ronde double precision := case p_baan when 'gracht' then 781 when 'haven' then 692 when 'stegen' then 604 when 'turfmarkt' then 1070 when 'daken' then 737 when 'chocola' then 752 when 'sintjan' then 432 when 'kleiweg' then 1168 when 'groeneweg' then 512
+  ronde double precision := case p_baan when 'gracht' then 781 when 'haven' then 692 when 'stegen' then 604 when 'turfmarkt' then 1070 when 'daken' then 737 when 'chocola' then 752 when 'sintjan' then 433 when 'kleiweg' then 1168 when 'groeneweg' then 512
     when 'vinnen' then 865 when 'laan' then 763 when 'tuinen' then 776 when 'snelweg' then 975 when 'kernen' then 747 when 'garage' then 368
     when 'kanaalweg' then 630 when 'oostpoort' then 1304 when 'markt' then 929 when 'oosteinde' then 806 when 'oversteek' then 2375
     when 'brugweg' then 1083 when 'oranjelaan' then 754 when 'gouweplein' then 942 when 'hefbrug' then 855 when 'wokkels' then 3283 end;

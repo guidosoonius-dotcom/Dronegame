@@ -27,7 +27,7 @@ export const FEITEN = {
   'Hofje van Letmaet': zeg('Uit 1625, van Christina Ghijsberts, weduwe van Floris Letmaet. Let op de krullen van de muurankers.', 'From 1625, founded by Christina Ghijsberts, widow of Floris Letmaet. Mind the curly wall anchors.'),
   'Latijnse School': zeg('Een klooster uit de vijftiende eeuw. In 1666 kreeg het de voorname poort van de Latijnse School.', 'A fifteenth-century monastery. In 1666 it was given the grand gate of the Latin School.'),
   'Swanenburghshofje': zeg('Het poortje is van 1692. Hier wonen mensen: vlieg zacht en blijf boven de dakgoot.', 'The little gate dates from 1692. People live here: fly softly and stay above the gutters.'),
-  'Goudse Glazen': zeg('Dit glas van twintig meter hoog is in 1557 geschonken door koning Filips II.', 'This window, twenty metres tall, was given by King Philip II in 1557.'),
+  'Goudse Glazen': zeg('Koning Filips II en zijn vrouw Maria Tudor van Engeland schonken dit glas in 1557.', 'King Philip II and his wife, Mary Tudor of England, gave this window in 1557.'),
   'Koorhek': zeg('Van rood en wit marmer met koperen spijlen. Het jaartal 1782 staat er in Romeinse cijfers op.', 'Red and white marble with brass bars. Its date, 1782, is up there in Roman numerals.'),
   'Orgel': zeg('Het grote orgel klinkt hier sinds 1736. Koning David zit bovenop, met zijn harp.', 'The great organ has sounded here since 1736. King David sits on top with his harp.'),
 } as const;
@@ -37,6 +37,6 @@ export type Pandnaam = keyof typeof FEITEN;
 export const TIPS: [kop: string, tekst: string][] = [
   [zeg('Rakel de gevels', 'Skim the walls'), zeg('Binnen 60 centimeter van een muur krijg je acht punten per meter, vanaf anderhalve meter nog maar één.', 'Within 60 centimetres of a wall you score eight points per metre; from a metre and a half, only one.')],
   [zeg('Stuur vloeiend', 'Steer smoothly'), zeg('Zonder rukken loopt je flow op, en dan tellen je punten tot vijf keer zo zwaar.', 'Without jerks your flow builds up, and your points count for up to five times as much.')],
-  [zeg('Eén accu, één take', 'One battery, one take'), zeg('Na 75 seconden is je accu leeg. Bewaar iets moois voor het eind.', 'After 75 seconds your battery is empty. Save something beautiful for the end.')],
+  [zeg('Eén accu, één take', 'One battery, one take'), zeg('Na 75 seconden is je accu leeg, op een paar routes wat later. Bewaar iets moois voor het eind.', 'Your battery lasts 75 seconds, a little longer on some routes. Save something beautiful for the end.')],
   [zeg('Houd het netjes', 'Mind the people'), zeg('Blijf hoog boven de mensen. Vlieg je te laag over ze heen, dan mis je een keurmerk.', 'Stay well above everyone\'s heads. Fly over them too low and you miss a badge.')],
 ];

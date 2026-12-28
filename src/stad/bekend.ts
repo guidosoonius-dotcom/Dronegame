@@ -12,9 +12,9 @@ const BAK = MAT.baksteen, STUC = MAT.pleister, ZWART: Kleur = [34, 36, 40], BLAU
 const rij = (w: number, n: number, m: number) => Array.from({ length: n }, (_, i) => m + ((w - 2 * m) * i) / Math.max(1, n - 1));
 const vakje = (x: number, b: number, onder: number, top: number, boog = 0): Gat => ({ x, b, onder, top, boog, rond: boog > 0, kruis: false, leeg: true });
 /** Dakvlakken in kaartmaten [oost, noord, hoogte]; draait zichzelf zo dat de buitenkant boven ligt. */
-function dak(k: Bouwer, ...p: P[]) { const q = p.map(([x, y, h]): P => [x, h, -y]), [a, b, c] = q, ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); k.zet(); k.vlak(...(ny > 0 ? q : q.reverse())); }
+export function dak(k: Bouwer, ...p: P[]) { const q = p.map(([x, y, h]): P => [x, h, -y]), [a, b, c] = q, ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); k.zet(); k.vlak(...(ny > 0 ? q : q.reverse())); }
 /** Dakkapel: witte bak met een raam, op x langs de goot en y hoog, een stukje het dak in. */
-function kapel(k: Bouwer, x: number, y: number, z: number, b: number, h: number, kleur: Kleur, diep = 1.5) {
+export function kapel(k: Bouwer, x: number, y: number, z: number, b: number, h: number, kleur: Kleur, diep = 1.5) {
   const g = vakje(x, b - 0.3, y + 0.14, y + h - 0.2); k.verf(kleur).blok(x - b / 2, y, z - diep, x + b / 2, y + h, z, 'ao').verf([kleur[0] * 0.84, kleur[1] * 0.84, kleur[2] * 0.84]).blok(x - b / 2 - 0.1, y + h, z - diep, x + b / 2 + 0.1, y + h + 0.12, z + 0.12, 'a').verf([(x * 53) % 255, 20, 0], MAT.raam).vlak([g.x - g.b / 2, g.onder, z + 0.01], [g.x + g.b / 2, g.onder, z + 0.01], [g.x + g.b / 2, g.top, z + 0.01], [g.x - g.b / 2, g.top, z + 0.01]).verf(kleur).vlak([x - 0.025, g.onder, z + 0.03], [x + 0.025, g.onder, z + 0.03], [x + 0.025, g.top, z + 0.03], [x - 0.025, g.top, z + 0.03]);
 }
 /** Kruisanker, plat op de muur. */

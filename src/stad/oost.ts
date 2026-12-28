@@ -1,8 +1,9 @@
-// Het oosten van de stad: het plein voor de Chocoladefabriek, de Tiendewegbrug met het regenboogzebrapad, en wat er langs de singel op straat staat.
+// Het oosten van de stad: het plein voor de Chocoladefabriek, de Tiendewegbrug met het regenboogzebrapad, en wat er langs de singel op straat staat. En de palen en bakken langs de Kleiweg, de Nieuwehaven en de Groeneweg (noord.json).
 // Palen, bakken, hokjes, stoplichten en de bolpalen staan waar de gemeente ze op de kaart heeft (tools/stad/punten.py); het plein zelf is van foto's en de luchtfoto overgenomen.
 // In `k` zit wat dik genoeg is om tegenaan te vliegen, in `los` wat je alleen ziet.
 import { kaart, STROOK } from './bieb';
 import { MAT, type Bouwer, type Kleur } from './bouwer';
+import NOORD from './data/noord.json';
 import PUNTEN from './data/oost.json';
 import { vlag } from './gevelhulp';
 import { snoer, type V3 } from './grapvormen';
@@ -57,7 +58,7 @@ function poort(k: Bouwer, los: Bouwer) {
 }
 
 export function bouwOost(k: Bouwer, los: Bouwer) {
-  k.nr = -1; los.nr = -1; for (const p of punten(PUNTEN.paal)) (opPlein(p) ? bolpaal : paal)(k, p); for (const p of punten(PUNTEN.bak)) bak(k, p); for (const p of punten(PUNTEN.container)) container(k, p, 0.55);
+  k.nr = -1; los.nr = -1; for (const p of punten([...PUNTEN.paal, ...NOORD.paal])) (opPlein(p) ? bolpaal : paal)(k, p); for (const p of punten([...PUNTEN.bak, ...NOORD.bak])) bak(k, p); for (const p of punten([...PUNTEN.container, ...NOORD.container])) container(k, p, p[0] < 0 ? 0.7 : 0.55);
   for (const p of punten(PUNTEN.abri)) hokje(k, los, p, p[0] < 375 ? 1.46 : 1.46 + Math.PI); punten(PUNTEN.sein).forEach((p, i) => { const [mx, my] = p[0] > 420 ? [435, 29.5] : p[0] < 300 ? [255, 34] : [368, 105]; sein(k, los, p, Math.atan2(p[0] - mx, -(p[1] - my)), i % 3 ? 0 : 2); });
   for (const [x, y] of punten(PUNTEN.vlag)) mast(k, los, [x + 0.35, y - 0.75], 7.6, GOUDS); mast(k, los, [425.2, 88.2], 8, GOUDS); zebra(los); terras(k, los); poort(k, los);
 }

@@ -1,10 +1,11 @@
-// Eenentwintig kleine Goudse grapjes, verstopt langs de zes routes. Alles is zelf gemaakt en alleen voor het oog: niets staat waar je vliegt.
-// De figuren staan in grapfiguren.ts, de teksten in src/spel/vondsten.ts, het bordje in de bibliotheek hangt in biebwerk.ts en de mensen erbij staan in extra.ts.
+// Achtentwintig kleine Goudse grapjes, verstopt langs de negen routes. Alles is zelf gemaakt en alleen voor het oog: niets staat waar je vliegt.
+// De figuren staan in grapfiguren.ts en grapnoord.ts, de teksten in src/spel/vondsten.ts, het bordje in de bibliotheek hangt in biebwerk.ts en de mensen erbij staan in extra.ts.
 import { Matrix4, type BufferGeometry } from 'three';
 import { HOEK, kaart, STIL, TERRAS } from './bieb';
 import { Bouwer, MAT, type Kleur } from './bouwer';
 import { bouwDrone } from './drone';
 import { buis, donut, ei, gids, GOUD, hond, HOUT, kaas, KAAS, kabouter, lid, muis, neemOver, olifant, roeiboot, STAAL, STEEN, TAU, vaas, WIT, ZWART } from './grapfiguren';
+import { denker, eendenhof, erasmuis, klas, laars, veer, vlecht } from './grapnoord';
 import { kat, op, stand, type Plaats, type Roerend, type V3 } from './grapvormen';
 import { spits } from './gevelhulp';
 import { wand } from './landmarks';
@@ -22,6 +23,7 @@ export const VERSTOPT = {
   bezorger: { x: -62, y: -192.5, h: 0, w: 0.5 }, olifant: { x: 17, y: -136.3, h: 0, w: -0.1 }, pijp: { x: 24, y: -81, h: 9.5, w: -0.24 }, turf: { x: -94.6, y: 75.3, h: 0, w: -2.75 },
   zon: { x: 82.5, y: -244.8, h: 15, w: -1.4 }, badkuip: { x: 138, y: -257.5, h: -1.1, w: -2.5 }, wieg: { x: 61, y: -169, h: -1.1, w: 0.6 },
   regenboog: { x: 376.8, y: 96.8, h: 0, w: -1.79 }, vrijheid: { x: 361.8, y: 43, h: -1.1, w: 2.5 }, kabouters: { x: 349.5, y: -50, h: 0, w: 2.22 },
+  denker: { x: 90, y: -130.5, h: 0, w: 1.77 }, erasmuis: { x: 272, y: -112.5, h: 0, w: 2.83 }, laars: { x: -8.5, y: 271.5, h: 0, w: 0.21 }, eendenhof: { x: 11.4, y: 156.9, h: -1.1, w: -1.07 }, vlecht: { x: -120.1, y: 225.53, h: 12.45, w: -3.107 },
   kerkmuis: inKerk(13, 3.7, 0, 1.9), glas: inKerk(41.1, 22.6, 9.7, Math.PI),
   bed: inBieb(9.3, 61.7, TERRAS.vloer + 0.02, 0), stil: inBieb(STIL.u, STIL.v, STIL.h, Math.PI),
 } satisfies Record<string, Plaats>;
@@ -208,7 +210,7 @@ function bed(los: Bouwer) {
 
 /** Zet alles neer. Wat groot is staat in `k` en geeft schaduw, de kleine onderdelen in `los`. */
 export function verstop(k: Bouwer, los: Bouwer) {
-  k.nr = -1; los.nr = -1; weegschaal(k); siroop(k, los); rolmaat(k, los); gondel(los); hok(k, los); wijzer(los); kast(los); pijp(k); turf(k, los); zonnekazen(k); regenboog(k, los); kabouters(los); bed(los); k.zet(); los.zet();
+  k.nr = -1; los.nr = -1; weegschaal(k); siroop(k, los); rolmaat(k, los); gondel(los); hok(k, los); wijzer(los); kast(los); pijp(k); turf(k, los); zonnekazen(k); regenboog(k, los); kabouters(los); bed(los); laars(k, los, V.laars); klas(k, los, V.erasmuis); denker(k, los, V.denker); k.zet(); los.zet();
 }
 
 /** Wat beweegt, of in het water spiegelt. */
@@ -221,5 +223,7 @@ export const ROEREND: Roerend[] = [
   { vorm: maak(b => { vaas(b, T(), 2, 1.25, 4); }), bij: V.olifant, ver: 60, straal: 2, stand: t => { const a = 0.13 * sin(t * 3.4) * (0.6 + 0.4 * sin(t * 0.5)); return stand(V.olifant, WANKEL[0], Math.abs(a) * 0.12, WANKEL[2], a * 0.4, 0, a); } }, ...[0, 0.34, 0.67].map((van): Roerend => ({ vorm: rook, bij: { ...V.pijp, h: V.pijp.h + 3 }, ver: 120, straal: 4, stand: kringel(van) })),
   { vorm: badkuip, bij: V.badkuip, ver: 110, straal: 3, nat: true, stand: t => stand(V.badkuip, 0.3 * sin(t * 0.21), 0.035 * sin(t * 1.3) - 0.02, 0.2 * cos(t * 0.17), 0.03 * sin(t * 0.9), 0.3 + 0.18 * sin(t * 0.2), 0.035 * sin(t * 1.1), 1.35) }, { vorm: wieg, bij: V.wieg, ver: 110, straal: 2.5, nat: true, stand: t => stand(V.wieg, 0.25 * sin(t * 0.19), 0.03 * sin(t * 1.2) - 0.1, 0.12 * cos(t * 0.23), 0.025 * sin(t * 0.8), 0.12 * sin(t * 0.17), 0.03 * sin(t)) },
   { vorm: kaastroon, bij: V.kerkmuis, ver: 48, straal: 1.6, stand: () => stand(V.kerkmuis) }, { vorm: kerkmuis, bij: V.kerkmuis, ver: 48, straal: 1.6, stand: t => stand(V.kerkmuis, 0, 1.07 + 0.02 * Math.abs(sin(t * 2.93)), 0, 0.03 * sin(t * 1.47), 0.12 * sin(t * 0.73), 0.07 * sin(t * 1.47), 1.25) },
+  { vorm: maak(vlecht), bij: { ...V.vlecht, h: 1.8 }, ver: 150, straal: 6, stand: t => stand(V.vlecht, 0, 0, 0, 0, 0, 0.012 * sin(t * 0.9)) }, { vorm: maak(b => eendenhof(b, T())), bij: V.eendenhof, ver: 110, straal: 2.1, nat: true, stand: t => stand(V.eendenhof, 0.12 * sin(t * 0.2), 0.02 * sin(t * 1.2) - 0.02, 0.08 * cos(t * 0.17), 0.012 * sin(t * 0.8), 0.06 * sin(t * 0.19), 0.014 * sin(t)) },
+  { vorm: maak(b => erasmuis(b, T())), bij: V.erasmuis, ver: 80, straal: 1.6, stand: t => stand(V.erasmuis, 0, 0, -0.28, 0.03 * sin(t * 1.1), 0.05 * sin(t * 0.6), 0.02 * sin(t * 0.9)) }, { vorm: maak(b => veer(b, T())), bij: V.erasmuis, ver: 80, straal: 1.6, stand: t => stand(V.erasmuis, 0.025 * sin(t * 2.2), 0.008 * sin(t * 7), -0.28 + 0.02 * cos(t * 3), 0, 0.03 * sin(t * 2.6)) },
   { vorm: vrijheid, bij: V.vrijheid, ver: 170, straal: 2.8, nat: true, stand: () => stand(V.vrijheid) },
 ];

@@ -16,7 +16,7 @@ const kerkdoor = KERKLIJN.map(([u, v, h]): [number, number, number] => { const [
 
 export const BANEN: Baan[] = [
   baan({
-    id: 'gracht', naam: zeg('Gracht en Markt', 'Canal and Markt'), wat: zeg('Over het water, om de toren en over de Markt', 'Over the water, around the tower and across the Markt'), zwaar: zeg('Rustig', 'Easy'), piloot: { x: 97.4, y: 126.4, kijkt: -0.25 }, til: 0.75, // over de leuning van het eerste bruggetje
+    id: 'gracht', naam: zeg('Gracht en Markt', 'Canal and Markt'), wat: zeg('Over het water, om de toren en over de Markt', 'Over the water, around the tower and across the Markt'), niveau: 0, piloot: { x: 97.4, y: 126.4, kijkt: -0.25 }, til: 0.75, // over de leuning van het eerste bruggetje
     punten: [
       [104, 125, 3.2], [122, 111, 2.6], [138, 93, 2.4], [153, 71, 2.6], [167, 46, 2.6], [180, 24, 2.8], [193, 9, 3], [194, -4, 3.1],
       [188, -14, 3.4], [176, -19.5, 3.6], [164, -26, 4], [153.5, -34, 5.5], [146.5, -42, 8.5], [136, -48.5, 13], [118, -51, 18],
@@ -33,7 +33,7 @@ export const BANEN: Baan[] = [
     ],
   }),
   baan({
-    id: 'haven', naam: zeg('Haven', 'Harbour'), wat: zeg('Langs de Visbanken en om de hoogste toren', 'Past the Fish Market and around the tallest tower'), zwaar: zeg('Pittig', 'Tricky'), piloot: { x: 41.2, y: -155, kijkt: 2.4 }, klim: 4.6,
+    id: 'haven', naam: zeg('Haven', 'Harbour'), wat: zeg('Langs de Visbanken en om de hoogste toren', 'Past the Fish Market and around the tallest tower'), niveau: 0, piloot: { x: 41.2, y: -155, kijkt: 2.4 }, klim: 4.6,
     punten: [
       [36, -150.5, 2.9], [24, -143.5, 3.1], [12, -139.5, 3.4], [2, -144, 3], [-10, -154.5, 2.6], [-22, -165, 2.8], [-35.4, -176.3, 3.2], [-48.8, -189, 2.8], [-60, -198, 2.4], [-72, -207, 2.4],
       [-86, -213.5, 2.8], [-97, -219.5, 5], [-102, -230, 9.5], [-97, -244, 15], [-86, -259, 21], [-75, -272, 26], [-66, -281, 29], [-55, -286, 31.5], [-44, -282, 32.5], [-36, -271, 32.5], [-28, -255, 31],
@@ -48,7 +48,7 @@ export const BANEN: Baan[] = [
     ],
   }),
   baan({ // de winkelstraat uit, langs de toren en de hofjes, over de daken naar de Turfmarkt en tussen de huizen door over het water terug
-    id: 'kleiweg', naam: zeg('Kleiweg en hofjes', 'Kleiweg and almshouses'), wat: zeg('Door de winkelstraat naar de Vrouwetoren en twee oude hofjes', 'Up the shopping street to an old tower and two almshouses'), zwaar: zeg('Ruim', 'Roomy'), piloot: { x: 67.9, y: 145, kijkt: 1.2 }, klim: 4.6, accu: 120,
+    id: 'kleiweg', naam: zeg('Kleiweg en hofjes', 'Kleiweg and almshouses'), wat: zeg('Door de winkelstraat naar de Vrouwetoren en twee oude hofjes', 'Up the shopping street to an old tower and two almshouses'), niveau: 0, piloot: { x: 67.9, y: 145, kijkt: 1.2 }, klim: 4.6, accu: 120,
     punten: [
       [70, 150.4, 3.1], [77.4, 157, 3.2], [85.6, 162.4, 3.2], [94.2, 168.7, 3.3], [101, 175.4, 3.4], [102.4, 183.6, 3.6], [97.6, 191.6, 3.8], [89, 194.9, 3.9], [80.6, 191.2, 3.8], [73.4, 184, 3.6], [69, 175.6, 3.5],
       [66.4, 168.2, 3.4], [62, 162.6, 3.4], [55.6, 161.6, 3.4], [48.3, 164.7, 3.4], [39.4, 168.8, 3.4], [30.2, 172.9, 3.4], [20.9, 176.4, 3.4], [12, 178.6, 3.5], [4.6, 182.6, 3.5], [1.2, 190.4, 3.5], [0.2, 201, 3.4],
@@ -68,7 +68,7 @@ export const BANEN: Baan[] = [
     ],
   }),
   baan({ // ruim een kilometer: zonder gas ben je niet voor het eind van je accu terug
-    id: 'turfmarkt', naam: zeg('Turfmarkt en Gouwe', 'Turfmarkt and Gouwe'), wat: zeg('Laag en hard over de lange grachten', 'Low and fast along the great canals'), zwaar: zeg('Snel', 'Fast'), piloot: { x: -9.6, y: 152.6, kijkt: 0.75 }, klim: 4.6, zicht: 0.26, gas: true,
+    id: 'turfmarkt', naam: zeg('Turfmarkt en Gouwe', 'Turfmarkt and Gouwe'), wat: zeg('Laag en hard over de lange grachten', 'Low and fast along the great canals'), niveau: 1, piloot: { x: -9.6, y: 152.6, kijkt: -2.38 }, klim: 4.6, zicht: 0.26, gas: true,
     punten: [
       [-16, 146.5, 3.4], [-27, 136.5, 3], [-40, 126.5, 2.8], [-53, 117, 3.1], [-63, 110, 3.8], [-72, 102.5, 4.1], [-82, 94, 3.7], [-94, 84.5, 2.8], [-107, 74.5, 2.4], [-121, 65, 2.4], [-135, 54, 2.5], [-148, 43.5, 3], [-161, 34, 3.9],
       [-175, 22.5, 2.9], [-189, 11.5, 2.4], [-203, 1, 2.4], [-217, -9, 2.4], [-231, -19.5, 2.4], [-245, -30, 2.6], [-257, -40, 3], [-266, -50, 3.7], [-270.5, -61, 4], [-269, -73, 3.4], [-264.5, -85, 2.9],
@@ -86,7 +86,7 @@ export const BANEN: Baan[] = [
     ],
   }),
   baan({
-    id: 'daken', naam: zeg('Daken en torens', 'Rooftops and towers'), wat: zeg('Met een duik op de Markt en over de Sint-Jan', 'With a dive onto the Markt and a pass over St John\'s'), zwaar: zeg('Hoog', 'High'), piloot: { x: 101.8, y: 130.4, kijkt: 2.5 }, klim: 5.6, zicht: 0.2,
+    id: 'daken', naam: zeg('Daken en torens', 'Rooftops and towers'), wat: zeg('Met een duik op de Markt en over de Sint-Jan', 'With a dive onto the Markt and a pass over St John\'s'), niveau: 1, piloot: { x: 101.8, y: 130.4, kijkt: 2.5 }, klim: 5.6, zicht: 0.2,
     punten: [
       [95, 133, 3.6], [84.5, 138.6, 6.4], [75, 137, 11], [69, 128, 15.5], [66.5, 116, 19.5], [66, 103, 22.8], [64, 91, 23.8], [61.5, 81, 20.7], [57.6, 71, 16.5], [54.2, 61.5, 12.2], [53.2, 53, 8.9], [58.5, 45.8, 7.2], [66.4, 38, 6.8],
       [71, 20, 8], [67.5, 6, 11.8], [59.5, -7, 16.6], [48.5, -18.5, 21.8], [38, -31, 27], [30, -45, 31.6], [24.5, -60, 35.2], [23, -76, 37.6], [26, -92, 38.2], [35, -105, 38.2], [49, -111, 38], [63, -107, 37.6], [76, -99, 36.8],
@@ -101,7 +101,7 @@ export const BANEN: Baan[] = [
     ],
   }),
   baan({ // om het plantsoen de Groeneweg in, over het hofje en de daken, en door de stille museumtuin langs de kerk terug
-    id: 'groeneweg', naam: zeg('Tuinen achter de kerk', 'Gardens behind the church'), wat: zeg('Over een hofje uit 1692 en door de stille museumtuin', 'Over an almshouse from 1692 and through the quiet museum garden'), zwaar: zeg('Groen', 'Green'), piloot: { x: 166.4, y: -97.4, kijkt: -0.55 }, klim: 4.6,
+    id: 'groeneweg', naam: zeg('Tuinen achter de kerk', 'Gardens behind the church'), wat: zeg('Over een hofje uit 1692 en door de stille museumtuin', 'Over an almshouse from 1692 and through the quiet museum garden'), niveau: 1, piloot: { x: 166.4, y: -97.4, kijkt: -0.55 }, klim: 4.6,
     punten: [
       [172, -100.8, 3.2], [182, -102.7, 4.35], [192, -101.7, 4.6], [200.4, -96.4, 4.6], [206.4, -88.2, 4.6], [210.4, -79, 4.5], [214.8, -70, 4.2], [221.6, -62, 4.2], [230.4, -54.6, 4.2], [240.8, -49.6, 4.1], [251.6, -48.2, 3.8],
       [261, -49.6, 3.7], [267.4, -54.6, 3.6], [270.2, -63, 3.6], [270.9, -74, 3.5], [272, -85.4, 3.6], [274.4, -96.4, 3.6], [276.2, -108, 3.7], [277.2, -119, 4], [276.9, -129, 5.4], [273.6, -137.6, 7.8], [267, -143, 8.3],
@@ -118,7 +118,7 @@ export const BANEN: Baan[] = [
     ],
   }),
   baan({
-    id: 'stegen', naam: zeg('Stegen', 'Alleys'), wat: zeg('Krap tussen de gevels, langs kapel en poortjes', 'A tight squeeze between the walls, past a chapel and old gates'), zwaar: zeg('Lastig', 'Hard'), piloot: { x: 97.6, y: 29.8, kijkt: -0.48 }, strak: true,
+    id: 'stegen', naam: zeg('Stegen', 'Alleys'), wat: zeg('Krap tussen de gevels, langs kapel en poortjes', 'A tight squeeze between the walls, past a chapel and old gates'), niveau: 2, piloot: { x: 97.6, y: 29.8, kijkt: -0.48 }, strak: true,
     punten: [
       [103, 27, 3.2], [111, 21.5, 3], [117, 20, 2.8], [121.5, 22.4, 2.7], [127.4, 27.2, 2.6], [135.2, 32.2, 2.5], [147, 41.7, 2.5], [158.6, 50.9, 2.6], [163.6, 55.2, 3], [168.2, 55.4, 3.2], [170.8, 51.6, 3.2], [172.4, 45.5, 3], [176.8, 34, 2.9], [184, 22, 2.9], [193, 9, 3], [197.5, -4, 3.3],
       [200.5, -17, 3.5], [203.6, -34, 3.9], [205, -50, 4.2], [206.5, -66, 4.4], [208.5, -82, 4.6], [210.5, -95, 4.6], [208.5, -104.5, 4.7], [200.5, -108, 4.8], [190, -104.5, 4.8], [178, -100.5, 4.4], [165, -101, 4], [150, -104.2, 3.8],
@@ -133,9 +133,9 @@ export const BANEN: Baan[] = [
     ],
   }),
   baan({ // de Wijdstraat uit, de kerk door, en door de Kerksteeg terug naar de Markt
-    id: 'sintjan', naam: zeg('Door de Sint-Jan', 'Through St John\'s'), wat: zeg('De kerk in, langs de Goudse Glazen en onder het orgel door', 'Into the church, past the Gouda Windows and out beneath the organ'), zwaar: zeg('Kerk in', 'Into church'), piloot: { x: 20.9, y: -48.4, kijkt: -2.72 }, klim: 4.6, strak: true, tussen: 9, accu: 90,
+    id: 'sintjan', naam: zeg('Door de Sint-Jan', 'Through St John\'s'), wat: zeg('De kerk in, langs de Goudse Glazen en onder het orgel door', 'Into the church, past the Gouda Windows and out beneath the organ'), niveau: 2, piloot: { x: 20.9, y: -48.4, kijkt: -2.72 }, klim: 4.6, strak: true, tussen: 9, accu: 90,
     punten: [
-      [17.3, -50, 3], [16.7, -58, 2.9], [16.4, -68, 2.8], [16.3, -79, 2.7], [16.3, -90, 2.6], [17, -99, 2.6], [19.6, -105, 2.6], [24.4, -107.2, 2.5], [30.2, -105.8, 2.4], [36, -103.3, 2.3], [40.8, -100.4, 2.2], [44, -97.2, 2.1], [47, -95.2, 2],
+      [17.3, -50, 3], [16.7, -58, 2.9], [16.4, -68, 2.8], [16.3, -79, 2.7], [16.3, -90, 2.6], [17, -99, 2.6], [19.6, -105, 2.6], [24.4, -107.2, 2.5], [30.2, -105.8, 2.4], [35.8, -103.6, 2.3], [40.9, -101.1, 2.2], [44.4, -99.9, 2.15], [46.2, -95.5, 2.05], // ruim om de hoek, zodat je recht voor de deur uitkomt
       ...kerkdoor,
       [42.9, -84.3, 2.05], [41.4, -82.6, 2.2], [40.9, -80.2, 2.4], [41.7, -77.5, 2.7], [43.4, -74.7, 3], [45.2, -71.5, 3.3], [46.2, -68, 3.5], [46, -64.8, 3.6], [43.6, -61.5, 3.6], [40.2, -57.2, 3.6], [36.8, -53, 3.7], [32.6, -48.4, 3.8], [27.4, -44.6, 3.9], [22.4, -44, 3.7], [18.8, -46.2, 3.3],
     ],
@@ -147,7 +147,7 @@ export const BANEN: Baan[] = [
     ],
   }),
   baan({ // de stad uit over de Lange Tiendeweg, door de bibliotheek heen, en laag over de singel terug
-    id: 'chocola', naam: zeg('Chocoladefabriek', 'Chocolate Factory'), wat: zeg('Dwars door de bibliotheek in de oude chocoladefabriek', 'Right through the library in the old chocolate factory'), zwaar: zeg('Binnendoor', 'Indoors'), piloot: { x: 206.4, y: -4.7, kijkt: 0.8 }, klim: 4.6, strak: true, tussen: 9, accu: 100,
+    id: 'chocola', naam: zeg('Chocoladefabriek', 'Chocolate Factory'), wat: zeg('Dwars door de bibliotheek in de oude chocoladefabriek', 'Right through the library in the old chocolate factory'), niveau: 2, piloot: { x: 206.4, y: -4.7, kijkt: 0.8 }, klim: 4.6, strak: true, tussen: 9, accu: 100,
     punten: [
       [212, 1.4, 3], [220, 5.6, 2.9], [228.5, 10.4, 2.8], [237, 16.2, 2.8], [245, 22, 2.8], [255.5, 30, 2.9], [265.5, 38.4, 3], [278, 47.6, 3], [290, 57, 3], [301, 65.2, 3], [313, 74.4, 3], [320, 79.4, 3.1], [331, 86, 3.4], [343, 92.6, 3.7], [353.5, 98, 3.7], [363, 102.2, 3.6], [372, 104.3, 3.4], [380, 103.2, 3.1], [388, 99, 2.9], [397.5, 93.2, 2.7], [409, 87.8, 2.5], [421, 85.2, 2.3],
       ...binnendoor,

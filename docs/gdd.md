@@ -307,7 +307,7 @@ verschillen van elkaar, en minder dan een op de tien huizen is wit. Kale muren a
 geschilderde muurreclames met verzonnen namen. Aan de lantaarns op de Markt hangen bloemenmanden; in pijpaarde hangen er kransen en
 loopt er een lichtsnoer onder elke lijst.
 
-**Het gevelboek** laat die gevels zoveel mogelijk kloppen met het echte Gouda. Van 282 huizen langs de zes routes zijn de kleur van de muur, het
+**Het gevelboek** laat die gevels zoveel mogelijk kloppen met het echte Gouda. Van 395 huizen langs de negen routes zijn de kleur van de muur, het
 aantal ramen naast elkaar en, waar het te zien was, de raamvorm, de lijst en de top met het oog afgelezen van de open schuine luchtfoto's van
 Beeldmateriaal Nederland en van de foto's van de Rijksdienst voor het Cultureel Erfgoed. Van nog eens 355 huizen is alleen de kleur van de muur
 gemeten. De kleur van het dak klopt voor alle panden, want die staat op elke luchtfoto. Winkels en cafés zitten in de panden waar ze volgens de BAG
@@ -349,32 +349,60 @@ grote gloed en een spoor van pijlen, zodat je ze niet met de versiering verwart.
 | **3. Kaarslicht** | Sneeuwreel | Sneeuw, blauw uur, kaarsen | Lange lijn, orbit om het Stadhuis |
 | **Bonus: door het glas** | Geen reel | Glas-in-lood | Vlieg door een kerkraam en de hele stad verandert in glas |
 
-**Zo is het nu gebouwd:** zes routes, elk met een ronde die op één accu past. Bij Turfmarkt en Gouwe lukt dat alleen met gas.
+**Zo is het nu gebouwd:** negen routes in drie niveaus, naar de Goudse gilden: Leerling (makkelijk), Gezel (gemiddeld) en Meester
+(moeilijk). Alles is meteen open; het niveau helpt alleen bij het kiezen. Elke ronde past op één accu. Bij Turfmarkt en Gouwe lukt dat
+alleen met gas, en drie routes krijgen een grotere accu: Kleiweg en hofjes 120 seconden, de Chocoladefabriek 100 en de Sint-Jan 90.
 
-| Route | Lengte | Karakter | Iconen filmen | Precies vliegen | Filmshot |
+| Route | Lengte | Niveau | Iconen filmen | Precies vliegen | Filmshot |
 |---|---|---|---|---|---|
-| **Gracht en Markt** | 781 m | Rustig | Stadhuis, De Waag en De Zalm | 80 meter vlak langs gevels of water | Een rondje om de toren van de Sint-Jan |
-| **Haven** | 692 m | Pittig | Gouwekerk, De Moriaan en Museum Gouda | Onder het dak van de Visbanken door | Van het water omhoog met de Gouwekerk in beeld |
-| **Stegen** | 604 m | Lastig | Weeshuis, Jeruzalemkapel en Lazaruspoortje | De Stoofsteeg en de Kerksteeg helemaal uit | De Kerksteeg uit met het Stadhuis in beeld |
-| **Turfmarkt en Gouwe** | 1070 m | Snel | Sint-Joostkapel, Oud-Katholieke kerk en Visbanken | 150 meter aan één stuk vol gas, laag over het water | De Gouwe volgen met de toren van de Gouwekerk in beeld |
-| **Daken en torens** | 737 m | Hoog | Agnietenkapel, Arti Legi en Sint-Janskerk | Vijf tellen met de rem ingedrukt langs het carillon | Van boven de daken de Markt op duiken, met het Stadhuis in beeld |
-| **Chocoladefabriek** | 752 m | Pittig | De Doelen, het regenboogpad en de Chocoladefabriek | De grote trap van de bibliotheek op en onder de pergola door naar buiten | Het dakterras af met de toren van de Sint-Jan recht vooruit |
+| **Gracht en Markt** | 781 m | Leerling | Stadhuis, De Waag en De Zalm | 80 meter vlak langs gevels of water | Een rondje om de toren van de Sint-Jan |
+| **Haven** | 692 m | Leerling | Gouwekerk, De Moriaan en Museum Gouda | Onder het dak van de Visbanken door | Van het water omhoog met de Gouwekerk in beeld |
+| **Kleiweg en hofjes** | 1168 m | Leerling | Vrouwetoren, Hofje van Cincq en Hofje van Letmaet | Het smalle water achter de huizen helemaal uit | Na de hofjes omhoog tot boven de daken, met de Sint-Jan in beeld |
+| **Turfmarkt en Gouwe** | 1070 m | Gezel | Sint-Joostkapel, Oud-Katholieke kerk en Visbanken | 150 meter aan één stuk vol gas, laag over het water | De Gouwe volgen met de toren van de Gouwekerk in beeld |
+| **Daken en torens** | 737 m | Gezel | Agnietenkapel, Arti Legi en Sint-Janskerk | Vijf tellen met de rem ingedrukt langs het carillon | Van boven de daken de Markt op duiken, met het Stadhuis in beeld |
+| **Tuinen achter de kerk** | 512 m | Gezel | Latijnse School, Swanenburghshofje en Lazaruspoortje | Laag door de museumtuin en door het straatje achter de kerk | Van boven de daken de tuinen in, met de Sint-Jan in beeld |
+| **Stegen** | 604 m | Meester | Weeshuis, Jeruzalemkapel en Lazaruspoortje | De Stoofsteeg en de Kerksteeg helemaal uit | De Kerksteeg uit met het Stadhuis in beeld |
+| **Door de Sint-Jan** | 433 m | Meester | Goudse Glazen, koorhek en orgel | Door het koorhek en onder het orgel door naar buiten | Na het koorhek omhoog, met het orgel in beeld |
+| **Chocoladefabriek** | 752 m | Meester | De Doelen, het regenboogpad en de Chocoladefabriek | De grote trap van de bibliotheek op en onder de pergola door naar buiten | Het dakterras af met de toren van de Sint-Jan recht vooruit |
 
 De bibliotheek in de Chocoladefabriek is van binnen nagebouwd naar foto's, met de zittrap, de vide en het café Kruim: de bar van groene
 tegels onder de witte luifel, de krijtborden, de broodwand, de hoge tafels en de leunstoelen boven aan de trap. De naam en het logo zijn van
 Kruim. Merken, titels en prijzen uit de foto's zijn weggelaten, en de balie bij de ingang staat zo dat er een drone langs kan
 ([`src/stad/kruim.ts`](../src/stad/kruim.ts)).
 
-Boven aan het keuzescherm staan alle routes naast elkaar als tegels: de echte vorm van de route als rode lijn, een korte naam en
-drie stippen voor de opdrachten. De gekozen tegel is rood en wijst naar de uitleg eronder, en op het witte stadsmodel erachter ligt
+**Door de Sint-Jan** gaat echt door de kerk. Je vliegt de deur in de zuidbeuk binnen, langs de Goudse Glazen, om het koor heen, door het
+koorhek, tussen de koperen kronen door het schip in, en onder het orgel en de toren naar buiten. Plattegrond, zuilen, gewelven en ramen
+volgen de maten van de echte kerk. Alleen de twee doorgangen zijn ruimer, want er moet een drone door. De glazen zijn geen kopieën: het
+zijn nieuwe beelden in de trant van de zestiende eeuw, met de onderwerpen die er in het echt ook zijn, gemaakt met Higgsfield. Hun kleur
+valt op de vloer, want het licht in de zaal is met stralen door de glazen heen berekend, een keer voor het gouden uur en een keer voor de
+winter ([`tools/kerk/licht.mjs`](../tools/kerk/licht.mjs)). Er lopen bezoekers rond, er zingt een koor, en het orgel speelt een koraal in de
+toonsoort van de muziek: hoe dichter je erbij komt, hoe voller het klinkt, en buiten hoor je het zacht door de open deur. De zaal wordt
+pas geladen als het menu er al staat, en wie binnen is, tekent de stad buiten niet. De maten staan in
+[`src/stad/sintjan.ts`](../src/stad/sintjan.ts).
+
+![In de Sint-Jan](concept/sint-jan.webp)
+
+**Kleiweg en hofjes** loopt van de Agnietenkapel door de winkelstraat naar de Vrouwetoren, de toren van een verdwenen kapel, en langs de
+Nieuwehaven terug, waar het Hofje van Cincq en het Hofje van Letmaet staan. In de hofjes wonen mensen. Daarom blijven de poorten dicht en
+vlieg je er alleen langs. **Tuinen achter de kerk** gaat langs de Latijnse School met zijn poort uit 1666, over het Swanenburghshofje en
+door de tuin van het museum naar het Lazaruspoortje. De poorten, opschriften en topgevels zijn nagemaakt naar de foto's en beschrijvingen
+van de Rijksdienst voor het Cultureel Erfgoed ([`src/stad/noord.ts`](../src/stad/noord.ts), [`src/stad/achter.ts`](../src/stad/achter.ts)).
+De winkelnamen op de Kleiweg zijn verzonnen. Achter de singel, waar de kaart ophoudt, staan de echte panden van de stationsbuurt als eenvoudige
+blokken met een dak, zodat de straat ergens op uitkijkt ([`tools/stad/noordrand.py`](../tools/stad/noordrand.py)).
+
+![Kleiweg en hofjes, en Tuinen achter de kerk](concept/nieuwe-routes.webp)
+
+Boven aan het keuzescherm staan alle routes naast elkaar als tegels, per niveau bij elkaar: de echte vorm van de route als rode lijn, een
+korte naam en drie stippen voor de opdrachten. De gekozen tegel is rood en wijst naar de uitleg eronder, en op het witte stadsmodel erachter ligt
 dezelfde route. Zo zie je in één oogopslag dat er iets te kiezen valt. Dezelfde rij staat op het scorebord en in de racekamer; daar
 kiest degene die de race start. Een gehaalde opdracht blijft gehaald. In het spel zie je de drie stippen onder je punten, en bij elk doel hangt een klein bordje. Alle
 routes zijn vanaf het begin open. Kaarslicht en het glas blijven op de plank.
 
-![Het keuzescherm met de route Turfmarkt en Gouwe](concept/routes.webp)
+![Het keuzescherm met negen routes in drie niveaus](concept/routes.webp)
 
-Nagebootste spelers die nooit afremmen halen de hele ronde zonder crash in 30 van de 30 keer op Gracht en Markt, 26 op Haven
-en 22 op Stegen. Bij nagebootste beginners is dat 8, 12 en 1. Of echte spelers dezelfde volgorde ervaren, moet blijken.
+De niveaus zijn nagemeten met nagebootste spelers. Wie geoefend vliegt, botst op de zes routes van Leerling en Gezel
+bij 2 van de 72 vluchten en op de drie routes van Meester bij 9 van de 48. Een beginner botst bij Leerling eens in de 41 tot 66 seconden, bij
+Gezel eens in de 27 tot 68 en bij Meester eens in de 14 tot 92. Of echte spelers dezelfde volgorde ervaren, moet blijken.
 
 **Gracht en Markt op straatniveau, 560 meter zonder de terugweg:**
 
@@ -515,11 +543,15 @@ met en een beeld zonder over elkaar, dan zie je het verschil niet. Gemeten met d
 Voor die uitbreiding waren dat in Gouda 655.000 en 1.014.000 driehoeken, 260 en 435 tekenopdrachten, en 472 en 689 ms. De route door de bibliotheek vraagt
 iets minder dan de andere: in het midden 705.000 driehoeken en 413 ms. Het café Kruim kost binnen hooguit 27.000 driehoeken en geen enkele extra tekenopdracht.
 
+Met negen routes bleef Gouda even snel. Op de Gracht, de Turfmarkt en de Daken heeft een beeld in het midden 819.000 driehoeken (eerst 747.000) en 243
+tekenopdrachten (238), en is het klaar in 428 ms (436), vlak na elkaar gemeten. De Kleiweg en de tuinen zijn lichter: 638.000 driehoeken en 359 ms. Binnen in
+de Sint-Jan is een beeld in 165 tot 219 ms klaar, met hooguit 185.000 driehoeken en 54 tekenopdrachten, want de stad buiten hoeft dan niet getekend te worden.
+
 In de winter is Waddinxveen nog wat lichter. Het verkeer met de brug en de treinen kost samen een kwart milliseconde per beeld.
 
 ### Goudse grapjes
 
-Langs de zes routes zitten eenentwintig grapjes verstopt, van een siroopwafel die op een schoorsteen warm ligt te worden tot de drone die in de
+Langs de negen routes zitten achtentwintig grapjes verstopt, van een siroopwafel die op een schoorsteen warm ligt te worden tot de drone die in de
 bibliotheek niet welkom is. Vlieg je er dichtbij genoeg langs en kijk je er even naar, dan heb je er een gevonden: een belletje, een kaartje met
 twee zinnen, en in het menu een lijstje van wat je al hebt. Punten levert het niet op, en in een race telt het niet mee. Eentje houdt van sneeuw en
 is er alleen in pijpaarde. Wat er op de kaartjes over vroeger en nu staat klopt: de 72 ramen en de 123 meter van de Sint-Jan, de stadsrechten van
@@ -871,7 +903,7 @@ Elke stap eindigt met iets speelbaars en een harde toets. Halen we de toets niet
 
 ### Waar we staan
 
-**Stap 0 tot en met 4 zijn gebouwd, en van stap 6 de routes, inmiddels vijf. Geen enkele toets is al gehaald**, want die vragen echte mensen en een echte iPhone.
+**Stap 0 tot en met 4 zijn gebouwd, en van stap 6 de routes, inmiddels negen. Geen enkele toets is al gehaald**, want die vragen echte mensen en een echte iPhone.
 We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voordat we het spel breed delen.
 
 | Stap | Gebouwd | Ontbreekt nog |
@@ -880,7 +912,7 @@ We bouwen vooruit op verzoek van de opdrachtgever; de toetsen blijven gelden voo
 | 2. Take | Rakel, flow, kader, doorgang, eindshot, terugspoelen, accu, vier keurmerken, kaartjes | Standen Filmer en Piloot |
 | 3. Race | Poorten op je eigen lijn, je ghost, Stagiair, Piloot en Meester, herhaling met wisselende camera's | Echte ingevlogen ghosts |
 | 4. Gouden uur | Zakkende zon, hoofdstijl en pijpaarde, geluid | Muziek, vergelijking met de impressie door anderen |
-| 6. Vijf routes | Gracht en Markt, Haven, Stegen, Turfmarkt en Gouwe, Daken en torens, elk met drie opdrachten | Kaarslicht, door het glas |
+| 6. Negen routes | In drie niveaus, elk met drie opdrachten; een ervan gaat dwars door de Sint-Jan | Kaarslicht, door het glas |
 | Extra: samen | Scorebord per route, live racen met een code | Een proef met echte telefoons |
 
 De ghosts Stagiair, Piloot en Meester vliegen jouw lijn, maar trager of sneller. Echte ingevlogen ghosts komen later.
@@ -932,7 +964,7 @@ Genomen op 22 december 2026.
 | **Stijl** | Bouwen in pijpaarde, gouden uur als hoofdstijl, glas als beloning voor een perfecte take |
 | **Titel** | *Rakelings* |
 | **Klok** | Een accu die zichtbaar leegloopt. De politieagenten uit eerdere versies zijn eruit |
-| **Routes** | Vijf routes met elk drie opdrachten, allemaal direct open |
+| **Routes** | Negen routes in drie niveaus (Leerling, Gezel, Meester), elk met drie opdrachten, allemaal direct open |
 | **Samen** | Live racen met een code, zodat je alleen tegen bekenden vliegt |
 | **De maker** | @into.thewildt krijgt een naamsvermelding. Verdere samenwerking is nog niet besproken |
 | **Ondergrens** | iPhone 13. De iPad is bijzaak: hij werkt mee, zonder harde eis |

@@ -14,7 +14,7 @@ const { loper, stel, wagen, praat, kinderen, muzikant, hengelaar, schilder, vege
 const laag = BANEN.flatMap(b => Array.from({ length: 900 }, (_, i) => b.lijn.getPointAt(i / 900)).filter(p => p.y < 4.7));
 
 describe('leven in de straten', () => {
-  it('is er langs alle zes de routes, en niet op de Markt', () => {
+  it('is er langs alle negen de routes, en niet op de Markt', () => {
     expect(van(loper, stel, wagen, ...staat).length).toBeGreaterThan(120);
     for (const g of stad.groepen) { if (g.loopt) loop(g, 12); if (g.rit) rijdRit(g, 12); }
     const wie = stad.groepen.filter(g => g.volk && g.stijl !== 'pijpaarde').flatMap(g => Array.from({ length: g.plek.length / 4 }, (_, i) => [g.plek[i * 4], g.plek[i * 4 + 2]])); for (const e of EXTRA) if (e.stijl === 'goud') { const [x, y] = plekVan(e); wie.push([x, -y]); }
@@ -38,7 +38,7 @@ describe('leven in de straten', () => {
     const duwers = stad.groepen.filter(g => g.volk && g.loopt), wagens = stad.groepen.find(g => g.voor! > 0)!; for (const t of [0, 7.3, 21, 64]) { loop(wagens, t); for (const g of duwers) loop(g, t); for (let i = 0; i < wagens.plek.length; i += 4) { let d = 9; for (const g of duwers) for (let j = 0; j < g.plek.length; j += 4) d = Math.min(d, Math.hypot(g.plek[j] - wagens.plek[i], g.plek[j + 2] - wagens.plek[i + 2])); expect(d).toBeCloseTo(0.78, 1); } }
   });
   it('heeft bloempotten, bankjes en katten in een paar vormen per buurt', () => {
-    const buurt = stad.groepen.filter(g => g.ver === 70 && g.plek.length === 4 && g.stijl); expect(van(bloemen).length).toBeGreaterThan(50); expect(buurt.length).toBeGreaterThan(12); expect(buurt.length).toBeLessThan(150);
+    const buurt = stad.groepen.filter(g => g.ver === 70 && g.plek.length === 4 && g.stijl); expect(van(bloemen).length).toBeGreaterThan(50); expect(buurt.length).toBeGreaterThan(12); expect(buurt.length).toBeLessThan(200);
     for (const g of buurt) { expect((g.vorm.index?.count ?? g.vorm.attributes.position.count) / 3).toBeLessThan(7000); expect(g.straal).toBeLessThan(40); }
   });
 });

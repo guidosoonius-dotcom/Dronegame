@@ -11,6 +11,8 @@ export const PLAATS = {
   kanaal: '',
   mis: zeg('Gouda laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.', 'Gouda didn\'t load. Check your connection and open the page again.'),
   deel: zeg('Race met me mee over Gouda in Rakelings.', 'Race me over Gouda in Rakelings.'),
+  /** De routes zijn verdeeld in niveaus, van makkelijk naar moeilijk, met de namen van de Goudse gilden. Leeg: deze stad heeft ze niet. */
+  niveaus: [{ naam: zeg('Leerling', 'Apprentice'), hoe: zeg('makkelijk', 'easy') }, { naam: zeg('Gezel', 'Journeyman'), hoe: zeg('gemiddeld', 'medium') }, { naam: zeg('Meester', 'Master'), hoe: zeg('moeilijk', 'hard') }] as { naam: string; hoe: string }[],
   /** Midden van de kaart van bovenaf, in meters oost en noord, en hoe ver hij reikt; ruim om alle routes heen. */
   regio: { x: 80, y: 6, half: 400 },
   /** Hier rakelings langs vliegen heet anders dan langs een muur. */

@@ -73,5 +73,5 @@ describe('de gevels van de foto\'s', () => {
       expect(muur, p.naam).toBeLessThan(snoerUit(p.nr) - 0.01); expect(h, p.naam).toBeLessThan(top); expect(h, p.naam).toBeGreaterThan(4);
     }
   });
-  it('en alle details samen blijven binnen de maat', () => { expect(stad.detail.index!.count / 3).toBeLessThan(530_000); }); // met de buurt van de Chocoladefabriek en de Goudse grapjes erbij; per beeld telt alleen wat dichtbij staat
+  it('en alle details samen blijven binnen de maat', () => { expect(stad.detail.index!.count / 3).toBeLessThan(650_000); }); // met de buurt van de Chocoladefabriek, de Kleiweg, de Nieuwehaven, de tuinen achter de kerk en de Goudse grapjes erbij; per beeld telt alleen wat dichtbij staat
 });

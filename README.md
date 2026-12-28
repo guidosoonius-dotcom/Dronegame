@@ -2,9 +2,10 @@
 
 **Rakelings** is een FPV-dronegame door het historische centrum van Gouda, voor iPhone en iPad in de browser.
 
-Speel op <https://rakelings.vercel.app>, het liefst op een iPhone. Kies een van zes routes en vlieg een take door
-Gouda zolang je accu het volhoudt: 75 seconden. De zesde route gaat door de bibliotheek in de Chocoladefabriek, langs het café
-Kruim, en krijgt er 25 seconden bij. Elke route heeft drie opdrachten, en onderweg zitten eenentwintig Goudse grapjes verstopt. Daarna race je tegen je
+Speel op <https://rakelings.vercel.app>, het liefst op een iPhone. Kies een van negen routes en vlieg een take door
+Gouda zolang je accu het volhoudt: 75 seconden, en op een paar routes langer. De routes staan in drie niveaus, naar de Goudse gilden:
+Leerling, Gezel en Meester. Er is er een dwars door de Sint-Janskerk, langs de Goudse Glazen, en een door de bibliotheek in de
+Chocoladefabriek. Elke route heeft drie opdrachten, en onderweg zitten achtentwintig Goudse grapjes verstopt. Daarna race je tegen je
 eigen lijn, of live tegen vrienden: tot acht drones tegelijk, met een code.
 
 ![De Markt in het gouden uur](docs/concept/spel-markt.webp)
@@ -48,7 +49,7 @@ het slot vernieuwt, staat in [`tools/amstelveen/gezicht.mjs`](tools/amstelveen/g
 | Map | Wat |
 |---|---|
 | `src/sim` | De vlucht, 120 stappen per seconde |
-| `src/route.ts` | De zes routes met hun opdrachten |
+| `src/route.ts` | De negen routes met hun niveau en hun opdrachten |
 | `src/spel` | Take, opdrachten, bekende panden, race, opname, regie van de herhaling, testronde |
 | `src/stad` | De stad uitpakken en aankleden |
 | `src/online` | Scorebord, kamers en verbindingen tussen de toestellen |

@@ -10,6 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { knopTip, merken, nieuweStand, stapOpdracht, type Doel, type Kijk, type OpStand } from '../src/spel/opdrachten';
 import { LANDMARKS, vind } from '../src/spel/panden';
 import { Take } from '../src/spel/take';
+import { terug as inKerk } from '../src/stad/sintjan';
 import { tuning } from '../src/tuning';
 import { gouda } from './hulp';
 
@@ -147,6 +148,14 @@ describe('de opdrachten in de echte stad', () => {
   });
   it('Chocoladefabriek: over het dak vliegen telt niet als binnendoor', () => {
     const { o, d } = doel('chocola', 'stegen'), [trap, pergola] = d.stegen; expect(langs(o, recht(trap.a, trap.b, 4)).s.deel).toBe(0.5); expect(langs(o, recht(trap.a, trap.b, 14.5)).s.deel).toBe(0); expect(langs(o, recht(pergola.a, pergola.b, 11)).s.deel).toBe(0.5); expect(langs(o, recht(pergola.a, pergola.b, 14)).s.deel).toBe(0);
+  });
+  it.each(['kleiweg', 'groeneweg'] as const)('%s: wie het spoor netjes volgt haalt het smalle stuk en het filmshot, op één accu', id => {
+    const b = baanVan(id), g = rondeLijn(hangLichtjes(gouda, b), b), o = new Take(gouda, niets, b.opdrachten), t = nieuweToestand(); zetNeer(t, b.start.pos, b.start.yaw, 8);
+    expect(vlieg(o, t, Array.from({ length: Math.floor(g.lengte / 3) - 2 }, (_, i) => g.op(i * 3 + 4, new Vector3())), 0, b.accu)).toBe(0); expect(nr(o, 'precies').klaar).toBe(true); expect(nr(o, 'film').klaar).toBe(true);
+  });
+  it('Door de Sint-Jan: het koorhek en het orgel liggen op de lijn, en wie na het koorhek wat hoger gaat haalt het filmshot', () => {
+    const b = baanVan('sintjan'), g = rondeLijn(hangLichtjes(gouda, b), b), o = new Take(gouda, niets, b.opdrachten), t = nieuweToestand(), rij = Array.from({ length: Math.floor(g.lengte / 3) - 2 }, (_, i) => g.op(i * 3 + 4, new Vector3()).clone()), kop = rij.map(p => inKerk(p.x, -p.z)[0]), hek = kop.findLastIndex(u => u > 74); zetNeer(t, b.start.pos, b.start.yaw, 8);
+    for (let i = hek; i < rij.length && kop[i] > 30; i++) rij[i].y += Math.min(2.2, (74 - kop[i]) * 0.12); expect(vlieg(o, t, rij, 0, b.accu)).toBe(0); expect(nr(o, 'precies').klaar).toBe(true); expect(nr(o, 'film').klaar).toBe(true);
   });
   it('terugspoelen na een crash zet ook de opdrachten terug', () => {
     const b = baanVan('gracht'), k = new Take(leeg, niets, b.opdrachten), t = nieuweToestand(), a = nieuweActies(10); zetNeer(t, p3(400, 400, 5), 0, 12); t.dichtst = 99; const vooruit = (sec: number, d: number) => { t.dichtst = d; for (let i = 0; i < sec * 120; i++) { t.pos.addScaledVector(t.vel, DT); k.stap(t, a, DT, 99); } };

@@ -300,7 +300,7 @@ export class Beeld {
     this.gl.info.reset();
     if (this.schuif || this.hef) this.cam.setViewOffset(1000, 1000 / this.cam.aspect, -1000 * this.schuif, (1000 * this.hef) / this.cam.aspect, 1000, 1000 / this.cam.aspect); else if (this.cam.view?.enabled) this.cam.clearViewOffset();
     this.u.uCam.value.copy(this.cam.position); this.u.uTijd.value = tijd;
-    if (this.mooi && this.rijk) this.spiegel.zoek(this.cam, this.levend?.dicht); this.kies(tijd); this.verdeel(); for (const r of this.rand) r.visible = this.cam.position.y > 9; // laag tussen de huizen zie je niet zo ver
+    if (this.mooi && this.rijk) this.spiegel.zoek(this.cam, this.levend?.dicht); this.kies(tijd); this.verdeel(); for (const r of this.rand) r.visible = this.cam.position.y > 9 || !!r.userData.laag?.(this.cam.position); // laag tussen de huizen zie je niet zo ver, op een enkele zichtlijn na
     if (Math.abs(this.avond - this.opKaart) > 0.004 && this.laag.zetZon(this.u.uZon.value)) { this.opKaart = this.avond; this.kaartZon.copy(this.u.uZon.value); }
     this.laag.stap(); this.u.uSchaduw.value = this.laag.schaduw as never;
     this.nevel.stap(this.u); this.u.uDirect.value = this.u.uHard.value = this.mooi ? 0 : 1;

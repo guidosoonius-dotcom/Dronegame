@@ -1,6 +1,8 @@
 // De bekende panden van Gouda, met de hand gebouwd op hun echte plek en maat (3DBAG), naar foto's van de echte gevels.
 // Per pand vervallen de stadsmuren die een eigen gevel krijgen; daken en achterkanten blijven, met de goede kleur (zie `soort` in uitpakken.ts).
 import { BEKEND } from './bekend';
+import { ACHTER } from './achter';
+import { KLEIWEG } from './kleiweg';
 import { NOORD } from './noord';
 import { kaart } from './bieb';
 import { Matrix4 } from 'three';
@@ -210,6 +212,7 @@ export const ICONEN: Icoon[] = [
   ...MARKTPANDEN,
   ...BEKEND,
   ...NOORD,
+  ...ACHTER, ...KLEIWEG,
 ];
 
 /** Panden aan de haven: 3DBAG telt vanaf de lage grond erachter, de straat ligt twee meter hoger. Hoeveel ze zakken, en hoe hoog het dak vlak achter de voorgevel mag zijn. */

@@ -9,6 +9,7 @@ export const PLAATS: typeof Gouda = {
   kanaal: 'd-',
   mis: zeg('Delft laden is niet gelukt. Controleer je verbinding en open de pagina opnieuw.', 'Delft didn\'t load. Check your connection and open the page again.'),
   deel: zeg('Race met me mee over Delft in Rakelings.', 'Race me over Delft in Rakelings.'),
+  niveaus: [],
   regio: { x: -6, y: 26, half: 424 },
   toren: { naam: 'Toren van de Nieuwe Kerk', straal: 12, hoog: 8, langs: zeg('langs de toren', 'past the tower') },
   smal: 'Steeg',
