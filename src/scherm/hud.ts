@@ -1,6 +1,8 @@
 import type { Besturing } from '../invoer/duimen';
+import type { Soort } from '../spel/opdrachten';
 import { getal, zeg } from '../taal';
 import { tuning } from '../tuning';
+import { teken } from './teken';
 
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 export const nl = getal;
@@ -10,6 +12,9 @@ export const lampjes = (n: number) => `${n} ${n === 1 ? zeg('lichtje', 'light') 
 function tekst(el: HTMLElement, t: string) { if (el.textContent !== t) el.textContent = t; }
 /** Een plaatje voor bij een naam. Wie dit alvast aanroept, haalt het vast op. */
 export const portret = (bron: string) => { const i = new Image(); i.src = bron; i.alt = ''; return i; };
+
+/** Waar iets in het spel staat, in de maten van het spel zelf. Gemeten op het scherm klopt dat niet, want het spel kan een kwartslag gedraaid liggen. */
+const plekIn = (e: HTMLElement) => { let x = e.offsetWidth / 2, y = e.offsetHeight / 2; for (let k: HTMLElement | null = e; k && k.id !== 'spel'; k = k.offsetParent as HTMLElement | null) { x += k.offsetLeft; y += k.offsetTop; } return { x, y }; };
 
 let meldKlok = 0, kaartKlok = 0, straatKlok = 0;
 export const hud = {
@@ -33,10 +38,31 @@ export const hud = {
     this.wijzerplaat(true); const p = `${Math.ceil(deel * 100)}%`; tekst($('accudeel'), p); tekst($('accudonker'), p); tekst($('licht'), klein);
     $('accuvol').style.transform = `scaleX(${deel.toFixed(4)})`; $('accudonker').style.clipPath = `inset(0 ${((1 - deel) * 100).toFixed(2)}% 0 0)`; const a = $('accu').classList; a.toggle('laag', deel <= 0.3); a.toggle('leeg', deel <= 0.12);
   },
-  /** Drie rondjes onder de accu, een per opdracht: het rondje loopt vol. */
-  doelen(d: { deel: number; klaar: boolean }[]) { const p = $('doelen'); p.hidden = !d.length; d.forEach((x, i) => { const e = p.children[i] as HTMLElement, v = x.klaar ? '1' : x.deel.toFixed(2); if (e.dataset.v === v) return; e.dataset.v = v; e.style.setProperty('--d', v); e.classList.toggle('klaar', x.klaar); }); },
+  /** Onder de accu het teken van elke opdracht: de rand loopt vol, en gehaald is een vinkje. `nu` is de opdracht die aan de beurt is. */
+  doelen(d: { deel: number; klaar: boolean }[], soorten: Soort[], nu: number) {
+    const p = $('doelen'); p.hidden = !d.length; d.forEach((x, i) => {
+      const e = p.children[i] as HTMLElement, v = x.klaar ? '1' : Math.min(0.99, x.deel).toFixed(2), s = soorten[i] + (x.klaar ? 1 : 0); e.classList.toggle('nu', i === nu);
+      if (e.dataset.s !== s) { e.dataset.s = s; e.replaceChildren(teken(soorten[i], x.klaar)); e.classList.toggle('klaar', x.klaar); } if (e.dataset.v !== v) { e.dataset.v = v; e.style.setProperty('--d', v); }
+    });
+  },
+  /** Rechtsboven wat je nu moet doen: eerst het werkwoord, dan de plek, en rechts hoe ver nog of hoe ver je bent. `vlak`: je bent er. */
+  wenk(w: { soort: Soort | null; doe: string; wat: string; rechts: string; deel: number; vlak: boolean } | null) {
+    const e = $('doel'); if (!w) { if (!e.hidden) { e.hidden = true; e.dataset.k = ''; } return; } const k = `${w.soort}|${w.wat}`, T = $('doelteken');
+    if (e.dataset.k !== k) { e.dataset.k = k; T.replaceChildren(teken(w.soort ?? 'iconen', !w.soort)); e.hidden = true; void e.offsetWidth; } e.hidden = false; tekst($('doeldoe'), w.doe); tekst($('doelwat'), w.wat); tekst($('doelver'), w.rechts); $('doelver').hidden = !w.rechts; e.classList.toggle('vlak', w.vlak);
+    const v = w.deel.toFixed(2); if (T.dataset.v !== v) { T.dataset.v = v; T.style.setProperty('--d', v); }
+  },
+  /** Voor de start: je drie opdrachten naast elkaar, aan één lijn. */
+  lijst(o: { soort: Soort; tekst: string; gehaald: boolean }[] | null) {
+    const e = $('lijst'); e.hidden = !o; for (const a of e.getAnimations({ subtree: true })) a.cancel(); if (!o) return;
+    e.replaceChildren(...o.map((x, i) => { const li = document.createElement('li'), t = document.createElement('span'); li.style.setProperty('--i', String(i)); t.textContent = x.tekst.replace(/(\w)-(\w)/g, '$1\u2060-\u2060$2'); li.append(teken(x.soort, x.gehaald), t); if (x.gehaald) { const g = document.createElement('small'); g.textContent = zeg('Al eens gehaald', 'Done before'); li.append(g); } return li; }));
+  },
+  /** Je vliegt: elke kaart krimpt naar zijn teken onder de accu. Zo zie je waar je opdrachten blijven. */
+  lijstWeg(rustig: boolean) {
+    const e = $('lijst'); if (e.hidden) return; if (rustig) { e.hidden = true; return; } const op = [...$('doelen').children] as HTMLElement[]; e.classList.add('los'); let n = 0;
+    ([...e.children] as HTMLElement[]).forEach((li, i) => { const a = plekIn(li), b = plekIn(op[i]), D = { duration: 620, delay: i * 90, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'both' as const }; li.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(.12)`, opacity: 0 }], D).onfinish = () => { op[i].animate([{ transform: 'scale(1.9)' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,1.8,.4,1)' }); if (++n === e.childElementCount) { e.hidden = true; e.classList.remove('los'); } }; });
+  },
   /** Bordjes in de lucht bij de plekken van een open opdracht. x en y in delen van het scherm. */
-  merk(i: number, m: { tekst: string; x: number; y: number; helder: number } | null) { const e = $('merken').children[i] as HTMLElement; if (!m) { if (!e.hidden) e.hidden = true; return; } e.hidden = false; if (e.textContent !== m.tekst) { e.textContent = m.tekst; e.style.setProperty('--b', `${e.offsetWidth}px`); } e.style.setProperty('--x', (m.x * 100).toFixed(2)); e.style.top = `${(m.y * 100).toFixed(2)}%`; e.style.opacity = m.helder.toFixed(2); },
+  merk(i: number, m: { tekst: string; soort: Soort; nu: boolean; x: number; y: number; helder: number } | null) { const e = $('merken').children[i] as HTMLElement; if (!m) { if (!e.hidden) e.hidden = true; return; } e.hidden = false; if (e.textContent !== m.tekst || e.dataset.s !== m.soort) { e.dataset.s = m.soort; e.replaceChildren(teken(m.soort), m.tekst); e.style.setProperty('--b', `${e.offsetWidth}px`); } e.classList.toggle('nu', m.nu); e.style.setProperty('--x', (m.x * 100).toFixed(2)); e.style.top = `${(m.y * 100).toFixed(2)}%`; e.style.opacity = m.helder.toFixed(2); },
   wijzerplaat(accu: boolean) { if (!accu) $('doelen').hidden = true; $('accu').hidden = !accu; $('tijd').hidden = $('balkvak').hidden = accu; },
   flow(f: number | null) { $('flow').hidden = f === null; if (f === null) return; tekst($('flowx'), `×${Math.floor(f)}`); $('flowbalk').style.transform = `scaleX(${(f >= 5 ? 1 : f % 1).toFixed(2)})`; $('flow').classList.toggle('vol', f >= 5); },
   /** Zoekerhoekjes om een landmark. x en y in delen van het scherm. */
@@ -49,8 +75,6 @@ export const hud = {
     $('nabijL').style.background = $('nabijR').style.background = dichtst < 0.8 ? '#ffd34d' : '#fff';
     $('rand').style.opacity = rustigeRand ? (0.35 + 0.65 * Math.abs(bocht)).toFixed(2) : '0';
   },
-  /** De volgende plek op de route, met de afstand op tien meter nauwkeurig. */
-  doel(d: { naam: string; ver: number } | null) { $('doel').hidden = !d; if (d) { tekst($('doelnaam'), d.naam); tekst($('doelver'), `${nl(Math.max(1, Math.round(d.ver / 10)) * 10)} m`); } },
   /** De pijl aan de rand voor wie de route kwijt is. De hoek loopt linksom vanaf rechts. */
   wijzer(w: { hoek: number; ver: number } | null) {
     const e = $('wijzer'); e.hidden = !w; if (!w) return;
@@ -65,7 +89,7 @@ export const hud = {
   naam(i: number, m: { tekst: string; kleur: string; x: number; y: number; helder: number } | null) { const e = $('namen').children[i] as HTMLElement; if (!m) { if (!e.hidden) e.hidden = true; return; } e.hidden = false; tekst(e, m.tekst); e.style.setProperty('--k', m.kleur); e.style.left = `${(m.x * 100).toFixed(2)}%`; e.style.top = `${(m.y * 100).toFixed(2)}%`; e.style.opacity = m.helder.toFixed(2); },
   /** Drie, twee, een. Of op wie we nog wachten. */
   aftel(groot: string | null, klein = '') { const a = $('aftel'); a.hidden = groot === null; if (groot === null) return; const b = a.firstElementChild as HTMLElement; if (b.textContent !== groot) { b.textContent = groot; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; } tekst(a.lastElementChild as HTMLElement, klein); },
-  leeg() { this.aftel(null); for (let i = 0; i < 7; i++) this.naam(i, null); this.straat(null); this.doel(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); for (const i of [0, 1, 2, 3]) this.merk(i, null); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = true; },
+  leeg() { this.aftel(null); for (let i = 0; i < 7; i++) this.naam(i, null); this.straat(null); this.wenk(null); this.lijst(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); for (const i of [0, 1, 2, 3]) this.merk(i, null); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = true; },
   meld(t: string, sec = 2.2) { const m = $('melding'); tekst(m, t); m.hidden = !t; clearTimeout(meldKlok); if (t) meldKlok = window.setTimeout(() => { m.hidden = true; }, sec * 1000); },
   aanloop(t: string | null, helling = 0, vol = 0) {
     $('aanloop').hidden = t === null; if (t === null) return;

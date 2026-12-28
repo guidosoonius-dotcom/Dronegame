@@ -6,19 +6,13 @@ import { BANEN, baanVan, type Baan } from '../route';
 import { gekozen, knoppenIn, tegels } from './tegels';
 import type { Gids } from '../spel/gids';
 import type { Bijschrift } from '../spel/kaart';
-import { merken, SOORTNAAM, type Soort } from '../spel/opdrachten';
+import { merken, SOORTNAAM } from '../spel/opdrachten';
 import { heet, zeg } from '../taal';
 import { $, nl } from './hud';
 import { Kaart } from './kaart';
+import { teken } from './teken';
 
 const el = (soort: string, klasse = '', tekst = '') => { const e = document.createElement(soort); if (klasse) e.className = klasse; e.textContent = tekst; return e; };
-const SVG = 'http://www.w3.org/2000/svg';
-const TEKEN: Record<Soort | 'klaar', string> = { iconen: 'M7 10V7H10M14 7H17V10M17 14V17H14M10 17H7V14', precies: 'M7 6V18M17 6V18M12 8V16M10 14L12 16L14 14', film: 'M7 9H14V15H7ZM14 11.5L18 9.5V14.5L14 12.5', klaar: 'M7 12.5L10.6 16L17.2 8.6' };
-/** Een rond teken per opdracht; gevuld met een vinkje als hij gehaald is. */
-export function teken(soort: Soort, klaar: boolean) {
-  const s = document.createElementNS(SVG, 'svg'), c = document.createElementNS(SVG, 'circle'), p = document.createElementNS(SVG, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', klaar ? 'teken klaar' : 'teken');
-  for (const [k, v] of [['cx', '12'], ['cy', '12'], ['r', '10.8']]) c.setAttribute(k, v); p.setAttribute('d', TEKEN[klaar ? 'klaar' : soort]); s.append(c, p); return s;
-}
 export const trio = (gehaald: boolean[]) => { const t = el('span', 'trio'); t.append(...[0, 1, 2].map(i => el('i', gehaald[i] ? 'aan' : '')), el('span', 'stem', zeg(`${gehaald.filter(Boolean).length} van 3 opdrachten gehaald`, `${gehaald.filter(Boolean).length} of 3 missions complete`))); return t; };
 
 /** Bijschriften voor een route: de plekken van de opdrachten, elk één keer, op het punt van de lijn waar je er het dichtst bij bent. */

@@ -7,7 +7,7 @@ import { vind } from './panden';
 
 type Plek = readonly [number, number]; // oost, noord
 /** `top`: tot welke hoogte je er nog in vliegt (gewoon 9 meter); `bord`: hoe hoog het bordje bij het begin hangt. */
-export interface Steeg { naam: string; a: Plek; b: Plek; top?: number; bord?: number }
+export interface Steeg { naam: string; a: Plek; b: Plek; top?: number; bord?: number; hoe?: 'onder' | 'over' } // `hoe`: je vliegt er niet door, maar onder of over
 export type Doel =
   | { wat: 'iconen'; namen: string[] }
   | { wat: 'rakel'; meters: number; binnen: number }
@@ -21,8 +21,8 @@ export type Doel =
   | { wat: 'zweef'; om: string; x: number; z: number; straal: number; laag: number; traag: number; sec: number } // langzaam langs een toren
   | { wat: 'duik'; toon: string; van: number; tot: number; sec: number; bij?: Plek };
 export type Soort = 'iconen' | 'precies' | 'film';
-/** `merk`: wat er op het bordje in de lucht staat, als dat anders is dan gewoonlijk; `hoog`: hoe hoog dat bordje hangt. */
-export interface Opdracht { soort: Soort; tekst: string; doel: Doel; merk?: string | string[]; hoog?: number }
+/** `merk`: wat er op het bordje in de lucht staat, als dat anders is dan gewoonlijk; `hoog`: hoe hoog dat bordje hangt; `kort`: de naam onder de foto van het moment. */
+export interface Opdracht { soort: Soort; tekst: string; doel: Doel; merk?: string | string[]; hoog?: number; kort?: string }
 export const SOORTNAAM: Record<Soort, string> = { iconen: zeg('Iconen filmen', 'Film the landmarks'), precies: zeg('Precies vliegen', 'Fly precisely'), film: zeg('Filmshot', 'Film shot') };
 
 /** `deel` loopt van 0 tot 1; `h` zijn hulpwaarden per soort. */
@@ -38,7 +38,8 @@ export interface Kijk {
 const langs = (x: number, y: number, a: Plek, b: Plek) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l; return { u: ((x - a[0]) * tx + (y - a[1]) * ty) / l, zij: (x - a[0]) * ty - (y - a[1]) * tx, l }; };
 const inSteeg = (k: Kijk, s: Steeg) => { const p = langs(k.t.pos.x, -k.t.pos.z, s.a, s.b); return k.t.pos.y < (s.top ?? 9) && Math.abs(p.zij) < 3.4 && p.u > -0.04 && p.u < 1.04 ? p.u : null; };
 
-const naast = (x: number, y: number, lijn: readonly Plek[]) => { let d = 1e9; for (let i = 1; i < lijn.length; i++) { const p = langs(x, y, lijn[i - 1], lijn[i]), u = Math.min(1, Math.max(0, p.u)); d = Math.min(d, Math.hypot(p.zij, (p.u - u) * p.l)); } return d; };
+/** Hoe ver je naast een lijn bent, in meters. */
+export const langsLijn = (x: number, y: number, lijn: readonly Plek[]) => { let d = 1e9; for (let i = 1; i < lijn.length; i++) { const p = langs(x, y, lijn[i - 1], lijn[i]), u = Math.min(1, Math.max(0, p.u)); d = Math.min(d, Math.hypot(p.zij, (p.u - u) * p.l)); } return d; };
 const EVEN = 0.9; // zo lang mag het even misgaan zonder dat je opnieuw moet beginnen
 
 /** Eén stap. Geeft een korte melding als er een deel van de opdracht af is; bij de laatste staat `klaar` op waar. */
@@ -70,7 +71,7 @@ export function stapOpdracht(o: Opdracht, s: OpStand, k: Kijk): string | null {
       s.deel = Math.min(0.96, (y - d.van) / (d.tot - d.van)); return y > d.tot && k.inBeeld(d.toon, d.ver) ? af('') : null;
     }
     case 'sprint': case 'volg': case 'zweef': { // aan één stuk volhouden: h[0] is hoe ver je bent, h[1] wanneer het voor het laatst goed ging
-      const { x, y, z } = k.t.pos, snel = k.t.vel.length(), goed = d.wat === 'sprint' ? snel >= d.snel && y < d.hoog && d.langs.some(l => naast(x, -z, l) < d.breed) : d.wat === 'volg' ? y < d.hoog && naast(x, -z, d.langs) < d.breed && k.inBeeld(d.toon, d.ver) : snel < d.traag && y > d.laag && Math.hypot(x - d.x, z - d.z) < d.straal;
+      const { x, y, z } = k.t.pos, snel = k.t.vel.length(), goed = d.wat === 'sprint' ? snel >= d.snel && y < d.hoog && d.langs.some(l => langsLijn(x, -z, l) < d.breed) : d.wat === 'volg' ? y < d.hoog && langsLijn(x, -z, d.langs) < d.breed && k.inBeeld(d.toon, d.ver) : snel < d.traag && y > d.laag && Math.hypot(x - d.x, z - d.z) < d.straal;
       const stuk = d.wat === 'zweef' ? k.tijd - (h[2] ?? k.tijd) : k.weg; h[2] = k.tijd; if (goed) { h[0] = (h[0] ?? 0) + stuk; h[1] = k.tijd; } else if (k.tijd - (h[1] ?? -9) > EVEN) h[0] = 0;
       s.deel = Math.min(1, (h[0] ?? 0) / (d.wat === 'zweef' ? d.sec : d.meters)); return s.deel >= 1 ? af('') : null;
     }
@@ -103,7 +104,7 @@ export function merken(o: Opdracht, s: OpStand = nieuweStand(), gefilmd: (naam: 
 /** Welke knop een open opdracht op deze plek van je vraagt: gas boven het rechte water, de rem bij het carillon. */
 export function knopTip(opdrachten: readonly Opdracht[], stand: readonly OpStand[], t: Toestand): 'gas' | 'rem' | null {
   const { x, y, z } = t.pos; for (const [i, { doel: d }] of opdrachten.entries()) {
-    if (stand[i].klaar) continue; if (d.wat === 'sprint' && y < d.hoog + 1.5 && d.langs.some(l => naast(x, -z, l) < d.breed)) return 'gas'; if (d.wat === 'zweef' && y > d.laag && Math.hypot(x - d.x, z - d.z) < d.straal + 6) return 'rem';
+    if (stand[i].klaar) continue; if (d.wat === 'sprint' && y < d.hoog + 1.5 && d.langs.some(l => langsLijn(x, -z, l) < d.breed)) return 'gas'; if (d.wat === 'zweef' && y > d.laag && Math.hypot(x - d.x, z - d.z) < d.straal + 6) return 'rem';
   }
   return null;
 }

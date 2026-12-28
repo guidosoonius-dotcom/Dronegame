@@ -43,7 +43,7 @@ export const BANEN: Baan[] = [
     haltes: [['Hoornbrug', 13, -139.5], ['Visbanken', -42, -182], ['Gouwekerk', -86, -254], ['De Moriaan', 131, -277], ['Museum Gouda', 78, -193], ['Je piloot', 36, -150.5]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film de Gouwekerk, De Moriaan en Museum Gouda', 'Film the Gouwe Church, De Moriaan and Museum Gouda'), doel: { wat: 'iconen', namen: ['Gouwekerk', 'De Moriaan', 'Museum Gouda'] } },
-      { soort: 'precies', tekst: zeg('Vlieg onder het dak van de Visbanken door', 'Fly under the roof of the Fish Market'), doel: { wat: 'onder', plek: 'Visbanken', hoog: 2.72, meters: 10, vakken: [{ a: [-39.2, -170.3], b: [-53.7, -183.3], diep: 3.75 }, { a: [-43.9, -194.4], b: [-31.6, -182.1], diep: 3.6 }] } },
+      { soort: 'precies', tekst: zeg('Vlieg onder het dak van de Visbanken door', 'Fly under the roof of the Fish Market'), kort: zeg('Onder de Visbanken', 'Under the Fish Market'), doel: { wat: 'onder', plek: 'Visbanken', hoog: 2.72, meters: 10, vakken: [{ a: [-39.2, -170.3], b: [-53.7, -183.3], diep: 3.75 }, { a: [-43.9, -194.4], b: [-31.6, -182.1], diep: 3.6 }] } },
       { soort: 'film', tekst: zeg('Stijg van het water tot boven de daken, met de Gouwekerk in beeld', 'Climb from the water to above the rooftops, with the Gouwe Church in shot'), doel: { wat: 'kraan', toon: 'Gouwekerk', van: 4.5, tot: 24, sec: 10 } },
     ],
   }),
@@ -63,8 +63,8 @@ export const BANEN: Baan[] = [
     haltes: [['Agnietenkapel', 94.2, 168.7], ['Kleiweg', -1.3, 226], ['Kleiwegstraat', -42.1, 290.6], ['Vrouwetoren', -129.3, 241.3], ['Hofje van Cincq', -265.9, 125.7], ['Hofje van Letmaet', -281.2, 112.9], ['Turfmarkt', -190, 10.3], ['Vrouwebrug', -72, 102.4], ['Je piloot', 70, 150.4]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film de Vrouwetoren en de hofjes van Cincq en Letmaet', 'Film Our Lady\'s Tower and the Cincq and Letmaet almshouses'), doel: { wat: 'iconen', namen: ['Vrouwetoren', 'Hofje van Cincq', 'Hofje van Letmaet'] } },
-      { soort: 'precies', tekst: zeg('Vlieg het smalle water achter de huizen helemaal uit', 'Fly all the way along the narrow canal behind the houses'), doel: { wat: 'stegen', stegen: [{ naam: 'Smalle water', a: [10, 156.4], b: [62, 146.6], top: 5.4, bord: 6.4 }] } },
-      { soort: 'film', tekst: zeg('Stijg na de hofjes tot boven de daken, met de Sint-Jan in beeld', 'Climb past the almshouses to above the rooftops, with St John\'s in shot'), merk: zeg('Stijg tot boven de daken', 'Climb above the rooftops'), hoog: 12, doel: { wat: 'kraan', toon: 'Toren van de Sint-Jan', van: 5, tot: 14.4, sec: 10, ver: 420, bij: [-297, 78] } },
+      { soort: 'precies', tekst: zeg('Vlieg het smalle water achter de huizen helemaal uit', 'Fly all the way along the narrow canal behind the houses'), kort: zeg('Het smalle water', 'The narrow canal'), doel: { wat: 'stegen', stegen: [{ naam: 'Smalle water', a: [10, 156.4], b: [62, 146.6], top: 5.4, bord: 6.4, hoe: 'over' }] } },
+      { soort: 'film', tekst: zeg('Stijg na de hofjes tot boven de daken, met de Sint-Jan in beeld', 'Climb past the almshouses to above the rooftops, with St John\'s in shot'), merk: zeg('Stijg tot boven de daken', 'Climb above the rooftops'), hoog: 12, kort: zeg('Stijgshot Sint-Jan', 'Rising shot, St John\'s'), doel: { wat: 'kraan', toon: 'Toren van de Sint-Jan', van: 5, tot: 14.4, sec: 10, ver: 420, bij: [-297, 78] } },
     ],
   }),
   baan({ // ruim een kilometer: zonder gas ben je niet voor het eind van je accu terug
@@ -113,7 +113,7 @@ export const BANEN: Baan[] = [
     haltes: [['Willem Vroesentuin', 200.6, -95.8], ['Raoul Wallenbergplantsoen', 230.4, -54.6], ['Latijnse School', 276.2, -108], ['Swanenburghshofje', 259, -144.8], ['Spieringstraat', 222, -151], ['Museumtuin', 116, -127.4], ['Lazaruspoortje', 120, -111.3], ['Je piloot', 172, -100.8]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film de Latijnse School, het Swanenburghshofje en het Lazaruspoortje', 'Film the Latin School, the Swanenburgh almshouses and the Lazarus Gate'), doel: { wat: 'iconen', namen: ['Latijnse School', 'Swanenburghshofje', 'Lazaruspoortje'] } },
-      { soort: 'precies', tekst: zeg('Vlieg laag door de museumtuin en door het straatje achter de kerk', 'Fly low through the museum garden and the lane behind the church'), doel: { wat: 'stegen', stegen: [{ naam: 'Museumtuin', a: [121.5, -126.2], b: [95, -126.8], top: 6, bord: 5.6 }, { naam: 'Achter de Kerk', a: [93, -110.6], b: [126, -110.8], top: 6, bord: 5.6 }] } },
+      { soort: 'precies', tekst: zeg('Vlieg laag door de museumtuin en door het straatje achter de kerk', 'Fly low through the museum garden and the lane behind the church'), kort: zeg('Museumtuin en straatje', 'Museum garden and lane'), doel: { wat: 'stegen', stegen: [{ naam: 'Museumtuin', a: [121.5, -126.2], b: [95, -126.8], top: 6, bord: 5.6 }, { naam: 'Achter de Kerk', a: [93, -110.6], b: [126, -110.8], top: 6, bord: 5.6 }] } },
       { soort: 'film', tekst: zeg('Duik van de daken de tuinen in, met de Sint-Jan in beeld', 'Dive from the rooftops into the gardens, with St John\'s in shot'), merk: zeg('Duik de tuinen in', 'Dive into the gardens'), hoog: 14, doel: { wat: 'duik', toon: 'Sint-Janskerk', van: 10.5, tot: 5, sec: 7, bij: [162, -130] } },
     ],
   }),
@@ -142,7 +142,7 @@ export const BANEN: Baan[] = [
     haltes: [['Wijdstraat', 16.4, -68], ['Torenstraat', 33, -104.6], ['Zuidbeuk', ...kerk(20, 10.3)], ['Goudse Glazen', ...kerk(74, 4)], ['Kooromgang', ...kerk(98, -9.9)], ['Koorhek', ...kerk(79.5, 0)], ['Orgel', ...kerk(10.5, 0)], ['Kerksteeg', 41, -58.2], ['Je piloot', 17.3, -50]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film de Goudse Glazen, het koorhek en het orgel', 'Film the Gouda Windows, the choir screen and the organ'), doel: { wat: 'iconen', namen: ['Goudse Glazen', 'Koorhek', 'Orgel'] } },
-      { soort: 'precies', tekst: zeg('Vlieg door het koorhek en onder het orgel door naar buiten', 'Fly through the choir screen, then out beneath the organ'), doel: { wat: 'stegen', stegen: [{ naam: 'Koorhek', a: kerk(86.5, 0), b: kerk(73.5, 0), top: 3.75, bord: 5.9 }, { naam: 'Onder het orgel', a: kerk(14, 0), b: kerk(-3.8, 0), top: 4.6, bord: 5 }] } },
+      { soort: 'precies', tekst: zeg('Vlieg door het koorhek en onder het orgel door naar buiten', 'Fly through the choir screen, then out beneath the organ'), kort: zeg('Door koorhek en orgel', 'Choir screen and organ'), doel: { wat: 'stegen', stegen: [{ naam: 'Koorhek', a: kerk(86.5, 0), b: kerk(73.5, 0), top: 3.75, bord: 5.9 }, { naam: 'Onder het orgel', a: kerk(14, 0), b: kerk(-3.8, 0), top: 4.6, bord: 5 }] } },
       { soort: 'film', tekst: zeg('Stijg na het koorhek op, met het orgel in beeld', 'Climb after the choir screen, with the organ in shot'), merk: zeg('Stijg op naar het orgel', 'Climb towards the organ'), hoog: 11, doel: { wat: 'kraan', toon: 'Orgel', van: 3.4, tot: 7.6, sec: 9 } },
     ],
   }),
@@ -157,8 +157,8 @@ export const BANEN: Baan[] = [
     haltes: [['Lange Tiendeweg', 255.5, 30], ['Tiendewegbrug', 343, 92.6], ['Chocoladefabriek', 433.7, 84.8], ['Kruim', 453.4, 87.5], ['Dakterras', 436.3, 95.1], ['Houtmansplantsoen', 366.5, 3], ['Raoul Wallenbergplantsoen', 234, -40.2], ['Je piloot', 212, 1.4]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film De Doelen, het regenboogpad en de Chocoladefabriek', 'Film De Doelen, the rainbow crossing and the Chocolate Factory'), doel: { wat: 'iconen', namen: ['De Doelen', 'Regenboogpad', 'Chocoladefabriek'] } },
-      { soort: 'precies', tekst: zeg('Vlieg de grote trap op en onder de pergola door naar buiten', 'Fly up the big stairs, then out underneath the pergola'), doel: { wat: 'stegen', stegen: [{ naam: 'Grote trap', a: kaart(17.5, 46.4), b: kaart(17.5, 33.2), bord: 3.1 }, { naam: 'Pergola', a: kaart(7, 56), b: kaart(-4, 60.6), top: 12.6, bord: 11.7 }] } },
-      { soort: 'film', tekst: zeg('Verlaat het dakterras met de Sint-Jan recht voor je neus', 'Leave the roof terrace with St John\'s Church straight ahead'), merk: zeg('Dakterras', 'Roof terrace'), doel: { wat: 'onthulling', toon: 'Toren van de Sint-Jan', ver: 470, sec: 7, steeg: { naam: 'Dakterras', a: kaart(7.5, 38), b: kaart(7.5, 57), top: 13 } } },
+      { soort: 'precies', tekst: zeg('Vlieg de grote trap op en onder de pergola door naar buiten', 'Fly up the big stairs, then out underneath the pergola'), kort: zeg('Trap en pergola', 'Stairs and pergola'), doel: { wat: 'stegen', stegen: [{ naam: 'Grote trap', a: kaart(17.5, 46.4), b: kaart(17.5, 33.2), bord: 3.1, hoe: 'over' }, { naam: 'Pergola', a: kaart(7, 56), b: kaart(-4, 60.6), top: 12.6, bord: 11.7, hoe: 'onder' }] } },
+      { soort: 'film', tekst: zeg('Verlaat het dakterras met de Sint-Jan recht voor je neus', 'Leave the roof terrace with St John\'s Church straight ahead'), merk: zeg('Dakterras', 'Roof terrace'), kort: zeg('Sint-Jan onthuld', 'St John\'s revealed'), doel: { wat: 'onthulling', toon: 'Toren van de Sint-Jan', ver: 470, sec: 7, steeg: { naam: 'Dakterras', a: kaart(7.5, 38), b: kaart(7.5, 57), top: 13, hoe: 'over' } } },
     ],
   }),
 ];

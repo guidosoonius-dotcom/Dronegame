@@ -62,7 +62,7 @@ export const BANEN: Baan[] = [
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film het Viaduct, de Zwevende vergaderzalen en de Noordwestvin', 'Film the Viaduct, the Floating Meeting Rooms and the Northwest Fin'), doel: { wat: 'iconen', namen: ['Viaduct', 'Zwevende vergaderzalen', 'Noordwestvin'] } },
       { soort: 'precies', tekst: zeg('Vlieg 150 meter aan één stuk vol gas, laag over het water', 'Fly 150 metres at full throttle in one go, low over the water'), merk: ['Het water achter Langerhuize'], doel: { wat: 'sprint', meters: 150, snel: 16, hoog: 5, breed: 12, langs: [[[118, 60], [64, 76], [-8, 96], [-90, 117], [-166, 143]]] } },
-      { soort: 'film', tekst: zeg('Kom onder het viaduct vandaan met de Noordoostvin in beeld', 'Come out from under the viaduct with the Northeast Fin in shot'), doel: { wat: 'onthulling', steeg: { naam: 'Viaduct', a: [202.5, 148], b: [183.5, 92.5] }, toon: 'Noordoostvin', sec: 5 } },
+      { soort: 'film', tekst: zeg('Kom onder het viaduct vandaan met de Noordoostvin in beeld', 'Come out from under the viaduct with the Northeast Fin in shot'), doel: { wat: 'onthulling', steeg: { naam: 'Viaduct', a: [202.5, 148], b: [183.5, 92.5], hoe: 'onder' }, toon: 'Noordoostvin', sec: 5 } },
     ],
   }),
   baan({
@@ -90,7 +90,7 @@ export const BANEN: Baan[] = [
     haltes: [['Parkeergarage', -46.3, -3.6], ['Mozaïekbar', 34.5, 34], ['Glazen lift', 34.4, 12.4], ['Dakluik', 35.2, 19.4], ['Je piloot', -49.2, -20.8]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film de Parkeergarage, de Mozaïekbar en de Glazen lift', 'Film the Car Park, the Mosaic Bar and the Glass Lift'), doel: { wat: 'iconen', namen: ['Parkeergarage', 'Mozaïekbar', 'Glazen lift'] } },
-      { soort: 'precies', tekst: zeg('Vlieg drie gangen van de garage helemaal uit', 'Fly all the way down three lanes of the car park'), hoog: 1.9, doel: { wat: 'stegen', stegen: [{ naam: zeg('Gang A', 'Lane A'), a: [-45.5, 2], b: [-45.5, 29] }, { naam: zeg('Gang B', 'Lane B'), a: [-39, 35], b: [-20, 35] }, { naam: zeg('Gang C', 'Lane C'), a: [-7, 51], b: [29, 51] }] } },
+      { soort: 'precies', tekst: zeg('Vlieg drie gangen van de garage helemaal uit', 'Fly all the way down three lanes of the car park'), hoog: 1.9, kort: zeg('Drie gangen', 'Three lanes'), doel: { wat: 'stegen', stegen: [{ naam: zeg('Gang A', 'Lane A'), a: [-45.5, 2], b: [-45.5, 29] }, { naam: zeg('Gang B', 'Lane B'), a: [-39, 35], b: [-20, 35] }, { naam: zeg('Gang C', 'Lane C'), a: [-7, 51], b: [29, 51] }] } },
       { soort: 'film', tekst: zeg('Vlieg de garage uit met de Glazen lift in beeld', 'Fly out of the car park with the Glass Lift in shot'), doel: { wat: 'onthulling', steeg: { naam: zeg('Gang C', 'Lane C'), a: [-7, 51], b: [29, 51] }, toon: 'Glazen lift', sec: 5 } },
     ],
   }),

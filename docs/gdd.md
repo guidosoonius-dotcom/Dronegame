@@ -395,8 +395,15 @@ blokken met een dak, zodat de straat ergens op uitkijkt ([`tools/stad/noordrand.
 Boven aan het keuzescherm staan alle routes naast elkaar als tegels, per niveau bij elkaar: de echte vorm van de route als rode lijn, een
 korte naam en drie stippen voor de opdrachten. De gekozen tegel is rood en wijst naar de uitleg eronder, en op het witte stadsmodel erachter ligt
 dezelfde route. Zo zie je in één oogopslag dat er iets te kiezen valt. Dezelfde rij staat op het scorebord en in de racekamer; daar
-kiest degene die de race start. Een gehaalde opdracht blijft gehaald. In het spel zie je de drie stippen onder je punten, en bij elk doel hangt een klein bordje. Alle
+kiest degene die de race start. Een gehaalde opdracht blijft gehaald. Alle
 routes zijn vanaf het begin open. Kaarslicht en het glas blijven op de plank.
+
+**Wat je moet doen, staat steeds in beeld.** Voor de start zie je de shotlijst: je drie opdrachten als haltes aan de rode lijn. Vlieg je, dan
+schuift die lijst weg en staat er rechtsboven nog één regel: wat je nu doet, waar, en hoe ver het nog is, zoals "Film / De Waag / 80 m" of
+"Vlieg door / Kerksteeg". De regel kiest zelf wat het eerst aan de beurt is (`src/spel/wenken.ts`) en telt mee als je bezig bent: "60 van 150 m".
+Het bordje bij die plek in de stad is geel, de andere zijn donker. Onder de accu staan de drie tekens van je opdrachten met een rand die volloopt.
+**Haal je iets, dan zie je het terug.** Een foto uit je eigen vlucht schuift even in beeld, en op de uitslag hangen de foto's bij de opdrachten.
+Bij een precieze vlucht of een filmshot komt er een foto van buitenaf bij, met je drone erop. Een tik speelt het stukje film. De foto's blijven op het toestel.
 
 ![Het keuzescherm met negen routes in drie niveaus](concept/routes.webp)
 
@@ -651,13 +658,17 @@ zijn tot op het laatste cijfer gelijk aan de versie ervoor.
 De menu's hebben één idee: **je vlucht is een rode lijn**. Die lijn is echt, geen plaatje. Hij hangt in de stad, loopt
 door de keuzes van het menu, draait om de toren van de Sint-Jan en eindigt bij de drone. Kies je Vliegen, dan begint daar je take.
 
-- **Startscherm:** Vliegen (in je eentje), Samen racen (met vrienden), Oefenen, Scorebord en Instellingen zijn punten op de lijn. Bij
+- **Titel:** het woord Rakelings heeft een eigen vorm. Een kleine drone komt van links over de rode lijn binnen, weeft voor en achter de
+  letters langs, tikt de punt van de i weg en gaat zelf op die plek hangen. De letters buigen mee met zijn wind, en de punt stuitert over
+  de n, de g en de s van de titel af. Daarna maakt de drone af en toe een looping door de letters, ook als je op de titel tikt.
+- **Startscherm:** Vliegen (in je eentje), Samen racen (met vrienden), Scorebord en Instellingen zijn punten op de lijn. Bij
   Samen racen hangen er drie drones aan de lijn in plaats van één. Racen tegen je eigen lijn heet Versla jezelf en staat
   bij de routes en op de uitslag, dus altijd bij het vliegen in je eentje. Daaronder kies je je besturing en
   schuif je tussen gouden uur en winter. De stad erachter verandert meteen mee.
 - **Instellingen:** drie bladen, Spel, Vliegen en Meer. Elke keuze is een kort stuk lijn met punten.
 - **Uitslag:** Gouda als wit kleimodel, met jouw vlucht als rode lijn en de drone die hem navliegt. Hooguit vier
-  bijschriften wijzen je beste momenten aan, bij een race de gemiste poorten. Met één knop wissel je naar de film.
+  bijschriften wijzen je beste momenten aan, bij een race de gemiste poorten. Met één knop wissel je naar de film. Na een take
+  staan je drie opdrachten er met de foto van het moment zelf. Een tik op een foto speelt dat stukje van je vlucht.
 - **Altijd terug:** op de uitslag, de routekeuze, het racescherm en het scorebord staat rechtsboven op dezelfde plek een
   donkere knop Menu. Pauze, het schermslot en de testronde hebben naast de hoofdkeuze een knop Naar het menu. Tijdens het
   vliegen stop je met het kruisje linksboven.

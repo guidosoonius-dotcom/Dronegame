@@ -17,7 +17,6 @@ export interface Bewaard {
   omgekeerd: boolean;
   geluid: boolean; muziek: boolean;
   meetpaneel: boolean;
-  beste: { tijd: number; lichtjes: number };
   stijl: Stijl; beeld: 'auto' | 'mooi' | 'vlot'; slinger: boolean;
   besturing: Besturing | null; takes: number;
   baan: BaanId; banen: Partial<Record<BaanId, Baanstand>>;
@@ -41,7 +40,7 @@ export function lees(): Bewaard {
   const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const begin: Bewaard = {
     comfort: { horizonVast: rustig, kleineHoek: rustig, geenSchok: rustig, rustigeRand: rustig },
-    gevoeligheid: 'normaal', omgekeerd: false, geluid: true, muziek: true, meetpaneel: false, beste: { tijd: 0, lichtjes: 0 },
+    gevoeligheid: 'normaal', omgekeerd: false, geluid: true, muziek: true, meetpaneel: false,
     stijl: 'goud', beeld: 'auto', slinger: true, besturing: null, takes: 0, baan: BANEN[0].id, banen: {}, kaartjes: [], vondsten: [], scherm: { vast: null, tips: 0, klapte: false }, rondes: {}, speler: { sleutel: '', naam: '' }, wacht: [],
   };
   try { const oud = haalOver(JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Record<string, unknown>); return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }

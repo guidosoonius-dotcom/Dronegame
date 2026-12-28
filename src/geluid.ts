@@ -69,6 +69,8 @@ export class Geluid {
   carillon() { this.muziek.wijk(1.1); [0, 4, 7, 12, 9].forEach((n, i) => this.klok(this.muziek.toon * 2 ** (n / 12), 0.075, i * 0.13)); }
   /** Iets verstopts gevonden: vier noten, een voor elke letter. */
   vondst() { this.muziek.wijk(0.9); [4, 7, 12, 16].forEach((n, i) => { const f = this.muziek.toon * 2 ** (n / 12); this.klok(f, 0.06, i * 0.11); setTimeout(() => this.toon(f, f * 1.003, 0.05, 0.16, 'triangle'), i * 110); }); }
+  /** De sluiter van een fototoestel: twee droge tikjes. */
+  sluiter() { this.blaas(3600, 2400, 0.34, 0.05, 2.4); setTimeout(() => this.blaas(2100, 1500, 0.3, 0.07, 2), 70); }
   /** Door een steeg of boomkruin. */
   zoefje() { this.blaas(500, 2600, 0.3, 0.5); }
   /** De flow gaat een trede omhoog. */

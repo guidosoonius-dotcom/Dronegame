@@ -48,7 +48,7 @@ export const BANEN: Baan[] = [
     haltes: [['Woonblok met de kantelen', -362, -80.2], ['Gouweplein', -368, -256], ['Smalle doorgang', -368, -150.9], ['De Kroon', -356.4, -72.6], ['Grote trap', -320.6, -49], ['Daktuin', -315.8, -108], ['Je piloot', -349, -79.4]],
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film De Kroon, het Woonblok met de kantelen en de hal van het Gouweplein', 'Film The Crown, the Battlement Block and the hall of the Gouweplein'), doel: { wat: 'iconen', namen: ['De Kroon', 'Woonblok met de kantelen', 'Gouweplein'] } },
-      { soort: 'precies', tekst: zeg('Duik in de hal langs de roltrappen omlaag en vlieg door de smalle doorgang', 'Dive past the escalators in the hall, then take the narrow passage'), doel: { wat: 'stegen', stegen: [{ naam: zeg('Hal met de klok', 'Hall with the clock'), a: [-368, -214], b: [-368, -258] }, { naam: zeg('Smalle doorgang', 'Narrow passage'), a: [-342.6, -150.9], b: [-391, -150.9] }] } },
+      { soort: 'precies', tekst: zeg('Duik in de hal langs de roltrappen omlaag en vlieg door de smalle doorgang', 'Dive past the escalators in the hall, then take the narrow passage'), kort: zeg('Hal en doorgang', 'Hall and passage'), doel: { wat: 'stegen', stegen: [{ naam: zeg('Hal met de klok', 'Hall with the clock'), a: [-368, -214], b: [-368, -258] }, { naam: zeg('Smalle doorgang', 'Narrow passage'), a: [-342.6, -150.9], b: [-391, -150.9] }] } },
       { soort: 'film', tekst: zeg('Duik van de daken de winkelstraat in, tot De Kroon in beeld is', 'Dive from the roofs into the shopping street until The Crown is in shot'), merk: zeg('Duik de straat in', 'Dive into the street'), hoog: 14, doel: { wat: 'duik', toon: 'De Kroon', van: 13, tot: 6, sec: 13 } },
     ],
   }),
@@ -80,7 +80,7 @@ export const BANEN: Baan[] = [
     opdrachten: [
       { soort: 'iconen', tekst: zeg('Film De Wokkels, het Gemaal, de Remonstrantse kerk en de Oude pastorie', 'Film the Wokkels, Pumping Station, Remonstrant Church and Old Vicarage'), doel: { wat: 'iconen', namen: ['De Wokkels', 'Gemaal Van der Breggen', 'Remonstrantse kerk', 'Oude pastorie'] } },
       { soort: 'precies', tekst: zeg('Vlieg tussen de twee Wokkels door', 'Fly between the two Wokkels'), doel: { wat: 'stegen', stegen: [{ naam: zeg('Tussen de Wokkels', 'Between the Wokkels'), a: [-734, -444], b: [-720, -444] }] } },
-      { soort: 'film', tekst: zeg('Duik onder de hefbrug door en stijg tot de Brugkerk in beeld is', 'Fly under the lift bridge and climb until the Brugkerk is in shot'), doel: { wat: 'onthulling', steeg: { naam: 'Hefbrug', a: [188, 155], b: [193.6, 182] }, toon: 'Brugkerk', sec: 9 } },
+      { soort: 'film', tekst: zeg('Duik onder de hefbrug door en stijg tot de Brugkerk in beeld is', 'Fly under the lift bridge and climb until the Brugkerk is in shot'), doel: { wat: 'onthulling', steeg: { naam: 'Hefbrug', a: [188, 155], b: [193.6, 182], hoe: 'onder' }, toon: 'Brugkerk', sec: 9 } },
     ],
   }),
 ];

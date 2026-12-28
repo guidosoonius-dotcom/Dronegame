@@ -3,11 +3,14 @@ import type { Race } from '../spel/race';
 import type { Samenrace } from '../spel/samen';
 import type { Uitslag } from '../spel/take';
 import { tuning } from '../tuning';
-import { SOORTNAAM, type Opdracht } from '../spel/opdrachten';
+import type { Opdracht, OpStand } from '../spel/opdrachten';
+import { gevorderd, kort } from '../spel/wenken';
 import { css } from '../spel/kleuren';
 import { heet, rang, zeg } from '../taal';
 import { racetijd } from './bord';
+import { dias } from './fotorol';
 import { $, nl } from './hud';
+import { teken } from './teken';
 
 const el = (soort: string, klasse: string, tekst = '') => { const e = document.createElement(soort); if (klasse) e.className = klasse; e.textContent = tekst; return e; };
 const regel = (naam: string, waarde: string, aan = true) => { const r = el('div', aan ? 'regel' : 'regel uit'); r.append(el('span', '', naam), el('b', '', waarde)); return r; };
@@ -23,13 +26,22 @@ const KOP = { accu: zeg('De accu is leeg', 'The battery is empty'), zelf: zeg('D
 const GEMIST = zeg('Gemiste poorten', 'Missed gates');
 const ALLES = 4; // Eén take, Loop, Drie hoogtes en Nette piloot
 
-export function toonTake(u: Uitslag, naam: string, record: boolean, kanRacen: boolean, opdrachten: Opdracht[]) {
+export function toonTake(u: Uitslag, naam: string, record: boolean, kanRacen: boolean) {
   $('uitslagkop').textContent = KOP[u.reden]; $('uitslagtake').textContent = `${naam}, ${nl(u.meters)} m in ${nl(u.duur, 0)} s`; telOp(u.punten); $('puntlabel').textContent = record ? zeg('Je beste take', 'Your best take') : '';
   $('regels').replaceChildren(
     regel(zeg('Rakel', 'Close calls'), nl(u.rakel)), regel(zeg('Kader', 'Framing'), nl(u.kader), u.kader > 0), regel(zeg('Doorgang', 'Gaps'), nl(u.doorgang), u.doorgang > 0), regel(zeg('Eindshot', 'Final shot'), nl(u.slot), u.slot > 0),
     regel(zeg('Opdrachten', 'Missions'), nl(u.bonus), u.bonus > 0), regel(zeg('Keurmerken', 'Badges'), `${u.keurmerken.length} ${zeg('van', 'of')} ${ALLES}`, u.keurmerken.length > 0));
-  $('keur').replaceChildren(...opdrachten.map((o, i) => { const aan = u.opdrachten[i], e = el('li', aan ? 'aan' : '', SOORTNAAM[o.soort]); e.append(el('span', 'stem', aan ? zeg(': gehaald', ': complete') : zeg(': niet gehaald', ': not complete'))); return e; })); $('keur').hidden = false; $('merktekst').textContent = u.keurmerken.join(', '); $('merktekst').hidden = !u.keurmerken.length; $('uitslag').classList.remove('race');
+  $('merktekst').textContent = u.keurmerken.join(', '); $('merktekst').hidden = !u.keurmerken.length; $('uitslag').classList.remove('race');
   $('racen').hidden = !kanRacen; $('racen').textContent = zeg('Versla jezelf', 'Beat yourself'); $('nogeens').textContent = zeg('Nog een take', 'Another take'); $('uitslagstop').hidden = false; $('uitslag').hidden = false;
+}
+
+/** Je drie opdrachten met de foto's van het moment zelf. Een tik speelt het stukje van je vlucht dat erbij hoort (`kies`); `open` is het stukje dat nu draait. */
+export function toonKeur(opdrachten: Opdracht[], stand: OpStand[], fotos: (i: number) => HTMLCanvasElement[], rustig: boolean, kies: ((i: number) => void) | null, open: number) {
+  const had = [...$('keur').querySelectorAll('button')].indexOf(document.activeElement as HTMLButtonElement); // blijf met het toetsenbord of VoiceOver op dezelfde foto
+  $('keur').replaceChildren(...opdrachten.map((o, i) => {
+    const s = stand[i], F = fotos(i), li = el('li', s.klaar ? 'aan' : ''), b = el('button', 'foto') as HTMLButtonElement, ver = s.klaar ? '' : gevorderd(o, s); b.disabled = !F.length || !kies; b.setAttribute('aria-pressed', String(open === i)); b.onclick = () => kies?.(i);
+    b.append(F.length ? dias(F, rustig) : el('span', 'dias'), teken(o.soort, s.klaar)); if (ver) b.append(el('small', '', ver)); b.append(el('span', 'naam', kort(o)), el('span', 'stem', s.klaar ? zeg(', gehaald. Bekijk het moment', ', complete. Watch the moment') : zeg(', niet gehaald', ', not complete'))); li.append(b); return li;
+  })); $('keur').hidden = false; if (had >= 0) $('keur').querySelectorAll('button')[had].focus({ preventScroll: true });
 }
 
 export function toonRace(r: Race, beste: number, record: boolean) {

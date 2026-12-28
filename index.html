@@ -42,7 +42,9 @@
     <p id="aanlooptekst" role="status"></p>
   </div>
 
-  <p id="doel" hidden><span id="doelnaam"></span> <b id="doelver"></b></p>
+  <div id="doel" hidden><i id="doelteken"></i><p><small id="doeldoe"></small><b id="doelwat"></b></p><span id="doelver"></span></div>
+  <figure id="kiek" hidden><figcaption id="kiektekst" role="status"><b></b><span></span></figcaption></figure>
+  <ul id="lijst" hidden></ul>
   <div id="wijzer" hidden><svg viewBox="-32 -32 64 64" aria-hidden="true"><path d="M-16 -22L22 0L-16 22L-6 0Z"/></svg><span id="wijzertekst"></span></div>
   <p id="straat" aria-hidden="true"></p>
   <div id="merken" aria-hidden="true"><p hidden></p><p hidden></p><p hidden></p><p hidden></p></div>
@@ -68,6 +70,7 @@
       <div class="knoppen"><button class="knop" id="nogeens">Nog een take</button><button class="knop stil" id="racen">Versla jezelf</button><button class="knop stil" id="uitslagstop">Routes</button></div>
     </div>
     <button id="wissel" hidden></button>
+    <p id="filmtekst" role="status" hidden></p>
   </div>
   <div id="routes" hidden>
     <div class="slip">
@@ -137,7 +140,6 @@
     <nav id="start" aria-label="Menu" hidden>
       <button class="halte groot" id="vliegknop"><span>Vliegen <small>in je eentje</small></span><svg class="punt" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5"/><path d="M16 12.5L28 20L16 27.5Z"/></svg></button>
       <button class="halte" id="raceknop"><span>Samen racen <small>met vrienden</small></span><svg class="punt drie" viewBox="0 0 64 26" aria-hidden="true"><circle cx="12" cy="13" r="8.5"/><circle cx="52" cy="13" r="8.5"/><circle cx="32" cy="13" r="10.5"/></svg></button>
-      <button class="halte" id="oefenknop"><span>Oefenen</span><i class="punt"></i></button>
       <button class="halte" id="bordknop"><span>Scorebord</span><i class="punt"></i></button>
       <button class="halte" id="instelknop"><span>Instellingen</span><i class="punt"></i></button>
     </nav>

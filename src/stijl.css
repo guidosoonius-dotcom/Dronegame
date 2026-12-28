@@ -57,6 +57,14 @@ a{color:inherit}
 #menu.dicht .blad{opacity:0}
 .blad header{position:absolute;left:var(--rl);top:calc(22*var(--u) + env(safe-area-inset-top))}
 h1{font-size:calc(100*var(--u));line-height:1;letter-spacing:-.01em;margin-left:-.05em;white-space:nowrap}
+/* De titel (titel.ts): de lijn weeft tussen de letters door, en een kleine drone is de punt op de i. */
+h1[aria-label]{position:relative;isolation:isolate;width:max-content}h1.wacht>:not(.woord){visibility:hidden}
+.woord i{position:relative;display:inline-block;font-style:normal;transform-origin:50% 92%}.voor{z-index:3}.achter{z-index:1}
+.titellijn,.titellijn svg{position:absolute;top:0;left:0;height:1.5em}.titellijn{z-index:2;top:-.5em;left:-1.9em;overflow:hidden;pointer-events:none}.titellijn path{fill:var(--lijn)}
+.titelstip{position:absolute;z-index:3;left:calc(var(--ix) - .05em);top:.08em;width:.1em;height:.1em;border-radius:50%;background:currentColor;opacity:0}
+.titeldrone{position:absolute;z-index:2;left:calc(var(--ix) - .25em);top:-.06em;width:.5em;height:.21em;pointer-events:none}.titeldrone span{position:absolute;inset:0;animation:zweef 1.7s ease-in-out infinite alternate}.titeldrone svg{display:block;width:100%;fill:var(--lijn)}.poot{fill:none;stroke:var(--lijn);stroke-width:1.5;stroke-linecap:round}
+.titeldrone i{position:absolute;top:.026em;left:0;width:.19em;height:.024em;border-radius:50%;background:var(--lijn);opacity:.82;animation:rotor .11s linear infinite alternate}.titeldrone i+i{left:auto;right:0;animation-duration:.13s}
+@keyframes rotor{to{transform:scaleX(.42)}}@keyframes zweef{from{transform:translateY(-.014em) rotate(-2deg)}to{transform:translateY(.016em) rotate(2.5deg)}}.rust .titeldrone :is(span,i){animation:none}
 #intro{font-size:calc(18*var(--u));font-weight:600;line-height:1.3;margin-top:calc(4*var(--u))}
 #tip{font-size:max(13px,calc(14.5*var(--u)));line-height:1.35;margin-top:calc(3*var(--u));max-width:calc(530*var(--u))}
 #beste{position:absolute;right:var(--rr);top:calc(28*var(--u) + env(safe-area-inset-top));text-align:right;font-size:calc(14*var(--u));font-weight:600;line-height:1.25}
@@ -163,9 +171,12 @@ dialog::backdrop{background:none}:root:has(dialog.vel[open]) :is(#beste,#vondstk
 #accuvol{display:block;height:100%;border-radius:5px;background:linear-gradient(#ffe48a,var(--kaars) 45%,#f0b52e);transform-origin:0 50%}
 #klok #accu b{position:absolute;inset:0;font-size:20px;line-height:36px;letter-spacing:0;color:#fff6e4}#klok #accudonker{color:#3a0d1a;text-shadow:none}
 #accu.laag #accuvol{background:linear-gradient(#ffb469,#f58a2c 45%,#dd6a14)}#accu.leeg #accuvol{background:linear-gradient(#ff7a66,#e23a2c 45%,#c4122c)}#accu.leeg>i{animation:gloei .9s ease-in-out infinite alternate}
-#doelen{display:flex;justify-content:center;gap:7px;margin-top:4px}
-#doelen i{--d:0;width:15px;height:15px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--donker),.72) 56%,transparent 60%),conic-gradient(var(--kaars) calc(var(--d)*360deg),rgba(255,246,228,.62) 0);box-shadow:0 0 6px rgba(var(--donker),.6)}
-#doelen .klaar{background:var(--kaars);animation:tik .5s cubic-bezier(.2,1.8,.4,1)}
+/* Een opdracht in beeld is steeds hetzelfde rondje: het teken in het midden, en de rand loopt vol. Onder de accu staan ze alle drie, rechtsboven de opdracht die nu aan de beurt is. */
+#doelen{display:flex;justify-content:center;gap:7px;margin-top:5px}
+#doelen i,#doelteken{--d:0;flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:radial-gradient(closest-side,rgb(var(--donker)) 78%,transparent 82%),conic-gradient(var(--kaars) calc(var(--d)*360deg),rgba(255,246,228,.5) 0);box-shadow:0 0 8px rgba(var(--donker),.55)}
+#doelen .teken,#doelteken .teken{width:92%;height:92%;stroke:#fff6e4;stroke-width:1.9}#doelen circle,#doelteken circle{stroke:none}
+#doelen i{opacity:.82}#doelen .nu{opacity:1}#doelen .nu .teken{stroke:var(--kaars)}
+#doelen i.klaar{opacity:1;background:var(--kaars);animation:tik .5s cubic-bezier(.2,1.8,.4,1)}:is(#doelen,#doelteken) svg.klaar path{stroke:var(--inkt);stroke-width:3}:is(#doelen,#doelteken) svg.klaar circle{fill:none}#doelteken:has(.klaar){background:var(--kaars)}
 @keyframes tik{from{transform:scale(2)}}
 @keyframes gloei{to{box-shadow:0 0 18px 3px rgba(255,80,60,.75)}}
 #flow{position:absolute;left:calc(84px + var(--vl));top:calc(12px + var(--vb));min-width:74px}
@@ -195,7 +206,7 @@ dialog::backdrop{background:none}:root:has(dialog.vel[open]) :is(#beste,#vondstk
 #aanloop .lijn{stroke:rgba(255,255,255,.75);stroke-dasharray:1 8}
 #ring{stroke:var(--kaars);stroke-width:5;stroke-dasharray:0 100}
 #aanlooptekst{font-weight:700;font-size:25px;line-height:1.15;text-align:center;max-width:17em;text-wrap:balance}
-#melding{position:absolute;left:50%;top:calc(98px + var(--vb));transform:translateX(-50%);font-weight:700;font-size:20px;line-height:1.15;text-align:center;width:max-content;max-width:80%;text-wrap:balance;pointer-events:none}
+#melding{position:absolute;left:50%;top:calc(108px + var(--vb));transform:translateX(-50%);font-weight:700;font-size:20px;line-height:1.15;text-align:center;width:max-content;max-width:80%;text-wrap:balance;pointer-events:none}
 #cut{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none}
 #cut::before{content:"";position:absolute;left:-10%;right:-10%;top:50%;height:46%;transform:translateY(-50%) rotate(-7deg);background:var(--rood)}
 #cut b{position:relative;font:400 min(28cqh,140px)/.9 var(--kop);transform:rotate(-7deg)}
@@ -206,6 +217,7 @@ dialog::backdrop{background:none}:root:has(dialog.vel[open]) :is(#beste,#vondstk
 #straat::before,#straat::after{content:"";width:26px;height:2px;border-radius:1px;background:currentColor;opacity:.75;box-shadow:0 0 8px rgba(var(--donker),.9)}
 #spel:has(#meter:not([hidden])) #straat{bottom:calc(88px + var(--vo))}
 #merken p{--r:calc(var(--x)*1cqw);--s:calc(clamp(var(--vl) + 10px + var(--b,0px)/2,var(--r),100cqw - var(--vr) - 10px - var(--b,0px)/2) - var(--r));position:absolute;left:var(--r);transform:translate(calc(-50% + var(--s)),calc(-100% - 12px));padding:3px 9px 4px;border-radius:12px;background:rgba(var(--donker),.46);color:#fff6e4;font:400 15px/1.15 var(--kop);white-space:nowrap;pointer-events:none}
+#merken .teken{width:18px;height:18px;margin:-3px 5px -4px -3px;stroke:currentColor;stroke-width:1.9}#merken .nu{z-index:1;background:var(--kaars);color:var(--inkt)}#merken .nu::after{background:var(--kaars)}
 #merken p::after{content:"";position:absolute;left:clamp(12px,50% - var(--s),100% - 12px);top:100%;width:2px;height:11px;margin-left:-1px;background:#fff6e4;box-shadow:0 0 5px rgba(var(--donker),.8)}
 #kader{position:absolute;width:var(--m);aspect-ratio:1.25;transform:translate(-50%,-50%);pointer-events:none}
 #kader i{position:absolute;width:26px;height:26px;border:3px solid #fff;border-right:0;border-bottom:0;filter:drop-shadow(0 1px 4px rgba(var(--donker),.7))}
@@ -221,9 +233,24 @@ dialog::backdrop{background:none}:root:has(dialog.vel[open]) :is(#beste,#vondstk
 #spel:has(#kaartje:not([hidden])) #straat{opacity:0}#spel:has(#meter:not([hidden])) #kaartje{bottom:calc(88px + var(--vo))}
 @keyframes in{from{transform:translateX(-24px);opacity:0}}
 @keyframes op{from{opacity:0}}
-#doel{position:absolute;right:calc(18px + var(--vr));top:calc(12px + var(--vb));font-size:15px;font-weight:600;line-height:48px;pointer-events:none;white-space:nowrap}
-#doel b{color:var(--kaars);font-variant-numeric:tabular-nums}
-#hud:has(#nul:not([hidden]))~#doel{top:calc(62px + var(--vb));line-height:1.3}
+#doel{--y:12px;position:absolute;right:calc(16px + var(--vr));top:calc(var(--y) + var(--vb));display:flex;align-items:center;gap:9px;max-width:calc(50cqw - 104px - var(--vr));min-height:46px;padding:4px 14px 5px 6px;border-radius:24px;background:rgba(var(--donker),.6);color:#fff6e4;line-height:1.12;white-space:nowrap;pointer-events:none;text-shadow:none;animation:doelin .4s cubic-bezier(.2,.9,.3,1)}
+#doel p{min-width:0}#doeldoe{display:block;color:var(--kaars);font-size:13px;font-weight:600}#doelwat{display:block;overflow:hidden;text-overflow:ellipsis;font:400 19px/1.15 var(--kop)}#doelver{margin-left:5px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+#doelteken{width:36px;height:36px}#doelteken .teken{width:86%;height:86%}
+#doel.vlak{box-shadow:0 0 0 2px var(--kaars)}@keyframes doelin{from{transform:translateX(30px);opacity:0}}
+#hud:has(#nul:not([hidden]))~:is(#doel,#kiek){--y:66px}
+/* De foto van een gehaald moment hangt even onder je opdracht, aan de rand. */
+#kiek{--y:12px;position:absolute;right:calc(20px + var(--vr));top:calc(var(--y) + 54px + var(--vb));width:174px;margin:0;padding:5px 5px 0;border-radius:3px;background:#fffaf0;color:var(--inkt);box-shadow:0 6px 22px rgba(var(--donker),.55);transform:rotate(2deg);pointer-events:none;animation:kiekin .5s cubic-bezier(.2,1.25,.4,1)}
+#kiek canvas{display:block;width:100%;aspect-ratio:1.6;border-radius:1px;animation:belicht .9s ease-out}
+#kiektekst{padding:4px 3px 6px;line-height:1.15}#kiektekst b{display:block;font:400 16px/1.15 var(--kop)}#kiektekst span{font-size:12px;font-weight:600;color:var(--zacht)}
+#kiek.klaar{background:var(--kaars)}#kiek.klaar #kiektekst span{color:inherit}#kiek.uit{transform:translateX(120%) rotate(9deg);opacity:0;transition:transform .32s cubic-bezier(.6,0,.9,.4),opacity .32s}
+@keyframes kiekin{from{transform:translate(70%,-18%) rotate(14deg);opacity:0}}@keyframes belicht{from{filter:brightness(3.2) saturate(.2)}}
+/* De shotlijst voor de start: je drie opdrachten als haltes aan één lijn, tussen je duimen. */
+#lijst{position:absolute;left:50%;bottom:calc(12px + var(--vo));transform:translateX(-50%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(9*var(--u));width:min(calc(576*var(--u)),100cqw - 290*var(--u));margin:0;padding:0;list-style:none;pointer-events:none}
+#lijst li::before{content:"";position:absolute;left:calc(-4.6*var(--u));right:calc(-4.6*var(--u));top:calc(-2*var(--u));height:calc(4*var(--u));background:var(--lijn)}#lijst li:first-child::before{left:50%}#lijst li:last-child::before{right:50%}#lijst.los li::before{opacity:0}
+#lijst li{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:calc(15*var(--u));padding:calc(19*var(--u)) calc(9*var(--u)) calc(9*var(--u));border-radius:calc(9*var(--u));background:rgba(255,246,230,.95);color:var(--inkt);box-shadow:0 4px 18px rgba(var(--donker),.4);font-size:max(13px,calc(14*var(--u)));font-weight:600;line-height:1.2;text-align:center;text-wrap:balance;animation:kaartin .45s calc(.1s + var(--i)*.1s) cubic-bezier(.2,.9,.3,1) backwards}
+#lijst .teken{position:absolute;left:50%;top:0;width:calc(32*var(--u));height:calc(32*var(--u));transform:translate(-50%,-50%);stroke:var(--room);stroke-width:1.9}#lijst circle{fill:var(--lijn);stroke:var(--room);stroke-width:1.6}#lijst small{margin-top:auto;padding-top:2px;color:var(--rood);font-size:max(12px,calc(12.5*var(--u)))}
+@keyframes kaartin{from{transform:translateY(26px);opacity:0}}
+#spel:has(#lijst:not([hidden])) :is(#straat,#kaartje){visibility:hidden}#spel:has(#lijst:not([hidden])) #aanloop{padding-bottom:calc(74*var(--u))}#spel:has(#lijst:not([hidden])) #aanloop svg{width:calc(214*var(--u));min-width:0}
 #wijzer{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;pointer-events:none;color:var(--kaars);font-weight:700;font-size:18px;line-height:1;text-shadow:0 1px 10px rgba(var(--donker),.95),0 0 3px rgba(var(--donker),.8);animation:op .25s}
 #wijzer svg{width:62px;height:62px;fill:var(--kaars);stroke:rgba(var(--donker),.75);stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 1px 8px rgba(var(--donker),.6))}
 
@@ -249,10 +276,19 @@ dialog::backdrop{background:none}:root:has(dialog.vel[open]) :is(#beste,#vondstk
 #regels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 calc(18*var(--u));margin-top:calc(6*var(--u));font-size:max(13px,calc(15*var(--u)))}
 .regel{display:flex;justify-content:space-between;gap:8px;white-space:nowrap;padding:calc(3.5*var(--u)) 0}.regel b{font-weight:700;font-variant-numeric:tabular-nums}.regel.uit{color:var(--zacht)}.regel.jij{color:var(--rood);font-weight:700}
 #uitslag.race #regels{grid-template-columns:1fr}#uitslag.race .regel{padding:calc(2*var(--u)) 0}#uitslag.race .score b{font-size:calc(68*var(--u))}
-#keur{position:relative;list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:calc(9*var(--u)) calc(-8*var(--u)) 0;font-size:max(12px,calc(13*var(--u)));font-weight:600;line-height:1.1;text-align:center}
-#keur::before{content:"";position:absolute;left:16.67%;right:16.67%;top:calc(10*var(--u));height:calc(3*var(--u));background:var(--lijn)}
-#keur li{position:relative;color:var(--zacht)}#keur li::before{content:"";display:block;width:calc(13*var(--u));height:calc(13*var(--u));margin:calc(5*var(--u)) auto calc(8*var(--u));border-radius:50%;background:#fbf3ec;border:calc(3*var(--u)) solid var(--lijn)}
-#keur li.aan{color:var(--inkt)}#keur li.aan::before{width:calc(23*var(--u));height:calc(23*var(--u));margin:0 auto calc(3*var(--u));background:var(--lijn);border-color:#fbf3ec}
+/* na een take: de punten met het bijschrift ernaast, zodat er ruimte is voor de foto's */
+#uitslag:not(.race) .slip{padding-top:calc(7*var(--u) + var(--vb));padding-bottom:calc(11*var(--u) + var(--vo)*.4)}#uitslag:not(.race) h2{font-size:calc(28*var(--u))}
+#uitslag:not(.race) .score{display:grid;grid-template-columns:auto 1fr;column-gap:calc(10*var(--u))}#uitslag:not(.race) .score p{display:contents}#uitslag:not(.race) .score b{grid-row:1/3;font-size:calc(66*var(--u))}#uitslag:not(.race) .score span{align-self:end;text-align:right}#uitslag:not(.race) #plek{justify-self:end;align-self:start;display:flex;flex-direction:column;align-items:flex-end;padding-top:calc(3*var(--u))}
+#uitslag:not(.race) #regels{margin-top:calc(4*var(--u));font-size:max(13px,calc(14.5*var(--u)));line-height:1.3}#uitslag:not(.race) .regel{padding:calc(1.4*var(--u)) 0}#uitslag:not(.race) .knoppen{margin-top:calc(8*var(--u))}#uitslag:not(.race) .dias{aspect-ratio:1.72}#uitslag:not(.race) #merktekst{margin-top:calc(4*var(--u))}
+/* je drie opdrachten met de foto's van het moment zelf; een tik speelt het stukje film */
+#keur{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(9*var(--u));margin-top:calc(8*var(--u))}
+.foto{position:relative;display:block;width:100%;text-align:center;font-size:max(12px,calc(13*var(--u)));font-weight:600;line-height:1.12;color:var(--zacht)}.foto:disabled{cursor:default}
+.dias{position:relative;display:block;aspect-ratio:1.6;overflow:hidden;border-radius:calc(5*var(--u));background:rgba(58,13,26,.07);box-shadow:inset 0 0 0 calc(1.5*var(--u)) rgba(58,13,26,.2)}.dias canvas{position:absolute;inset:0;width:100%;height:100%}
+.foto .teken{position:absolute;z-index:1;left:calc(-5*var(--u));top:calc(-5*var(--u));width:calc(25*var(--u));height:calc(25*var(--u))}.foto .teken circle{fill:#fbf3ec}.foto .klaar circle{fill:var(--lijn)}
+.foto small{position:absolute;z-index:1;left:0;right:0;top:calc(20*var(--u));font-size:max(13px,calc(15*var(--u)));font-weight:700;color:var(--inkt)}.foto:has(canvas) small{left:auto;right:calc(4*var(--u));top:calc(4*var(--u));padding:1px 6px 2px;border-radius:9px;background:rgba(var(--donker),.7);color:#fff6e4;font-size:12px}
+.foto .naam{display:block;margin-top:calc(4*var(--u));text-wrap:balance}.aan .foto{color:var(--inkt)}.aan .dias{box-shadow:0 calc(2*var(--u)) calc(8*var(--u)) rgba(58,13,26,.35)}
+.foto[aria-pressed=true] .dias{outline:calc(3*var(--u)) solid var(--lijn);outline-offset:calc(2*var(--u))}.foto[aria-pressed=true] .naam{color:var(--rood)}
+#filmtekst{position:absolute;left:calc(var(--links) + var(--slip) + 66*var(--u));right:calc(18px + var(--vr));bottom:calc(16*var(--u) + var(--vo));color:#fff;font:400 calc(23*var(--u))/1.15 var(--kop);text-align:center;text-wrap:balance;text-shadow:0 0 16px rgba(var(--donker),.95),0 1px 4px rgba(var(--donker),.8);pointer-events:none;animation:op .4s}
 #merktekst{margin-top:calc(6*var(--u));font-size:max(12px,calc(13*var(--u)));font-weight:600;line-height:1.25;color:var(--zacht)}
 .slip .knoppen{flex-wrap:nowrap;column-gap:calc(19*var(--u));width:max-content;margin-top:calc(11*var(--u))}
 /* ---- routes kiezen: per route een tegel met zijn eigen vorm als rood lijntje (tegels.ts). De gekozen tegel is rood, en wijst in het routemenu naar de opdrachten eronder ---- */

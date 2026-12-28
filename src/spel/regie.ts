@@ -39,13 +39,24 @@ export class Regie {
     return beste;
   }
 
+  /** Een plek achter de drone: op zijn eigen lijn van net, want daar is altijd ruimte. */
+  private achter(t: number, los: number, terug: number, op: number) { this.o.op(Math.max(0, t - los), this.straks); const p = this.straks.pos.clone().addScaledVector(vooruit(this.straks.yaw, new Vector3()), -terug); p.y += op; const weg = new Vector3(), d = this.om.afstand(p, weg); if (d < 0.45) p.addScaledVector(weg, 0.45 - d); return p; }
+  /**
+   * De camera bij het moment van een opdracht: vlak achter de drone, zodat je hem ziet en ook waar hij heen vliegt. Draait het moment om een toren, dan staat de camera aan de andere kant en is de toren de achtergrond.
+   * `nieuw` springt er meteen heen, voor een foto of het begin van een stukje film.
+   */
+  bij(t: number, dt: number, om: Vector3 | null, nieuw: boolean): Cameraman {
+    const h = this.o.op(t, this.nu), u = this.uit, k = nieuw ? 1 : 1 - Math.exp(-9 * dt), naar = h.pos.clone().addScaledVector(vooruit(h.yaw, new Vector3()), 2.4); let p = this.achter(t, 0.1, 1.1, 0.5); u.eigen = false; this.vorig = -1;
+    if (om) { const r = h.pos.clone().sub(om).setY(0).setLength(2.6), q = h.pos.clone().add(r), weg = new Vector3(); q.y += 0.75; if (this.om.afstand(q, weg) > 0.6 && this.om.kijk(q, weg.copy(h.pos).sub(q).normalize(), 2.7) > 2.3) { p = q; naar.copy(h.pos).addScaledVector(r, -1).setY(h.pos.y + 0.1); } }
+    u.pos.lerp(p, k); u.naar.lerp(naar, k); u.hoek = 66; u.rol = om ? 0 : -h.rol * 0.35; return u;
+  }
+
   /** De camera op tijdstip `t`. Bij `eigen` kijk je weer door de lens van de drone. */
   op(t: number, dt: number): Cameraman {
     const n = this.shots.findIndex(s => t < s.tot), i = n < 0 ? this.shots.length - 1 : n, s = this.shots[i], u = this.uit, nieuw = i !== this.vorig; this.vorig = i; this.o.op(t, this.nu); u.eigen = !s || s.soort === 'eigen'; if (u.eigen) return u;
     const h = this.nu, f = vooruit(h.yaw, new Vector3()), v = klem((t - s.van) / (s.tot - s.van), 0, 1), k = nieuw ? 1 : 1 - Math.exp(-7 * dt);
     if (s.soort === 'volg') {
-      this.o.op(Math.max(0, t - 0.32), this.straks); const p = this.straks.pos.clone().addScaledVector(vooruit(this.straks.yaw, new Vector3()), -1.5); p.y += 0.5; const weg = new Vector3(), d = this.om.afstand(p, weg); if (d < 0.45) p.addScaledVector(weg, 0.45 - d);
-      u.pos.lerp(p, nieuw ? 1 : 1 - Math.exp(-14 * dt)); u.naar.copy(h.pos).addScaledVector(f, 3); u.hoek = 88; u.rol = -h.rol * 0.35;
+      u.pos.lerp(this.achter(t, 0.32, 1.5, 0.5), nieuw ? 1 : 1 - Math.exp(-14 * dt)); u.naar.copy(h.pos).addScaledVector(f, 3); u.hoek = 88; u.rol = -h.rol * 0.35;
     } else {
       u.pos.copy(s.pos); if (s.soort === 'kraan') u.pos.y += (v - 0.5) * 3; u.naar.lerp(h.pos, k); const d = u.pos.distanceTo(h.pos); u.hoek = nieuw ? klem(420 / d, 24, 84) : u.hoek + (klem(420 / d, 24, 84) - u.hoek) * (1 - Math.exp(-5 * dt)); u.rol = 0;
     }
