@@ -1,0 +1,2 @@
+/** Vervangt stukken shader; staat een stuk er niet precies één keer in, dan is het gewone bestand veranderd en moet 1450 mee. */
+export const wissel = (bron: string, paren: [oud: string, nieuw: string][]) => paren.reduce((s, [oud, nieuw]) => { if (s.split(oud).length !== 2) throw new Error(`1450: "${oud.slice(0, 60)}" staat niet precies één keer in de shader`); return s.replace(oud, () => nieuw); }, bron);

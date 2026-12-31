@@ -9,7 +9,7 @@ export const PAREN: [nl: string, en: string][] = [
   ['Nog een take', 'Another take'], ['Versla jezelf', 'Beat yourself'], ['Kies je route', 'Choose your route'], ['Vlieg', 'Take off'],
   ['Samen racen', 'Race together'], ['Live tegen je vrienden over dezelfde route, met hooguit acht drones.', 'Live against your friends on the same route, with up to eight drones.'], ['Je naam', 'Your name'], ['Doe mee', 'Join'], ['Nieuwe race', 'New race'], ['Deel', 'Share'], ['Verlaten', 'Leave'],
   ['Scorebord', 'Scoreboard'], ['Soort', 'Type'], ['Vliegen', 'Fly'], ['Periode', 'Period'], ['Deze week', 'This week'], ['Altijd', 'All time'],
-  ['in je eentje', 'on your own'], ['met vrienden', 'with friends'], ['Instellingen', 'Settings'], ['Sturen met', 'Steer with'], ['kantelen', 'tilt'], ['duimen', 'thumbs'], ['Gouden uur', 'Golden hour'],
+  ['Tijdreis', 'Time travel'], ['naar 1450', 'to 1450'], ['in je eentje', 'on your own'], ['met vrienden', 'with friends'], ['Instellingen', 'Settings'], ['Sturen met', 'Steer with'], ['kantelen', 'tilt'], ['duimen', 'thumbs'], ['Gouden uur', 'Golden hour'],
   ['Soort instelling', 'Settings group'], ['Klaar', 'Done'], ['Naam wijzigen', 'Change name'], ['Verwijder mijn scores', 'Delete my scores'], ['Testronde', 'Test round'],
   ['Op het scorebord staan alleen de naam die je kiest en je scores. Vlieg je een jaar niet, dan verdwijnen ze. Race je samen, dan maken jullie toestellen rechtstreeks verbinding en kunnen ze elkaars internetadres zien. Doe dat dus met mensen die je kent.',
     'The scoreboard only shows the name you choose and your scores. If you don\'t fly for a year, they disappear. When you race together, your devices connect directly and can see each other\'s internet address, so do that with people you know.'],

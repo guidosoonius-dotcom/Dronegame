@@ -1,0 +1,30 @@
+// De onderdelen van 1450: dezelfde verf als in het Gouda van nu, met erbij wat toen het meeste was. Hout met een nerf, platte tegels, riet en leem (codes in src/gouda1450/stad/hout.ts).
+import { model as gewoon, plak as gewonePlak } from '../../../beeld/shaders/model';
+import { BEEN } from '../../stad/been';
+import { H } from '../../stad/hout';
+import { wissel } from './wissel';
+
+const hout = `m==${H.plank}||m==${H.lig}||m==${H.balk}||m==${H.ligger}||m==${H.nat}`;
+/** Trekpaarden zwaaien hun lange benen vanaf de heup en een karrenwiel rolt; wie stilstaat, verzet af en toe een been. */
+const beweeg = (bron: string) => wissel(bron, [['maat-=floor(maat*.5)*2.; if(m<34.5||m>37.5) return;', /* glsl */ `float loopt=step(1.99,maat); maat-=floor(maat*.5)*2.;
+  if(m>${BEEN.a - 0.5}&&m<${BEEN.wiel + 0.5}){ if(m>${BEEN.wiel - 0.5}) draai(p,n,.66,-tijd*1.15/.66); else if(p.y<1.02){ float s=m>${BEEN.b - 0.5}?3.1416:0., g=tijd*4.1+s, u=smoothstep(1.02,.86,p.y); float a=loopt>.5?sin(g)*.36:.16*smoothstep(.93,1.,sin(tijd*.37+plek.x+s)); vec3 q=p, r=n; draai(q,r,1.02,a); if(loopt>.5&&q.y<.5) q.z-=max(cos(g),0.)*.16*(1.-q.y/.5); p=mix(p,q,u); n=r; } return; }
+  if(m<34.5||m>37.5) return;`]]);
+export const plak = { ...gewonePlak, vertexShader: beweeg(gewonePlak.vertexShader) };
+export const model = {
+  vertexShader: beweeg(gewoon.vertexShader),
+  fragmentShader: wissel(gewoon.fragmentShader, [
+    ['if(m>=30&&m<=34) lijf(m,b,n,t,op,glans,ao,huid,sneeuw);', ''], // hier zijn 30 tot en met 32 paardenbenen en wielen
+    ['if(m>=30&&m<=34) sn=uSneeuw*sneeuw;', ''],
+    ['  if(m==40) k=mix(k,inRuit(', `  if(m==3||m==6||m==${H.tegel}){ float g=dot(k,vec3(.30,.52,.18)); k=mix(mix(vec3(g),k,.70)*1.08,k,z); } // gebakken klei wordt in de schaduw valer, niet dieper rood
+  if(m==40) k=mix(k,inRuit(`],
+    ['if(m==11) tx=stof(mt,2,sh,sg); else tx=stofRij(mt,m==3?4:m==6?0:3,sh,sg);', /* glsl */ `if(m==11||m==${H.leem}) tx=stof(mt,2,sh,sg); else if(m==${H.tegel}) tx=stof(mt,5,sh,sg); else if(m==${H.riet}) tx=stof(mt,0,sh,sg); else if(m==${H.lig}||m==${H.ligger}){ tx=stof(vec2(-mt.y,mt.x)+floor(q.y*.43)*1.7,9,sh,sg); sg=vec2(-sg.y,sg.x); } else if(m==${H.plank}||m==${H.balk}||m==${H.nat}) tx=stof(mt,9,sh,sg); else tx=stofRij(mt,m==3?4:m==6?1:3,sh,sg);`],
+    ['  if(m==3){ b*=tx', /* glsl */ `  if(${hout}){ // hout: planken met een naad, balken alleen met hun nerf; onderaan bemost en nat
+    bool vlak=m==${H.plank}||m==${H.lig}; vec2 g=m==${H.lig}||m==${H.ligger}?q.yx:q; float eigen=vlak?h1(floor(g.x/.275)+floor(p.x*.13)+floor(p.z*.13)*3.):.5; vec3 grijs=vec3(dot(tx,vec3(.3,.5,.2))); if(vlak) b*=mix(tx,grijs,.35)*(.80+.36*eigen); else { b*=mix(vec3(1.),mix(tx,grijs,.5),.38)*(.84+.30*wolk(vec2(g.x*9.+p.x,g.y*.5))); sg*=.45; }
+    b*=.80+.40*wolk(q*vec2(.35,.22)+7.); n=normalize(n+t*sg.x+op*sg.y); if(m==${H.nat}){ float nat=smoothstep(.15,-.45,p.y+(wolk(p.xz*2.)-.5)*.5); b=mix(b,b*vec3(.40,.43,.34),nat); b=mix(b,C(64.,80.,40.)*(.5+.7*sh),nat*smoothstep(.46,.66,wolk(q*vec2(2.1,1.3)))*.7); glans=nat*.5; } }
+  else if(m==${H.tegel}){ float w1=wolk(q*.33+floor(p.xz*.07)*3.), w2=h2(floor(vec2(mt.x/.18,mt.y/.18)+.5)+floor(p.xz*.05)); b*=tx*(.76+.42*w1)*mix(1.,.80+.40*w2,dicht); b=mix(b,C(108.,104.,58.)*(.6+.6*sh),smoothstep(.60,.80,wolk(q*.23+31.)*.75+wolk(q*2.1)*.25)*.55); n=nr; } // platte tegels: elke tegel een eigen vuur, met korstmos op de oude plekken
+  else if(m==${H.riet}){ b*=tx*(.74+.5*wolk(q*.4)); b=mix(b,C(96.,102.,56.)*(.5+.8*sh),smoothstep(.54,.74,wolk(q*.29+11.))*.6); n=nr; }
+  else if(m==${H.leem}){ b*=mix(vec3(1.),tx,.9)*(.80+.34*wolk(q*.45+5.))*(.86+.24*wolk(vec2(q.x*2.1,q.y*.17))); b=mix(b,b*vec3(.60,.52,.42),smoothstep(.9,.0,p.y+(wolk(p.xz*1.7)-.5)*1.1)*.7); n=nr; } // opspattende modder langs de voet
+  else if(m==${H.kijk}) b*=.55+.5*wolk(q*1.3);
+  else if(m==3){ b*=tx`],
+  ]),
+};

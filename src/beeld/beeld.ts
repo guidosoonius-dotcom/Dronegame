@@ -35,6 +35,7 @@ import { model, plak } from './shaders/model';
 import { grond, lucht, water } from './shaders/omgeving';
 import { LAAG, Spiegel } from './spiegel';
 import { laadStijl, legStof, type Stijlbron } from './stof';
+import { heeft } from './stoffen';
 import { Vlakvuller } from './vlakvuller';
 import { beeldLos, vormLos } from './zuinig';
 
@@ -125,7 +126,7 @@ export class Beeld {
     this.nabij.voeg(huizen); this.nabij.voeg(onderdelen); // wat een scherpe schaduw werpt: huizen, onderdelen en de bomen tot 122 meter
     this.nabij.voeg(this.bomen.lagen.slice(0, 2), new THREE.ShaderMaterial({ ...boomSchaduw, side: THREE.DoubleSide, colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1.5, polygonOffsetUnits: 4, uniforms: { uTijd: { value: 0 }, uHard: { value: 1 }, uDun: { value: SCHADUWBLAD }, uCam: this.nabij.oog, uSneeuw: this.u.uSneeuw, uTak: this.u.uTak } }));
     const vlak = (s: Shader, y: number, maat: number) => { const m = this.zet(new THREE.Mesh(grondvlak(maat), this.mat(s)), 2); m.position.set(KAART.x + KAART.maat / 2, y, -(KAART.y + KAART.maat / 2)); m.updateMatrix(); return m; };
-    vlak(grond, 0, 1900); if (dijk) { ookInWater(new THREE.Mesh(dijk, this.mat(grond))); this.nabij.voeg([dijk]); } vlak(water, -1.1, KAART.maat).renderOrder = 2.2; for (const t of this.spiegel.proeven) this.zet(t, 2.1);
+    vlak(grond, 0, 1900); if (dijk) { ookInWater(new THREE.Mesh(dijk, this.mat(grond))); this.nabij.voeg([dijk]); } vlak(water, -1.1, TEGELS.water ?? KAART.maat).renderOrder = 2.2; for (const t of this.spiegel.proeven) this.zet(t, 2.1);
     this.zet(new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), this.mat(lucht, { side: THREE.BackSide, depthWrite: false })), 5).layers.enable(LAAG);
 
     this.rand = bouwRand((s, e) => this.mat(s, e)).map(m => this.zet(m, 2)); for (const m of this.rand) m.frustumCulled = true;
@@ -186,7 +187,7 @@ export class Beeld {
 
   /** Wat alleen de andere stijl nodig heeft komt binnen als het menu er al staat. Wissel je eerder, dan zie je die stijl nog heel even met de takken en de lucht van deze. */
   async vulAan() {
-    const s: Stijl = this.eigen.goud ? 'pijpaarde' : 'goud'; if (this.vult || this.eigen[s]) return; this.vult = true;
+    const s: Stijl = this.eigen.goud ? 'pijpaarde' : 'goud'; if (this.vult || this.eigen[s] || !heeft(s)) return; this.vult = true;
     try { this.eigen[s] = this.leg(await laadStijl(s)); if (this.stijl === s) this.opKaart = -9; this.zetSfeer(this.stijl, this.avond, this.licht); } catch (e) { console.warn('De andere stijl bleef weg:', e); } this.vult = false;
   }
 
@@ -239,13 +240,15 @@ export class Beeld {
   /** Filmcamera voor de herhaling: staat ergens en kijkt naar een punt. */
   film(pos: THREE.Vector3, naar: THREE.Vector3, hoek: number, rol: number, tijd: number) {
     const cam = this.cam; this.hef = 0; cam.position.copy(pos); cam.up.set(0, 1, 0); cam.lookAt(naar); cam.rotateZ(rol);
-    cam.fov = klem((2 * Math.atan(Math.tan((hoek * G) / 2) / Math.max(cam.aspect, 1.15))) / G, 8, 88); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.wie = this.drones[0].visible ? this.drones[0].position : pos; this.schets(tijd, 0);
+    cam.fov = klem((2 * Math.atan(Math.tan((hoek * G) / 2) / Math.max(cam.aspect, 1.15))) / G, 8, 88); this.diepte(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); this.wie = this.drones[0].visible ? this.drones[0].position : pos; this.schets(tijd, 0);
   }
   /** Een stilstaande camera, voor het menu en de kaart van je vlucht. */
   kijk(s: Stand, tijd: number) {
     const cam = this.cam; this.richt(s); this.schuif = s.schuif; this.hef = s.hef; this.wie = this.drones[0].visible ? this.drones[0].position : cam.position; this.schets(tijd, 0);
   }
-  private richt(s: Stand) { const cam = this.cam, hoog = s.pos.y > 620; cam.near = hoog ? 6 : 0.12; cam.far = hoog ? 4200 : 1500; /* zo hoog hangt alleen de kaart van een lange route */ if (cam.view?.enabled) cam.clearViewOffset(); cam.position.copy(s.pos); cam.rotation.set(s.neus, s.yaw, 0, 'YXZ'); cam.fov = (2 * Math.atan(Math.tan(s.hoek / 2) / cam.aspect)) / G; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+  /** Heel hoog hangt alleen de kaart van een lange route; daarna moet je weer zien wat vlak voor je staat. */
+  private diepte(hoog = false) { this.cam.near = hoog ? 6 : 0.12; this.cam.far = hoog ? 4200 : 1500; }
+  private richt(s: Stand) { const cam = this.cam; this.diepte(s.pos.y > 620); if (cam.view?.enabled) cam.clearViewOffset(); cam.position.copy(s.pos); cam.rotation.set(s.neus, s.yaw, 0, 'YXZ'); cam.fov = (2 * Math.atan(Math.tan(s.hoek / 2) / cam.aspect)) / G; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
   /** De plek in de stad die vanuit deze camera op punt (x, y) van het scherm ligt, `diep` meter ver. x en y lopen van 0 tot 1. */
   uitScherm(s: Stand, x: number, y: number, diep: number) { this.richt(s); return new THREE.Vector3((x - s.schuif) * 2 - 1, 1 - (y + s.hef) * 2, 0.5).unproject(this.cam).sub(s.pos).normalize().multiplyScalar(diep).add(s.pos); }
 
@@ -269,7 +272,7 @@ export class Beeld {
     const doel = c.kleineHoek ? K.hoekRustig : K.hoek + (K.hoekSnel - K.hoek) * snel;
     this.hoek += (doel - this.hoek) * (1 - Math.exp(-4 * dt));
     cam.fov = klem((2 * Math.atan(Math.tan((this.hoek * G) / 2) / Math.max(cam.aspect, 1.15))) / G, 40, 88);
-    cam.updateProjectionMatrix();
+    this.diepte(); cam.updateProjectionMatrix();
     cam.position.copy(oog.pos);
     if (oog.schok > 0 && !c.geenSchok) cam.position.add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(oog.schok * 0.12));
     // Helt het toestel rechtsom, dan draait de camera mee en blijft de horizon in de kamer waterpas.

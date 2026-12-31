@@ -26,9 +26,9 @@ class Geraamte:
     """rust: plek van elk gewricht als iemand stil staat. draai[f, j]: hoeveel dat gewricht in beeld f gedraaid is, in de assen van de wereld. heup[f]: hoe ver de heup verschoven is."""
     def __init__(self, pad, fps=30):
         g = Glb(pad); self.g = g; N = g.j['nodes']; huid = g.j['skins'][0]; J = huid['joints']; ouder = {c: i for i, n in enumerate(N) for c in n.get('children', [])}; self.namen = [N[j]['name'] for j in J]; self.ouder = [J.index(ouder[j]) if ouder.get(j) in J else -1 for j in J]
-        ib = g.lees(huid['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1); bind = np.linalg.inv(ib); an = g.j['animations'][0]; kan = {}
+        ib = g.lees(huid['inverseBindMatrices']).reshape(-1, 4, 4).transpose(0, 2, 1); bind = np.linalg.inv(ib); an = g.j.get('animations', [dict(channels=[])])[0]; kan = {}
         for c in an['channels']: s = an['samplers'][c['sampler']]; kan[(c['target']['node'], c['target']['path'])] = (g.lees(s['input'])[:, 0], g.lees(s['output']))
-        self.duur = max(t[-1] for t, _ in kan.values()); n = max(2, int(round(self.duur * fps))); T = np.arange(n) / n * self.duur; self.n = n; self.fps = n / self.duur
+        self.duur = max((t[-1] for t, _ in kan.values()), default=1.); n = max(2, int(round(self.duur * fps))); T = np.arange(n) / n * self.duur; self.n = n; self.fps = n / self.duur
         def lokaal(i):
             q = N[i]; uit = []
             for p, st in (('translation', [0, 0, 0]), ('rotation', [0, 0, 0, 1]), ('scale', [1, 1, 1])):

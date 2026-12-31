@@ -1,10 +1,11 @@
 // De taal van het spel. Beide talen staan naast elkaar op de plek waar de tekst gebruikt wordt: zeg('Nederlands', 'English').
 import { MOEDERTAAL } from './moedertaal';
 import { NAMEN } from './namen';
+import { SLEUTEL } from './sleutel';
 
 export type Taal = 'nl' | 'en';
 /** Wat je zelf koos, anders de taal van de stad. Wisselen laadt de pagina opnieuw: zolang het spel draait staat de taal vast. */
-function kies(): Taal { try { const { taal } = JSON.parse(localStorage.getItem('rakelings.stap0') ?? '{}') as { taal?: unknown }; if (taal === 'nl' || taal === 'en') return taal; } catch { /* privévenster, of geen browser */ } return MOEDERTAAL; }
+function kies(): Taal { try { const { taal } = JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as { taal?: unknown }; if (taal === 'nl' || taal === 'en') return taal; } catch { /* privévenster, of geen browser */ } return MOEDERTAAL; }
 export const TAAL: Taal = kies();
 export const EN = TAAL === 'en';
 export const zeg = (nl: string, en: string): string => (EN ? en : nl);

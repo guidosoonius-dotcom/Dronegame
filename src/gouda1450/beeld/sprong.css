@@ -1,0 +1,9 @@
+/* Het moment dat je door de poort vliegt: een golf licht, en dan het jaartal. */
+#sprong{position:absolute;inset:0;z-index:3;display:grid;place-content:center;justify-items:center;gap:calc(2*var(--u));padding-bottom:calc(40*var(--u));pointer-events:none;color:var(--room);animation:sprong 3s forwards}
+#sprong::before{content:"";position:absolute;inset:0;background:radial-gradient(farthest-corner at 50% 48%,rgba(255,246,222,.97),rgba(255,226,164,.86) 50%,rgba(255,206,130,.6));animation:lichtgolf .95s ease-out forwards}
+#sprong b,#sprong span{position:relative;animation:jaartal 3s cubic-bezier(.16,.8,.3,1) forwards}
+#sprong b{font:400 calc(118*var(--u))/.95 var(--kop);letter-spacing:.02em;text-shadow:0 0 calc(26*var(--u)) rgba(70,20,10,.6),0 calc(2*var(--u)) calc(5*var(--u)) rgba(58,13,26,.75)}
+#sprong span{font:600 calc(21*var(--u))/1.2 var(--lijf);text-shadow:0 0 calc(12*var(--u)) rgba(58,13,26,.9),0 1px 3px rgba(58,13,26,.9)}
+@keyframes sprong{to{visibility:hidden}}@keyframes lichtgolf{to{opacity:0}}
+@keyframes jaartal{0%{opacity:0;transform:scale(1.5)}16%,68%{opacity:1;transform:none}100%{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){@keyframes jaartal{0%{opacity:0}16%,68%{opacity:1}100%{opacity:0}}}

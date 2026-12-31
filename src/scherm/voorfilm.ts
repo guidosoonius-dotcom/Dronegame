@@ -3,6 +3,7 @@
 // Alles beweegt met transform en dekking via de browser: dat loopt soepel door, ook als de stad intussen gebouwd wordt en de code even geen tijd heeft.
 import type { Stijl } from '../beeld/sfeer';
 import { PLAATS } from '../plaats';
+import { SLEUTEL } from '../sleutel';
 import { FEITEN, TIPS } from '../spel/feiten';
 import { heet, zeg } from '../taal';
 import { LIJN } from './lijn';
@@ -35,7 +36,7 @@ class Voorfilm {
 
   begin() {
     this.rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    try { if (JSON.parse(localStorage.getItem('rakelings.stap0') ?? '{}').stijl === 'pijpaarde') this.stijl = 'pijpaarde'; } catch { /* dan het gouden uur */ } const { stijl } = this;
+    try { if (JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}').stijl === 'pijpaarde') this.stijl = 'pijpaarde'; } catch { /* dan het gouden uur */ } const { stijl } = this;
     const voor = op('voor'), kleur = voor.querySelector<HTMLImageElement>('.kleur')!; voor.dataset.stijl = stijl; kleur.src = stijl === 'goud' ? goud : pijpaarde; this.bezig = true;
     this.klaarOmTeLaden = Promise.race([Promise.all([...voor.querySelectorAll('img')].map(i => i.decode().catch(() => 0))), wacht(1500)]).then(() => { voor.classList.add('er'); this.naar(0.07, 1.6); });
     if (!this.rustig) {

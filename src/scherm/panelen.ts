@@ -26,7 +26,7 @@ export function koppelPanelen(b: Bewaard, anders: (id: string) => void, open: (a
   const rust = (id: keyof Comfort, naam: string, uit: string, aan: string) => zaak(id, naam, uit, aan, () => b.comfort[id], v => { b.comfort[id] = v; });
   const BLADEN: [string, Rij[]][] = [
     [zeg('Spel', 'Game'), [
-      { id: 'stijl', naam: zeg('Moment', 'Time'), keus: [['goud', zeg('Gouden uur', 'Golden hour')], ['pijpaarde', 'Winter']], lees: () => b.stijl, zet: v => { b.stijl = v as Stijl; } },
+      ...($('moment').hidden ? [] : [{ id: 'stijl', naam: zeg('Moment', 'Time'), keus: [['goud', zeg('Gouden uur', 'Golden hour')], ['pijpaarde', 'Winter']], lees: () => b.stijl, zet: v => { b.stijl = v as Stijl; } } satisfies Rij]), // 1450 kent maar één moment
       los('slinger', zeg('Lichtspoor', 'Trail of lights')),
       { id: 'beeld', naam: zeg('Beeld', 'Graphics'), keus: [['vlot', zeg('Vlot', 'Fast')], ['auto', zeg('Automatisch', 'Automatic')], ['mooi', zeg('Mooi', 'Beautiful')]], lees: () => b.beeld, zet: v => { b.beeld = v as Bewaard['beeld']; } },
       { id: 'geluid', naam: zeg('Geluid', 'Sound'), keus: [['uit', zeg('Uit', 'Off')], ['effecten', zeg('Zonder muziek', 'No music')], ['alles', zeg('Met muziek', 'With music')]], lees: () => (!b.geluid ? 'uit' : b.muziek ? 'alles' : 'effecten'), zet: v => { b.geluid = v !== 'uit'; b.muziek = v === 'alles'; } }]],

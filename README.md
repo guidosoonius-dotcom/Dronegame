@@ -33,9 +33,13 @@ VITE_STAD=delft npm run build
 VITE_STAD=waddinxveen npm run build
 ```
 
+Gouda heeft ook een tweede tijd: op `/1450` vlieg je door de stad van 1450, met de knop Tijdreis in het menu. Dat is een eigen pakket dat
+`npm run build` na Gouda zelf bouwt ([`tools/gouda1450/bouw.mjs`](tools/gouda1450/bouw.mjs)); gaat daar iets mis, dan blijft het gewone spel
+werken. Zelf bekijken: `VITE_STAD=gouda1450 npm run dev`. Het is een proef: scores blijven op het toestel.
+
 Wat in Amstelveen anders is, staat in [`src/amstelveen`](src/amstelveen), in dezelfde mappen als in `src`, en voor Delft en Waddinxveen in
 [`src/delft`](src/delft) en [`src/waddinxveen`](src/waddinxveen). Bestaat daar een bestand met dezelfde naam, dan komt dat in de plaats van
-het Goudse; al het andere delen de steden. `npm test` toetst ze alle vier. Elke stad heeft een eigen Vercel-project op deze repo. Het scorebord en de limiet van 200
+het Goudse; al het andere delen de steden. `npm test` toetst ze alle vier, en 1450 erbij. Elke stad heeft een eigen Vercel-project op deze repo. Het scorebord en de limiet van 200
 spelers tegelijk zijn gedeeld, de routes en kamers niet.
 
 De Amstelveense variant is een eigen project en geen product van KPMG. De naam staat op het gebouw, zoals in het echt, en in een paar
@@ -62,6 +66,7 @@ het slot vernieuwt, staat in [`tools/amstelveen/gezicht.mjs`](tools/amstelveen/g
 | `src/amstelveen`, `tools/amstelveen` | De tweede stad: wat daar anders is dan in Gouda, en hoe de kaart ervan gemaakt is |
 | `src/delft`, `tools/delft` | De derde stad, op dezelfde manier |
 | `src/waddinxveen`, `tools/waddinxveen` | De vierde |
+| `src/gouda1450`, `tools/gouda1450` | Gouda in 1450, op dezelfde manier |
 
 ## Taal
 
@@ -128,7 +133,7 @@ De sleutel in `src/online/server.ts` is de openbare sleutel. Zet een geheime sle
 
 Bekijk de presentatie lokaal met `cd docs && python3 -m http.server` en open <http://localhost:8000>.
 
-Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen, Delft en Waddinxveen: AHN via PDOK (CC0). Gevels, daken en tuinen in Waddinxveen en de kleuren van gevels en daken in Gouda: afgelezen van de open luchtfoto's van 2025 en 2026 van Beeldmateriaal Nederland (CC BY 4.0). Monumenten in Gouda: ook foto's en beschrijvingen van de Rijksdienst voor het Cultureel Erfgoed (CC BY 4.0). Waar winkels en cafés zitten: BAG via PDOK (CC0). De naam en het logo van Kruim zijn van Kruim. Muziek gemaakt met Suno.
+Gebouwen: © 3DBAG by tudelft3d and 3DGI (CC BY 4.0, bewerkt). Kaartgegevens: BGT via PDOK (CC0). Straatnamen: NWB via PDOK (CC0). Hoogtes in Amstelveen, Delft en Waddinxveen: AHN via PDOK (CC0). Gevels, daken en tuinen in Waddinxveen en de kleuren van gevels en daken in Gouda: afgelezen van de open luchtfoto's van 2025 en 2026 van Beeldmateriaal Nederland (CC BY 4.0). Monumenten in Gouda: ook foto's en beschrijvingen van de Rijksdienst voor het Cultureel Erfgoed (CC BY 4.0). Waar winkels en cafés zitten: BAG via PDOK (CC0). Gouda in 1450: percelen en huizenakten van Gouda Tijdmachine (CC0). De naam en het logo van Kruim zijn van Kruim. Muziek gemaakt met Suno.
 
 De stadsbestanden in `src/stad/data/` maak je opnieuw met `bash tools/stad/maak.sh WERKMAP src/stad/data`. De proefvlucht in
 `docs/` heeft een eigen kopie.

@@ -1,0 +1,31 @@
+// De Sint-Jan van 1450: drie even hoge schepen naast elkaar, zo'n 28 bij 80 meter met toren, en een stomp koor. De toren mist een verdieping; het lage tentdak erop is eigen keuze. De Goudse Glazen kwamen pas in 1555.
+import { MAT, type Kleur } from '../../stad/bouwer';
+import { DONKER, EIK, H, LEI, nrVan, tint, ZIE, type Werk } from './hout';
+import { gotisch } from './haven';
+import { BAK, boogvulling, boogwand, NATUUR, ronde, spits, vierkant, type Boog } from './metsel';
+
+export const KERK = { x: 49.3, y: -84.9, hoek: 0.045 };
+export function bouwKerk(w: Werk) {
+  const { vast: t, vorm } = w, { x, y, hoek } = KERK, k: Kleur = tint(BAK, 0.96), band = tint(NATUUR, 0.86), E = 10, N = 16.8, B = 4.65, L = 66; t.langs(x, y, 0, hoek); vorm.langs(x, y, 0, hoek); vorm.nr = nrVan(ZIE.steen);
+  // de drie schepen; plaatselijk x naar het oosten en z naar het zuiden
+  t.verf(k, MAT.baksteen).blok(0, 0, -B * 3, L, E, B * 3, 'ob'); vorm.blok(0, 0, -B * 3, L, E, B * 3, 'ob'); for (const s of [-1, 0, 1]) for (const [doel, fijn] of [[t, true], [vorm, false]] as const) doel.even(L, 0, s * B * 2, Math.PI / 2, () => { if (fijn) t.verf(k, MAT.baksteen); doel.punt(B, E, N, 0).punt(B, E, N, -L, 0, true); if (fijn) t.verf(LEI, MAT.lei); doel.zadel(B, L, E, N, { voor: fijn ? -0.35 : 0, achter: 0, zij: fijn ? 0.05 : 0, dik: 0 }); if (fijn) for (const q of [-1, 1]) t.verf(band, MAT.steen).balk([q * (B + 0.1), E - 0.1, -0.12], [0, N + 0.35, -0.12], 0.34, 0.5); });
+  for (const s of [-1, 1]) t.even(0, 0, s * B * 3, s > 0 ? 0 : Math.PI, () => {
+    const q = (u: number) => (s > 0 ? u : -u); for (let i = 0; i < 12; i++) { const u = q(2.8 + i * 5.5); gotisch(t, u, 2.9, 2.5, 3.6, 0.03, 2, [132, 146, 136]); } for (let i = 0; i <= 12; i++) { const u = q(0.1 + i * 5.48); t.verf(tint(k, 0.95), MAT.baksteen).blok(u - 0.42, 0, 0, u + 0.42, 5.2, 1.35, 'ob').blok(u - 0.42, 5.2, 0, u + 0.42, 8.2, 0.8, 'ob').verf(band, MAT.steen).vlak([u - 0.48, 5.15, 1.42], [u + 0.48, 5.15, 1.42], [u + 0.48, 5.9, 0.78], [u - 0.48, 5.9, 0.78]).vlak([u - 0.48, 8.15, 0.87], [u + 0.48, 8.15, 0.87], [u + 0.48, 9.1, 0], [u - 0.48, 9.1, 0]); if (i % 2 === 0) vorm.even(0, 0, s * B * 3, s > 0 ? 0 : Math.PI, () => vorm.blok(u - 0.42, 0, 0, u + 0.42, 8, 1.2, 'ob')); }
+    t.verf(band, MAT.steen).blok(Math.min(0, q(L)), 0, 0, Math.max(0, q(L)), 0.7, 0.16, 'oa').blok(Math.min(0, q(L)), 9.55, 0, Math.max(0, q(L)), 9.85, 0.24, 'a').blok(Math.min(0, q(L)), 2.4, 0, Math.max(0, q(L)), 2.56, 0.1, 'a');
+    if (s > 0) { const u = 14, p: Boog = { x: u, b: 2.4, y0: 0.1, ys: 2.6, spits: true }; t.verf(k, MAT.baksteen).blok(u - 2.6, 0, 0, u + 2.6, 5.2, 3.2, 'obv'); t.verf(k, MAT.baksteen); boogwand(t, u - 2.6, u + 2.6, 0, 5.2, 3.2, [p], 0.5, 8); t.verf([98, 66, 48], H.plank); boogvulling(t, p, 2.8, 8); t.verf(LEI, MAT.lei).even(u, 0, 3.2, 0, () => t.zadel(2.6, 3.2, 5.2, 8.2, { voor: 0.2, achter: 0 }).verf(k, MAT.baksteen).punt(2.6, 5.2, 8.2, 0)); } // het zuidportaal
+  });
+  for (const s of [-1, 1]) t.even(L, 0, s * B * 2, Math.PI / 2, () => gotisch(t, 0, 2.9, 3.4, 5, 0.03, 3, [132, 146, 136]));
+  // het koor: stomp, met schuine zijden
+  { const P = (u: number, z: number, h: number): [number, number, number] => [u, h, z], voet = [[L, B], [L + 5.2, B], [L + 8, 2.2], [L + 8, -2.2], [L + 5.2, -B], [L, -B]] as const; for (const [doel, fijn] of [[t, true], [vorm, false]] as const) for (let i = 1; i < voet.length; i++) { const [a, b] = voet[i - 1], [c, d] = voet[i]; if (fijn) t.verf(k, MAT.baksteen); doel.vlak(P(a, b, 0), P(c, d, 0), P(c, d, E), P(a, b, E)); if (fijn) t.verf(LEI, MAT.lei); const top = i === 1 || i === 5; if (top) { if (i === 1) doel.vlak(P(a, b, E), P(c, d, E), P(L + 3, 0, N), P(L, 0, N)); else doel.vlak(P(a, b, E), P(c, d, E), P(L, 0, N), P(L + 3, 0, N)); } else doel.vlak(P(a, b, E), P(c, d, E), P(L + 3, 0, N)); }
+    for (let i = 1; i < voet.length; i++) { const [a, b] = voet[i - 1], [c, d] = voet[i], l = Math.hypot(c - a, d - b), h = Math.atan2(-(d - b), c - a); t.even((a + c) / 2, 0, (b + d) / 2, h, () => { gotisch(t, 0, 2.9, Math.min(2.2, l * 0.55), 4.2, 0.03, 1, [132, 146, 136]); t.verf(band, MAT.steen).blok(-l / 2, 9.55, 0, l / 2, 9.85, 0.24, 'a').verf(tint(k, 0.95), MAT.baksteen).blok(-l / 2 - 0.4, 0, -0.1, -l / 2 + 0.4, 7.6, 0.9, 'ob').verf(band, MAT.steen).vlak([-l / 2 - 0.45, 7.55, 0.95], [-l / 2 + 0.45, 7.55, 0.95], [-l / 2 + 0.45, 8.5, -0.1], [-l / 2 - 0.45, 8.5, -0.1]); }); } }
+  // het traptorentje aan de noordkant
+  ronde(w, x + 21 * Math.cos(hoek) - 15.2 * Math.sin(hoek), y + 21 * Math.sin(hoek) + 15.2 * Math.cos(hoek), 1.5, 14, { k, n: 8, voet: 0, kraag: 0.12, dak: { h: 5 } });
+  // de toren
+  vierkant(w, x, y, hoek, 5, 5, 30.2, { k: tint(BAK, 0.94), voet: 0, kraag: 0.3, dak: { h: 6 } }); t.langs(x, y, 0, hoek);
+  for (const s of [0, 1, 2, 3]) t.even(0, 0, 0, (s * Math.PI) / 2, () => {
+    t.verf(band, MAT.steen); for (const h of [0.6, 10, 20]) t.blok(-5.14, h, 4.9, 5.14, h + 0.4, 5.2, 'a'); t.verf(tint(BAK, 0.9), MAT.baksteen); for (const q of [-1, 1]) t.blok(q * 5 - 0.65, 0, 4.4, q * 5 + 0.65, 10, 5.75, 'ob').blok(q * 5 - 0.5, 10, 4.4, q * 5 + 0.5, 20, 5.45, 'ob').verf(band, MAT.steen).vlak([q * 5 - 0.7, 10, 5.8], [q * 5 + 0.7, 10, 5.8], [q * 5 + 0.7, 10.9, 5.4], [q * 5 - 0.7, 10.9, 5.4]).verf(tint(BAK, 0.9), MAT.baksteen);
+    const g: Boog[] = [-1.75, 1.75].map(q => ({ x: q, b: 1.7, y0: 22.2, ys: 26, spits: true })); t.verf(tint(BAK, 0.98), MAT.baksteen); boogwand(t, -4.3, 4.3, 20.4, 28.8, 5.16, g, 0.5, 8); t.verf(DONKER, 0); for (const b of g) boogvulling(t, b, 5.02, 8); t.verf(tint(EIK, 0.85), H.ligger); for (const b of g) for (let i = 0; i < 6; i++) t.blok(b.x - 0.82, 22.4 + i * 0.75, 5.0, b.x + 0.82, 22.62 + i * 0.75, 5.18, 'a');
+    const n: Boog[] = [-2.4, 0, 2.4].map(q => ({ x: q, b: 1.3, y0: 12, ys: 17, spits: true })); t.verf(tint(BAK, 0.98), MAT.baksteen); boogwand(t, -4.3, 4.3, 10.6, 19.6, 5.14, n, 0.14, 6); // blinde nissen
+    if (s % 2 === 1) t.verf([196, 160, 84], MAT.glans).even(0, 21.1, 5.24, 0, () => t.rondel(0, 0, 0.02, 0.8, 20)); });
+  t.even(0, 0, 0, -Math.PI / 2, () => { gotisch(t, 0, 5.2, 2.6, 2.4, 5.03, 2, [132, 146, 136]); const p: Boog = { x: 0, b: 2.6, y0: 0.1, ys: 2.2, spits: true }; t.verf(NATUUR, MAT.steen); boogwand(t, -2, 2, 0, 5, 5.2, [p], 0.3, 8); t.verf([98, 66, 48], H.plank); boogvulling(t, p, 5.02, 8); }); void spits;
+}

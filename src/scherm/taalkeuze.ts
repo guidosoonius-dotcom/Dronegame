@@ -1,7 +1,7 @@
 // Het schakelaartje NL en EN op het startscherm. Het werkt al tijdens het laden, dus los van de rest van het spel.
+import { SLEUTEL } from '../sleutel';
 import { TAAL, type Taal } from '../taal';
 
-const SLEUTEL = 'rakelings.stap0';
 export function koppelTaal() {
   for (const k of document.querySelectorAll<HTMLButtonElement>('#talen button')) {
     const v = k.dataset.v as Taal; k.setAttribute('aria-pressed', String(v === TAAL));

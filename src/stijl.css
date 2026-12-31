@@ -76,13 +76,14 @@ h1[aria-label]{position:relative;isolation:isolate;width:max-content}h1.wacht>:n
 .afdruk:nth-child(1){transform:translate(calc(-29*var(--u)),calc(3*var(--u))) rotate(-12deg)}.afdruk:nth-child(2){transform:translate(calc(29*var(--u)),calc(2*var(--u))) rotate(11deg)}.afdruk:nth-child(3){transform:rotate(-2deg)}
 #albumknop:active .afdruk:nth-child(1){transform:translate(calc(-35*var(--u)),calc(4*var(--u))) rotate(-17deg)}#albumknop:active .afdruk:nth-child(2){transform:translate(calc(35*var(--u)),calc(3*var(--u))) rotate(16deg)}
 @media (hover:hover){#albumknop:hover .afdruk:nth-child(1){transform:translate(calc(-35*var(--u)),calc(4*var(--u))) rotate(-17deg)}#albumknop:hover .afdruk:nth-child(2){transform:translate(calc(35*var(--u)),calc(3*var(--u))) rotate(16deg)}}
-#start{position:absolute;left:var(--rl);bottom:max(50% - 10.3vw - 20*var(--u),92*var(--u));display:flex;align-items:flex-end;gap:calc(15*var(--u))}
+#start{position:absolute;left:var(--rl);bottom:max(50% - 10.3vw - 20*var(--u),92*var(--u));display:flex;align-items:flex-end;gap:calc(15*var(--u))}#start:where(:has(:nth-child(5))){gap:calc(11*var(--u))}
 .halte{display:flex;flex-direction:column;align-items:center;gap:calc(3*var(--u));min-width:44px;font:400 calc(22*var(--u))/1.1 var(--kop);animation:op .5s .5s backwards}
 .halte.groot{font-size:calc(34*var(--u));line-height:1;transform:translateY(calc(9*var(--u)))}
-.halte:nth-child(2){animation-delay:.75s}.halte:nth-child(3){animation-delay:.95s;transform:translateY(calc(-1*var(--u)))}.halte:nth-child(4){animation-delay:1.1s;transform:translateY(var(--u))}.halte:nth-child(5){animation-delay:1.25s;transform:translateY(calc(6*var(--u)))}
+.halte:nth-child(2){animation-delay:.75s}.halte:nth-child(3){animation-delay:.95s;transform:translateY(calc(-1*var(--u)))}.halte:nth-child(4){animation-delay:1.1s;transform:translateY(var(--u))}.halte:nth-child(5){animation-delay:1.25s;transform:translateY(calc(6*var(--u)))}a.halte{color:inherit;text-decoration:none}
 .halte span{white-space:nowrap}.halte small{display:block;margin-top:calc(1*var(--u));text-align:center;font:600 max(13px,calc(14*var(--u)))/1.1 var(--lijf)}
 .punt.drie{width:calc(64*var(--u));height:calc(26*var(--u));margin:calc(7*var(--u)) 0;border:0;border-radius:0;background:none}
 .halte span{transition:transform .2s}.halte:hover span{transform:translateY(-2px)}
+.punt.tijd{width:calc(26*var(--u));height:calc(26*var(--u));margin:calc(7*var(--u)) calc(7*var(--u));border:0;background:none}.punt.tijd circle{fill:var(--room);stroke:var(--lijn);stroke-width:4}.punt.tijd path{fill:none;stroke:var(--lijn);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .punt{display:block;width:calc(18*var(--u));height:calc(18*var(--u));margin:calc(11*var(--u));border:calc(4*var(--u)) solid var(--lijn);border-radius:50%;background:var(--room)}
 .groot .punt{width:calc(40*var(--u));height:calc(40*var(--u));margin:0;border:0;background:none}
 .punt circle{fill:var(--lijn);stroke:var(--room);stroke-width:3}.punt path{fill:var(--room)}.drie circle:nth-child(1){fill:rgb(240,128,40)}.drie circle:nth-child(2){fill:rgb(52,118,224)}

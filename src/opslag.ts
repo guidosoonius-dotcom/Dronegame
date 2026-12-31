@@ -6,6 +6,7 @@ import type { Melding, Speler } from './online/bord';
 import { BANEN, type BaanId } from './route';
 import { leesAlbum, type Album } from './spel/album';
 import type { Ronde } from './spel/proef';
+import { ALBUM, SLEUTEL } from './sleutel';
 import type { Taal } from './taal';
 import type { Gevoeligheid } from './tuning';
 
@@ -27,7 +28,6 @@ export interface Bewaard {
   rondes: Partial<Record<Besturing, Ronde>>;
   speler: Speler; wacht: Melding[]; // wie je bent op het scorebord, en scores die nog op verbinding wachten
 }
-const SLEUTEL = 'rakelings.stap0';
 
 export const baanStand = (b: Bewaard, id: BaanId): Baanstand => (b.banen[id] ??= { shot: null, race: null, gehaald: [false, false, false] });
 
@@ -47,7 +47,6 @@ export function lees(): Bewaard {
   try { const oud = haalOver(JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}') as Record<string, unknown>); return { ...begin, ...oud, comfort: { ...begin.comfort, ...oud.comfort } }; } catch { return begin; }
 }
 /** Het album staat apart: wordt het ooit te groot, dan blijven je scores en instellingen gewoon staan. */
-const ALBUM = 'rakelings.album';
 export function leesPlakboek(): Album { try { return leesAlbum(localStorage.getItem(ALBUM)); } catch { return leesAlbum(null); } }
 export function bewaarPlakboek(a: Album) { try { localStorage.setItem(ALBUM, JSON.stringify(a)); } catch { /* privévenster, of de opslag is vol */ } }
 export function bewaar(b: Bewaard) { try { localStorage.setItem(SLEUTEL, JSON.stringify(b)); } catch { /* privévenster: dan onthouden we niets */ } }

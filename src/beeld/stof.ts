@@ -1,34 +1,11 @@
 // De bouwstoffen: elf foto's met reliëf. Ze komen als losse beelden binnen; de grafische chip legt ze op een stapel en rekent uit hoe het oppervlak golft.
 import * as THREE from 'three';
-import blad from './data/stof_blad.webp?url';
-import baksteen from './data/stof_baksteen.webp?url';
-import dakpan from './data/stof_dakpan.webp?url';
-import gras from './data/stof_gras.webp?url';
-import handvorm from './data/stof_handvorm.webp?url';
-import hoogte from './data/hoogte.webp?url';
-import klinker from './data/stof_klinker.webp?url';
-import lei from './data/stof_lei.webp?url';
-import luchtGoud from './data/lucht_goud.webp?url';
-import luchtSchemer from './data/lucht_schemer.webp?url';
-import luchtWinter from './data/lucht_winter.webp?url';
-import pleister from './data/stof_pleister.webp?url';
-import schors from './data/stof_schors.webp?url';
-import sneeuw from './data/stof_sneeuw.webp?url';
-import takBlad from './data/tak_blad.webp?url';
-import takKaal from './data/tak_kaal.webp?url';
-import zandsteen from './data/stof_zandsteen.webp?url';
 import { beeldVan } from '../stad/halen';
 import type { Stijl } from './sfeer';
+import { HOOGTE, LIJST, SCHEMER, STIJLEN } from './stoffen';
 import type { Vlakvuller } from './vlakvuller';
 import { beeldLos, ruimOp } from './zuinig';
 
-/** Per stof het beeld, hoe breed en hoog het in meters is, en hoe diep het reliëf. De volgorde hoort bij VOLGORDE in tools/stad/stof.py. */
-const LIJST: [url: string, breed: number, hoog: number, diep: number][] = [
-  [baksteen, 2.5, 2.5, 0.013], [handvorm, 1.1, 1.12, 0.012], [pleister, 3.2, 3.2, 0.004], [zandsteen, 3.5, 3.3, 0.02], [lei, 1.7, 2, 0.022], [dakpan, 1.1, 1.16, 0.07],
-  [klinker, 0.84, 0.84, 0.010], [gras, 2.1, 2.1, 0.03], [schors, 0.9, 0.9, 0.035], [sneeuw, 2.9, 2.9, 0.07], [blad, 1.7, 1.7, 0.012],
-];
-/** Welke laag wat is. */
-export const STOF = { baksteen: 0, handvorm: 1, pleister: 2, zandsteen: 3, lei: 4, dakpan: 5, klinker: 6, gras: 7, schors: 8, sneeuw: 9, blad: 10 } as const;
 /** De maten voor de shaders: deel een plek in meters door STOFMAAT en je hebt de plek in het beeld. */
 export const stofGlsl = `const vec2 STOFMAAT[${LIJST.length}]=vec2[${LIJST.length}](${LIJST.map(([, b, h]) => `vec2(${b.toFixed(3)},${h.toFixed(3)})`).join(',')});`;
 
@@ -36,7 +13,7 @@ export const stofGlsl = `const vec2 STOFMAAT[${LIJST.length}]=vec2[${LIJST.lengt
 export interface Stijlbron { lucht: THREE.Texture; tak: THREE.Texture; sneeuw: THREE.Texture | null }
 export interface Bronnen { stof: (THREE.Texture | null)[]; hoogte: THREE.Texture; schemer: THREE.Texture; stijl: Stijl; eigen: Stijlbron }
 
-const T = 1024, R = 512;
+const T = 1024, R = 512, SNEEUW = STIJLEN.pijpaarde?.sneeuw;
 
 async function beeld(url: string): Promise<THREE.Texture> {
   const t = new THREE.Texture(await beeldVan(url)); t.needsUpdate = true;
@@ -47,11 +24,11 @@ const metLucht = async (url: string) => { const t = await beeld(url); t.wrapS = 
 const metStof = async (url: string) => { const t = await beeld(url); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }; // sommige zijn kleiner bewaard; bij het vergroten lopen de randen zo netjes door
 
 export async function laadStijl(s: Stijl): Promise<Stijlbron> {
-  const [lucht, tak, wit] = await Promise.all(s === 'goud' ? [metLucht(luchtGoud), beeld(takBlad)] : [metLucht(luchtWinter), beeld(takKaal), metStof(sneeuw)]); return { lucht, tak, sneeuw: wit ?? null };
+  const bron = STIJLEN[s] ?? STIJLEN.goud, [lucht, tak, sneeuw] = await Promise.all([metLucht(bron.lucht), beeld(bron.tak), s === 'pijpaarde' && STIJLEN.pijpaarde ? metStof(STIJLEN.pijpaarde.sneeuw) : null]); return { lucht, tak, sneeuw };
 }
 /** Alles voor de stijl waarmee je begint; de rest komt later. */
 export async function laadBronnen(stijl: Stijl): Promise<Bronnen> {
-  const [h, schemer, eigen, ...stof] = await Promise.all([beeld(hoogte), metLucht(luchtSchemer), laadStijl(stijl), ...LIJST.map(l => (l[0] === sneeuw ? null : metStof(l[0])))]);
+  const [h, schemer, eigen, ...stof] = await Promise.all([beeld(HOOGTE), metLucht(SCHEMER), laadStijl(stijl), ...LIJST.map(l => (l[0] === SNEEUW ? null : metStof(l[0])))]);
   return { stof, hoogte: h, schemer, stijl, eigen };
 }
 
@@ -80,6 +57,6 @@ export function legStof(vul: Vlakvuller, b: Bronnen) {
     const d = new THREE.WebGLRenderTarget(T, T, { depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4 }), m = vul.materiaal('uniform sampler2D uBron; varying vec2 vUv; void main(){ gl_FragColor=vec4(texture(uBron,vUv*vec2(.5,1.)).rgb,texture(uBron,vUv*vec2(.5,1.)+vec2(.5,0.)).r); }', { uBron: { value: t } });
     vul.teken(m, d); m.dispose(); ruimOp(t); return d.texture;
   };
-  const leg = (s: Stijlbron) => { if (s.sneeuw) { laag(STOF.sneeuw, s.sneeuw, false); kleur.dispose(); b.hoogte.dispose(); wit.dispose(); } return { lucht: beeldLos(s.lucht), tak: tak(s.tak) }; }; // na de sneeuw is alles er
+  const leg = (s: Stijlbron) => { if (s.sneeuw) laag(LIJST.findIndex(l => l[0] === SNEEUW), s.sneeuw, false); if (s.sneeuw || !SNEEUW) { kleur.dispose(); b.hoogte.dispose(); wit.dispose(); } return { lucht: beeldLos(s.lucht), tak: tak(s.tak) }; }; // na de sneeuw is alles er
   return { stof: stof.texture, golf: golf.texture, ruis: ruis.texture, leg };
 }

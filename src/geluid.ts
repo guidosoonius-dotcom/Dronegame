@@ -4,10 +4,10 @@ import type { Klinkt, Zaalklank } from './orgel';
 
 export class Geluid {
   aan = true; readonly muziek = new Muziek();
-  private c: AudioContext | null = null;
+  protected c: AudioContext | null = null;
   private vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode; private dreun!: GainNode; private brom!: GainNode;
   private readonly motor: [OscillatorNode, number][] = [];
-  private ruisB!: AudioBuffer; private galm!: ConvolverNode; private hal: Zaalklank | null = null; private haalt = false;
+  protected ruisB!: AudioBuffer; protected galm!: ConvolverNode; private hal: Zaalklank | null = null; private haalt = false;
 
   start() {
     if (this.c) { if (this.c.state !== 'running' && !document.hidden) void this.c.resume().catch(() => {}); return; }
@@ -32,7 +32,7 @@ export class Geluid {
   /** Uit beeld is stil, ook de muziek. Terug in beeld gaat alles verder; lukt dat niet vanzelf, dan bij de eerste tik. */
   slaap(weg: boolean) { if (this.c) void (weg ? this.c.suspend() : this.c.resume()).catch(() => {}); }
 
-  private zet(p: AudioParam, v: number, t = 0.08) { p.setTargetAtTime(v, this.c!.currentTime, t); }
+  protected zet(p: AudioParam, v: number, t = 0.08) { p.setTargetAtTime(v, this.c!.currentTime, t); }
 
   /** `dreun`: hoe hard een vliegtuig overkomt, van 0 tot 1. */
   volg(vliegt: boolean, vaart: number, bocht: number, nabij: number, dreun = 0) {
@@ -48,6 +48,9 @@ export class Geluid {
     const speelt = hoor && this.muziek.aan ? z.orgel : 0, { tel, tot } = this.muziek.maat; this.muziek.demp = speelt ? z!.galm : 0; this.hal.stap(hoor ? { ...z, orgel: speelt } : { galm: 0, orgel: 0, helder: 0 }, this.muziek.toon, tel, tot);
   }
 
+  /** Wat je om je heen hoort terwijl je vliegt; `null` als je stilhangt. Alleen een stad met eigen straatgeluid vult dit in. */
+  omringd(_oog: { pos: { x: number; y: number; z: number }; yaw: number } | null) {}
+
   private toon(van: number, naar: number, sterk: number, duur: number, vorm: OscillatorType) {
     if (!this.c || !this.aan) return;
     const c = this.c, o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.type = vorm;
@@ -55,7 +58,7 @@ export class Geluid {
     g.gain.setValueAtTime(sterk, t); g.gain.exponentialRampToValueAtTime(0.001, t + duur); o.connect(g).connect(c.destination); o.start(); o.stop(t + duur + 0.01);
   }
   /** Een torenklok: grondtoon met de scheve boventonen van brons. */
-  private klok(f: number, sterk: number, over = 0) {
+  protected klok(f: number, sterk: number, over = 0) {
     if (!this.c || !this.aan) return; const c = this.c, t = c.currentTime + over;
     for (const [k, v, d] of [[0.5, 0.35, 2.4], [1, 1, 1.9], [1.19, 0.45, 1.3], [1.5, 0.22, 1], [2, 0.5, 0.9], [2.74, 0.22, 0.5], [4.07, 0.1, 0.25]]) {
       const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(sterk * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); g.connect(this.galm); o.start(t); o.stop(t + d + 0.02);

@@ -1,12 +1,12 @@
 // Haalt modellen van Polyfork op, maakt ze lichter en zet ze samen in één klein bestand: modellen.txt.
-// Gebruik: node tools/stad/modellen.mjs WERKMAP UITMAP    (nodig in WERKMAP/npm: npm i --ignore-scripts meshoptimizer)
+// Gebruik: node tools/stad/modellen.mjs WERKMAP UITMAP [LIJST.mjs]    (een eigen lijst voor een andere stad of tijd; nodig in WERKMAP/npm: npm i --ignore-scripts meshoptimizer)
 // Licentie: gratis in games, ook commercieel, zonder naamsvermelding (https://polyfork.dev/licensing).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { deflateRawSync, constants } from 'node:zlib';
 
-const [W, UIT] = process.argv.slice(2).map(p => resolve(p));
+const [W, UIT, EIGEN] = process.argv.slice(2).map(p => resolve(p));
 const { MeshoptSimplifier: MS } = createRequire(join(W, 'npm/x.js'))('meshoptimizer'); await MS.ready;
 const MAT = { mat: 0, lamp: 1, glans: 2, doek: 7, pootA: 35, pootB: 36, was: 38, den: 41 };
 const LICHT = { ffefc2: 'lamp' };
@@ -56,7 +56,7 @@ function licht(alle, doel, o) {
 
 mkdirSync(join(W, 'city/polyfork'), { recursive: true });
 const kop = [], stroom = { p: [], i: [], k: [], verf: [] }; let som = 0;
-for (const [naam, [id, doel, o = {}]] of Object.entries(LIJST)) {
+for (const [naam, [id, doel, o = {}]] of Object.entries(EIGEN ? (await import(EIGEN)).default(LIJST) : LIJST)) {
   const f = join(W, 'city/polyfork', `${id}.glb`); if (!existsSync(f)) { const r = await fetch(`https://polyfork.dev/cdn/${id}.glb`); if (!r.ok) throw new Error(`${id}: ${r.status}`); writeFileSync(f, Buffer.from(await r.arrayBuffer())); }
   const { P, hoek, fout } = licht(lees(readFileSync(f), o), doel, o), S = Math.max(...P.map(Math.abs)) * 1.0001, telling = new Map(); for (let i = 0; i < hoek.length; i += 3) telling.set(hoek[i][1], (telling.get(hoek[i][1]) ?? 0) + 1);
   // hooguit 18 kleuren per model, en lampjes altijd: zeldzame kleuren gaan naar de dichtstbijzijnde
