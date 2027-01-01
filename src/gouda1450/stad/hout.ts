@@ -10,8 +10,8 @@ type P = [number, number, number];
 export const HOUT: Kleur[] = [[146, 116, 84], [168, 138, 102], [122, 94, 70], [158, 142, 120], [104, 80, 62], [178, 150, 112], [134, 120, 104], [92, 74, 60]];
 export const EIK: Kleur = [112, 86, 62], VERS: Kleur = [206, 170, 118], NATHOUT: Kleur = [86, 72, 58];
 /** Platte daktegels, van oranjerood tot donker en bemost. */
-export const DAK: Kleur[] = [[158, 93, 76], [146, 84, 68], [137, 81, 68], [167, 104, 84], [126, 78, 68], [146, 95, 79]];
-export const STEEN: Kleur[] = [[169, 118, 98], [156, 106, 90], [180, 131, 110], [145, 98, 85]];
+export const DAK: Kleur[] = [[145, 80, 57], [131, 72, 53], [117, 67, 52], [153, 90, 64], [106, 65, 53], [133, 85, 64]];
+export const STEEN: Kleur[] = [[149, 94, 70], [134, 82, 63], [161, 110, 84], [121, 76, 61]];
 export const LEEM: Kleur[] = [[214, 196, 160], [200, 178, 140], [224, 212, 184], [192, 168, 134]], WIT: Kleur = [236, 228, 208], RIET: Kleur = [172, 148, 104], LEI: Kleur = [116, 122, 134], IJZER: Kleur = [52, 48, 46], DONKER: Kleur = [26, 21, 18];
 
 /** Een dobbelsteen met een vast begin: telkens dezelfde stad. */
@@ -19,7 +19,7 @@ export function dobbel(zaad: number): () => number { let s = (Math.imul(zaad ^ 0
 export const tint = (k: Kleur, f: number): Kleur => [Math.min(255, k[0] * f), Math.min(255, k[1] * f), Math.min(255, k[2] * f)];
 
 export interface Gat { x0: number; x1: number; y0: number; y1: number }
-const X = new Vector3(), Y = new Vector3(), Z = new Vector3(), as = new Matrix4();
+const X = new Vector3(), Y = new Vector3(), Z = new Vector3(), ziet = new Vector3(), as = new Matrix4();
 
 export class Timmer extends Bouwer {
   /** Zet het nulpunt op de kaart (meters oost en noord). `ux, uy` wijst naar achteren; de voorkant kijkt daar vandaan, naar +z. */
@@ -28,6 +28,13 @@ export class Timmer extends Bouwer {
   langs(x: number, y: number, h: number, hoek: number) { return this.zet(x, h, -y, hoek); }
   /** Houdt de plek vast terwijl er iets kleins gedraaid wordt neergezet. */
   even(x: number, y: number, z: number, draai: number, f: () => void) { const oud = this.m.clone(); this.m.multiply(as.makeRotationY(draai).setPosition(x, y, z)); f(); this.m.copy(oud); return this; }
+  /** Een doek als raster van `n` bij `m`, glad belicht en van beide kanten te zien. f(i, j) geeft de punten, van links naar rechts en van boven naar onder; zo bekeken kijkt de voorkant naar je toe. */
+  stofvlak(f: (i: number, j: number) => P, n: number, m: number, dik = 0.012) {
+    const p: P[][] = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => f(i, j))), nor = p.map((_, i) => p[i].map((_, j): P => { X.set(...p[Math.min(n, i + 1)][j]).sub(Z.set(...p[Math.max(0, i - 1)][j])); Y.set(...p[i][Math.max(0, j - 1)]).sub(Z.set(...p[i][Math.min(m, j + 1)])); X.cross(Y).normalize(); return [X.x, X.y, X.z]; }));
+    const af = (i: number, j: number): P => [p[i][j][0] - nor[i][j][0] * dik, p[i][j][1] - nor[i][j][1] * dik, p[i][j][2] - nor[i][j][2] * dik], min = (i: number, j: number): P => [-nor[i][j][0], -nor[i][j][1], -nor[i][j][2]];
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = [i, j + 1] as const, b = [i + 1, j + 1] as const, c = [i + 1, j] as const, d = [i, j] as const; for (const [u, v, w] of [[a, b, c], [a, c, d]] as const) { this.drie(p[u[0]][u[1]], p[v[0]][v[1]], p[w[0]][w[1]], [nor[u[0]][u[1]], nor[v[0]][v[1]], nor[w[0]][w[1]]]); this.drie(af(...u), af(...w), af(...v), [min(...u), min(...w), min(...v)]); } }
+    return this;
+  }
   /** Kantelt om de as langs x (positief: de bovenkant naar voren). */
   kantel(x: number, y: number, z: number, hoek: number, f: () => void) { const oud = this.m.clone(); this.m.multiply(as.makeRotationX(hoek).setPosition(x, y, z)); f(); this.m.copy(oud); return this; }
   /** Helt over de as langs z (positief: de kant van +x omhoog). */
@@ -35,7 +42,8 @@ export class Timmer extends Bouwer {
   /** Rechthoekige balk van p naar q: `b` breed in het vlak van de gevel, `d` diep. */
   balk(p: P, q: P, b: number, d = b, kop = true) {
     Y.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const l = Y.length(); if (l < 1e-3) return this; Y.divideScalar(l); Z.set(0, 0, 1); if (Math.abs(Y.z) > 0.9) Z.set(0, 1, 0);
-    X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); const oud = this.m.clone(); this.m.multiply(as.makeBasis(X, Y, Z).setPosition(...p)); this.blok(-b / 2, 0, -d / 2, b / 2, l, d / 2, kop ? '' : 'bo'); this.m.copy(oud); return this;
+    X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y); const oud = this.m.clone(), mat = this.mat; if (mat === H.balk && Math.abs(ziet.copy(Y).transformDirection(this.m).y) < 0.6) this.mat = H.ligger; // de nerf loopt met de balk mee
+    this.m.multiply(as.makeBasis(X, Y, Z).setPosition(...p)); this.blok(-b / 2, 0, -d / 2, b / 2, l, d / 2, kop ? '' : 'bo'); this.m.copy(oud); this.mat = mat; return this;
   }
   /** Rechte wand in het vlak z, die naar +z kijkt, met rechthoekige gaten die in de breedte niet over elkaar heen vallen. In elk gat dagkanten van `diep`. */
   wand(x0: number, x1: number, y0: number, y1: number, z: number, gaten: Gat[] = [], diep = 0.16) {

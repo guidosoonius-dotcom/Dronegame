@@ -582,6 +582,8 @@ Op donderdag 15 oktober 1450, 's ochtends, vlieg je van de IJssel naar de Markt.
   lekstrepen, roet en mos; stro en schuim op bruin water. Mestkuilen, leerafval en een opgehoogde Markt zijn zeker; waar elke hoop ligt is eigen keuze.
 - **Een volle stad:** zo'n 1200 mensen, met varkens, ganzen, honden en kippen, turf, vaten, manden en vuurtjes. Een rekenhulp zet alles neer
   zonder deuren, lopers of de vlieglijn in de weg te staan ([`tools/gouda1450/drukte.mjs`](../tools/gouda1450/drukte.mjs)).
+- **Hout, steen en loof.** Kades zijn natte eiken planken met algen tot de waterlijn, balken zijn massief met de nerf in de lengte, poorttorens van witte natuursteen.
+  De kleuren en het mos zitten in [`src/gouda1450/beeld/shaders`](../src/gouda1450/beeld/shaders), de vormen in [`src/gouda1450/stad`](../src/gouda1450/stad).
 - **Een route van negen haltes:** Dijkspoort, Kasteel, Uiterste Brug, Noodgodskapel, stadskraan, Donkere Sluis, Markt, het stadhuis in aanbouw en de tijdpoort.
 - **Streng bij de bronnen.** Water, muur, grote gebouwen en de breedte van de huizen volgen kaarten, akten en stadsrekeningen. Elk kaartje eindigt
   met een van vier tekens: zeker, waarschijnlijk, van elders of eigen keuze ([`src/gouda1450/spel/feiten.ts`](../src/gouda1450/spel/feiten.ts)).

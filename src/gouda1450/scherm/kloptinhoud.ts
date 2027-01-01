@@ -34,7 +34,7 @@ export const PLEKKEN: Plek[] = [
     spel: { src: havenSpel, maat: STROOK, alt: zeg('Veerstal, havenmond en kasteel in het spel, vanaf de IJssel', 'Veerstal, harbour mouth and castle in the game, seen from the IJssel') },
     bron: { src: havenBron, maat: STROOK, alt: zeg('Oude gekleurde prent van hetzelfde stuk Gouda vanaf de IJssel', 'Old coloured print of the same part of Gouda from the IJssel'), naam: zeg('Prent van rond 1573', 'Print of around 1573'), van: zeg('Braun en Hogenberg, CC0, via Gouda Tijdmachine', 'Braun and Hogenberg, CC0, via Gouda Tijdmachine'), link: 'https://n2t.net/ark:/60537/b0cMo0' },
     delen: [
-      { kop: zeg('Stadsmuur', 'Town wall'), teken: 'zeker', tekst: zeg('Hier tussen 1444 en 1448 van steen gebouwd.', 'Built in stone here between 1444 and 1448.'), spel: [8, 65], bron: [8, 62] },
+      { kop: zeg('Stadsmuur', 'Town wall'), teken: 'zeker', tekst: zeg('Aan deze kant, bij het Veerstal, van steen sinds 1445.', 'On this side, by the Veerstal, built in stone in 1445.'), spel: [8, 65], bron: [8, 62] },
       { kop: zeg('Havenmond', 'Harbour mouth'), teken: 'zeker', tekst: zeg('Ook de drijfboom en de ketting staan in rekeningen.', 'The floating boom and the chain are in the accounts too.'), spel: [50.5, 73], bron: [34, 80] },
       { kop: zeg('Kasteel', 'Castle'), teken: 'denk', tekst: zeg('Omtrek en zes torens op maat, het uiterlijk deels uit latere beelden.', 'Outline and six towers to scale, the look partly from later pictures.'), spel: [84, 52], bron: [76, 55] },
       { kop: zeg('Schepen', 'Ships'), teken: 'elders', tekst: zeg('De vorm komt uit Utrechtse boeken van 1430 en 1443.', 'Their shape comes from Utrecht books of 1430 and 1443.'), spel: [25.5, 82], bron: [52, 88] }],
@@ -43,7 +43,7 @@ export const PLEKKEN: Plek[] = [
     spel: { src: sluisSpel, maat: GEWOON, y: 20, alt: zeg('De Haven met sluis, kraan en houten brug in het spel', 'The harbour with lock, crane and timber bridge in the game') },
     bron: { src: sluisBron, maat: GEWOON, y: 0, alt: zeg('Uitsnede van een oude kaart met dezelfde sluis, kraan en bruggen', 'Detail of an old map with the same lock, crane and bridges'), naam: zeg('Kaart van 1585', 'Map of 1585'), van: zeg('Streekarchief Midden-Holland, CC0', 'Streekarchief Midden-Holland, CC0'), link: 'https://n2t.net/ark:/60537/bqpo19' },
     delen: [
-      { kop: zeg('Donkere Sluis', 'Donkere Sluis'), teken: 'denk', tekst: zeg('Steen, uit 1442. De kaart laat de twee raderen zien.', 'Stone, from 1442. The map shows its two wheels.'), spel: [40, 36], bron: [15, 17] },
+      { kop: zeg('Donkere Sluis', 'Donkere Sluis'), teken: 'denk', tekst: zeg('Van steen sinds 1442. De raderen vermoeden we.', 'Stone since 1442. The wheels are an inference.'), spel: [40, 36], bron: [15, 17] },
       { kop: zeg('Stadskraan', 'Town crane'), teken: 'zeker', tekst: zeg('Stond hier al in 1429.', 'Already stood here in 1429.'), spel: [68, 37], bron: [34, 20] },
       { kop: zeg('Houten bruggen', 'Timber bridges'), teken: 'zeker', tekst: zeg('In de rekeningen staat per jaar wat er hersteld is.', 'The accounts show what was repaired each year.'), spel: [45, 46], bron: [55, 45] },
       { kop: zeg('Voorgevels', 'House fronts'), teken: 'eigen', tekst: zeg('De breedte van elk huis klopt, de gevel kozen wij.', 'The width of each house is right, the front is our choice.'), spel: [54, 65], bron: [25, 57] }],

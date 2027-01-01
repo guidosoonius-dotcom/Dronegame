@@ -24,7 +24,7 @@ export function bouwPalen(w: Werk, kade: Int16Array) {
 
 function brug(w: Werk, { x, y, lang: l, hoek }: { x: number; y: number; lang: number; hoek: number }, b: number, dek = 1.35, windas = false) {
   const { vast: t, vorm } = w, h = l / 2 - 4.5, r = dobbel(Math.round(x)), B = b / 2, k = tint(EIK, 1.15); t.langs(x, y, 0, hoek); vorm.langs(x, y, 0, hoek); vorm.nr = nrVan(ZIE.hout); vorm.blok(-h, dek - 0.3, -B, h, dek, B); for (const s of [-1, 1]) vorm.vlak([s * h, dek, s * B], [s * h, dek, -s * B], [s * (h + 7), 0.02, -s * B], [s * (h + 7), 0.02, s * B]);
-  for (let i = 0, n = Math.round((2 * h) / 0.3); i < n; i++) { const a = -h + (i / n) * 2 * h; t.verf(tint([170, 140, 104], 0.8 + 0.35 * r()), H.balk).blok(a + 0.01, dek - 0.08, -B - 0.1 * r(), a + (2 * h) / n - 0.015, dek, B + 0.1 * r(), 'o'); } // beuken planken
+  for (let i = 0, n = Math.round((2 * h) / 0.3); i < n; i++) { const a = -h + (i / n) * 2 * h; t.verf(tint([144, 116, 86], 0.8 + 0.35 * r()), H.balk).blok(a + 0.01, dek - 0.08, -B - 0.1 * r(), a + (2 * h) / n - 0.015, dek, B + 0.1 * r(), 'o'); } // beuken planken
   t.verf(k, H.ligger); for (const z of [-B + 0.2, 0, B - 0.2]) t.blok(-h, dek - 0.42, z - 0.15, h, dek - 0.08, z + 0.15, 'b');
   for (const s of [-1, 1]) { // aanbruggen van zand met een stenen rand, en jukken in het water
     const q = (a: number, c: number, d: number): [number, number, number] => [s * a, c, s * d]; t.verf([150, 128, 100], H.leem).vlak(q(h, dek, B), q(h, dek, -B), q(h + 7, 0.02, -B), q(h + 7, 0.02, B)).verf(tint(BAK, 0.9), MAT.baksteen).vlak(q(h, -0.1, B), q(h + 7, -0.1, B), q(h + 7, 0.02, B), q(h, dek, B)).vlak(q(h + 7, -0.1, -B), q(h, -0.1, -B), q(h, dek, -B), q(h + 7, 0.02, -B)).vlak(q(h, -2, -B), q(h, -2, B), q(h, dek - 0.1, B), q(h, dek - 0.1, -B));

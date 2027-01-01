@@ -15,8 +15,9 @@ export function bouwErven(w: Werk) {
     for (const s of [-1, 1]) { t.verf(tint(HOUT[1], 0.72), H.balk).balk([s * b, 0, 0], [s * (b + 0.12), h + 0.25, 0], 0.15).balk([s * (b + 0.06), h * 0.62, 0], [s * (b + 1.5), 0, 0.1], 0.08); v.blok(s * b - 0.1, 0, -0.1, s * b + 0.16, h + 0.2, 0.1, 'o'); }
     t.verf([128, 106, 76], 0); for (let i = 0; i < 8; i++) { const p = -b + (i / 4) * b, q = p + b / 4; t.staaf([p, door(p), 0], [q, door(q), 0], 0.016, 3); }
     let p = -b + 0.5; while (p < b - 0.7) { // lakens in het midden kort, aan de kanten lang: zo blijft er een poortje open
-      const breed = Math.min(b - 0.3 - p, 0.6 + 1.0 * r()), m = p + breed / 2, lang = (Math.abs(m) < 2.1 ? 0.9 : 1.9) + 0.5 * r(), k = tint(GOED[Math.floor(r() * GOED.length)], 0.92 + 0.12 * r()), top = door(m) - 0.02, N = Math.max(1, Math.round(breed / 0.45)); t.verf(k, MAT.doek);
-      for (let i = 0; i < N; i++) { const c = p + (i / N) * breed, d = p + ((i + 1) / N) * breed, z = (q: number) => 0.09 * Math.sin(q * 5.3 + n), o = top - lang; t.vlak([c, o, z(c)], [d, o, z(d)], [d, top, 0.01], [c, top, 0.01]).vlak([d, o, z(d) - 0.02], [c, o, z(c) - 0.02], [c, top, -0.01], [d, top, -0.01]); }
+      const breed = Math.min(b - 0.3 - p, 0.6 + 1.0 * r()), m = p + breed / 2, lang = (Math.abs(m) < 2.1 ? 0.9 : 1.9) + 0.5 * r(), k = tint(GOED[Math.floor(r() * GOED.length)], 0.92 + 0.12 * r()), top = door(m) - 0.02, N = Math.max(4, Math.round(breed / 0.14)), R = 4; t.verf(k, MAT.doek);
+      const rim = 1.5 + 2 * r(), bol = 0.05 + 0.1 * r(), q = (i: number, j: number): [number, number, number] => { const u = i / N, f = j / R, a = p + u * breed; return [a + 0.03 * f * Math.sin(a * 9 + n), top - f * lang * (1 - 0.05 * Math.sin(u * 3.14)) - 0.035 * (1 - f) * Math.abs(Math.sin(u * 3.14 * Math.round(breed / 0.5))), bol * f * Math.sin(f * 2.2 + u * rim * 3.14) + 0.045 * f * Math.sin(a * 11 + n * 2)]; }; // het doek bolt op en valt in plooien onder elke knijper
+      t.stofvlak(q, N, R);
       p += breed + 0.12 + 0.3 * r();
     }
   });

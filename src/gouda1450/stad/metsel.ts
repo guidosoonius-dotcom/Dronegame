@@ -3,7 +3,7 @@ import { MAT, type Kleur } from '../../stad/bouwer';
 import { naastBaan } from '../baanlijn';
 import { DONKER, H, LEI, nrVan, tint, ZIE, type Timmer, type Werk } from './hout';
 
-export const BAK: Kleur = [172, 116, 94], BAKDONKER: Kleur = [156, 106, 88], KALK: Kleur = [214, 205, 184], NATUUR: Kleur = [226, 214, 182], GROEN: Kleur = [118, 116, 92];
+export const BAK: Kleur = [153, 95, 71], BAKDONKER: Kleur = [134, 83, 64], KALK: Kleur = [214, 205, 184], NATUUR: Kleur = [226, 214, 182], GROEN: Kleur = [118, 116, 92];
 /** Hoeveel werk een plek verdient: 2 vlak langs de vlucht, 1 in de buurt, 0 ver weg. */
 export const fijnheid = (x: number, y: number) => { const a = naastBaan(x, y); return a < 48 ? 2 : a < 130 ? 1 : 0; };
 
