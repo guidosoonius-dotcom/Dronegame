@@ -31,7 +31,9 @@ export interface Podium { gl: THREE.WebGLRenderer; cam: THREE.PerspectiveCamera;
   /** Een zaal met gekleurd licht tekent zijn zonnestralen zelf (src/beeld/nabewerking.ts). `aan`: of ze nu gelden. */
   straal?(glsl: string, uniforms: Record<string, THREE.IUniform>): { aan: boolean } }
 /** Mensen en verkeer die een stad zelf tekent, naast de groepen die overal hetzelfde werken. `dicht`: je bent ergens binnen en ziet niets van buiten. `gerommel`: hoe hard je een vliegtuig hoort, van 0 tot 1. `bewoond`: of de mensen er al zijn. `heeft`: of dit pakket met echte modellen er al is; dan wijken de eenvoudige vormen. */
-export interface Levend { stap(tijd: number, b: Blik, wie: Wie): void; sfeer(stijl: Stijl): void; heeft?(pak: Pak): boolean; readonly gerommel?: number; readonly bewoond?: boolean; readonly dicht?: boolean; gereed?(route: string): boolean; readonly klinkt?: Klinkt | null }
+export interface Levend { stap(tijd: number, b: Blik, wie: Wie): void; sfeer(stijl: Stijl): void; heeft?(pak: Pak): boolean; readonly gerommel?: number; readonly bewoond?: boolean; readonly dicht?: boolean; gereed?(route: string): boolean; readonly klinkt?: Klinkt | null; readonly voorspel?: Voorspel | null }
+/** Een filmpje voor de eerste vlucht, met een eigen camera. `stap` geeft waar die is, of niets als het voorbij is. */
+export interface Voorspel { readonly gereed: boolean; readonly tijd: number; begin(pos: THREE.Vector3, yaw: number): void; stap(dt: number): { pos: THREE.Vector3; naar: THREE.Vector3; hoek: number; rol: number } | null }
 
 export class Stadsleven implements Levend {
   protected readonly p: Podium; private readonly groepen: Groep[]; private readonly gloed: Gloed; protected readonly spullen: Spullen; private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private stijl: Stijl = 'goud';

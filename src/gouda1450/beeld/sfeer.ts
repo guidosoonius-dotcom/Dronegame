@@ -12,5 +12,7 @@ export function sfeerOp(_stijl: gouds.Stijl, avond: number): gouds.Sfeer {
   const t = Math.min(1, Math.max(0, avond)), basis = gouds.sfeerOp('goud', 0), k = (n: keyof typeof VROEG) => kleur(VROEG[n], LATER[n], t);
   return { ...basis, richting: 118 + 16 * t, hoogte: 9.5 + 11 * t, zon: k('zon'), lucht: [1, 0, 0], luchtK: k('luchtK'), gloed: k('gloed'), hemel: k('hemel'), hemelZ: k('hemelZ'), hemelW: k('hemelW'), hemelS: k('hemelS'), laag: k('laag'), kaats: k('kaats'), kaars: [0, 0, 0], lamp: [0, 0, 0], mist: [meng(0.0016, 0.0009, t), 1.32, meng(0.034, 0.016, t)], stralen: meng(0.24, 0.12, t), belichting: meng(0.98, 0.92, t), lampen: 0, contrast: 1.24, kleur: 1.12 };
 }
+/** Het licht van het Gouda van nu, voor de sprong. */
+export const sfeerVanNu = gouds.sfeerOp;
 const menu = sfeerOp('goud', 0.2);
 export const affiche: Record<gouds.Stijl, gouds.Sfeer> = { goud: menu, pijpaarde: menu };

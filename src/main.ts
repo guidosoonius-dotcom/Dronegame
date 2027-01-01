@@ -53,7 +53,7 @@ import { boomMaat } from './stad/tuin';
 import { EN, heet, rang, zeg } from './taal';
 import { tuning } from './tuning';
 
-type Fase = 'menu' | 'routes' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'leeg' | 'uitslag' | 'pauze' | 'klaar' | 'kamer' | 'bord' | 'album' | 'start';
+type Fase = 'menu' | 'routes' | 'slot' | 'aanloop' | 'vliegt' | 'cut' | 'terug' | 'leeg' | 'uitslag' | 'pauze' | 'klaar' | 'kamer' | 'bord' | 'album' | 'start' | 'voorspel';
 type Soort = 'take' | 'race' | 'proef' | 'samen'; // samen: een race met vrienden, over de route zelf
 
 const bewaard = lees(), rustig = matchMedia('(prefers-reduced-motion: reduce)').matches, grof = navigator.maxTouchPoints > 0;
@@ -96,7 +96,7 @@ const toetsen = new Toetsen(actief, () => naarMenu());
 
 function maat() { const t = kwaliteit.trap; beeld?.maat(draai.breed, draai.hoog, t.px, t.mooi, t.rijk); }
 /** Wat de muziek ervan merkt. */
-const MOMENT: Record<Fase, Moment> = { menu: 'rust', routes: 'rust', kamer: 'rust', bord: 'rust', album: 'rust', uitslag: 'rust', klaar: 'rust', slot: 'straks', aanloop: 'straks', start: 'straks', vliegt: 'vlucht', cut: 'klap', terug: 'terug', leeg: 'leeg', pauze: 'pauze' };
+const MOMENT: Record<Fase, Moment> = { menu: 'rust', routes: 'rust', kamer: 'rust', bord: 'rust', album: 'rust', uitslag: 'rust', klaar: 'rust', slot: 'straks', aanloop: 'straks', start: 'straks', voorspel: 'straks', vliegt: 'vlucht', cut: 'klap', terug: 'terug', leeg: 'leeg', pauze: 'pauze' };
 const klank = () => { geluid.aan = bewaard.geluid; geluid.muziek.aan = bewaard.geluid && bewaard.muziek; };
 const metMenuknop: Fase[] = ['uitslag', 'routes', 'kamer', 'bord', 'album']; // hier staat rechtsboven altijd de weg terug naar het menu
 function naarFase(f: Fase) { if (f === 'vliegt' && !tijd) geluid.muziek.thema(); fase = f; faseTijd = 0; $('spel').classList.toggle('vliegt', actief()); $('naarmenu').hidden = !metMenuknop.includes(f); }
@@ -134,7 +134,14 @@ async function begin(b: Besturing, s: Soort, r: Ronde | null = null) {
 function vertrek(b: Besturing, s: Soort, r: Ronde | null = null) {
   besturing = duimen.soort = b; soort = s; ronde = r; nul = null; uitlegAf = false; if (!r) { bewaard.besturing = b; bewaar(bewaard); } duimen.gebruikt = { links: false, rechts: false };
   $('menu').hidden = true; routes.dicht(); kamerscherm.dicht(); bordscherm.dicht(); albumscherm.dicht(); menubeeld.weg(); flits(); draai.zet(true);
-  startPoging();
+  startPoging(); if (s !== 'samen' && beeld.voorspel) naarFase('voorspel');
+}
+/** Het filmpje voor de eerste vlucht. Is het nog niet binnen, dan wachten we even; duurt dat te lang, dan vlieg je gewoon. */
+let speelt = false;
+function voorspel(dt: number): boolean {
+  const v = beeld.voorspel; if (!speelt) { if (!v || faseTijd > 15) { naarFase('aanloop'); return false; } if (!v.gereed) { hud.aanloop(zeg('De klok wordt teruggezet', 'Turning back the clock')); return false; } hud.aanloop(null); speelt = true; $('spel').classList.add('film'); v.begin(t.pos, t.yaw); flits(); }
+  const k = v?.stap(dt); if (!k) { speelt = false; $('spel').classList.remove('film'); naarFase('aanloop'); return false; }
+  geluid.tijdreis(v!.tijd); beeld.film(k.pos, k.naar, k.hoek, bewaard.comfort.horizonVast ? 0 : k.rol, klok); return true;
 }
 
 function startPoging() {
@@ -488,11 +495,12 @@ function lus(nu: number) {
   const dt = Math.min(0.1, Math.max(0, (nu - vorigNu) / 1000)); vorigNu = nu;
   if (document.hidden || stil) return;
   klok += dt; faseTijd += dt; if (wit > 0) { wit = Math.max(0, wit - dt * 1.7); beeld.flits(wit * wit); }
-  if (klok > 1 && (fase !== 'album' || albumscherm.film) && kwaliteit.meet(dt)) maat(); // vóór het tekenen: van maat veranderen wist het beeld
+  if (klok > 1 && (fase !== 'album' || albumscherm.film) && fase !== 'voorspel' && kwaliteit.meet(dt)) maat(); // vóór het tekenen: van maat veranderen wist het beeld
   let getekend = false;
   if (fase === 'menu') { if (faseTijd > 1.5) { zoekTerug(2); const w = albumscherm.voorWaaier(dt); if (w) { album.voor.push({ id: w.id, foto: klein(w.doek) }); bewaarPlakboek(album); waaier($('waaier'), album.voor); } } menubeeld.stap(dt, klok); getekend = true; }
   else if (fase === 'album') { zoekTerug(6); albumscherm.stap(dt); getekend = true; }
   else if (fase === 'kamer' || fase === 'bord') { (fase === 'kamer' ? kamerscherm : bordscherm).kaart?.stap(dt, klok, draai.breed, draai.hoog); getekend = true; }
+  else if (fase === 'voorspel' && (getekend = voorspel(dt))) { /* de camera vliegt zelf */ }
   else if (fase === 'routes') { routes.kaart?.stap(dt, klok, draai.breed, draai.hoog); getekend = true; }
   else if (fase === 'uitslag') { if (teMaken.length) maakFoto(); else if (nieuweFilms.length && faseTijd > 1) voorblad(); getekend = herhaal(dt); if (samen && (lijstKlok += dt) > 0.4) { lijstKlok = 0; if (kamer()?.plan) for (const a of samen.anderen.values()) if (a.eind === null && !kamer()!.aanwezig(a.wie.id)) a.uit = true; toonSamen(samen, race!, besteRace, record); } }
   else {

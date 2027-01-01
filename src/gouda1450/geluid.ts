@@ -2,7 +2,7 @@
 // Verder doet alles het zoals in het Gouda van nu.
 import { Geluid as Gewoon } from '../geluid';
 import { KADEROND } from './stad/dieren';
-import { Drempel } from './stad/poort';
+import { TIJD } from './spel/sprongpad';
 import { BIG } from './stad/verstopt';
 
 export type Bron = 'markt' | 'water' | 'bouw' | 'klok' | 'rad' | 'meeuw' | 'gans' | 'paard' | 'bel';
@@ -34,11 +34,10 @@ export function stemmen(hz: number, sec: number, hoeveel: number, r: () => numbe
 }
 
 export class Geluid extends Gewoon {
-  private uit: GainNode | null = null; private bed!: Record<'markt' | 'water', GainNode>; private readonly straks: Partial<Record<Bron, number>> = {}; private slagen = 0; private readonly drempel = new Drempel(); private stad: GainNode | null = null;
+  private uit: GainNode | null = null; private bed!: Record<'markt' | 'water', GainNode>; private readonly straks: Partial<Record<Bron, number>> = {}; private slagen = 0;
 
   private bouw(c: AudioContext) {
     this.uit = c.createGain(); this.uit.gain.value = 0; this.uit.connect(c.destination); const laag = (b: AudioBuffer, hz: number) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = hz; g.gain.value = 0; s.connect(f).connect(g).connect(this.uit!); s.start(); return g; };
-    this.stad = c.createGain(); this.stad.gain.value = 0; const s = c.createBufferSource(), f = c.createBiquadFilter(); s.buffer = this.ruisB; s.loop = true; s.playbackRate.value = 0.6; f.type = 'lowpass'; f.frequency.value = 190; s.connect(f).connect(this.stad).connect(c.destination); s.start(); // verkeer achter de huizen, in het Gouda van nu
     const q = stemmen(16000, 7, 9, Math.random), b = c.createBuffer(1, q.length, 16000); b.copyToChannel(q, 0); this.bed = { markt: laag(b, 2600), water: laag(this.ruisB, 420) };
   }
   /** Eén los geluid: ruis of een toon door een filter, links of rechts van je. */
@@ -49,16 +48,19 @@ export class Geluid extends Gewoon {
     bron.connect(f).connect(g).connect(p).connect(this.uit!); if (o.galm) p.connect(this.galm); bron.start(t); bron.stop(t + o.duur + 0.02);
   }
 
-  private fietsbel = 0;
-  /** Door de poort: de lucht trekt langs je heen en ver weg slaat een zware klok. */
-  private sprong() {
-    const c = this.c!, t = c.currentTime, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.ruisB; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(260, t); f.frequency.exponentialRampToValueAtTime(3800, t + 0.35); f.frequency.exponentialRampToValueAtTime(180, t + 1.5);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.42, t + 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6); s.connect(f).connect(g); g.connect(c.destination); g.connect(this.galm); s.start(t, Math.random()); s.stop(t + 1.65); for (const [d, v] of [[0.28, 0.17], [2.1, 0.1]]) { this.klok(196, v, d); this.klok(147, v * 0.7, d); }
+  private reis = -1;
+  /** De sprong naar 1450: wind die aanzwelt, tikken die steeds sneller gaan, stenen die loskomen, en in 1450 een zware klok. */
+  override tijdreis(t: number) {
+    const c = this.c; if (!c || !this.aan) return; if (!this.uit) this.bouw(c); this.uit!.gain.value = 1; const was = t < this.reis ? -1 : this.reis, nu = c.currentTime, om = (m: number) => was < m && t >= m; this.reis = t;
+    if (was < 0) for (const d of [0.5, 0.62]) this.klok(2350, 0.012, d); // een fietsbel op de Markt van nu
+    if (om(TIJD.stenen - 0.4)) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), duur = TIJD.golfAf - TIJD.stenen + 1.4, piek = TIJD.golf - TIJD.stenen + 0.9; s.buffer = this.ruisB; s.loop = true; f.type = 'bandpass'; f.Q.value = 0.9; f.frequency.setValueAtTime(170, nu); f.frequency.exponentialRampToValueAtTime(2900, nu + piek); f.frequency.exponentialRampToValueAtTime(190, nu + duur); g.gain.setValueAtTime(0.0001, nu); g.gain.exponentialRampToValueAtTime(0.34, nu + piek); g.gain.exponentialRampToValueAtTime(0.0001, nu + duur); s.connect(f).connect(g); g.connect(c.destination); g.connect(this.galm); s.start(nu); s.stop(nu + duur + 0.1); }
+    if (t > TIJD.stenen && t < TIJD.stenenAf) { const v = (t - TIJD.stenen) / (TIJD.stenenAf - TIJD.stenen), tik = (x: number) => Math.floor(3 * x + 1.9 * x * x); if (tik(t - TIJD.stenen) !== tik(Math.max(was, TIJD.stenen) - TIJD.stenen)) this.los({ van: 1900, naar: 1500, duur: 0.035, hard: 0.1, kant: 0, q: 5 }); // de klok loopt achteruit
+      if (Math.random() < 0.34 * Math.sin(Math.PI * v) + 0.04) this.los({ ruis: true, van: 300 + 900 * Math.random(), naar: 180, duur: 0.07 + 0.12 * Math.random(), hard: 0.34, kant: Math.random() * 1.6 - 0.8, q: 2.4, galm: true }); }
+    if (om(TIJD.golfAf - 0.5)) for (const [d, v] of [[0, 0.19], [1.9, 0.12], [3.8, 0.07]]) { this.klok(196, v, d); this.klok(147, v * 0.7, d); }
   }
   override omringd(oog: { pos: { x: number; y: number; z: number }; yaw: number } | null) {
     const c = this.c; if (!c) return; const aan = !!oog && this.aan; if (!this.uit) { if (!aan) return; this.bouw(c); }
-    const erdoor = !!oog && this.drempel.stap(oog.pos), hier = this.drempel.nu; this.zet(this.uit!.gain, aan && !hier ? 1 : 0, hier ? 0.05 : 0.5); this.zet(this.stad!.gain, aan && hier ? 0.5 : 0, 0.12); if (!aan) return; const p = oog!.pos, nu = c.currentTime;
-    if (erdoor) { this.sprong(); return; } if (hier) { if (nu > this.fietsbel) { this.fietsbel = nu + 9 + 8 * Math.random(); for (const t of [0.6, 0.72]) this.klok(2350, 0.012, t); } return; } // een fietsbel om de hoek
+    this.zet(this.uit!.gain, aan ? 1 : 0, 0.5); if (!aan) return; const p = oog!.pos, nu = c.currentTime;
     this.zet(this.bed.markt.gain, 0.17 * hoort('markt', p), 0.3); this.zet(this.bed.water.gain, 0.34 * hoort('water', p) * (0.7 + 0.3 * Math.sin(nu * 1.7) * Math.sin(nu * 0.63)), 0.25);
     const kant = (x: number, z: number) => { const d = Math.hypot(x - p.x, z - p.z) || 1; return 0.75 * (((x - p.x) * Math.cos(oog!.yaw) - (z - p.z) * Math.sin(oog!.yaw)) / d); }; // rechts van je kijkrichting is positief
     const om = (b: Exclude<Bron, 'markt' | 'water'>, rust: number, doe: (v: number, k: number) => void) => { const v = hoort(b, p); if (v < 0.004) { this.straks[b] = nu + 0.3 * rust; return; } if (nu < (this.straks[b] ?? 0)) return; this.straks[b] = nu + rust; const [x, , z] = b === 'bel' ? BIG : PLEK[b]; doe(v, kant(x, z)); };

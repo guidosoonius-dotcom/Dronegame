@@ -559,18 +559,25 @@ In de winter is Waddinxveen nog wat lichter. Het verkeer met de brug en de trein
 
 ### Een tweede tijd: Gouda in 1450
 
-Op donderdag 15 oktober 1450, 's ochtends, vlieg je van de IJssel naar de Markt. Je start in een steeg van nu; achter de poort aan het eind is het
-1450. De knop Tijdreis in het menu gaat erheen en terug. Het is een eigen pakket op `/1450`, met dezelfde vlucht en besturing.
+Op donderdag 15 oktober 1450, 's ochtends, vlieg je van de IJssel naar de Markt. De knop Tijdreis in het menu gaat erheen en terug. Het is een eigen pakket op `/1450`, met dezelfde vlucht en besturing.
 
+- **De sprong.** De eerste vlucht begint op de Markt van nu. Je vliegt om het stadhuis, dat steen voor steen wegwervelt tot de steigers van 1450
+  overblijven; dan loopt de tijd als een golf over de Markt en vlieg je over Haven en kasteel naar de start. Het duurt vijftien seconden,
+  is over te slaan en komt één keer per bezoek. Wie minder beweging wil, krijgt een korte versie met een stilstaande camera.
+  De Markt van nu is zestien keer vastgelegd uit het echte spel en weer op de huizen geprojecteerd
+  ([`tools/gouda1450/nu.mjs`](../tools/gouda1450/nu.mjs)); het stadhuis is het model van nu, in stenen geknipt.
+- **Een volle stad:** zo'n 1200 mensen, met varkens, ganzen, honden en kippen, turf, vaten, manden en vuurtjes. Een rekenhulp zet alles neer
+  zonder deuren, lopers of de vlieglijn in de weg te staan ([`tools/gouda1450/drukte.mjs`](../tools/gouda1450/drukte.mjs)).
 - **Een route van negen haltes:** Dijkspoort, Kasteel, Uiterste Brug, Noodgodskapel, stadskraan, Donkere Sluis, Markt, het stadhuis in aanbouw en terug.
 - **Streng bij de bronnen.** Water, muur, grote gebouwen en de breedte van de huizen volgen kaarten, akten en stadsrekeningen. Elk kaartje eindigt
   met een van vier tekens: zeker, waarschijnlijk, van elders of eigen keuze ([`src/gouda1450/spel/feiten.ts`](../src/gouda1450/spel/feiten.ts)).
 - **Eigen keuze** zijn de spits van de Sint-Jan, hoe ver het stadhuis was, de indeling van de bouwplaats, de gevel van elk huis, de kleur van de kleren,
-  de waterstand, de huizen buiten de muur en de steeg met de poort.
+  de waterstand, de huizen buiten de muur, waar iedereen loopt en wat er op straat ligt.
 - **Proef:** punten, records en album blijven op het toestel. Er gaat niets naar het scorebord. De muziek is nog die van het gewone Gouda.
 - **Gemaakt van:** hout, platte tegels, leem en riet met eigen stoffen, mensen in kleding van toen, en rook uit de schoorstenen.
-- **Snelheid:** langs de route heeft een beeld in het midden 314.000 driehoeken en 143 tekenopdrachten, en is het klaar in 373 ms op dezelfde
-  softwarekaart waar de Gracht van nu 630 ms kost. Voor je het menu ziet, haalt 1450 vier megabyte op.
+- **Snelheid:** langs de route heeft een beeld in het midden 563.000 driehoeken en 156 tekenopdrachten, en is het klaar in 345 ms op dezelfde
+  softwarekaart waar de Gracht van nu 630 ms kost. In de sprong is dat 400 tot 730 ms. Voor je het menu ziet, haalt 1450 vier megabyte op;
+  de sprong komt daarna binnen en is 2,2 megabyte.
 
 ### Goudse grapjes
 

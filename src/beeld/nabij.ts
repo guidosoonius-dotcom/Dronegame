@@ -23,6 +23,9 @@ export class Nabij {
   /** Wat schaduw werpt. Zonder eigen materiaal is het een dichte vorm. */
   voeg(vormen: THREE.BufferGeometry[], m: THREE.Material = this.steen) { for (const v of vormen) { const x = new THREE.Mesh(v, m); x.frustumCulled = false; x.visible = false; x.matrixAutoUpdate = false; this.scene.add(x); } }
 
+  /** Deze kaart is niet meer nodig. */
+  weg() { for (const d of this.doelen) { d.depthTexture?.dispose(); d.dispose(); } }
+
   /** Alles is anders: begin bij het volgende beeld opnieuw, in één keer. */
   opnieuw() { this.klaar = this.bezig = false; }
 

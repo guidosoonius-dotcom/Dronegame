@@ -328,5 +328,7 @@ export class Beeld {
   compleet(stijl: Stijl) { return !!this.eigen[stijl]; }
   /** Of de zalen waar deze route doorheen gaat al binnen zijn. */
   gereed(route: string) { return this.levend?.gereed?.(route) ?? true; }
+  /** Wat er voor de eerste vlucht te zien is, zolang dat nog niet geweest is. */
+  get voorspel() { return this.levend?.voorspel ?? null; }
   get cijfers() { return { ...this.telling, px: this.px, mooi: this.mooi }; }
 }

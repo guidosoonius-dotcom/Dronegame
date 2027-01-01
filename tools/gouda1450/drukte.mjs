@@ -5,7 +5,7 @@ import { inflateRawSync } from 'node:zlib';
 import { createServer } from 'vite';
 process.env.VITE_STAD = 'gouda1450'; const uit = process.argv[2], lees = f => { const b = inflateRawSync(Buffer.from(readFileSync(f, 'utf8'), 'base64')); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 const s = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } }), S = '/src/gouda1450/', D = 'src/gouda1450/stad/data/';
-const mod = Object.fromEntries(await Promise.all(Object.entries({ hout: 'stad/hout', huizen: 'stad/huizen', werken: 'stad/werken', haven: 'stad/haven', drukte: 'stad/drukte', volk: 'stad/volk', dieren: 'stad/dieren', wie: 'stad/wie', mens: 'stad/mens', baan: 'route', schepen: 'stad/schepen', verstopt: 'stad/verstopt', lijn: 'baanlijn', poort: 'stad/poort' }).map(async ([k, f]) => [k, await s.ssrLoadModule(`${S}${f}.ts`)])));
+const mod = Object.fromEntries(await Promise.all(Object.entries({ hout: 'stad/hout', huizen: 'stad/huizen', werken: 'stad/werken', haven: 'stad/haven', drukte: 'stad/drukte', volk: 'stad/volk', dieren: 'stad/dieren', wie: 'stad/wie', mens: 'stad/mens', baan: 'route', schepen: 'stad/schepen', verstopt: 'stad/verstopt', lijn: 'baanlijn' }).map(async ([k, f]) => [k, await s.ssrLoadModule(`${S}${f}.ts`)])));
 const { Werk, dobbel } = mod.hout, { MAAT, SOORTEN, bouwDrukte } = mod.drukte, { ROLLEN } = mod.volk, W = mod.wie.WIE, { KLIP: K, BIJ } = mod.mens, kade = new Int16Array(lees(`${D}kade.txt`)), r = dobbel(14501007), kies = l => l[Math.floor(r() * l.length)], PI = Math.PI;
 const VAST = ROLLEN.length - (mod.volk.ERBIJ ?? 0); // de mensen die met de hand zijn neergezet
 
@@ -39,7 +39,6 @@ lijn([...mod.dieren.KADEROND, mod.dieren.KADEROND[0]], 1.9, 4); for (const [x, y
   for (const [n, l, d] of [['kip', mod.dieren.KIPPEN, 0.5], ['gans', mod.dieren.GANZEN, 0.75], ['hond', mod.dieren.HONDEN, 0.5]]) for (const [x, y] of l) if (!ruim(x, y, d)) console.log(n, x, y, '->', zoek((u, v) => ruim(x + u, y + v, d + 0.5) && [x + u, y + v].map(q => q.toFixed(2)).join(', '))); }
 
 for (const v of Object.values(mod.verstopt.VERSTOPT)) rond(v.x, v.y, 2.2, 4); rond(-106, -562.5, 5, 4); rond(-100, -561, 4, 4);
-{ const q = mod.poort.STEEG, c = Math.cos(q.hoek), d = Math.sin(q.hoek); for (let u = q.achter - 1; u <= q.eind + 1; u += 0.15) for (let z = -q.breed - 1; z <= q.breed + 1; z += 0.15) zet(q.x + c * u + d * z, q.y + d * u - c * z, 1); } // de steeg waar je uit het heden aankomt
 const BAAN = mod.baan.BANEN[0], V = BAAN.lijn.getSpacedPoints(700), vlucht = V.map(p => [p.x, -p.z, p.y]), af = mod.lijn.naastBaan;
 // wat je verstopt ziet liggen moet je blijven zien: geen hoge spullen tussen de lijn en de vondst
 const zicht = Object.values(mod.verstopt.VERSTOPT).map(v => [v, vlucht.filter(p => Math.hypot(p[0] - v.x, p[1] - v.y) < 24)]), dek = (x, y, m, h) => h > 1.3 && zicht.some(([v, l]) => l.some(p => { const dx = v.x - p[0], dy = v.y - p[1], t = ((x - p[0]) * dx + (y - p[1]) * dy) / (dx * dx + dy * dy); return t > 0.25 && t < 1.05 && Math.hypot(x - p[0] - dx * t, y - p[1] - dy * t) < m + 0.4 && p[2] + (v.h - p[2]) * t < h + 0.3; }));
