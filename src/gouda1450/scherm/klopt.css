@@ -1,0 +1,38 @@
+/* 'Klopt dit?': het spel naast de oude kaart of prent. Meet zich af aan zichzelf, want op de uitslag kan het een kwartslag gedraaid liggen. */
+dialog#klopt{--il:env(safe-area-inset-left);--ir:env(safe-area-inset-right);--ib:env(safe-area-inset-top);--io:env(safe-area-inset-bottom);container:klopt/size;z-index:40;padding:0;overflow:hidden;background:var(--room)}
+#spel dialog#klopt{position:absolute;--il:var(--vl);--ir:var(--vr);--ib:var(--vb);--io:var(--vo)}
+#klopt[open]>*{--u:clamp(.82px,min(100cqw/852,100cqh/393),1.5px);--zl:max(calc(28*var(--u)),var(--il));--zr:max(calc(28*var(--u)),var(--ir))}
+#klopt>.kop{position:absolute;inset:0 0 auto;height:calc(58*var(--u) + var(--ib));margin:0;padding:var(--ib) var(--zr) 0 var(--zl);flex-wrap:nowrap;gap:calc(18*var(--u))}
+#klopt>.kop h2:focus{outline:none}#klopt>.kop h2{font-size:calc(30*var(--u));white-space:nowrap}#klopt>.kop .knop{min-height:44px;font-size:calc(20*var(--u));padding:0 calc(20*var(--u))}
+#klopt .keuzelijn{flex:1;height:max(45px,calc(50*var(--u)));max-width:calc(520*var(--u))}#klopt .keuzelijn button{font-size:max(12.5px,calc(14*var(--u)))}
+#klopt .baan{position:absolute;inset:calc(58*var(--u) + var(--ib)) 0 0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}#klopt .baan::-webkit-scrollbar{display:none}
+#klopt .baan>section{flex:none;width:100%;height:100%;box-sizing:border-box;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:0 var(--zr) max(calc(14*var(--u)),var(--io)) var(--zl)}
+#klopt .baan h3{font:400 calc(21*var(--u))/1.15 var(--kop);margin-bottom:calc(6*var(--u))}
+#klopt .paar{display:grid;grid-template-columns:1fr 1fr;gap:calc(10*var(--u))}
+#klopt .kader{position:relative;display:block;width:100%;aspect-ratio:2.12;overflow:hidden;border-radius:calc(6*var(--u));background:rgba(58,13,26,.12);cursor:zoom-in}#klopt .breed .kader{aspect-ratio:1400/408}
+#klopt .vlak{position:absolute;left:0;width:100%;top:var(--y);aspect-ratio:var(--a);transform:translateY(calc(-1*var(--y)))}#klopt .vlak img{display:block;width:100%;height:100%}
+#klopt .vlak i,#klopt .delen li>i{display:grid;place-items:center;width:max(19px,calc(20*var(--u)));height:max(19px,calc(20*var(--u)));border-radius:50%;background:var(--lijn);color:#fff;font:700 max(12px,calc(12.5*var(--u)))/1 var(--lijf);font-style:normal}
+#klopt .vlak i{position:absolute;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--room),0 1px 5px rgba(0,0,0,.5)}
+#klopt .kader>b{position:absolute;right:calc(7*var(--u));top:calc(7*var(--u));padding:3px 10px;border-radius:12px;background:var(--room);font-size:max(12.5px,calc(13.5*var(--u)));line-height:1.3}
+#klopt .delen{display:grid;grid-template-columns:1fr 1fr;gap:calc(7*var(--u)) calc(10*var(--u));margin:calc(10*var(--u)) 0 0;padding:0;list-style:none}
+#klopt .delen li{display:grid;grid-template-columns:auto 1fr;gap:calc(9*var(--u))}#klopt .delen h4{font:700 max(14px,calc(15*var(--u)))/1.25 var(--lijf)}#klopt .delen p{font-size:max(13px,calc(14*var(--u)));line-height:1.3;text-wrap:pretty}
+#klopt .teken{margin-left:5px;font-weight:600;font-size:.92em;white-space:nowrap;color:var(--rood)}
+#klopt .merk{display:inline-block;box-sizing:border-box;width:.78em;height:.78em;margin:0 1px;border:.15em solid var(--rood);border-radius:50%;vertical-align:-.04em}#klopt .merk span{position:absolute;opacity:0;pointer-events:none}
+#klopt .merk.zeker{background:var(--rood)}#klopt .merk.denk{background:linear-gradient(90deg,var(--rood) 50%,transparent 50%)}#klopt .merk.elders{border-radius:1px;transform:rotate(45deg) scale(.88)}
+#klopt .verschil{margin-top:calc(11*var(--u));padding-top:calc(8*var(--u));border-top:1px solid rgba(58,13,26,.16);font-size:max(13px,calc(14*var(--u)));line-height:1.35;text-wrap:pretty}
+#klopt .baan .bron{margin-top:calc(6*var(--u))}#klopt .baan a{color:inherit;text-decoration-color:var(--lijn);text-underline-offset:3px}
+#klopt .baan>section:not(.slot)::after{content:"";position:sticky;display:block;height:calc(26*var(--u));margin-top:calc(-26*var(--u));bottom:calc(-1*max(14*var(--u),var(--io)));background:linear-gradient(transparent,var(--room));pointer-events:none}#klopt .baan .bron{padding-bottom:calc(20*var(--u))}
+#klopt .slot{display:grid;grid-template-columns:1fr 1.15fr;gap:calc(12*var(--u)) calc(34*var(--u));align-content:start}#klopt .slot ul{margin:calc(6*var(--u)) 0 0;padding:0;list-style:none;font-size:max(14px,calc(15*var(--u)));line-height:1.3}#klopt .slot li{padding:calc(5*var(--u)) 0;border-top:1px solid rgba(58,13,26,.16)}
+#klopt .slot div:first-child li{display:flex;align-items:baseline;gap:9px}#klopt .slot .merk{flex:none}#klopt .bronnen a{font-weight:700}#klopt .bronnen small{display:block;font-size:max(13px,calc(13.5*var(--u)))}
+#klopt .groot{position:absolute;inset:0;background:#1d1013}#klopt .groot[hidden]{display:none}
+#klopt .stapel{position:absolute;inset:0;cursor:pointer}
+#klopt .stapel .vlak{left:50%;top:50%;transform:translate(-50%,-50%);width:min(100cqw,calc(100cqh*var(--a)));transition:opacity .28s}#klopt .groot[data-kant=spel] .vlak.bron,#klopt .groot[data-kant=bron] .vlak.spel{opacity:0}
+#klopt .voet{position:absolute;left:var(--zl);right:var(--zr);bottom:max(calc(14*var(--u)),var(--io));display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}#klopt .voet>*{pointer-events:auto}
+#klopt .voet .pilrij{padding:0 6px}#klopt .voet .pilrij button{height:100%;padding:0 12px;color:var(--inkt)}#klopt .voet .pilrij button[aria-pressed=true]{color:var(--rood);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+@container klopt (max-aspect-ratio:1/1){
+  #klopt[open]>*{--u:clamp(.82px,min(100cqw/393,100cqh/640),1.6px);--zl:max(calc(20*var(--u)),var(--il));--zr:max(calc(20*var(--u)),var(--ir))}
+  #klopt>.kop{height:calc(112*var(--u) + var(--ib));flex-wrap:wrap;align-content:center;gap:calc(4*var(--u)) 12px}#klopt .keuzelijn{order:3;flex:none;width:100%;max-width:none}
+  #klopt .baan{top:calc(112*var(--u) + var(--ib))}#klopt .paar,#klopt .delen,#klopt .slot{grid-template-columns:1fr}
+  #klopt .stapel .vlak{top:44%}
+}
+@media (prefers-reduced-motion:reduce){#klopt .stapel .vlak{transition:none}}

@@ -585,6 +585,9 @@ Op donderdag 15 oktober 1450, 's ochtends, vlieg je van de IJssel naar de Markt.
 - **Een route van negen haltes:** Dijkspoort, Kasteel, Uiterste Brug, Noodgodskapel, stadskraan, Donkere Sluis, Markt, het stadhuis in aanbouw en de tijdpoort.
 - **Streng bij de bronnen.** Water, muur, grote gebouwen en de breedte van de huizen volgen kaarten, akten en stadsrekeningen. Elk kaartje eindigt
   met een van vier tekens: zeker, waarschijnlijk, van elders of eigen keuze ([`src/gouda1450/spel/feiten.ts`](../src/gouda1450/spel/feiten.ts)).
+- **Klopt dit?** Een kaartje in het menu en op de uitslag. Per plek (route, IJssel, Haven, Markt, mensen) staat een beeld uit het spel naast een oude kaart
+  of prent, met dezelfde genummerde punten in beide en per punt een van de vier tekens. Het laatste blad noemt wat we zelf kozen en de bronnen
+  ([`src/gouda1450/scherm/kloptinhoud.ts`](../src/gouda1450/scherm/kloptinhoud.ts)). Tekst en beelden laden pas als iemand het opent.
 - **Eigen keuze** zijn de spits van de Sint-Jan, hoe ver het stadhuis was, de indeling van de bouwplaats, de gevel van elk huis, de kleur van de kleren,
   de waterstand, de huizen buiten de muur, waar iedereen loopt, wat er op straat ligt, wat er gebeurt als je eraan komt, de vuurkorven en de tijdpoort.
 - **Proef:** punten, records en album blijven op het toestel. Er gaat niets naar het scorebord. De muziek is nog die van het gewone Gouda.

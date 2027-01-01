@@ -3,7 +3,7 @@ import { TIPS as gewoon } from '../../spel/feiten';
 import { zeg } from '../../taal';
 
 /** Vier tekens. Zeker: het staat in een stuk uit die tijd of is opgegraven. Waarschijnlijk: afgeleid uit bronnen van iets later. Van elders: zo ging het in andere steden van toen. Eigen keuze: niemand weet het. */
-export const TEKEN = { zeker: zeg('● zeker', '● certain'), denk: zeg('◐ waarschijnlijk', '◐ likely'), elders: zeg('◇ van elders', '◇ from elsewhere'), eigen: zeg('○ eigen keuze', '○ our own guess') } as const;
+export const TEKEN = { zeker: zeg('● zeker', '● certain'), denk: zeg('◐ waarschijnlijk', '◐ likely'), elders: zeg('◇ van elders', '◇ from elsewhere'), eigen: zeg('○ eigen keuze', '○ our own choice') } as const;
 const w = (t: keyof typeof TEKEN, nl: string, en: string) => `${zeg(nl, en)} ${TEKEN[t]}`;
 
 export const FEITEN = {

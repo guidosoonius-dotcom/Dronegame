@@ -1,0 +1,3 @@
+/* De knop naar 'Klopt dit?' op de uitslag: rechtsonder bij de maquette. Loopt je film, dan staat daar de filmtekst. */
+#kloptuitslag{position:absolute;right:max(18px,var(--vr));bottom:calc(14px + var(--vo));height:max(46px,calc(48*var(--u)));padding:0 calc(20*var(--u));border-radius:calc(24*var(--u) + 1px);background:rgba(255,244,226,.95);font:400 calc(20*var(--u))/1 var(--kop)}
+#uitslag:has(#filmtekst:not([hidden]))>#kloptuitslag{display:none}
