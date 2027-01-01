@@ -16,7 +16,7 @@ export const portret = (bron: string) => { const i = new Image(); i.src = bron; 
 /** Waar iets in het spel staat, in de maten van het spel zelf. Gemeten op het scherm klopt dat niet, want het spel kan een kwartslag gedraaid liggen. */
 const plekIn = (e: HTMLElement) => { let x = e.offsetWidth / 2, y = e.offsetHeight / 2; for (let k: HTMLElement | null = e; k && k.id !== 'spel'; k = k.offsetParent as HTMLElement | null) { x += k.offsetLeft; y += k.offsetTop; } return { x, y }; };
 
-let meldKlok = 0, kaartKlok = 0, straatKlok = 0;
+let meldKlok = 0, kaartKlok = 0, straatKlok = 0, briefKlok = 0;
 export const hud = {
   toon(besturing: Besturing | null, uitleg = false) {
     const aan = besturing !== null, kantelt = besturing === 'kantelen', grof = navigator.maxTouchPoints > 0;
@@ -39,6 +39,12 @@ export const hud = {
     this.wijzerplaat(true); const p = uur ?? `${Math.ceil(deel * 100)}%`; $('accu').classList.toggle('uur', !!uur); tekst($('accudeel'), p); tekst($('accudonker'), p); tekst($('licht'), klein);
     $('accuvol').style.transform = `scaleX(${deel.toFixed(4)})`; $('accudonker').style.clipPath = `inset(0 ${((1 - deel) * 100).toFixed(2)}% 0 0)`; const a = $('accu').classList; a.toggle('laag', deel <= 0.3); a.toggle('leeg', deel <= 0.12);
   },
+  /** Alleen bij een vlucht op de klok. 0 rustig, 1 het laatste uur: de klok klopt rood, 2 de klok slaat. */
+  haast(n: number) { const a = $('accu').classList; a.toggle('krap', n === 1); a.toggle('slaat', n === 2); },
+  /** Een briefje onder de klok: tijd gewonnen, voor op schema of te laat. */
+  briefje(t: string, soort: 'goed' | 'laat' | 'winst', stil: boolean) { const e = $('briefje'); tekst(e, t); e.className = soort; e.hidden = true; void e.offsetWidth; e.hidden = false; clearTimeout(briefKlok); briefKlok = window.setTimeout(() => { e.hidden = true; }, soort === 'winst' ? 2000 : 3000); if (soort === 'winst' && !stil) $('accu').animate([{ transform: 'scale(1.22)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,1.8,.4,1)' }); },
+  /** De zoveelste slag: kort een groot cijfer onder de klok, en een rode gloed langs de rand van het beeld. */
+  slag(n: number, stil: boolean) { const e = $('slag'); tekst(e.firstElementChild as HTMLElement, String(n)); e.hidden = false; e.classList.toggle('laatste', n > 9); for (const a of e.getAnimations({ subtree: true })) a.cancel(); const D = { duration: 900, fill: 'forwards' as const, easing: 'ease-out' }; (e.firstElementChild as HTMLElement).animate(stil ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }] : [{ opacity: 0, transform: 'scale(1.7)' }, { opacity: 1, transform: 'none', offset: 0.14 }, { opacity: 0.95, offset: 0.6 }, { opacity: 0, transform: 'scale(.94)' }], D); if (!stil) (e.lastElementChild as HTMLElement).animate([{ opacity: 0.35 + 0.05 * n }, { opacity: 0 }], D); },
   /** Onder de accu het teken van elke opdracht: de rand loopt vol, en gehaald is een vinkje. `nu` is de opdracht die aan de beurt is. */
   doelen(d: { deel: number; klaar: boolean }[], soorten: Soort[], nu: number) {
     const p = $('doelen'); p.hidden = !d.length; d.forEach((x, i) => {
@@ -90,7 +96,7 @@ export const hud = {
   naam(i: number, m: { tekst: string; kleur: string; x: number; y: number; helder: number } | null) { const e = $('namen').children[i] as HTMLElement; if (!m) { if (!e.hidden) e.hidden = true; return; } e.hidden = false; tekst(e, m.tekst); e.style.setProperty('--k', m.kleur); e.style.left = `${(m.x * 100).toFixed(2)}%`; e.style.top = `${(m.y * 100).toFixed(2)}%`; e.style.opacity = m.helder.toFixed(2); },
   /** Drie, twee, een. Of op wie we nog wachten. */
   aftel(groot: string | null, klein = '') { const a = $('aftel'); a.hidden = groot === null; if (groot === null) return; const b = a.firstElementChild as HTMLElement; if (b.textContent !== groot) { b.textContent = groot; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; } tekst(a.lastElementChild as HTMLElement, klein); },
-  leeg() { this.aftel(null); for (let i = 0; i < 7; i++) this.naam(i, null); this.straat(null); this.wenk(null); this.lijst(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.kader(); for (const i of [0, 1, 2, 3]) this.merk(i, null); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = true; },
+  leeg() { this.aftel(null); for (let i = 0; i < 7; i++) this.naam(i, null); this.straat(null); this.wenk(null); this.lijst(null); this.wijzer(null); for (const id of ['nabijL', 'nabijR', 'rand']) $(id).style.opacity = '0'; this.meld(''); this.haast(0); $('briefje').hidden = $('slag').hidden = true; this.kader(); for (const i of [0, 1, 2, 3]) this.merk(i, null); $('cut').hidden = $('aanloop').hidden = $('kaartje').hidden = true; },
   meld(t: string, sec = 2.2) { const m = $('melding'); tekst(m, t); m.hidden = !t; clearTimeout(meldKlok); if (t) meldKlok = window.setTimeout(() => { m.hidden = true; }, sec * 1000); },
   aanloop(t: string | null, helling = 0, vol = 0) {
     $('aanloop').hidden = t === null; if (t === null) return;

@@ -18,6 +18,6 @@ export class Tijdpoort {
   private async haal() { this.haalt = true; try { const t = new THREE.Texture(await beeldVan(foto)); t.colorSpace = THREE.NoColorSpace; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; this.p.gl.initTexture(t); this.u.uFoto.value = t; } catch (e) { console.warn('Het beeld in de tijdpoort bleef weg:', e); } }
   stap() {
     if (TONEEL.aan && TONEEL.poort >= 0 && !this.haalt) void this.haal(); const o = poortOpen(); this.ring.visible = this.zuil.visible = o > 0.001; if (!this.ring.visible) return;
-    this.u.uOpen.value = o; this.u.uFlits.value = Math.exp(-Math.max(0, TONEEL.open) * 1.1) + (TONEEL.dicht >= 0 ? 1.2 * Math.exp(-TONEEL.dicht * 3) : 0);
+    this.u.uOpen.value = o; this.u.uFlits.value = Math.exp(-Math.max(0, TONEEL.open) * 1.1) + (TONEEL.twaalf >= 0 && TONEEL.dicht < 0 ? 0.8 * Math.exp(-(TONEEL.twaalf % 1) * 4) : 0) + (TONEEL.dicht >= 0 ? 1.2 * Math.exp(-TONEEL.dicht * 3) : 0);
   }
 }

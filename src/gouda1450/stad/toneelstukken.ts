@@ -7,7 +7,7 @@ import { schip, type Ligging } from '../spel/verloop';
 import { BRUGGEN } from './haven';
 import { dobbel, EIK, H, IJZER, Timmer, tint, VERS, Werk } from './hout';
 import { SH, STADHUIS } from './marktveld';
-import { DIJKSPOORT as D } from './muren';
+import { DIJKSPOORT as D, DOORGANG } from './muren';
 import { bouwSchip } from './schepen';
 import { giek, klem, MASTKRAAN as M, steenHoog, TONEEL, zacht } from './toneel';
 
@@ -16,11 +16,11 @@ const bouw = (f: (t: Timmer) => void) => () => { const t = new Timmer(); f(t); r
 
 // ---- de Dijkspoort, aan de veldkant
 export const aanPoort = (u: number, z: number): [x: number, y: number] => [D.x + Math.cos(D.hoek) * u + Math.sin(D.hoek) * z, D.y + Math.sin(D.hoek) * u - Math.cos(D.hoek) * z];
-const VELD = op(D.x, D.y, 0, D.hoek).multiply(new Matrix4().makeRotationY(-Math.PI / 2)), B = 3.4, bijPoort = { x: D.x, y: D.y, h: 0, w: 0 };
-const hek: Roerend = { ver: 260, straal: 7, bij: bijPoort, stand: (m => () => m.copy(VELD).multiply(schuif(0, TONEEL.aan ? 2.72 * zacht(0.6, 5.2, TONEEL.poort) : 2.72, 0)))(new Matrix4()),
-  vorm: bouw(t => { t.verf(tint(IJZER, 0.9), 0); for (let i = -3; i <= 3; i++) t.blok((i * B) / 7 - 0.05, 0.02, 5.555, (i * B) / 7 + 0.05, 2.9, 5.64, ''); for (const h of [0.5, 1.2, 1.9, 2.6]) t.blok(-B * 0.49, h, 5.55, B * 0.49, h + 0.09, 5.65, ''); }) };
+const VELD = op(D.x, D.y, 0, D.hoek).multiply(new Matrix4().makeRotationY(-Math.PI / 2)), B = DOORGANG.b, bijPoort = { x: D.x, y: D.y, h: 0, w: 0 };
+const hek: Roerend = { ver: 260, straal: 7, bij: bijPoort, stand: (m => () => m.copy(VELD).multiply(schuif(0, TONEEL.aan ? 5.7 * zacht(0.3, 4.4, TONEEL.poort) : 5.7, 0)))(new Matrix4()),
+  vorm: bouw(t => { t.verf(tint(IJZER, 0.9), 0); for (let i = -3; i <= 3; i++) t.blok((i * B) / 7 - 0.06, 0.1, 4.75, (i * B) / 7 + 0.06, 5.2, 4.86, '').blok((i * B) / 7 - 0.03, -0.08, 4.77, (i * B) / 7 + 0.03, 0.1, 4.84, ''); for (const h of [0.45, 1.15, 1.85, 2.55, 3.25, 3.95]) t.blok(-B * 0.49, h, 4.74, B * 0.49, h + 0.1, 4.87, ''); }) };
 const deur = (s: 1 | -1): Roerend => ({ ver: 260, straal: 7, bij: bijPoort, stand: (m => () => m.copy(VELD).multiply(schuif((s * B) / 2, 0, 5.72)).multiply(new Matrix4().makeRotationY(s * 1.95 * (TONEEL.aan ? zacht(0.2, 3.6, TONEEL.poort) : 1))))(new Matrix4()),
-  vorm: bouw(t => { const r = dobbel(s + 9), b = B * 0.49; for (let i = 0; i < 5; i++) t.verf(tint([116, 82, 56], 0.85 + 0.3 * r()), H.plank).blok(-s * (i / 5) * b - (s > 0 ? b / 5 - 0.01 : 0), 0.06, -0.05, -s * (i / 5) * b + (s > 0 ? 0 : b / 5 - 0.01), 2.75 - 0.02 * i, 0.05); t.verf(tint(IJZER, 1.1), 0); for (const h of [0.5, 2.1]) t.blok(s > 0 ? -b : 0, h, -0.07, s > 0 ? 0 : b, h + 0.1, 0.07); }) });
+  vorm: bouw(t => { const r = dobbel(s + 9), b = B * 0.49; for (let i = 0; i < 6; i++) t.verf(tint([116, 82, 56], 0.85 + 0.3 * r()), H.plank).blok(-s * (i / 6) * b - (s > 0 ? b / 6 - 0.01 : 0), 0.06, -0.05, -s * (i / 6) * b + (s > 0 ? 0 : b / 6 - 0.01), 3.1 + 0.28 * i, 0.05); t.verf(tint(IJZER, 1.1), 0); for (const h of [0.5, 2.6]) t.blok(s > 0 ? -b : 0, h, -0.07, s > 0 ? 0 : b, h + 0.1, 0.07); }) });
 
 // ---- de mastkraan: een giek aan de vaste mast, met een scheepsmast in een strop
 const MAST = { x: M.x, y: M.y, h: 0, w: 0 }, v1 = new Vector3(), v2 = new Vector3(), v3 = new Vector3(), EEN = new Vector3(1, 1, 1), BOVEN = new Vector3(0, 1, 0), q1 = new Quaternion();

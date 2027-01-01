@@ -48,7 +48,7 @@ export class Geluid extends Gewoon {
     bron.connect(f).connect(g).connect(p).connect(this.uit!); if (o.galm) p.connect(this.galm); bron.start(t); bron.stop(t + o.duur + 0.02);
   }
 
-  private reis = -1;
+  private reis = -1; private tak = false;
   /** De sprong naar 1450: wind die aanzwelt, tikken die steeds sneller gaan, stenen die loskomen, en in 1450 een zware klok. */
   override tijdreis(t: number) {
     const c = this.c; if (!c || !this.aan) return; if (!this.uit) this.bouw(c); this.uit!.gain.value = 1; const was = t < this.reis ? -1 : this.reis, nu = c.currentTime, om = (m: number) => was < m && t >= m; this.reis = t;
@@ -69,7 +69,11 @@ export class Geluid extends Gewoon {
     else if (naam === 'markt') { for (let i = 0; i < 9; i++) kraak(0.4 + i * 1.1, 190 + 40 * (i % 2), 0.45, 0.4, 0.7); for (const o of [0.2, 0.9, 1.5]) roep(o, 170 + 60 * Math.random(), 0.3 - o * 0.3, 0.09); slag(2, 392, 0.1, 0.7); }
     else if (naam === 'open') { [0, 7, 12, 16, 19, 24].forEach((n, i) => this.klok(294 * 2 ** (n / 12), 0.1, i * 0.09)); this.los({ ruis: true, van: 300, naar: 2600, duur: 1.7, hard: 0.3, kant: 0, q: 1.2, galm: true }); }
     else if (naam === 'thuis') { this.los({ ruis: true, van: 2600, naar: 260, duur: 1.5, hard: 0.4, kant: 0, q: 0.9, galm: true }); [0, 4, 7, 12, 16].forEach((n, i) => this.klok(392 * 2 ** (n / 12), 0.1, 0.1 + i * 0.11)); for (const o of [0.7, 0.84]) this.klok(2350, 0.012, o); } // en een fietsbel
-    else if (naam === 'dicht') { slag(12, 196, 0.17, 0.62); this.los({ ruis: true, van: 2000, naar: 90, duur: 1.1, hard: 0.5, kant: 0, q: 1, galm: true }); }
+    else if (naam === 'dicht') { this.los({ van: 90, naar: 42, duur: 0.9, hard: 0.5, kant: 0, q: 0.8 }); this.los({ ruis: true, van: 2000, naar: 90, duur: 1.1, hard: 0.5, kant: 0, q: 1, galm: true }); }
+    else if (naam === 'erf') { for (let i = 0; i < 5; i++) { const f = 150 + 60 * Math.random(), o = 0.1 + i * 0.5 + 0.2 * Math.random(); for (let k = 0; k < 3; k++) this.los({ van: f, naar: f * 0.72, duur: 0.13, hard: 0.16, kant: i % 2 ? 0.6 : -0.5, vorm: 'sawtooth', band: 480 + 90 * k, q: 2.5, over: o + k * 0.15, galm: true }); } for (const k of [-0.5, 0.4]) this.los({ van: 205, naar: 226, duur: 2.6, hard: 0.03, kant: k, vorm: 'sawtooth', band: 900, q: 3, over: 0.3 }); } // knorrende varkens en vliegen
+    else if (naam === 'winst') [0, 5, 9, 14].forEach((n, i) => this.klok(587 * 2 ** (n / 12), 0.07, i * 0.055)); // de klok loopt een stukje terug
+    else if (naam === 'tik') { this.los({ van: (this.tak = !this.tak) ? 1250 : 980, naar: 700, duur: 0.05, hard: 0.09, kant: 0, q: 5 }); this.los({ van: 74, naar: 48, duur: 0.13, hard: 0.2, kant: 0, q: 0.8 }); } // het uurwerk, met je eigen hartslag erdoor
+    else if (naam === 'slag') { const v = 0.13 + 0.008 * slagen; this.klok(147, v); this.klok(294, v * 0.45); this.klok(73.5, v * 0.8); this.los({ van: 82, naar: 40, duur: 0.28, hard: 0.22 + 0.02 * slagen, kant: 0, q: 0.8 }); if (slagen > 8) this.los({ ruis: true, van: 240, naar: 900, duur: 0.85, hard: 0.05 * (slagen - 8), kant: 0, q: 1.2 }); }
     else if (naam === 'uur') slag(slagen, 233, 0.085, 0.62);
   }
   override omringd(oog: { pos: { x: number; y: number; z: number }; yaw: number } | null) {

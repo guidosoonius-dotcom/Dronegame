@@ -10,8 +10,8 @@ export type { Plaats, Roerend };
 const sluis = (x: number, z: number): [number, number] => { const c = Math.cos(SLUIS.hoek), s = Math.sin(SLUIS.hoek); return [SLUIS.x + c * x + s * z, SLUIS.y + s * x - c * z]; }, MAND = sluis(5.2, 2.5);
 /** Meters oost en noord, de hoogte waar je naar kijkt, en waarheen de voorkant wijst (0 is oost, tegen de klok in). */
 export const VERSTOPT = {
-  mand: { x: MAND[0], y: MAND[1], h: 5.2, w: 0 }, sot: { x: 27.4, y: -4.2, h: 1.4, w: -2.2 }, bel: { x: 30.5, y: 26, h: 0.5, w: 1.1 }, kind: { x: 66, y: -13, h: 0.7, w: 0.9 }, ring: { x: 20.9, y: -27.3, h: 1, w: -1.57 }, bal: { x: 14.3, y: -27, h: 5, w: -1.57 },
-  steen: { x: 45.5, y: -18.5, h: 0.8, w: 0.62 }, klepper: { x: 14.2, y: -80, h: 0.9, w: 0 }, stoel: { x: 66, y: 71, h: 1.2, w: -2.3 }, straf: { x: 21.4, y: 31.6, h: 0.9, w: 0.6 }, zwaan: { x: 229.5, y: -437, h: -0.8, w: 2.1 },
+  mand: { x: MAND[0], y: MAND[1], h: 5.2, w: 0 }, sot: { x: 30, y: -5.5, h: 1.4, w: -2.2 }, bel: { x: 30.5, y: 26, h: 0.5, w: 1.1 }, kind: { x: 66, y: -13, h: 0.7, w: 0.9 }, ring: { x: 20.9, y: -27.3, h: 1, w: -1.57 }, bal: { x: 14.3, y: -27, h: 5, w: -1.57 },
+  steen: { x: 45.5, y: -18.5, h: 0.8, w: 0.62 }, klepper: { x: 8.9, y: -129.4, h: 0.9, w: 0.3 }, stoel: { x: 66, y: 71, h: 1.2, w: -2.3 }, straf: { x: 21.4, y: 31.6, h: 0.9, w: 0.6 }, zwaan: { x: 229.5, y: -437, h: -0.8, w: 2.1 },
 };
 const V = VERSTOPT;
 /** Waar het varken met de bel nu is (x, hoogte, z); src/gouda1450/stad/dieren.ts houdt het bij. */

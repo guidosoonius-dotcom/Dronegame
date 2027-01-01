@@ -5,3 +5,11 @@
 @media (prefers-reduced-motion:reduce){#deel{animation:none}}
 /* Vlieg je op de klok in plaats van op een accu, dan is het geen batterij maar een rond schildje met de tijd. */
 #accu.uur{width:104px}#accu.uur::after{display:none}#accu.uur>i{border-radius:18px}#accu.uur #accuvol{border-radius:14px}#klok #accu.uur b{font-variant-numeric:tabular-nums}
+/* De klok wordt krap: eerst klopt hij rood, bij de slagen staat hij vast op twaalf. */
+#accu.krap>i,#accu.slaat>i{box-shadow:0 0 0 2px #ff5a3c,0 0 18px rgba(255,80,40,.65)}#accu.krap{animation:krap 1s ease-out infinite}#accu.slaat>i{background:#8f1d14}#accu.slaat #accuvol{opacity:0}#accu.slaat~#licht,#accu.slaat~#doelen{visibility:hidden}
+@keyframes krap{0%{scale:1.07}35%{scale:1}}
+#briefje{position:absolute;top:2px;right:calc(50% + 62px);white-space:nowrap;font-style:normal;font-weight:700;font-size:15px;line-height:30px;padding:0 11px;border-radius:15px;color:#fff6e4;background:#2f6b45;text-shadow:none;animation:briefje .32s cubic-bezier(.2,1.5,.4,1)}#briefje.laat{background:#a5301f}#briefje.winst{background:#ffd34d;color:#3a0d1a}
+@keyframes briefje{from{opacity:0;transform:translateX(14px)}}
+#slag{position:absolute;inset:0;pointer-events:none}#slag>b{position:absolute;left:0;right:0;top:calc(62px + var(--vb));text-align:center;font-family:Federo,serif;font-weight:400;font-size:76px;line-height:1;color:#fff6e4;text-shadow:0 2px 22px rgba(70,10,0,.9),0 0 4px rgba(70,10,0,.8)}#slag.laatste>b{color:#ffb199}
+#slag>i{position:absolute;inset:0;opacity:0;background:radial-gradient(closest-side at 50% 50%,transparent 62%,rgba(206,38,16,.85) 125%)}
+@media (prefers-reduced-motion:reduce){#accu.krap,#briefje{animation:none}}

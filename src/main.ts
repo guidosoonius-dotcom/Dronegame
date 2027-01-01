@@ -313,9 +313,9 @@ function gebeurt(g: Gebeurtenis) {
 /** Een vlucht met een verhaal: laat gebeuren wat er nu hoort te gebeuren. Geeft waar als je door de poort bent. */
 function verhaal(): boolean {
   const V = VERLOOP!, T = take!; if (V.duw(t)) { if (t.dichtst > 0.4) T.s.flow = Math.max(1, T.s.flow - DT * 3); }
-  for (const v of V.stap((gids ?? rondeGids).s, T.tijd, T.avond)) voorval(v); const k = V.knap(t); if (k) for (const g of T.extra(k.naam, k.punten)) gebeurt(g); return V.door(vorige.pos, t.pos);
+  for (const v of V.stap((gids ?? rondeGids).s, T.tijd, T.avond)) voorval(v); const k = V.knap(t); if (k) { for (const g of T.extra(k.naam, k.punten)) gebeurt(g); const w = V.winst; if (w) { T.s.klok = Math.max(0, T.s.klok - w); hud.briefje(V.tekst.winst, 'winst', rustig); geluid.voorval('winst'); } } return V.door(vorige.pos, t.pos);
 }
-function voorval(v: Voorval) { geluid.voorval(v.naam, v.slagen); if (v.kop) { lijstAf = true; hud.lijstWeg(rustig); toonDeel(v.kop, v.meld); } else if (v.meld) hud.meld(v.meld, 2.8); if (v.kaart) hud.kaartje(...v.kaart, 6); }
+function voorval(v: Voorval) { geluid.voorval(v.naam, v.slagen); if (v.tel) hud.slag(v.tel, rustig); if (v.briefje) hud.briefje(v.briefje[0], v.briefje[1] ? 'goed' : 'laat', rustig); if (v.kop) { lijstAf = true; hud.lijstWeg(rustig); toonDeel(v.kop, v.meld); } else if (v.meld) hud.meld(v.meld, 2.8); if (v.kaart) hud.kaartje(...v.kaart, 6); }
 function poortje(w: 'door' | 'mis' | 'klaar') {
   if (samen) {
     if (samen.poort(race!.bij, race!.eind) && w !== 'klaar') kamer()?.stand(samen.splits, null); beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(zeg(`Poort gemist, plus ${tuning.race.straf} seconden`, `Gate missed, plus ${tuning.race.straf} seconds`), 1.4); return; }
@@ -328,7 +328,7 @@ function poortje(w: 'door' | 'mis' | 'klaar') {
 const poortNu = (r: Race) => `${zeg('poort', 'gate')} ${Math.min(r.bij + 1, r.poorten.length)} ${zeg('van', 'of')} ${r.poorten.length}`;
 /** De regels boven in beeld; per soort vlucht een andere klok. */
 function klokStand() {
-  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} ${zeg('punten', 'points')}`, VERLOOP?.klok(take.avond)); hud.doelen(take.s.opdrachten, baan.opdrachten.map(o => o.soort), wenk?.nummer ?? -1); hud.flow(take.s.flow); }
+  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} ${zeg('punten', 'points')}`, VERLOOP?.klok(take.avond)); if (VERLOOP) hud.haast(VERLOOP.haast(take.avond)); hud.doelen(take.s.opdrachten, baan.opdrachten.map(o => o.soort), wenk?.nummer ?? -1); hud.flow(take.s.flow); }
   else if (samen && race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), `${samen.anderen.size ? `${rang(samen.plaats)} ${zeg('van', 'of')} ${samen.anderen.size + 1}, ` : ''}${poortNu(race)}`, race.bij / race.poorten.length);
   else if (race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), poortNu(race), race.bij / race.poorten.length);
   else hud.klok(nl(Math.floor(tijd * 10) / 10, 1), lampjes(teller.gepakt), tijd / tuning.proef.doel);
@@ -439,7 +439,7 @@ function landen(dt: number) { rest += dt; while (rest >= DT) { rest -= DT; bewaa
 /** Drie seconden terug, zichtbaar achteruit gevlogen. */
 function terugspoelen() {
   const p = Math.min(1, faseTijd / 0.8), e = p * p * (3 - 2 * p); take!.lijn.op(Math.max(0, terugVan - tuning.take.terug * e), geest); t.pos.copy(geest.pos); t.yaw = geest.yaw; t.rol = geest.rol; t.klim = geest.klim; bewaarVorige(); beeld.flits(0.12 * Math.sin(p * Math.PI));
-  if (p >= 1) { beeld.flits(0); take!.terug(t); VERLOOP?.terug(take!.tijd); deelWeg(); rol.terug(take!.tijd); wensen = []; verseBorden(); tijd = take!.tijd; bewaarVorige(); rest = 0; versneld = 0.3; naarFase('vliegt'); hud.meld(take!.kansen ? zeg(`Verder. Nog ${take!.kansen} keer terugspoelen`, `Go on. ${take!.kansen} ${take!.kansen === 1 ? 'rewind' : 'rewinds'} left`) : zeg('Verder. Dit is je laatste kans', 'Go on. This is your last chance'), 1.6); }
+  if (p >= 1) { beeld.flits(0); take!.terug(t); VERLOOP?.terug(take!.tijd, take!.avond); deelWeg(); rol.terug(take!.tijd); wensen = []; verseBorden(); tijd = take!.tijd; bewaarVorige(); rest = 0; versneld = 0.3; naarFase('vliegt'); hud.meld(take!.kansen ? zeg(`Verder. Nog ${take!.kansen} keer terugspoelen`, `Go on. ${take!.kansen} ${take!.kansen === 1 ? 'rewind' : 'rewinds'} left`) : zeg('Verder. Dit is je laatste kans', 'Go on. This is your last chance'), 1.6); }
 }
 
 const resultaat = () => `${nl(Math.floor(tijd * 10) / 10, 1)} ${zeg('seconden', 'seconds')}, ${lampjes(teller.gepakt)}`;

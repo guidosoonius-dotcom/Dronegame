@@ -20,11 +20,13 @@ import { Rook, type Schoorsteen } from './rook';
 import { VUUR_VOL } from './sfeer';
 import { Sprong } from './sprong';
 import { Tijdpoort } from './tijdpoort';
+import { Vliegen } from './vliegen';
+import { vliegenplek } from '../stad/drukte';
 export type { Levend, Podium };
 
 class Leven1450 implements Levend {
   private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private readonly gloed: Gloed; private readonly p: Podium; private readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4(); private readonly raderen: Grapjes; private readonly sprong: Sprong; private readonly poort: Tijdpoort;
-  constructor(p: Podium, pijpen: readonly Schoorsteen[], detail: THREE.BufferGeometry) { this.p = p; new Rook(p, pijpen); this.gloed = new Gloed(p); this.raderen = new Grapjes(p, [...ROEREND, ...STUKKEN]); this.poort = new Tijdpoort(p); this.sprong = new Sprong(p, detail); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)).then(() => this.sprong.haal()).catch(e => { console.warn('De sprong bleef weg:', e); this.mis = true; }); }
+  constructor(p: Podium, pijpen: readonly Schoorsteen[], detail: THREE.BufferGeometry) { this.p = p; new Rook(p, pijpen); new Vliegen(p, vliegenplek()); this.gloed = new Gloed(p); this.raderen = new Grapjes(p, [...ROEREND, ...STUKKEN]); this.poort = new Tijdpoort(p); this.sprong = new Sprong(p, detail); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)).then(() => this.sprong.haal()).catch(e => { console.warn('De sprong bleef weg:', e); this.mis = true; }); }
   private async haal() {
     const [lijven, huid] = await Promise.all([pakUit(mensenUrl), beeldVan(mensenFoto)]); await adem(); const pak = new Pakket<MensKop>(lijven), n = pak.kop.lagen, vellen = stapel(new Vlakvuller(this.p.gl), huid, n, 512, i => [((n + (i >> 2)) % 4) * 512 + (i % 2) * 256, ((n + (i >> 2)) >> 2) * 512 + ((i % 4) >> 1) * 256]); await adem();
     const volk = new Volk(), beeld = new Volkbeeld(this.p, pak, vellen, volk.mensen, volk.paren); await warm(this.p, beeld.beelden); this.volk = volk; this.beeld = beeld;

@@ -23,13 +23,13 @@ describe('de vlucht door 1450', () => {
     for (let s = 0; s < g.lengte; s += 4) { g.op(s, p); g.op(s + 4, q); expect(Math.abs(q.y - p.y) / Math.hypot(q.x - p.x, q.z - p.z), `op ${s} m`).toBeLessThan(0.62); }
   });
   it('noemt alle plekken op volgorde en eindigt bij je piloot', () => { expect(g.haltes.map(h => h.naam)).toEqual(baan.haltes.map(h => h.naam)); expect(baan.haltes.at(-1)!.naam).toBe('Je piloot'); });
-  it('past voor twaalf uur: wie het spoor volgt is ruim op tijd bij de tijdpoort, zonder crash', () => {
+  it('past voor de twaalfde slag: wie het spoor volgt haalt de tijdpoort, zonder crash', () => {
     const v = rondeLijn(lichtjes, baan), t = nieuweToestand(), a = nieuweActies(28); zetNeer(t, baan.start.pos, baan.start.yaw); let af = 0, was = 0, tijd = 0;
     while (af < baan.lengte && tijd < baan.accu * 1.2) {
       v.volg(t.pos); af += ((v.s - was + v.lengte * 1.5) % v.lengte) - v.lengte / 2; was = v.s; v.op(v.s + 9, p); const w = Math.atan2(t.pos.x - p.x, t.pos.z - p.z), d = Math.atan2(Math.sin(w - t.yaw), Math.cos(w - t.yaw));
       a.bocht = Math.max(-1, Math.min(1, -d * 2)); a.hoogte = Math.max(-1, Math.min(1, (p.y - t.pos.y) * 0.5)); for (let i = 0; i < 4; i++) { expect(stap(t, a, om, DT), `na ${tijd.toFixed(1)} s bij ${t.pos.toArray().map(Math.round)}`).toBeFalsy(); tijd += DT; }
     }
-    expect(af).toBeGreaterThanOrEqual(baan.lengte); expect(tijd).toBeLessThan(baan.accu * 0.85); // verder dan de tijdpoort hoeft niet; zie verloop.test.ts
+    expect(af).toBeGreaterThanOrEqual(baan.lengte); expect(tijd).toBeLessThan(baan.accu - 4); // de stunts geven lucht; zie verloop.test.ts
   });
   it('is te doen voor een handige speler', () => { let goed = 0; for (let k = 1; k <= 8; k++) if (beginner(AARD.handig, k * 31, 45, baan).tijd >= 45) goed++; expect(goed).toBeGreaterThanOrEqual(6); });
 });

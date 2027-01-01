@@ -12,7 +12,7 @@ export const LANDMARKS: Landmark[] = [
   pand('Hal', 17, -14.6, 5, 9),
   pand('Sint-Janskerk', 86, -84, 12, 36),
   pand('Kasteel', 295, -472, 9, 32),
-  pand('Chartertoren', 297.4, -452, 12, 9),
+  pand('Chartertoren', 297.4, -452, 19, 9),
   pand('Dijkspoort', 118, -502, 8, 12),
   pand('Drijfboom', 255, -506, 0, 8),
   pand('Noodgodskapel', 146, -304, 15, 14),

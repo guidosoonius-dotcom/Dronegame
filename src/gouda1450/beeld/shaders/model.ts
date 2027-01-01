@@ -19,6 +19,17 @@ export const model = {
     ['if(m>=30&&m<=34) sn=uSneeuw*sneeuw;', ''],
     ['  if(m==40) k=mix(k,inRuit(', `  if(m==3||m==6||m==${H.tegel}){ float g=dot(k,vec3(.30,.52,.18)); k=mix(mix(vec3(g),k,.70)*1.08,k,z); } // gebakken klei wordt in de schaduw valer, niet dieper rood
   if(m==40) k=mix(k,inRuit(`],
+    ['  float mx=max(b.r,max(b.g,b.b))', /* glsl */ `#ifndef LOS
+#ifndef INSTANTIE
+  if(m!=1&&m!=2&&m!=5&&m!=9&&m!=10&&m!=12&&m!=13&&m!=40&&uEffen<.5){ float staat=1.-smoothstep(.35,.75,abs(n.y)), opz=abs(n.x)>abs(n.z)?p.z:p.x, v1=wolk(vec2(opz*.9,p.y*.35)+17.), v2=ruis(vec2(opz*5.3,p.y*.6)); // langs de muur gemeten, zodat het ook op een ronde toren klopt
+    float spat=staat*smoothstep(1.55,.05,p.y+(v1-.5)*1.5+(v2-.5)*.5)*smoothstep(-.3,.02,p.y); b=mix(b,C(74.,59.,42.)*(.55+.9*sh),spat*.72); // opgespatte modder langs de voet
+    float streep=staat*smoothstep(.56,.74,ruis(vec2(opz*3.1,p.y*.22+3.))*.62+v1*.38)*smoothstep(.4,2.,p.y); b*=1.-.44*streep; // lekstrepen onder dak en balk
+    float roet=smoothstep(.46,.70,wolk(vec2(p.x+p.z,p.y*.8)*.19+50.)); b=mix(b,b*vec3(.56,.54,.53),roet*(staat*.55+(1.-staat)*.42)); // roet van al die vuren
+    if(m==7||m==38) b=mix(b*.80,b*vec3(.56,.47,.34),smoothstep(.44,.66,wolk(vec2(opz*1.3,p.y*.9)+n.x*3.)*.75+v2*.25)*.85); // linnen met vlekken die er niet meer uit gaan
+    b=mix(b,C(70.,82.,42.)*(.5+.8*sh),smoothstep(.60,.78,wolk(p.xz*.43+p.y*.3+9.)*.7+v2*.3)*(staat>.5?.28*smoothstep(3.,.2,p.y):.50)); } // groene aanslag, het meest op het dak
+#endif
+#endif
+  float mx=max(b.r,max(b.g,b.b))`],
     ['if(m==11) tx=stof(mt,2,sh,sg); else tx=stofRij(mt,m==3?4:m==6?0:3,sh,sg);', /* glsl */ `if(m==11||m==${H.leem}) tx=stof(mt,2,sh,sg); else if(m==${H.tegel}) tx=stof(mt,5,sh,sg); else if(m==${H.riet}) tx=stof(mt,0,sh,sg); else if(m==${H.lig}||m==${H.ligger}){ tx=stof(vec2(-mt.y,mt.x)+floor(q.y*.43)*1.7,9,sh,sg); sg=vec2(-sg.y,sg.x); } else if(m==${H.plank}||m==${H.balk}||m==${H.nat}) tx=stof(mt,9,sh,sg); else tx=stofRij(mt,m==3?4:m==6?1:3,sh,sg);`],
     ['  if(m==3){ b*=tx', /* glsl */ `  if(${hout}){ // hout: planken met een naad, balken alleen met hun nerf; onderaan bemost en nat
     bool vlak=m==${H.plank}||m==${H.lig}; vec2 g=m==${H.lig}||m==${H.ligger}?q.yx:q; float eigen=vlak?h1(floor(g.x/.275)+floor(p.x*.13)+floor(p.z*.13)*3.):.5; vec3 grijs=vec3(dot(tx,vec3(.3,.5,.2))); if(vlak) b*=mix(tx,grijs,.35)*(.80+.36*eigen); else { b*=mix(vec3(1.),mix(tx,grijs,.5),.38)*(.84+.30*wolk(vec2(g.x*9.+p.x,g.y*.5))); sg*=.45; }
