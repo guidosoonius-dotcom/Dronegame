@@ -1,0 +1,16 @@
+// Legt het beeld in de tijdpoort vast: het stadhuis van nu, gezien vanaf de plek waar de poort in 1450 hangt.
+// Gebruik: node tools/gouda1450/poort.mjs [WERKMAP]. Schrijft src/gouda1450/beeld/later/poort.webp. Het licht is niet omgezet naar schermkleur: kleur = wortel(k / (1 + k)).
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { createServer } from 'vite';
+const { chromium } = createRequire(import.meta.url)('playwright'), [werk = '/tmp/poort'] = process.argv.slice(2); if (!existsSync(werk)) mkdirSync(werk, { recursive: true });
+const s = await createServer({ server: { port: 5463, strictPort: true, host: '127.0.0.1', hmr: false }, logLevel: 'error', cacheDir: `${werk}/vite` }); await s.listen(); const { TIJDPOORT: P } = await s.ssrLoadModule('/src/gouda1450/stad/toneel.ts');
+const br = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await br.newContext({ viewport: { width: 512, height: 512 } })).newPage(); p.setDefaultTimeout(110000); p.on('pageerror', e => console.log('FOUT', e.message.slice(0, 300))); await p.route(/supabase/, r => r.abort());
+await p.addInitScript(() => localStorage.setItem('rakelings.stap0', JSON.stringify({ beeld: 'mooi', stijl: 'goud', takes: 3, besturing: 'duimen', geluid: false }))); await p.goto('http://127.0.0.1:5463/'); await p.waitForFunction(() => globalThis.rakelings?.menubeeld && !document.getElementById('start').hidden && rakelings.beeld.levend.bewoond); await p.waitForTimeout(2500);
+const u = await p.evaluate(async ({ P, b }) => { // achteruit gezet: zo past het hele stadhuis erin, tot de spitsen
+  rakelings.stil = true; const R = rakelings.beeld, V = R.cam.position.constructor, gl = R.gl, l = Math.hypot(...P.naar), n = [P.naar[0] / l, P.naar[1] / l]; R.lint?.toon(false); R.zetDrone?.(0, null); R.zetSfeer('goud', 0.2); R.maat(b, b, 1, true, true); const A = new V(P.x - n[0] * 13, 6.5, -(P.y - n[1] * 13)), D = new V(P.x + n[0] * 30, 15.5, -(P.y + n[1] * 30)); for (let k = 0; k < 4; k++) R.film(A, D, 74, 0, 5 + k * 0.1);
+  const RT = R.na.hoofd.constructor, t = new RT(b, b, { type: 1015, format: 1023, samples: 4, colorSpace: '' }); R.u.uDirect.value = 0; gl.setRenderTarget(t); gl.clear(); gl.render(R.wereld, R.cam); const f = new Float32Array(b * b * 4); gl.readRenderTargetPixels(t, 0, 0, b, b, f); gl.setRenderTarget(null);
+  const k = document.createElement('canvas'); k.width = k.height = b; const x = k.getContext('2d'), m = x.createImageData(b, b); for (let y = 0; y < b; y++) for (let q = 0; q < b; q++) { const a = (y * b + q) * 4, o = ((b - 1 - y) * b + q) * 4; for (let j = 0; j < 3; j++) { const v = Math.max(0, f[a + j]); m.data[o + j] = Math.round(255 * Math.sqrt(v / (1 + v))); } m.data[o + 3] = 255; } x.putImageData(m, 0, 0); return k.toDataURL('image/png'); }, { P, b: 768 });
+writeFileSync(`${werk}/poort.png`, Buffer.from(u.split(',')[1], 'base64')); await br.close(); await s.close();
+execFileSync('python3', ['-I', '-c', `import sys\nfrom PIL import Image\nImage.open(sys.argv[1]).convert('RGB').save(sys.argv[2],quality=80,method=6)`, `${werk}/poort.png`, 'src/gouda1450/beeld/later/poort.webp']); console.log('klaar'); process.exit(0);

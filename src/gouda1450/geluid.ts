@@ -58,6 +58,20 @@ export class Geluid extends Gewoon {
       if (Math.random() < 0.34 * Math.sin(Math.PI * v) + 0.04) this.los({ ruis: true, van: 300 + 900 * Math.random(), naar: 180, duur: 0.07 + 0.12 * Math.random(), hard: 0.34, kant: Math.random() * 1.6 - 0.8, q: 2.4, galm: true }); }
     if (om(TIJD.golfAf - 0.5)) for (const [d, v] of [[0, 0.19], [1.9, 0.12], [3.8, 0.07]]) { this.klok(196, v, d); this.klok(147, v * 0.7, d); }
   }
+  /** De stad laat horen wat er gebeurt: kettingen, een krakende giek, een roeper in de Haven, en de klok. */
+  override voorval(naam: string, slagen = 0) {
+    const c = this.c; if (!c || !this.aan) return; if (!this.uit) this.bouw(c); const slag = (n: number, hz: number, hard: number, om = 1.15) => { for (let i = 0; i < n; i++) { this.klok(hz, hard, i * om); this.klok(hz * 0.5, hard * 0.6, i * om); } };
+    const kraak = (over: number, hz: number, hard: number, kant = 0, duur = 0.5) => this.los({ ruis: true, van: hz, naar: hz * 1.5, duur, hard, kant, q: 16, over, galm: true }), roep = (over: number, hz: number, kant: number, hard = 0.11) => { for (const [f, q] of [[520, 4], [1150, 6]]) { this.los({ van: hz, naar: hz * 1.22, duur: 0.16, hard, kant, vorm: 'sawtooth', band: f, q, over, galm: true }); this.los({ van: hz * 1.2, naar: hz * 0.86, duur: 0.42, hard, kant, vorm: 'sawtooth', band: f * 0.9, q, over: over + 0.2, galm: true }); } };
+    if (naam === 'poort') { slag(3, 262, 0.1, 0.9); for (let i = 0; i < 26; i++) this.los({ van: 900 + 500 * Math.random(), naar: 700, duur: 0.06, hard: 0.05, kant: -0.3, q: 6, over: 0.5 + i * 0.17, galm: true }); for (let i = 0; i < 6; i++) kraak(0.3 + i * 0.7, 170 + 30 * i, 0.5, -0.3); roep(1.6, 150, -0.4); }
+    else if (naam === 'kade') { for (let i = 0; i < 7; i++) kraak(0.3 + i * 0.75, 210 + 60 * (i % 3), 0.75, -0.4 + i * 0.12, 0.6); roep(0.5, 165, -0.5); roep(2.3, 205, 0.3); }
+    else if (naam === 'haven') { this.los({ van: 156, naar: 150, duur: 1.5, hard: 0.16, kant: 0, vorm: 'sawtooth', band: 420, q: 2, galm: true }); this.los({ van: 156, naar: 150, duur: 0.9, hard: 0.14, kant: 0, vorm: 'sawtooth', band: 420, q: 2, over: 1.9, galm: true }); roep(0.9, 190, 0); } // een koehoorn
+    else if (naam === 'wijk') { roep(0, 230, -0.2, 0.15); roep(0.7, 250, -0.2, 0.15); this.los({ ruis: true, van: 500, naar: 1300, duur: 1.6, hard: 0.3, kant: -0.3, q: 0.8 }); kraak(0.2, 260, 0.9, -0.3, 0.9); }
+    else if (naam === 'markt') { for (let i = 0; i < 9; i++) kraak(0.4 + i * 1.1, 190 + 40 * (i % 2), 0.45, 0.4, 0.7); for (const o of [0.2, 0.9, 1.5]) roep(o, 170 + 60 * Math.random(), 0.3 - o * 0.3, 0.09); slag(2, 392, 0.1, 0.7); }
+    else if (naam === 'open') { [0, 7, 12, 16, 19, 24].forEach((n, i) => this.klok(294 * 2 ** (n / 12), 0.1, i * 0.09)); this.los({ ruis: true, van: 300, naar: 2600, duur: 1.7, hard: 0.3, kant: 0, q: 1.2, galm: true }); }
+    else if (naam === 'thuis') { this.los({ ruis: true, van: 2600, naar: 260, duur: 1.5, hard: 0.4, kant: 0, q: 0.9, galm: true }); [0, 4, 7, 12, 16].forEach((n, i) => this.klok(392 * 2 ** (n / 12), 0.1, 0.1 + i * 0.11)); for (const o of [0.7, 0.84]) this.klok(2350, 0.012, o); } // en een fietsbel
+    else if (naam === 'dicht') { slag(12, 196, 0.17, 0.62); this.los({ ruis: true, van: 2000, naar: 90, duur: 1.1, hard: 0.5, kant: 0, q: 1, galm: true }); }
+    else if (naam === 'uur') slag(slagen, 233, 0.085, 0.62);
+  }
   override omringd(oog: { pos: { x: number; y: number; z: number }; yaw: number } | null) {
     const c = this.c; if (!c) return; const aan = !!oog && this.aan; if (!this.uit) { if (!aan) return; this.bouw(c); }
     this.zet(this.uit!.gain, aan ? 1 : 0, 0.5); if (!aan) return; const p = oog!.pos, nu = c.currentTime;

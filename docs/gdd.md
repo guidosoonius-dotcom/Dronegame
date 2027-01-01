@@ -566,16 +566,24 @@ Op donderdag 15 oktober 1450, 's ochtends, vlieg je van de IJssel naar de Markt.
   is over te slaan en komt één keer per bezoek. Wie minder beweging wil, krijgt een korte versie met een stilstaande camera.
   De Markt van nu is zestien keer vastgelegd uit het echte spel en weer op de huizen geprojecteerd
   ([`tools/gouda1450/nu.mjs`](../tools/gouda1450/nu.mjs)); het stadhuis is het model van nu, in stenen geknipt.
+- **Een verhaal in vier delen.** De stad wacht op je. Bij de Dijkspoort gaan valhek en deuren open en stroomt het volk naar binnen; op de kade
+  draait de mastkraan een scheepsmast over je heen; in de Haven komt een schip onder zeil recht op je af; op de Markt gaat een witte steen omhoog
+  en kijkt iedereen ernaar. Wat er gaande is staat in [`src/gouda1450/stad/toneel.ts`](../src/gouda1450/stad/toneel.ts), wanneer het begint in
+  [`src/gouda1450/spel/verloop.ts`](../src/gouda1450/spel/verloop.ts). Terugspoelen en de herhaling laten hetzelfde zien.
+- **Het licht loopt mee met je plek:** blauwe mist met vuurkorven voor de poort, zon die erdoor breekt op de kade, goud in de Haven, helder op de Markt.
+- **De klok en de tijdpoort.** In plaats van een accu loopt er een klok van zeven tot twaalf uur, in 135 seconden. Ben je de Markt rond, dan opent voor
+  het stadhuis een ring met de Markt van nu erin. Erdoor voor twaalf uur is thuis, met punten voor de tijd die over is; te laat is nog een keer.
+  Wie het spoor volgt is om 10:36 thuis. Het beeld in de ring komt uit het echte spel ([`tools/gouda1450/poort.mjs`](../tools/gouda1450/poort.mjs)).
 - **Een volle stad:** zo'n 1200 mensen, met varkens, ganzen, honden en kippen, turf, vaten, manden en vuurtjes. Een rekenhulp zet alles neer
   zonder deuren, lopers of de vlieglijn in de weg te staan ([`tools/gouda1450/drukte.mjs`](../tools/gouda1450/drukte.mjs)).
-- **Een route van negen haltes:** Dijkspoort, Kasteel, Uiterste Brug, Noodgodskapel, stadskraan, Donkere Sluis, Markt, het stadhuis in aanbouw en terug.
+- **Een route van negen haltes:** Dijkspoort, Kasteel, Uiterste Brug, Noodgodskapel, stadskraan, Donkere Sluis, Markt, het stadhuis in aanbouw en de tijdpoort.
 - **Streng bij de bronnen.** Water, muur, grote gebouwen en de breedte van de huizen volgen kaarten, akten en stadsrekeningen. Elk kaartje eindigt
   met een van vier tekens: zeker, waarschijnlijk, van elders of eigen keuze ([`src/gouda1450/spel/feiten.ts`](../src/gouda1450/spel/feiten.ts)).
 - **Eigen keuze** zijn de spits van de Sint-Jan, hoe ver het stadhuis was, de indeling van de bouwplaats, de gevel van elk huis, de kleur van de kleren,
-  de waterstand, de huizen buiten de muur, waar iedereen loopt en wat er op straat ligt.
+  de waterstand, de huizen buiten de muur, waar iedereen loopt, wat er op straat ligt, wat er gebeurt als je eraan komt, de vuurkorven en de tijdpoort.
 - **Proef:** punten, records en album blijven op het toestel. Er gaat niets naar het scorebord. De muziek is nog die van het gewone Gouda.
 - **Gemaakt van:** hout, platte tegels, leem en riet met eigen stoffen, mensen in kleding van toen, en rook uit de schoorstenen.
-- **Snelheid:** langs de route heeft een beeld in het midden 563.000 driehoeken en 156 tekenopdrachten, en is het klaar in 345 ms op dezelfde
+- **Snelheid:** langs de route heeft een beeld in het midden 559.000 driehoeken en 160 tekenopdrachten, en is het klaar in 349 ms op dezelfde
   softwarekaart waar de Gracht van nu 630 ms kost. In de sprong is dat 400 tot 730 ms. Voor je het menu ziet, haalt 1450 vier megabyte op;
   de sprong komt daarna binnen en is 2,2 megabyte.
 

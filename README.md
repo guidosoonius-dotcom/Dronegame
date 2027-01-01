@@ -36,7 +36,8 @@ VITE_STAD=waddinxveen npm run build
 Gouda heeft ook een tweede tijd: op `/1450` vlieg je door de stad van 1450, met de knop Tijdreis in het menu. Dat is een eigen pakket dat
 `npm run build` na Gouda zelf bouwt ([`tools/gouda1450/bouw.mjs`](tools/gouda1450/bouw.mjs)); gaat daar iets mis, dan blijft het gewone spel
 werken. Zelf bekijken: `VITE_STAD=gouda1450 npm run dev`. Het is een proef: scores blijven op het toestel.
-Verandert de Markt van nu, leg hem dan opnieuw vast voor de sprong met `node tools/gouda1450/nu.mjs`.
+Verandert de Markt van nu, leg hem dan opnieuw vast voor de sprong met `node tools/gouda1450/nu.mjs`, en voor de
+tijdpoort met `node tools/gouda1450/poort.mjs`.
 
 Wat in Amstelveen anders is, staat in [`src/amstelveen`](src/amstelveen), in dezelfde mappen als in `src`, en voor Delft en Waddinxveen in
 [`src/delft`](src/delft) en [`src/waddinxveen`](src/waddinxveen). Bestaat daar een bestand met dezelfde naam, dan komt dat in de plaats van

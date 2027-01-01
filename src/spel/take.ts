@@ -12,7 +12,8 @@ import { LANDMARKS, vind, type Landmark } from './panden';
 
 export { LANDMARKS, type Landmark };
 
-export type Reden = 'accu' | 'zelf' | 'crash';
+/** `thuis`: op tijd door de poort, in een vlucht met een klok. */
+export type Reden = 'accu' | 'zelf' | 'crash' | 'thuis';
 export type Gebeurtenis =
   | { soort: 'kader'; landmark: Landmark; punten: number }
   | { soort: 'doorgang'; naam: string; punten: number }
@@ -112,6 +113,9 @@ export class Take {
       if (st.klaar) { s.bonus += T.opdracht; s.punten += T.opdracht; s.momenten.push({ soort: 'opdracht', naam: o.soort, punten: T.opdracht, tijd: this.tijd }); } uit.push({ soort: 'opdracht', nummer, klaar: st.klaar, tekst });
     });
   }
+
+  /** Iets knaps dat deze plek apart beloont, zoals vlak langs een varend schip. */
+  extra(naam: string, basis: number): Gebeurtenis[] { const uit: Gebeurtenis[] = []; this.beloon(naam, basis, uit); return uit; }
 
   /** Spoelt drie seconden terug. Geeft `false` als dat niet meer kan. */
   terug(t: Toestand): boolean {

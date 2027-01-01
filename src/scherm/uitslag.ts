@@ -2,6 +2,7 @@
 import type { Race } from '../spel/race';
 import type { Samenrace } from '../spel/samen';
 import type { Uitslag } from '../spel/take';
+import type { Verloop } from '../spel/verloop';
 import { tuning } from '../tuning';
 import type { Opdracht, OpStand } from '../spel/opdrachten';
 import { gevorderd, kort } from '../spel/wenken';
@@ -22,17 +23,18 @@ function telOp(doel: number) { // de punten lopen op, tenzij iemand rust wil
   const tik = () => { const k = duur ? Math.min(1, (performance.now() - van) / duur) : 1; b.textContent = nl(Math.round(doel * (1 - (1 - k) ** 3))); if (k < 1) teller = requestAnimationFrame(tik); }; tik();
 }
 
-const KOP = { accu: zeg('De accu is leeg', 'The battery is empty'), zelf: zeg('Dat staat erop', 'That\'s a wrap'), crash: 'CUT!' };
+const KOP = { thuis: '', accu: zeg('De accu is leeg', 'The battery is empty'), zelf: zeg('Dat staat erop', 'That\'s a wrap'), crash: 'CUT!' };
 const GEMIST = zeg('Gemiste poorten', 'Missed gates');
 const ALLES = 4; // Eén take, Loop, Drie hoogtes en Nette piloot
 
-export function toonTake(u: Uitslag, naam: string, record: boolean, kanRacen: boolean) {
-  $('uitslagkop').textContent = KOP[u.reden]; $('uitslagtake').textContent = `${naam}, ${nl(u.meters)} m in ${nl(u.duur, 0)} s`; telOp(u.punten); $('puntlabel').textContent = record ? zeg('Je beste take', 'Your best take') : '';
+/** `verhaal`: de woorden van een vlucht met een klok en een poort (src/spel/verloop.ts). */
+export function toonTake(u: Uitslag, naam: string, record: boolean, kanRacen: boolean, verhaal?: Verloop | null) {
+  $('uitslagkop').textContent = verhaal?.kop[u.reden] ?? KOP[u.reden]; $('uitslagtake').textContent = `${naam}, ${nl(u.meters)} m in ${nl(u.duur, 0)} s`; telOp(u.punten); $('puntlabel').textContent = record ? zeg('Je beste take', 'Your best take') : '';
   $('regels').replaceChildren(
-    regel(zeg('Rakel', 'Close calls'), nl(u.rakel)), regel(zeg('Kader', 'Framing'), nl(u.kader), u.kader > 0), regel(zeg('Doorgang', 'Gaps'), nl(u.doorgang), u.doorgang > 0), regel(zeg('Eindshot', 'Final shot'), nl(u.slot), u.slot > 0),
-    regel(zeg('Opdrachten', 'Missions'), nl(u.bonus), u.bonus > 0), regel(zeg('Keurmerken', 'Badges'), `${u.keurmerken.length} ${zeg('van', 'of')} ${ALLES}`, u.keurmerken.length > 0));
+    regel(zeg('Rakel', 'Close calls'), nl(u.rakel)), regel(zeg('Kader', 'Framing'), nl(u.kader), u.kader > 0), regel(zeg('Doorgang', 'Gaps'), nl(u.doorgang), u.doorgang > 0), regel(u.reden === 'thuis' && verhaal ? verhaal.tekst.slot : zeg('Eindshot', 'Final shot'), nl(u.slot), u.slot > 0),
+    regel(zeg('Opdrachten', 'Missions'), nl(u.bonus), u.bonus > 0), regel(zeg('Keurmerken', 'Badges'), `${u.keurmerken.length} ${zeg('van', 'of')} ${ALLES + (verhaal ? 1 : 0)}`, u.keurmerken.length > 0));
   $('merktekst').textContent = u.keurmerken.join(', '); $('merktekst').hidden = !u.keurmerken.length; $('uitslag').classList.remove('race');
-  $('racen').hidden = !kanRacen; $('racen').textContent = zeg('Versla jezelf', 'Beat yourself'); $('nogeens').textContent = zeg('Nog een take', 'Another take'); $('uitslagstop').hidden = false; $('uitslag').hidden = false;
+  $('racen').hidden = !kanRacen; $('racen').textContent = zeg('Versla jezelf', 'Beat yourself'); $('nogeens').textContent = (u.reden === 'accu' && verhaal?.tekst.opnieuw) || zeg('Nog een take', 'Another take'); $('uitslagstop').hidden = false; $('uitslag').hidden = false;
 }
 
 /** Je drie opdrachten met de foto's van het moment zelf. Een tik speelt het stukje van je vlucht dat erbij hoort (`kies`); `open` is het stukje dat nu draait. */

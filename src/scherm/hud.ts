@@ -34,8 +34,9 @@ export const hud = {
   },
   klok(groot: string, klein: string, deel: number) { this.wijzerplaat(false); tekst($('tijd'), groot); tekst($('licht'), klein); $('balk').style.transform = `scaleX(${Math.min(1, Math.max(0, deel)).toFixed(3)})`; },
   /** De accu: het vak loopt zichtbaar leeg. Het donkere cijfer ligt op het gevulde deel, het lichte op de rest. */
-  accu(deel: number, klein: string) {
-    this.wijzerplaat(true); const p = `${Math.ceil(deel * 100)}%`; tekst($('accudeel'), p); tekst($('accudonker'), p); tekst($('licht'), klein);
+  /** `uur`: vlieg je op de klok, dan staat de tijd erin in plaats van het percentage. */
+  accu(deel: number, klein: string, uur?: string) {
+    this.wijzerplaat(true); const p = uur ?? `${Math.ceil(deel * 100)}%`; $('accu').classList.toggle('uur', !!uur); tekst($('accudeel'), p); tekst($('accudonker'), p); tekst($('licht'), klein);
     $('accuvol').style.transform = `scaleX(${deel.toFixed(4)})`; $('accudonker').style.clipPath = `inset(0 ${((1 - deel) * 100).toFixed(2)}% 0 0)`; const a = $('accu').classList; a.toggle('laag', deel <= 0.3); a.toggle('leeg', deel <= 0.12);
   },
   /** Onder de accu het teken van elke opdracht: de rand loopt vol, en gehaald is een vinkje. `nu` is de opdracht die aan de beurt is. */

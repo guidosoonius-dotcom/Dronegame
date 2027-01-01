@@ -51,6 +51,8 @@ export class Geluid {
   /** Wat je om je heen hoort terwijl je vliegt; `null` als je stilhangt. Alleen een stad met eigen straatgeluid vult dit in. */
   /** Het filmpje voor de eerste vlucht: hoe ver het is, in seconden. */
   tijdreis(_t: number) {}
+  /** Het geluid bij iets wat onderweg gebeurt (src/spel/verloop.ts). */
+  voorval(_naam: string, _slagen = 0) {}
   omringd(_oog: { pos: { x: number; y: number; z: number }; yaw: number } | null) {}
 
   private toon(van: number, naar: number, sterk: number, duur: number, vorm: OscillatorType) {

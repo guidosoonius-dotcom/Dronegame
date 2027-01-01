@@ -19,7 +19,7 @@ const weg = new Vector3(), vrij = (x: number, y: number, h: number) => Math.min(
 const naam = (w: number, k: number, x: number, y: number) => `${['drager', 'metselaar', 'burger', 'vrouw', 'boerin', 'broeder', 'nar', 'schipper'][w]} ${Object.entries(KLIP).find(q => q[1] === k)![0]} op ${x.toFixed(1)}, ${y.toFixed(1)}`;
 
 test('wie staat, staat vrij en droog', () => {
-  const fout = ROLLEN.filter(q => !q.pad && !q.vast).flatMap(q => { const d = vrij(q.x, q.y, q.h ?? 0), n = !q.h && nat(q.x, q.y); return d < 0.24 || n ? [`${naam(q.wie, q.klip, q.x, q.y)}: ${n ? 'in het water' : d.toFixed(2)}`] : []; }); expect(fout).toEqual([]);
+  const fout = ROLLEN.filter(q => !q.pad && !q.vast && !q.volgt).flatMap(q => { const d = vrij(q.x, q.y, q.h ?? 0), n = !q.h && nat(q.x, q.y); return d < 0.24 || n ? [`${naam(q.wie, q.klip, q.x, q.y)}: ${n ? 'in het water' : d.toFixed(2)}`] : []; }); expect(fout).toEqual([]);
 });
 test('wie loopt, loopt nergens doorheen', () => {
   const v = new Volk(), oog = { x: 1e4, y: 0, z: 1e4 }, fout = new Map<string, string>(), gezien = new Set<string>(), lopers = ROLLEN.map((q, i) => ({ q, i })).filter(({ q }) => q.pad);

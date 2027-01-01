@@ -11,7 +11,7 @@ export const PLAATS: typeof Gouda = {
   deel: zeg('Vlieg met me mee door Gouda in 1450, in Rakelings.', 'Fly with me through Gouda in 1450, in Rakelings.'),
   niveaus: [],
   regio: { x: 90, y: -230, half: 392 },
-  toren: { naam: 'Toren van de Noodgodskapel', straal: 9, hoog: 9, langs: zeg('langs de toren', 'past the tower') },
+  toren: { naam: 'Noodgodskapel', straal: 12, hoog: 9, langs: zeg('langs de toren', 'past the tower') },
   smal: 'Steeg',
   menu: { oog: [196, 15, 566], toren: [297.4, 12, 452], neus: 0.1, laag: 0.12, midden: 0.04, draai: 0, ver: 1 }, // boven de IJssel, met het kasteel achter de havenmond
   teZien: { 'Kasteel': [0.866, 0.605] },

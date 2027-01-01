@@ -1,0 +1,7 @@
+/* De titel van een deel: links onder de flow, zodat je recht vooruit alles blijft zien. */
+#deel{position:absolute;left:calc(20px + var(--vl));top:calc(74px + var(--vb));display:grid;gap:1px;width:max-content;max-width:34cqw;color:#fff6e4;text-shadow:0 1px 12px rgba(var(--donker),.95),0 0 4px rgba(var(--donker),.8);pointer-events:none;animation:deel 3.2s ease both}
+#deel[hidden]{display:none}#deel b{font:400 26px/1.1 var(--kop);color:var(--kaars);letter-spacing:.02em}#deel span{font:700 15px/1.25 var(--lijf);text-wrap:balance}
+@keyframes deel{0%{opacity:0;transform:translateX(-14px)}12%{opacity:1;transform:none}84%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#deel{animation:none}}
+/* Vlieg je op de klok in plaats van op een accu, dan is het geen batterij maar een rond schildje met de tijd. */
+#accu.uur{width:104px}#accu.uur::after{display:none}#accu.uur>i{border-radius:18px}#accu.uur #accuvol{border-radius:14px}#klok #accu.uur b{font-variant-numeric:tabular-nums}

@@ -4,6 +4,9 @@ import { BRUGGEN, SLUIS } from './haven';
 import { MENIGTE } from './drukteplan';
 import { dobbel } from './hout';
 import { KRAMEN, SH } from './marktveld';
+import { schip } from '../spel/verloop';
+import { TONEEL, TEGENLIGGER } from './toneel';
+import { aanPoort, koopvaarder, STEEN } from './toneelstukken';
 import { BIJ, KLIP as K, type Kijker, type Mens, type Stof } from './mens';
 import { havenvloot, VLOOT } from './schepen';
 import { VERSTOPT as V } from './verstopt';
@@ -11,7 +14,7 @@ import { WIE as W } from './wie';
 
 type Punt = readonly [oost: number, noord: number];
 /** `naar`: waarheen iemand kijkt (0 is oost, tegen de klok in). `pad`: de lijn waarover iemand heen en weer loopt; `zij`: zoveel meter rechts van die lijn. `groet`: wat hij doet als de drone langskomt, of -1 voor wie doorwerkt. */
-export interface Rol { wie: number; klip: number; x: number; y: number; h?: number; naar: number; bij?: number; stof?: Stof; groet?: number; pad?: Punt[]; zij?: number; vaart?: number; vast?: boolean; maat?: number }
+export interface Rol { wie: number; klip: number; x: number; y: number; h?: number; naar: number; bij?: number; stof?: Stof; groet?: number; pad?: Punt[]; zij?: number; vaart?: number; vast?: boolean; maat?: number; /** Iemand die meebeweegt met wat er gebeurt: waar hij is, en hoever hij liep. Niets als hij weg is. */ volgt?: (tijd: number) => [x: number, y: number, h: number, naar: number, liep: number] | null }
 
 const WOL: Stof[] = [[0.075, 0.1, 0.15], [0.17, 0.165, 0.155], [0.27, 0.225, 0.16], [0.12, 0.078, 0.048], [0.06, 0.062, 0.068], [0.1, 0.13, 0.17], [0.21, 0.18, 0.14], [0.19, 0.085, 0.052], [0.09, 0.1, 0.062]], RIJK: Stof[] = [[0.02, 0.02, 0.024], [0.085, 0.024, 0.03], [0.03, 0.042, 0.075], [0.022, 0.022, 0.022]];
 const PI = Math.PI, r = dobbel(1450), wol = () => WOL[Math.floor(r() * WOL.length)], rijk = () => RIJK[Math.floor(r() * RIJK.length)], om = (a: Punt, b: Punt) => Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -68,6 +71,14 @@ staat(W.metselaar, K.wijs, V.steen.x + 0.5, V.steen.y - 1.9, 0.9, { groet: -1 })
 // ---- op de brug voor de Dijkspoort: een schipper hangt over de leuning, twee anderen komen elkaar tegen
 staat(W.schipper, K.kijk, 89.2, -508.9, -1.32, { stof: WOL[1] }); staat(W.boerin, K.praat, 79.4, -508.8, 0.5, { bij: BIJ.mand, stof: WOL[7] }); staat(W.burger, K.klets, 80.5, -508.3, 3.6, { stof: RIJK[2] });
 
+// ---- voor de dichte poort wacht een hele stoet. Gaat het hek omhoog, dan loopt iedereen achter elkaar naar binnen
+const STOET = 22; for (let i = 0; i < STOET; i++) {
+  const begin = 7.6 + i * 1.5 + 0.5 * r(), zij = (i % 3 - 1) * 1.05 + 0.4 * (r() - 0.5), vaart = 1.25 + 0.15 * r(), wacht = 3.4 + i * 0.42, soort = ([[W.drager, K.zak, BIJ.zak], [W.boerin, K.juk, BIJ.juk], [W.vrouw, K.mand, BIJ.mand], [W.burger, K.slenter, undefined], [W.boerin, K.mand, BIJ.mand], [W.drager, K.duw, BIJ.kruiwagen], [W.broeder, K.bidt, undefined]] as const)[(i * 3) % 7];
+  ROLLEN.push({ wie: soort[0], klip: soort[1], bij: soort[2], x: 0, y: 0, naar: 0, groet: -1, stof: kleed(soort[0]), volgt: tijd => { const t = TONEEL.aan ? TONEEL.poort - wacht : ((tijd * 0.9 + i * 7) % 60) - 20, liep = t > 0 ? t * vaart : 0, u = begin - liep; if (u < 5.3 || (!TONEEL.aan && i % 3)) return null; const krap = Math.min(1, Math.max(0.35, (u - 5) / 5)), [x, y] = aanPoort(-u, zij * krap); return [x, y, 0.04, 0.25, liep]; } });
+}
+// ---- op de twee schepen die varen: een man aan het roer, en voorop een die roept en zwaait
+for (const [waar, lang] of [[schip, TEGENLIGGER.lang], [koopvaarder, 16]] as const) for (const voorop of [false, true]) { const u = lang * (voorop ? 0.3 : -0.34); ROLLEN.push({ wie: W.schipper, klip: voorop ? K.zwaai : K.stok, bij: voorop ? undefined : BIJ.stok, x: 0, y: 0, naar: 0, groet: -1, vast: true, stof: WOL[voorop ? 7 : 1], volgt: tijd => { const l = waar(tijd); return l && [l.x + Math.cos(l.hoek) * u, l.y + Math.sin(l.hoek) * u, -1.18, l.hoek, tijd]; } }); }
+
 // ---- en de rest van de stad: wie waar staat en loopt is uitgerekend door tools/gouda1450/drukte.mjs
 for (const q of MENIGTE) {
   const [loop, wie, klip] = q, kleur = (n: number) => (wie === W.nar || wie === W.broeder ? null : wie === W.burger ? RIJK[n % RIJK.length] : WOL[n % WOL.length]), bij = (n: number) => (n < 0 ? undefined : n);
@@ -105,13 +116,15 @@ export class Volk {
   }
 
   stap(tijd: number, oog: Kijker) {
-    let dt = tijd - this.laatst; this.laatst = tijd; const sprong = dt < -0.05 || dt > 1; if (sprong) dt = 1;
+    let dt = tijd - this.laatst; this.laatst = tijd; const sprong = dt < -0.05 || dt > 1; if (sprong) dt = 1; const omhoog = TONEEL.aan && TONEEL.markt > 0 && TONEEL.markt < 24;
     for (const b of this.wie) {
       const { m, q, weg: l } = b;
+      if (q.volgt) { const p = q.volgt(tijd); if (!p) { m.h = -80; continue; } m.x = p[0]; m.z = -p[1]; m.h = p[2]; m.w = p[3] + PI / 2; m.klok = q.vast ? tijd + b.begin : p[4] + b.begin; continue; }
       if (l) { const heen = l.lang / l.tempo, t = (((tijd + l.begin) % l.keer) + l.keer) % l.keer, half = t >= l.keer / 2, u = half ? t - l.keer / 2 : t, s = Math.min(1, u / heen) * l.lang, [x, y, a] = opWeg(l, half ? l.lang - s : s), kijkt = a + (half ? PI : 0), draai = u > heen ? klem((u - heen - 0.6) / (RUST - 1.2), 0, 1) : 0;
         m.x = x; m.z = -y; const doel = kijkt + draai * draai * (3 - 2 * draai) * PI + PI / 2; m.w = u > heen || sprong ? doel : m.w + kort(doel - m.w) * Math.min(1, dt * 5); m.klok = s; m.klok2 = tijd + b.begin; m.mix = q.bij !== undefined ? 0 : klem(Math.min((u - heen) / 0.4, (l.keer / 2 - u) / 0.4), 0, 1); continue; }
       m.klok = (tijd + b.begin) * (q.klip === K.tred ? 0.95 : 1); if (q.groet === undefined || q.groet < 0) continue;
-      const dx = oog.x - m.x, dz = oog.z - m.z, af = Math.hypot(dx, dz), ziet = af < SCHRIK.ver * (0.6 + 0.4 * b.schuw) && Math.abs(oog.y - m.h) < SCHRIK.hoog; if (ziet && !b.zag && b.groet < 0.02) b.van = tijd + 0.5 * b.schuw; b.zag = ziet;
+      let dx = oog.x - m.x, dz = oog.z - m.z, af = Math.hypot(dx, dz), ziet = af < SCHRIK.ver * (0.6 + 0.4 * b.schuw) && Math.abs(oog.y - m.h) < SCHRIK.hoog;
+      if (omhoog && !(ziet && af < 9)) { const ex = STEEN.x - m.x, ez = -STEEN.y - m.z, e = Math.hypot(ex, ez); if (e < 46 && TONEEL.markt > 0.5 + e * 0.03) { dx = ex; dz = ez; af = e; ziet = true; } } // de steen gaat omhoog: iedereen op de Markt kijkt if (ziet && !b.zag && b.groet < 0.02) b.van = tijd + 0.5 * b.schuw; b.zag = ziet;
       const aan = tijd >= b.van && (ziet || (tijd - b.van < 5.2 && b.groet > 0)); if (sprong) b.groet = ziet ? 1 : 0; else b.groet = klem(b.groet + dt * (aan ? 2.2 : -1.1), 0, 1); if (sprong) b.van = tijd - 2;
       const g = b.groet * b.groet * (3 - 2 * b.groet); m.mix = g; m.klok2 = Math.max(0, tijd - b.van); const heen = klem(kort(Math.atan2(dx, dz) - b.w), -2.4, 2.4) * g; m.w += kort(b.w + heen - m.w) * (sprong ? 1 : Math.min(1, dt * 4));
     }
