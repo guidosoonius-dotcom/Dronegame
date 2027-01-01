@@ -24,8 +24,10 @@ export function leesHuizen(a: Int16Array, bezet: (x: number, y: number) => boole
 }
 
 const VERFD: Kleur[] = [[96, 74, 56], [120, 58, 44], [72, 86, 72], [84, 92, 100], [132, 104, 74]];
-/** Eén huis. Wie er vlak langs vliegt ziet echte openingen; verderop zijn het dezelfde vormen met minder werk. */
-export function bouwHuis(w: Werk, h: Huis) {
+/** Een deur, toonbank of raam in de onderpui. */
+export type Opening = Gat & { wat: 'deur' | 'winkel' | 'kruis' | 'luik' | 'gat' };
+/** Eén huis. Wie er vlak langs vliegt ziet echte openingen; verderop zijn het dezelfde vormen met minder werk. Geeft terug waar de openingen zitten. */
+export function bouwHuis(w: Werk, h: Huis): Opening[] {
   const { vast: t, vorm } = w, r = dobbel(h.zaad), B = h.b / 2, { goot: e, nok: n, diep: L, soort } = h, dicht = h.af < 34 ? 2 : h.af < 75 ? 1 : 0, wolf = soort === 7 ? (n - e) * 0.42 : 0;
   const hout = tint(HOUT[Math.floor(r() * HOUT.length)], 0.9 + 0.2 * r()), balkhout = tint(EIK, 0.8 + 0.4 * r()), steen = tint(STEEN[Math.floor(r() * STEEN.length)], 0.92 + 0.14 * r()), leem = LEEM[Math.floor(r() * LEEM.length)], riet = soort === 8, dak = riet ? tint(RIET, 0.8 + 0.3 * r()) : tint(DAK[Math.floor(r() * DAK.length)], 0.92 + 0.16 * r()), dakstof = riet ? H.riet : H.tegel, verfje = VERFD[Math.floor(r() * VERFD.length)];
   const zijde: [Kleur, number] = soort === 2 || soort === 6 ? [leem, H.leem] : soort === 0 || soort === 5 || soort === 8 ? [hout, H.lig] : [steen, MAT.baksteen];
@@ -45,17 +47,17 @@ export function bouwHuis(w: Werk, h: Huis) {
   if (r() < (soort === 9 ? 0.25 : 0.46)) {
     const cx = (r() < 0.5 ? -1 : 1) * (0.25 + 0.35 * r()) * B, cz = -L * (0.3 + 0.4 * r()), top = n + 0.7 + 0.5 * r(), k = 0.36; t.verf(tint(steen, 0.9), MAT.baksteen).blok(cx - k, e + 0.4, cz - k, cx + k, top, cz + k, 'ob').verf(DONKER, 0).vlak([cx - k, top - 0.05, cz + k], [cx + k, top - 0.05, cz + k], [cx + k, top - 0.05, cz - k], [cx - k, top - 0.05, cz - k]);
     if (dicht) t.verf(tint(steen, 0.8), MAT.baksteen).blok(cx - k - 0.07, top - 0.34, cz - k - 0.07, cx + k + 0.07, top - 0.2, cz + k + 0.07); vorm.blok(cx - k, n - 1, cz - k, cx + k, top, cz + k, 'o');
-    if (r() < 0.62) { const c = Math.cos(Math.atan2(-h.ux, h.uy)), s = Math.sin(Math.atan2(-h.ux, h.uy)); w.rook.push([h.x + c * cx + s * cz, top + 0.1, h.y - (-s * cx + c * cz), 0.8 + 0.5 * r()]); }
+    if (r() < 0.62) { const c = Math.cos(Math.atan2(-h.ux, h.uy)), s = Math.sin(Math.atan2(-h.ux, h.uy)); w.rook.push([h.x + c * cx + s * cz, top + 0.1, h.y - (-s * cx + c * cz), 1.05 + 0.85 * r()]); }
   } else if (dicht && !riet) { t.verf(DONKER, 0).blok(-0.3, n - 0.05, -L * 0.45, 0.3, n + 0.18, -L * 0.45 + 0.5, 'o').verf(dak, H.tegel).vlak([0.5, n + 0.1, -L * 0.45 + 0.6], [0.5, n + 0.1, -L * 0.45 - 0.1], [0, n + 0.46, -L * 0.45 - 0.1], [0, n + 0.46, -L * 0.45 + 0.6]).vlak([-0.5, n + 0.1, -L * 0.45 - 0.1], [-0.5, n + 0.1, -L * 0.45 + 0.6], [0, n + 0.46, -L * 0.45 + 0.6], [0, n + 0.46, -L * 0.45 - 0.1]); }
 
   // ---- de voorgevel
   const steenOnder = soort === 4, vak = soort === 2 || soort === 3, onder: [Kleur, number] = steenOnder ? [steen, MAT.baksteen] : soort === 2 || soort === 6 ? [leem, H.leem] : soort === 3 ? [steen, MAT.baksteen] : soort === 5 ? [hout, H.lig] : [hout, H.plank], boven: [Kleur, number] = soort === 5 ? [tint(hout, 0.94), H.lig] : [tint(hout, soort === 4 || soort === 6 ? 1 : 0.92), H.plank];
   const spring = soort === 1 || soort === 9 ? 0.42 : soort === 4 || soort === 6 ? 0.22 : 0.06, el = soort === 1 || soort === 9 ? 2.9 : e; // tot hier is het de onderpui
-  const winkel = soort !== 8 && r() < (h.af < 34 ? 0.66 : 0.4), dl = r() < 0.5 ? -1 : 1, db = soort === 9 ? 1.0 : 0.5, dx = dl * (B - db - 0.34), gaten: (Gat & { wat: 'deur' | 'winkel' | 'kruis' | 'luik' | 'gat' })[] = [{ x0: dx - db, x1: dx + db, y0: 0.12, y1: soort === 9 ? 2.45 : 2.05, wat: 'deur' }];
+  const winkel = soort !== 8 && r() < (h.af < 34 ? 0.66 : 0.4), dl = r() < 0.5 ? -1 : 1, db = soort === 9 ? 1.0 : 0.5, dx = dl * (B - db - 0.34), gaten: Opening[] = [{ x0: dx - db, x1: dx + db, y0: 0.12, y1: soort === 9 ? 2.45 : 2.05, wat: 'deur' }];
   const ruimte = h.b - db * 2 - 0.9, mx = -dl * (h.b - (h.b - ruimte) - 0.2 > 0 ? (B - ruimte / 2 - 0.22) : 0); if (ruimte > 1) { const wb = Math.min(ruimte, winkel ? 2.3 : 1.25) / 2, rijk = !winkel && r() < 0.35; if (winkel) gaten.push({ x0: mx - wb, x1: mx + wb, y0: 0.92, y1: 2.05, wat: 'winkel' }); else gaten.push({ x0: mx - (rijk ? Math.min(0.72, wb) : Math.min(0.48, wb)), x1: mx + (rijk ? Math.min(0.72, wb) : Math.min(0.48, wb)), y0: rijk ? 0.85 : 1.05, y1: rijk ? 2.35 : 1.95, wat: rijk ? 'kruis' : 'luik' }); }
   if (!dicht) { // veraf: een vlak met donkere plekken
     t.verf(...onder).vlak([-B, 0, 0], [B, 0, 0], [B, e, 0], [-B, e, 0]).verf(...boven).punt(B, e, n, 0.04, wolf).verf(DONKER, 0); for (const g of gaten) t.vlak([g.x0, g.y0, 0.05], [g.x1, g.y0, 0.05], [g.x1, g.y1, 0.05], [g.x0, g.y1, 0.05]); t.vlak([-0.4, e + 0.5, 0.08], [0.4, e + 0.5, 0.08], [0.4, e + 1.4, 0.08], [-0.4, e + 1.4, 0.08]);
-    return;
+    return gaten;
   }
   t.verf(...onder).wand(-B, B, 0, el, 0, gaten, 0.2);
   for (const g of gaten) vulGat(t, g, r, hout, verfje, balkhout, dicht === 2);
@@ -75,7 +77,7 @@ export function bouwHuis(w: Werk, h: Huis) {
   if (soort === 9 || (dicht === 2 && r() < 0.16)) { // hijsbalk met een touw en een haak
     const y = n - wolf - 0.35; t.verf(EIK, H.ligger).balk([0, y, -0.4], [0, y, 1.35], 0.18, 0.2).verf([120, 100, 72], 0).staaf([0, y - 0.1, 1.2], [0, y - 2.6, 1.2], 0.022, 4).verf(IJZER, 0).staaf([0, y - 2.6, 1.2], [0, y - 2.85, 1.2], 0.045, 4);
   }
-  if (dicht < 2) return;
+  if (dicht < 2) return gaten;
   // ---- los spul aan en voor de gevel
   if (r() < 0.3) { const s = -dl, z = -0.7 - 1.2 * r(); t.verf([150, 124, 88], H.balk); for (const q of [0, 0.42]) t.balk([s * (B + 0.42), 0.05, z - q], [s * (B + 0.12), 3.3, z - q], 0.07, 0.05); for (let i = 0; i < 7; i++) t.balk([s * (B + 0.4 - i * 0.042), 0.45 + i * 0.43, z], [s * (B + 0.4 - i * 0.042), 0.45 + i * 0.43, z - 0.42], 0.05, 0.05, false); } // ladder met zeven sporten, verplicht tegen brand
   if (r() < 0.42) t.verf([92, 66, 46], 0).ring(dx - dl * (db + 0.24), 0.16, 0.1, 0.13, 1.9, 2.14, 7).verf(IJZER, 0).staaf([dx - dl * (db + 0.24), 2.14, 0.16], [dx - dl * (db + 0.24), 2.34, 0.03], 0.012, 4); // leren brandemmer
@@ -83,6 +85,7 @@ export function bouwHuis(w: Werk, h: Huis) {
   else if (q < 0.42) { t.verf(HOUT[3], H.lig).blok(-dl * B * 0.6 - 0.8, 0.4, 0.2, -dl * B * 0.6 + 0.8, 0.46, 0.55).verf(EIK, H.balk); for (const s of [-0.65, 0.65]) t.blok(-dl * B * 0.6 + s - 0.05, 0, 0.24, -dl * B * 0.6 + s + 0.05, 0.4, 0.5); }
   else if (q < 0.55) for (let i = 0; i < 9; i++) t.verf(tint([150, 122, 88], 0.8 + 0.4 * r()), H.balk).balk([-dl * B * 0.75, 0.12 + Math.floor(i / 3) * 0.2, 0.14 + (i % 3) * 0.2], [-dl * B * 0.75 + 0.95, 0.12 + Math.floor(i / 3) * 0.2, 0.14 + (i % 3) * 0.2], 0.17, 0.17); // gekloofd hout
   if (winkel && r() < 0.62) uithang(t, dx + dl * -(db + 0.12), Math.min(el - 0.25, 2.75), r, verfje);
+  return gaten;
 }
 
 /** Wat er in een opening zit. De plaatselijke voorkant is z = 0. */

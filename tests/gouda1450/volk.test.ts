@@ -22,8 +22,8 @@ test('wie staat, staat vrij en droog', () => {
   const fout = ROLLEN.filter(q => !q.pad && !q.vast).flatMap(q => { const d = vrij(q.x, q.y, q.h ?? 0), n = !q.h && nat(q.x, q.y); return d < 0.24 || n ? [`${naam(q.wie, q.klip, q.x, q.y)}: ${n ? 'in het water' : d.toFixed(2)}`] : []; }); expect(fout).toEqual([]);
 });
 test('wie loopt, loopt nergens doorheen', () => {
-  const v = new Volk(), oog = { x: 1e4, y: 0, z: 1e4 }, fout = new Map<string, string>(), lopers = ROLLEN.map((q, i) => ({ q, i })).filter(({ q }) => q.pad);
-  for (let t = 0; t < 420; t += 0.7) { v.stap(t, oog); for (const { q, i } of lopers) { const m = v.mensen[i], d = vrij(m.x, -m.z, 0), n = nat(m.x, -m.z), k = `${naam(q.wie, q.klip, q.pad![0][0], q.pad![0][1])}/${q.zij}`; if (d < 0.24 || n) fout.set(`${k} bij ${Math.round(m.x / 3) * 3}, ${Math.round(-m.z / 3) * 3}`, n ? 'nat' : d.toFixed(2)); } }
+  const v = new Volk(), oog = { x: 1e4, y: 0, z: 1e4 }, fout = new Map<string, string>(), gezien = new Set<string>(), lopers = ROLLEN.map((q, i) => ({ q, i })).filter(({ q }) => q.pad);
+  for (let t = 0; t < 420; t += 0.7) { v.stap(t, oog); for (const { q, i } of lopers) { const m = v.mensen[i], cel = `${Math.round(m.x * 5)},${Math.round(m.z * 5)}`; if (gezien.has(cel)) continue; gezien.add(cel); const d = vrij(m.x, -m.z, 0), n = nat(m.x, -m.z), k = `${naam(q.wie, q.klip, q.pad![0][0], q.pad![0][1])}/${q.zij}`; if (d < 0.24 || n) fout.set(`${k} bij ${Math.round(m.x / 3) * 3}, ${Math.round(-m.z / 3) * 3}`, n ? 'nat' : d.toFixed(2)); } }
   expect([...fout].map(q => q.join(': '))).toEqual([]);
 });
 test('van dichtbij slaan mensen een kruis of ze wijzen', () => {

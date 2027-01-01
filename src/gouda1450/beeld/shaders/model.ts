@@ -1,5 +1,7 @@
 // De onderdelen van 1450: dezelfde verf als in het Gouda van nu, met erbij wat toen het meeste was. Hout met een nerf, platte tegels, riet en leem (codes in src/gouda1450/stad/hout.ts).
 import { model as gewoon, plak as gewonePlak } from '../../../beeld/shaders/model';
+import { HANGT } from '../../../stad/straat';
+import { WASLIJN } from '../../stad/drukte';
 import { BEEN } from '../../stad/been';
 import { H } from '../../stad/hout';
 import { wissel } from './wissel';
@@ -11,7 +13,7 @@ const beweeg = (bron: string) => wissel(bron, [['maat-=floor(maat*.5)*2.; if(m<3
   if(m<34.5||m>37.5) return;`]]);
 export const plak = { ...gewonePlak, vertexShader: beweeg(gewonePlak.vertexShader) };
 export const model = {
-  vertexShader: beweeg(gewoon.vertexShader),
+  vertexShader: wissel(beweeg(gewoon.vertexShader), [[`(code<38.5?${HANGT.was}:`, `(code<38.5?${WASLIJN}:`]]),
   fragmentShader: wissel(gewoon.fragmentShader, [
     ['if(m>=30&&m<=34) lijf(m,b,n,t,op,glans,ao,huid,sneeuw);', ''], // hier zijn 30 tot en met 32 paardenbenen en wielen
     ['if(m>=30&&m<=34) sn=uSneeuw*sneeuw;', ''],

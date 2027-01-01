@@ -5,12 +5,13 @@ import { kist, zak } from './spullen';
 
 type P = [number, number, number];
 const ROMP: Kleur[] = [[132, 92, 62], [112, 80, 56], [146, 104, 70], [96, 72, 54]];
-export interface Schip { x: number; y: number; hoek: number; lang: number; mast?: boolean; zeil?: 'op' | 'half'; lading?: 'ton' | 'zak' | 'turf' | 'steen' | 'leeg' }
+export interface Schip { x: number; y: number; hoek: number; lang: number; mast?: boolean; zeil?: 'op' | 'half'; lading?: 'ton' | 'zak' | 'turf' | 'steen' | 'leeg'; /** zoveel meter omhoog: op de helling */ op?: number }
 export const WATER = -1.1;
 /** Wat er in de Haven en op de IJssel ligt. Aan de westkant van de Haven mochten er twee naast elkaar liggen, aan de overkant één; het midden moest vrij blijven. */
 export const VLOOT: Schip[] = [
   { x: 203, y: -537.5, hoek: 0.42, lang: 15, lading: 'ton' }, { x: 176, y: -548.5, hoek: 0.36, lang: 12, lading: 'zak' }, { x: 231, y: -524, hoek: 0.52, lang: 12, mast: false, lading: 'steen' }, { x: 292, y: -546, hoek: 2.45, lang: 17, zeil: 'op', lading: 'ton' }, { x: 60, y: -590, hoek: 0.15, lang: 16, zeil: 'half', lading: 'turf' }, { x: 364, y: -506, hoek: 0.12, lang: 17, lading: 'steen' }, { x: 384, y: -512, hoek: 0.25, lang: 15, lading: 'zak' }, { x: -30, y: -640, hoek: 0.4, lang: 15, zeil: 'op', lading: 'leeg' }, { x: 420, y: -560, hoek: 2.9, lang: 16, zeil: 'op', lading: 'zak' },
   { x: 133.5, y: -556.5, hoek: 0.2, lang: 7, mast: false, lading: 'leeg' },
+  { x: 168, y: -596, hoek: 0.32, lang: 16, zeil: 'op', lading: 'zak' }, { x: 108, y: -618, hoek: 3.45, lang: 15, zeil: 'half', lading: 'ton' }, { x: 338, y: -572, hoek: 2.85, lang: 17, zeil: 'op', lading: 'turf' }, { x: 246, y: -582, hoek: 0.3, lang: 14, zeil: 'op', lading: 'ton' }, { x: 480, y: -548, hoek: 3, lang: 16, zeil: 'op', lading: 'steen' }, { x: 151, y: -560, hoek: 0.3, lang: 6.5, mast: false, lading: 'zak' }, { x: 214, y: -547, hoek: 0.6, lang: 7, mast: false, lading: 'ton' },
 ];
 const HAVEN: [number, number][] = [[243.7, -460], [231, -440], [218.5, -420], [208, -400], [197, -380], [186, -360], [176, -340], [165, -320], [152.5, -300], [144, -280], [133, -260], [122.5, -240], [109, -220], [92, -200], [77, -185]];
 /** Langs de kades: om de zoveel meter een schip aan beide kanten van het midden. */
@@ -27,7 +28,7 @@ export function bouwSchip(w: Werk, s: Schip, zaad: number) {
   const { vast: t, vorm } = w, r = dobbel(zaad * 31 + 5), L = s.lang, B = L * 0.155, k = tint(ROMP[Math.floor(r() * 4)], 0.92 + 0.2 * r()), n = L > 9 ? 12 : 8, hoog = L / 14;
   const br = (u: number) => B * (1 - Math.abs(u) ** 2.7) ** 0.58 + 0.05, top = (u: number) => -0.22 + (u > 0 ? 1.55 : 1.05) * Math.abs(u) ** 2.6 * hoog, bo = (u: number) => -1.95 + 1.0 * Math.abs(u) ** 5;
   const F = [[0, 0.42], [0.3, 0.84], [0.62, 1], [1, 0.97]], punt = (u: number, j: number, z: number, naad = 0): P => { const [f, b] = F[j], y = bo(u) + (top(u) - bo(u)) * f; return [u * (L / 2) * (0.88 + 0.12 * f), y, z * (br(u) * b + naad)]; };
-  t.langs(s.x, s.y, 0, s.hoek); vorm.langs(s.x, s.y, 0, s.hoek); vorm.nr = nrVan(ZIE.donker);
+  t.langs(s.x, s.y, s.op ?? 0, s.hoek); vorm.langs(s.x, s.y, s.op ?? 0, s.hoek); vorm.nr = nrVan(ZIE.donker);
   for (let i = 0; i < n; i++) {
     const u0 = (i / n) * 2 - 1, u1 = ((i + 1) / n) * 2 - 1;
     for (const z of [1, -1]) {

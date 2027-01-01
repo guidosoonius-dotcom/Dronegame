@@ -1,6 +1,7 @@
 // Wie er op een donderdagochtend in 1450 op straat is. Zeker: zo'n twintig bouwers aan het stadhuis, zakkendragers op de Noodgodsbrug, mannen in de raderen van sluis en kraan, minderbroeders, en Reyntje de Sot.
 // Kleren naar de regels en testamenten van toen: dof blauw en grijs, weinig rood en groen, zwart voor wie rijk is. Wie welke kleur draagt is eigen keuze. Zuivere rekenkunde; src/beeld/volk.ts tekent ze.
 import { BRUGGEN, SLUIS } from './haven';
+import { MENIGTE } from './drukteplan';
 import { dobbel } from './hout';
 import { KRAMEN, SH } from './marktveld';
 import { BIJ, KLIP as K, type Kijker, type Mens, type Stof } from './mens';
@@ -10,7 +11,7 @@ import { WIE as W } from './wie';
 
 type Punt = readonly [oost: number, noord: number];
 /** `naar`: waarheen iemand kijkt (0 is oost, tegen de klok in). `pad`: de lijn waarover iemand heen en weer loopt; `zij`: zoveel meter rechts van die lijn. `groet`: wat hij doet als de drone langskomt, of -1 voor wie doorwerkt. */
-export interface Rol { wie: number; klip: number; x: number; y: number; h?: number; naar: number; bij?: number; stof?: Stof; groet?: number; pad?: Punt[]; zij?: number; vaart?: number; vast?: boolean }
+export interface Rol { wie: number; klip: number; x: number; y: number; h?: number; naar: number; bij?: number; stof?: Stof; groet?: number; pad?: Punt[]; zij?: number; vaart?: number; vast?: boolean; maat?: number }
 
 const WOL: Stof[] = [[0.075, 0.1, 0.15], [0.17, 0.165, 0.155], [0.27, 0.225, 0.16], [0.12, 0.078, 0.048], [0.06, 0.062, 0.068], [0.1, 0.13, 0.17], [0.21, 0.18, 0.14], [0.19, 0.085, 0.052], [0.09, 0.1, 0.062]], RIJK: Stof[] = [[0.02, 0.02, 0.024], [0.085, 0.024, 0.03], [0.03, 0.042, 0.075], [0.022, 0.022, 0.022]];
 const PI = Math.PI, r = dobbel(1450), wol = () => WOL[Math.floor(r() * WOL.length)], rijk = () => RIJK[Math.floor(r() * RIJK.length)], om = (a: Punt, b: Punt) => Math.atan2(b[1] - a[1], b[0] - a[0]);
@@ -67,6 +68,15 @@ staat(W.metselaar, K.wijs, V.steen.x + 0.5, V.steen.y - 1.9, 0.9, { groet: -1 })
 // ---- op de brug voor de Dijkspoort: een schipper hangt over de leuning, twee anderen komen elkaar tegen
 staat(W.schipper, K.kijk, 89.2, -508.9, -1.32, { stof: WOL[1] }); staat(W.boerin, K.praat, 79.4, -508.8, 0.5, { bij: BIJ.mand, stof: WOL[7] }); staat(W.burger, K.klets, 80.5, -508.3, 3.6, { stof: RIJK[2] });
 
+// ---- en de rest van de stad: wie waar staat en loopt is uitgerekend door tools/gouda1450/drukte.mjs
+for (const q of MENIGTE) {
+  const [loop, wie, klip] = q, kleur = (n: number) => (wie === W.nar || wie === W.broeder ? null : wie === W.burger ? RIJK[n % RIJK.length] : WOL[n % WOL.length]), bij = (n: number) => (n < 0 ? undefined : n);
+  if (loop) ROLLEN.push({ wie, klip, x: q[7] / 100, y: q[8] / 100, naar: 0, pad: Array.from({ length: (q.length - 7) / 2 }, (_, i): Punt => [q[7 + i * 2] / 100, q[8 + i * 2] / 100]), stof: kleur(q[5]), groet: -1, vaart: q[3] / 100, bij: bij(q[4]), maat: q[6] / 100 });
+  else ROLLEN.push({ wie, klip, x: q[3] / 100, y: q[4] / 100, naar: q[5] / 100, stof: kleur(q[7]), bij: bij(q[6]), maat: q[8] / 100 });
+}
+/** Zoveel mensen van de lijst zijn er door het rekenwerk bijgekomen. */
+export const ERBIJ = MENIGTE.length;
+
 /** Waar iemand is die heen en weer loopt: aan het eind blijft hij even staan en draait hij om. */
 interface Weg { p: Float64Array; lang: number; keer: number; tempo: number; begin: number }
 const RUST = 4.2;
@@ -89,7 +99,7 @@ export class Volk {
   constructor() {
     const r = dobbel(77); this.wie = ROLLEN.map((q, i) => {
       const bezig = q.bij !== undefined || q.pad, groet = q.groet ?? (bezig ? -1 : r() < 0.62 ? K.kruis : K.wijs), klip2 = groet >= 0 ? groet : q.pad ? (q.bij === undefined ? K.kijk : q.klip) : q.klip, begin = r() * 60;
-      const m: Mens = { wie: q.wie, stof: q.stof ?? null, maat: (q.wie === W.vrouw || q.wie === W.boerin ? 0.94 : 0.98) + 0.06 * r(), x: q.x, h: q.h ?? 0, z: -q.y, w: q.naar + PI / 2, klip: q.klip, klok: begin, klip2, klok2: 0, mix: 0, trap: -1, lak: 0, bij: q.bij, zweeft: q.vast };
+      const m: Mens = { wie: q.wie, stof: q.stof ?? null, maat: ((q.wie === W.vrouw || q.wie === W.boerin ? 0.94 : 0.98) + 0.06 * r()) * (q.maat ?? 1), x: q.x, h: q.h ?? 0, z: -q.y, w: q.naar + PI / 2, klip: q.klip, klok: begin, klip2, klok2: 0, mix: 0, trap: -1, lak: 0, bij: q.bij, zweeft: q.vast };
       this.mensen.push(m); this.paren.push([q.wie, q.klip], [q.wie, klip2]); return { m, q: { ...q, groet }, weg: q.pad ? weg(q, begin + i * 7) : undefined, begin, schuw: r(), w: m.w, groet: 0, van: -9, zag: false };
     }); this.stap(0, { x: 1e4, y: 0, z: 1e4 });
   }
