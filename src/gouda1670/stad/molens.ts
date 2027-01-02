@@ -1,0 +1,45 @@
+// De molens op de stadsmuur: houten standerdmolens, die in hun geheel met de wind mee draaien. Plaatsen: Blaeu (1649) en de molenlijst in het Bronnenboek 1670.
+import { Matrix4 } from 'three';
+import { MAT, type Kleur } from '../../stad/bouwer';
+import type { Roerend } from '../../stad/grapvormen';
+import { dobbel, DONKER, EIK, H, HOUT, IJZER, nrVan, tint, Timmer, ZIE, type Werk } from '../../gouda1450/stad/hout';
+import { NATUUR, stenen } from '../../gouda1450/stad/metsel';
+
+interface Molen { naam: string; x: number; y: number; /** kijkt in de wind, die uit het oosten komt */ hoek: number; berg: number; gesloten?: boolean; k: Kleur; zeil: number; tempo: number }
+export const MOLENS: Molen[] = [
+  { naam: 'Verlorenkost', x: -434, y: -192, hoek: -0.16, berg: 1.6, k: [126, 104, 84], zeil: 0.5, tempo: 1.25 }, { naam: 'De Groot', x: -343, y: -288, hoek: -0.1, berg: 1.6, k: [142, 122, 98], zeil: 0.5, tempo: 1.1 }, { naam: 'De korenmolen', x: -243, y: -374, hoek: -0.14, berg: 1.4, k: [118, 100, 84], zeil: 1, tempo: 0.95 },
+  { naam: 'De Roode Leeuw', x: -155, y: -423, hoek: -0.12, berg: 0, gesloten: true, k: [150, 78, 58], zeil: 0.5, tempo: 1.3 }, { naam: 'De Wip', x: -73, y: -463, hoek: -0.1, berg: 1.4, k: [132, 112, 90], zeil: 0.5, tempo: 1.05 }, { naam: 'De Noord', x: -26, y: 402, hoek: -0.2, berg: 1.6, k: [130, 110, 88], zeil: 0.5, tempo: 1.2 }, { naam: '’t Slot', x: 353, y: -445, hoek: -0.1, berg: 1.6, k: [124, 106, 88], zeil: 0.5, tempo: 1 },
+];
+/** Hoogte van de as boven de molenberg, hoe ver die voor het midden ligt, en de lengte van een roede. */
+const AS = 11.2, VOOR = 3.35, ROEDE = 10.4, KANTEL = 0.13;
+
+export function bouwMolens(w: Werk) { for (const [i, m] of MOLENS.entries()) molen(w, m, i); klooster(w); }
+
+function molen(w: Werk, m: Molen, nr: number) {
+  const { vast: t, vorm } = w, h = m.berg, r = dobbel(nr + 61), y0 = 5, e = 11.4, n = 14, L = 2.7, B = 1.75, gras: Kleur = [116, 128, 74]; if (h) { t.langs(m.x, m.y, 0, 0); const P = (i: number, j: number): [number, number, number] => { const a = (i / 20) * Math.PI * 2, d = [8.9, 7.6, 6.4, 5.4, 3, 0][j], w = Math.sin(i * 2.4 + nr) * 0.3; return [Math.cos(a) * (d + (j < 4 ? w : 0)), [-0.15, h * 0.42, h * 0.78, h, h + 0.04, h + 0.05][j], -Math.sin(a) * (d + (j < 4 ? w : 0))]; }; for (let j = 0; j < 5; j++) for (let i = 0; i < 20; i++) { const kaal = j > 2 ? 0.7 : 0.12, k0 = r() < kaal ? [128, 108, 78] as Kleur : tint(gras, 0.84 + 0.16 * r()); t.verf(k0, H.leem).vlak(P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)); } /* een molenberg van gras, bovenop kaal gelopen */ vorm.langs(m.x, m.y, 0, 0); vorm.nr = nrVan(ZIE.leem); vorm.ring(0, 0, 8.6, 5.2, -0.1, h, 10).schijf(0, h, 0, 5.2, 10); }
+  t.langs(m.x, m.y, h, m.hoek); vorm.langs(m.x, m.y, h, m.hoek); vorm.nr = nrVan(ZIE.hout);
+  if (m.gesloten) { const a = 3.9; for (const q of [0, 1, 2, 3]) t.even(0, 0, 0, (q * Math.PI) / 2, () => { t.verf(tint(m.k, 0.9), H.plank); t.wand(-a, a, 0, 4.7, a, q % 2 ? [{ x0: -1.6, x1: 1.6, y0: 0, y1: 3.4 }] : [], 0.16); t.verf(tint(EIK, 0.9), H.ligger).blok(-a - 0.1, 4.5, a - 0.05, a + 0.1, 4.75, a + 0.1); t.verf([126, 74, 56], H.tegel).vlak([-a - 0.3, 4.7, a + 0.3], [a + 0.3, 4.7, a + 0.3], [1.4, 6, 1.4], [-1.4, 6, 1.4]); }); vorm.blok(-a, 0, -a, a, 4.7, -1.6, 'o').blok(-a, 0, 1.6, a, 4.7, a, 'o').blok(-a, 3.4, -1.6, a, 4.7, 1.6, ''); }
+  else { // kruisplaten op vier poeren, met acht schoren naar de standerd
+    for (const q of [0, 1, 2, 3]) t.even(0, 0, 0, (q * Math.PI) / 2 + 0.78, () => { t.verf([144, 92, 70], MAT.baksteen).blok(-0.45, 0, 2.5, 0.45, 1.05, 3.4, 'o').verf(tint(NATUUR, 0.7), MAT.steen).blok(-0.5, 1.05, 2.45, 0.5, 1.18, 3.45).verf(tint(EIK, 1.05), H.balk).balk([0.16, 1.5, 3.1], [0.16, y0 - 0.5, 0.34], 0.3).balk([-0.16, 1.5, 2.3], [-0.16, y0 - 1.5, 0.34], 0.26); }); t.verf(tint(EIK, 1.1), H.ligger); for (const a of [0.78, -0.78]) t.even(0, a > 0 ? 1.18 : 1.44, 0, a, () => t.blok(-0.2, 0, -3.4, 0.2, 0.36, 3.4)); t.verf(tint(EIK, 0.96), H.balk).ring(0, 0, 0.42, 0.36, 1.2, y0 + 0.2, 8); vorm.ring(0, 0, 3.2, 0.5, 0.9, y0, 4);
+  }
+  // de kast: planken op een raam van eiken, met een kap van leien of planken
+  const k = m.k; t.verf(k, H.plank).blok(-L, y0, -B, L, e, B, 'b').verf(tint(k, 0.7), H.lig).vlak([-L, y0, -B], [L, y0, -B], [L, y0, B], [-L, y0, B]); vorm.blok(-L, y0, -B, L, e, B, 'b'); const kap = (b: number, yy: number): [number, number] => [b, yy], K = [kap(B + 0.22, e - 0.1), kap(B * 0.86, e + 1.1), kap(B * 0.5, e + 2.1), kap(0, n)];
+  for (let i = 1; i < K.length; i++) for (const s of [-1, 1]) { const [a, c] = K[i - 1], [b, d] = K[i]; t.verf(tint(HOUT[0], 0.74), H.tegel); const p: [number, number, number][] = s > 0 ? [[-L - 0.25, c, a], [L + 0.25, c, a], [L + 0.25, d, b], [-L - 0.25, d, b]] : [[L + 0.25, c, -a], [-L - 0.25, c, -a], [-L - 0.25, d, -b], [L + 0.25, d, -b]]; t.vlak(...p); vorm.vlak(...p); for (const X of [L, -L]) { t.verf(k, H.plank); const q: [number, number, number][] = [[X, c, 0], [X, c, s * Math.min(a, B)], [X, d, s * b], [X, d, 0]]; t.vlak(...((X > 0) === (s > 0) ? [q[1], q[0], q[3], q[2]] : q)); } }
+  t.verf(tint(EIK, 1), H.balk); for (const x of [-L, L]) for (const z of [-B, B]) t.blok(x - 0.1, y0 - 0.1, z - 0.1, x + 0.1, e, z + 0.1); t.verf(tint(EIK, 1.05), H.ligger); for (const z of [-B - 0.03, B + 0.03]) for (const y of [y0 + 0.1, 8.2]) t.blok(-L, y - 0.12, z - 0.06, L, y + 0.12, z + 0.06); t.verf([222, 214, 192], MAT.pleister).blok(L, e - 0.3, -0.9, L + 0.06, e + 0.1, 0.9, 'l').verf(DONKER, 0); for (const [x, y] of [[-1, 6.4], [1.1, 9.4]]) for (const z of [-B - 0.01, B + 0.01]) t.blok(x - 0.25, y, z - 0.03, x + 0.25, y + 0.5, z + 0.03);
+  // trap en staart, waarmee de molenaar hem naar de wind kruit
+  t.verf(tint(EIK, 1.05), H.ligger); for (const z of [-0.62, 0.62]) t.balk([-L, y0 - 0.02, z], [-L - 5.4, 0.1, z], 0.22, 0.1).balk([-L, y0 + 0.9, z], [-L - 5.4, 1, z], 0.07); for (let i = 1; i < 18; i++) t.verf(tint(HOUT[i % 4], 1), H.ligger).blok(-L - (i / 18) * 5.4 - 0.13, y0 * (1 - i / 18) - 0.02, -0.6, -L - (i / 18) * 5.4 + 0.13, y0 * (1 - i / 18) + 0.03, 0.6); t.verf(tint(EIK, 0.95), H.balk).balk([-L + 0.3, y0 - 0.3, 0], [-L - 8.2, 1, 0], 0.26).verf(EIK, H.balk).staaf([-L - 7.9, 1, 0], [-L - 7.9, 0, 0], 0.07, 5).verf(IJZER, 0).ring(-L - 7.9, 0, 0.3, 0.3, 0.9, 1.02, 8); vorm.vlak([-L, y0, 0.6], [-L - 5.4, 0, 0.6], [-L - 5.4, 0, -0.6], [-L, y0, -0.6]); void r;
+  t.hel(VOOR - 0.5, AS, 0, KANTEL, () => t.verf(tint(EIK, 0.9), H.ligger).blok(-0.5, -0.3, -0.3, 0.9, 0.3, 0.3));
+}
+/** Het wiekenkruis, rond de as: +x wijst naar voren. De zeilen staan op de helft of helemaal voor. */
+function wieken(t: Timmer, m: Molen) {
+  t.verf(IJZER, MAT.glans).blok(-0.2, -0.42, -0.42, 0.75, 0.42, 0.42); for (const q of [0, 1, 2, 3]) { const a = (q * Math.PI) / 2; t.kantel(q % 2 ? 0.14 : 0.44, 0, 0, a, () => {
+    t.verf([156, 130, 98], H.balk).balk([0, 0, 0], [0, ROEDE, 0], 0.24, 0.2); const z1 = 1.75, y0 = 2.2; for (let i = 0; i <= 15; i++) { const y = y0 + (i / 15) * (ROEDE - y0 - 0.1), v = 0.34 * (1 - i / 15); t.verf([168, 144, 110], H.balk).balk([0.05, y, -0.35], [0.05 - v, y, z1], 0.055, 0.045); } for (const z of [0.62, 1.2, z1]) t.balk([0.05 - 0.34 * (z / z1), y0, z], [0.05, ROEDE - 0.1, z], 0.045, 0.04);
+    const top = y0 + (ROEDE - y0) * m.zeil, doek: Kleur = [158, 112, 70]; t.verf(doek, MAT.doek); const n = 5; for (let i = 0; i < n; i++) { const a0 = y0 + (i / n) * (top - y0), a1 = y0 + ((i + 1) / n) * (top - y0), d = (y: number) => 0.12 - 0.34 * (1 - (y - y0) / (ROEDE - y0)); t.vlak([0.13, a0, 0.1], [0.13, a1, 0.1], [d(a1), a1, z1], [d(a0), a0, z1]).vlak([0.11, a1, 0.1], [0.11, a0, 0.1], [d(a0) - 0.02, a0, z1], [d(a1) - 0.02, a1, z1]); } if (m.zeil < 1) t.verf(tint(doek, 0.9), MAT.doek).staaf([0.16, top + 0.05, 0.1], [0.16, ROEDE - 0.5, 0.16], 0.1, 5);
+  }); }
+}
+const vast = new Matrix4(), q1 = new Matrix4(), q2 = new Matrix4();
+/** De draaiende wieken, voor de lijst met bewegende stukken. */
+export const WIEKEN: Roerend[] = MOLENS.map((m, i) => { const c = Math.cos(m.hoek), s = Math.sin(m.hoek), x = m.x + c * VOOR, y = m.y + s * VOOR, uit = new Matrix4(); return { ver: 620, straal: ROEDE + 0.5, bij: { x, y, h: m.berg + AS, w: 0 }, vorm: () => { const t = new Timmer(); wieken(t, m); return t.bouw(); }, stand: (t: number) => uit.copy(vast.makeRotationY(m.hoek).setPosition(x, m.berg + AS, -y)).multiply(q1.makeRotationZ(KANTEL)).multiply(q2.makeRotationX(i + t * m.tempo * (1 + 0.08 * Math.sin(t * 0.21 + i * 2)))) }; });
+
+/** Het lange gebouw met het leien dak achter de westmuur: het oude klooster (Blaeu 1649). */
+function klooster(w: Werk) { const t = stenen(w, -438.4, -50, -0.06, -1, 9, 56, 6, 12.6, { k: [160, 108, 82] }); for (let i = 0; i < 12; i++) for (const s of [-1, 1]) t.even(s * 4.5, 0, -4 - i * 4.4, (s * Math.PI) / 2, () => t.verf(tint(NATUUR, 0.84), MAT.steen).blok(-0.6, 2.2, 0, 0.6, 4.5, 0.06, 'a').verf([62, 72, 74], MAT.ruit).vlak([-0.45, 2.35, 0.07], [0.45, 2.35, 0.07], [0.45, 4.35, 0.07], [-0.45, 4.35, 0.07])); t.verf([116, 122, 134], MAT.lei).ring(0, -28, 0.9, 0.9, 12.2, 14.4, 6).ring(0, -28, 1.2, 0.03, 14.4, 18.4, 6); }

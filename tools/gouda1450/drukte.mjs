@@ -5,7 +5,7 @@ import { inflateRawSync } from 'node:zlib';
 import { createServer } from 'vite';
 process.env.VITE_STAD = 'gouda1450'; const uit = process.argv[2], lees = f => { const b = inflateRawSync(Buffer.from(readFileSync(f, 'utf8'), 'base64')); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
 const s = await createServer({ server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } }), S = '/src/gouda1450/', D = 'src/gouda1450/stad/data/';
-const mod = Object.fromEntries(await Promise.all(Object.entries({ hout: 'stad/hout', huizen: 'stad/huizen', werken: 'stad/werken', haven: 'stad/haven', drukte: 'stad/drukte', volk: 'stad/volk', dieren: 'stad/dieren', wie: 'stad/wie', mens: 'stad/mens', baan: 'route', schepen: 'stad/schepen', verstopt: 'stad/verstopt', lijn: 'baanlijn' }).map(async ([k, f]) => [k, await s.ssrLoadModule(`${S}${f}.ts`)])));
+const mod = Object.fromEntries(await Promise.all(Object.entries({ hout: 'stad/hout', huizen: 'stad/huizen', werken: 'stad/werken', haven: 'stad/haven', drukte: 'stad/drukte', volk: 'stad/volk', dieren: 'stad/dierplan', wie: 'stad/wie', mens: 'stad/mens', baan: 'route', schepen: 'stad/schepen', verstopt: 'stad/verstopt', lijn: 'baanlijn' }).map(async ([k, f]) => [k, await s.ssrLoadModule(`${S}${f}.ts`)])));
 const { Werk, dobbel } = mod.hout, { MAAT, SOORTEN, bouwDrukte } = mod.drukte, { ROLLEN } = mod.volk, W = mod.wie.WIE, { KLIP: K, BIJ } = mod.mens, kade = new Int16Array(lees(`${D}kade.txt`)), r = dobbel(14501007), kies = l => l[Math.floor(r() * l.length)], PI = Math.PI;
 const VAST = ROLLEN.length - (mod.volk.ERBIJ ?? 0); // de mensen die met de hand zijn neergezet
 

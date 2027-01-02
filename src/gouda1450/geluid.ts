@@ -1,7 +1,7 @@
 // Hoe Gouda in 1450 klinkt, live gemaakt: hamers bij het stadhuis, stemmen op de markt, water in de Haven, meeuwen boven de IJssel, krakende loopraderen en de raadklok.
 // Verder doet alles het zoals in het Gouda van nu.
 import { Geluid as Gewoon } from '../geluid';
-import { KADEROND } from './stad/dieren';
+import { KADEROND } from './stad/dierplan';
 import { TIJD } from './spel/sprongpad';
 import { BIG } from './stad/verstopt';
 

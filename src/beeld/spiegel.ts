@@ -4,7 +4,10 @@ import * as THREE from 'three';
 import { KAART } from './shaders/gedeeld';
 import { Waterkaart } from './waterkaart';
 
-export const PEIL = -1.1; // zo hoog staat het water
+export let PEIL = -1.1; // zo hoog staat het water
+let onder = 0;
+/** Voor een stad met eb en vloed: het peil van het water waar je nu bij vliegt. `diep`: zo ver onder het water loopt het spiegelbeeld door, zodat een rimpel langs een muur of deur niet de lucht erachter laat zien. */
+export const zetPeil = (p: number, diep = 0) => { PEIL = p; onder = diep; };
 /** Alles op deze laag is in het water te zien. */
 export const LAAG = 1;
 const N = Math.round(KAART.maat / 8), VAK = KAART.maat / N, TEGEL = 3, VER = 150, NUL_EEN = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
@@ -68,7 +71,7 @@ export class Spiegel {
     c.matrixWorld.set(-m[0], m[4], m[8], m[12], m[1], -m[5], -m[9], y, -m[2], m[6], m[10], m[14], 0, 0, 0, 1); c.matrixWorldInverse.copy(c.matrixWorld).invert(); c.near = cam.near; c.far = cam.far; punt.set(m[12], y, m[14]); c.position.copy(punt);
     u.uSpiegelM.value.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse).premultiply(NUL_EEN);
     // wat onder water ligt hoort niet in de spiegel: laat het beeld precies bij het water beginnen
-    vlak.setFromNormalAndCoplanarPoint(boven, q3.set(0, PEIL, 0)).applyMatrix4(c.matrixWorldInverse); knip.set(vlak.normal.x, vlak.normal.y, vlak.normal.z, vlak.constant);
+    vlak.setFromNormalAndCoplanarPoint(boven, q3.set(0, PEIL - onder, 0)).applyMatrix4(c.matrixWorldInverse); knip.set(vlak.normal.x, vlak.normal.y, vlak.normal.z, vlak.constant);
     q.set((Math.sign(knip.x) + P[8]) / P[0], (Math.sign(knip.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); knip.multiplyScalar(2 / knip.dot(q)); P[2] = knip.x; P[6] = knip.y; P[10] = knip.z + 1 - 0.0005; P[14] = knip.w;
     // de spiegel is links-rechts omgedraaid; met wat ruimte eromheen voor de rimpels. Alleen dat stuk wordt getekend, en wat erbuiten valt gaat niet eens naar de chip
     const x0 = Math.max(0, 1 - R.z - 0.05), x1 = Math.min(1, 1 - R.x + 0.05), y0 = Math.max(0, R.y - 0.08), y1 = Math.min(1, R.w + 0.05), px = 1 / d.width, py = 1 / d.height; R.set(x0 + px, y0 + py, x1 - px, y1 - py);

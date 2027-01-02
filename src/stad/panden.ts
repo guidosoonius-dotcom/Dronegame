@@ -165,7 +165,7 @@ export function lazarus(k: Bouwer) {
   { const l = opGevel(k, punt(...LAZARUS, -3.6, -1.55), punt(...LAZARUS, 0.1, -0.35)); k.verf([140, 92, 78], MAT.baksteen).blok(0, 0, -0.24, l, 1.62, 0, 'ob').verf([122, 112, 98], MAT.steen).blok(-0.05, 1.62, -0.3, l + 0.02, 1.7, 0.06).blok(-0.02, 1.7, -0.2, l + 0.02, 1.77, -0.04, 'o'); }
 }
 /** Het reliëf van de rijke man en de arme Lazarus, met alles erboven. */
-function relief(k: Bouwer, m: number, Z: Kleur, D: Kleur) {
+export function relief(k: Bouwer, m: number, Z: Kleur, D: Kleur) {
   // twee lijsten met daartussen het geschilderde reliëf
   k.verf(Z, MAT.steen).blok(m - 1.3, 3.08, 0, m + 1.3, 3.42, 0.2, 'a').verf(D, MAT.steen).blok(m - 1.38, 3.42, 0, m + 1.38, 3.5, 0.34, 'a').blok(m - 1.48, 3.5, 0, m + 1.48, 3.6, 0.46, 'a').verf([108, 88, 82], MAT.steen).blok(m - 1.08, 3.6, 0, m + 1.08, 4.62, 0.06, 'a').verf(Z, MAT.steen).blok(m - 1.24, 3.6, 0, m - 0.94, 4.62, 0.14, 'a').blok(m + 0.94, 3.6, 0, m + 1.24, 4.62, 0.14, 'a').blok(m - 1.3, 4.62, 0, m + 1.3, 4.74, 0.3, 'a').blok(m - 1.2, 4.74, 0, m + 1.2, 4.98, 0.2, 'a').blok(m - 1.24, 4.74, 0, m - 0.92, 4.98, 0.26, 'a').blok(m + 0.92, 4.74, 0, m + 1.24, 4.98, 0.26, 'a').verf(D, MAT.steen).blok(m - 1.36, 4.98, 0, m + 1.36, 5.06, 0.32, 'a').blok(m - 1.46, 5.06, 0, m + 1.46, 5.16, 0.44, 'a');
   // de rijke man aan zijn witte tafel, met Lazarus en de hond rechts op de grond

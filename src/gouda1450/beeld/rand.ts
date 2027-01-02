@@ -1,13 +1,10 @@
-// Buiten de kaart ligt in 1450 de polder: rijen populieren en knotwilgen langs de sloten, en hier en daar een boerderij onder riet. Alleen beeld, je kunt er niet komen.
+// Buiten de kaart ligt de polder: rijen populieren en knotwilgen langs de sloten, en hier en daar een boerderij onder riet. Alleen beeld, je kunt er niet komen.
 import * as THREE from 'three';
 import { gedeeld, KAART } from '../../beeld/shaders/gedeeld';
 import { dobbel } from '../stad/hout';
+import { BLAD, inRivier } from './land';
 
 const M = KAART.maat / 2, MX = KAART.x + M, MY = KAART.y + M, TAART = 8;
-/** Of een plek in de rivier ligt; dezelfde lijnen als in de shader van de grond (src/gouda1450/beeld/shaders/omgeving.ts). */
-export function inRivier(x: number, y: number, rand = 0): boolean {
-  const a = [x + 100, y + 690], b = [x - 600, y + 535], w = a[0] * -0.906 + a[1] * -0.423 > 0 ? Math.abs(a[0] * 0.423 - a[1] * 0.906) : Math.hypot(a[0], a[1]), o = b[0] * 0.9988 + b[1] * 0.05 > 0 ? Math.abs(b[0] * -0.05 + b[1] * 0.9988) : Math.hypot(b[0], b[1]); return Math.min(w, o) < 78 + rand;
-}
 const bol = (): THREE.InstancedBufferGeometry => {
   const b = new THREE.IcosahedronGeometry(1, 1).attributes.position, g = new THREE.InstancedBufferGeometry(), v = new THREE.Vector3(), p: number[] = [];
   for (let i = 0; i < b.count; i++) { v.fromBufferAttribute(b, i); v.multiplyScalar(0.84 + 0.24 * Math.sin(v.x * 7 + v.y * 5) * Math.cos(v.z * 6 - v.y * 3)); p.push(v.x, v.y, v.z); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return g;
@@ -15,7 +12,7 @@ const bol = (): THREE.InstancedBufferGeometry => {
 const boom = {
   vertexShader: /* glsl */ `attribute vec4 aPlek; attribute float aBreed; varying vec3 vP, vN; flat varying float vS; void main(){ vN=position; vS=aPlek.w; float h=aPlek.z; vP=position*vec3(h*aBreed,h*.5,h*aBreed)+vec3(aPlek.x,h*.56,aPlek.y); gl_Position=projectionMatrix*viewMatrix*vec4(vP,1.); }`,
   fragmentShader: gedeeld + /* glsl */ `varying vec3 vP, vN; flat varying float vS;
-void main(){ vec3 n=normalize(vN+(vec3(ruis(vP.xz*.9+vP.y),ruis(vP.xy*1.1),ruis(vP.zy*.8+5.))-.5)*1.4), b=mix(C(88.,98.,48.),C(168.,140.,58.),vS); b*=.72+.5*ruis(vP.xz*1.7+vP.y*1.9); gl_FragColor=af(mist(b*schijn(n,vP,vec3(.62,.12,.0),.9),vP),vP); }`,
+void main(){ vec3 n=normalize(vN+(vec3(ruis(vP.xz*.9+vP.y),ruis(vP.xy*1.1),ruis(vP.zy*.8+5.))-.5)*1.4), b=mix(${BLAD},vS); b*=.72+.5*ruis(vP.xz*1.7+vP.y*1.9); gl_FragColor=af(mist(b*schijn(n,vP,vec3(.62,.12,.0),.9),vP),vP); }`,
 };
 const boerderij = (): THREE.InstancedBufferGeometry => {
   const p: number[] = [], n: number[] = [], d: number[] = [], vlak = (h: number[][], dak: number) => { const [a, b, c] = h.map(v => new THREE.Vector3(...(v as [number, number, number]))), k = b.clone().sub(a).cross(c.clone().sub(a)).normalize(); for (let i = 1; i + 1 < h.length; i++) for (const v of [h[0], h[i], h[i + 1]]) { p.push(...v); n.push(k.x, k.y, k.z); d.push(dak); } };

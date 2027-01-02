@@ -6,6 +6,7 @@ export interface Sfeer {
   richting: number; hoogte: number; // zon, in graden
   zon: RGB;
   lucht: RGB; // hoeveel van elke foto: gouden uur, schemer, winter
+  inFoto?: number; // hoe hoog de zon in de foto staat, in graden, als dat anders is dan in die van het gouden uur
   luchtK: RGB; // hoe fel die foto schijnt
   effen: number; boven: RGB; midden: RGB; onder: RGB; // bij 1 geen foto, maar een egaal verloop
   gloed: RGB;
@@ -82,6 +83,6 @@ export function zetSfeer(u: ReturnType<typeof sfeerUniforms>, f: Sfeer, stijl: S
   const k = (c: { value: Color }, v: RGB) => c.value.setRGB(...v), winters = f.lucht[2] > 0.5;
   k(u.uZonK, f.zon); k(u.uBoven, f.boven); k(u.uMidden, f.midden); k(u.uOnder, f.onder); k(u.uGloed, f.gloed); k(u.uLuchtK, f.luchtK);
   k(u.uHemel, f.hemel); k(u.uHemelZ, f.hemelZ); k(u.uHemelW, f.hemelW); k(u.uHemelS, f.hemelS); k(u.uLaag, f.laag); k(u.uKaats, f.kaats); k(u.uKaars, f.kaars); k(u.uLampK, f.lamp);
-  u.uLuchtZ.value.set((f.richting * Math.PI) / 180, Math.log(ZON_IN_FOTO[winters ? 1 : 0] / 90) / Math.log(f.hoogte / 90), winters ? 0 : f.lucht[1]);
+  u.uLuchtZ.value.set((f.richting * Math.PI) / 180, Math.log((f.inFoto ?? ZON_IN_FOTO[winters ? 1 : 0]) / 90) / Math.log(f.hoogte / 90), winters ? 0 : f.lucht[1]);
   u.uMist.value.set(...f.mist); u.uStralen.value = f.stralen; u.uBel.value = f.belichting; u.uLampen.value = f.lampen; u.uSneeuw.value = stijl === 'pijpaarde' ? 1 : 0; u.uEffen.value = f.effen; u.uFilm.value.set(f.contrast, f.kleur);
 }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Podium } from '../../beeld/levend';
 import { gedeeld } from '../../beeld/shaders/gedeeld';
 import { vormLos } from '../../beeld/zuinig';
+import { WIND } from './land';
 
 /** Een schoorsteen: plek op de kaart (oost, hoogte, noord) en hoe hard hij rookt. */
 export type Schoorsteen = readonly [x: number, h: number, y: number, kracht: number];
@@ -12,7 +13,7 @@ const rook = {
   vertexShader: /* glsl */ `
 attribute vec4 aPijp; attribute vec2 aWolk; uniform float uTijd; varying vec2 vU; varying vec3 vP; varying vec3 vK;
 void main(){ float ver=distance(aPijp.xyz,cameraPosition), t=fract(uTijd*.075+aWolk.x), k=aPijp.w, w=sin(uTijd*.23+aPijp.x*.05)*.5+sin(uTijd*.61+aPijp.z*.11)*.25;
-  vec3 c=aPijp.xyz+vec3(.80,0.,-.60)*pow(t,1.6)*(6.+1.6*w)*k+vec3(0.,(1.-(1.-t)*(1.-t))*4.4*k,0.)+vec3(sin(aWolk.y*6.28+t*5.),0.,cos(aWolk.y*6.28+t*4.))*.35*t;
+  vec3 c=aPijp.xyz+${WIND}*pow(t,1.6)*(6.+1.6*w)*k+vec3(0.,(1.-(1.-t)*(1.-t))*4.4*k,0.)+vec3(sin(aWolk.y*6.28+t*5.),0.,cos(aWolk.y*6.28+t*4.))*.35*t;
   float r=(.26+1.9*pow(t,.85))*k, a=smoothstep(0.,.10,t)*(1.-t)*(1.-t)*smoothstep(${VER.toFixed(1)},${(VER * 0.6).toFixed(1)},ver)*smoothstep(1.5,7.,ver);
   float d=aWolk.y*6.28+t*1.4; vU=mat2(cos(d),-sin(d),sin(d),cos(d))*position.xy; vP=c; vK=vec3(a,aWolk.y,t); vec4 o=viewMatrix*vec4(c,1.); o.xy+=position.xy*r; gl_Position=a<.004?vec4(2.,2.,2.,1.):projectionMatrix*o; }`,
   fragmentShader: /* glsl */ `${gedeeld}varying vec2 vU; varying vec3 vP; varying vec3 vK;

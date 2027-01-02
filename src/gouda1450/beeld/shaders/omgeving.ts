@@ -1,10 +1,9 @@
 // De grond, het water en de verte van 1450. Geen klinkers: aangestampte aarde met karrensporen, stro en plassen, gras langs de erven, en veldkeien op de paar plekken die al bestraat waren.
 import * as gewoon from '../../../beeld/shaders/omgeving';
+import { rivier } from '../land';
 import { wissel } from './wissel';
 export const { STER, kaartGrootte } = gewoon;
 
-/** Buiten de kaart loopt de Hollandse IJssel gewoon door: 1 in de rivier, 0 in het weiland. */
-const rivier = /* glsl */ `float rivier(vec2 e){ vec2 a=e-vec2(-100.,-690.), b=e-vec2(600.,-535.); float w=dot(a,vec2(-.906,-.423))>0.?abs(dot(a,vec2(.423,-.906))):length(a), o=dot(b,vec2(.9988,.05))>0.?abs(dot(b,vec2(-.05,.9988))):length(b); return smoothstep(69.,63.,min(w,o)+(wolk(e*.03)-.5)*22.); }`;
 const [kop] = gewoon.grond.fragmentShader.split('varying vec3 vP;');
 export const grond = {
   vertexShader: gewoon.grond.vertexShader,
