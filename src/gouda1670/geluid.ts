@@ -71,6 +71,9 @@ export class Geluid extends Toen {
   private straksDoen(over: number, doe: () => void) { this.rij.push({ op: this.c!.currentTime + over, doe }); }
   private werkAf() { const nu = this.c!.currentTime; this.rij = this.rij.filter(r => (r.op > nu ? true : (r.doe(), false))); }
 
+  /** De motor klinkt hier zachter dan in de stad van nu: er is te veel te horen om eroverheen te brommen. */
+  override volg(vliegt: boolean, vaart: number, bocht: number, nabij: number, dreun = 0) { super.volg(vliegt, vaart, bocht, nabij, dreun); if (this.c) this.zet(this.vol.gain, vliegt && this.aan ? 0.28 : 0); }
+
   /** Zo hard klinkt iets uit de toren op de plek waar je nu bent. */
   private toren(hard: number) { return hard * Math.sqrt(hoort('toren', this.oor).v); }
   /** Het klokkenspel, vanaf een tel tot een tel. */
@@ -97,7 +100,7 @@ export class Geluid extends Toen {
   override tijdreis(t: number) {
     const om = this.vertrek(t); if (!om) return; if (t < 0.1) this.rij = []; this.sprong = this.c!.currentTime; this.werkAf();
     if (t > TIJD.golf && t < TIJD.golfAf && random() < 0.13) this.los({ ruis: true, van: 460 + 1100 * random(), naar: 230, duur: 0.05 + 0.08 * random(), hard: 0.3, kant: random() * 1.6 - 0.8, q: 3.4, galm: true }); // luiken, planken en dakpannen die op hun plek schuiven
-    if (om(TIJD.golfAf - 1)) this.speelt(0, 8, () => 0.085); if (om(TIJD.weg - 0.4)) this.golf(0, 190, 620, 0.9, 3.4, 0.4);
+    if (om(TIJD.golfAf - 1)) this.speelt(0, 24, () => 0.02 + this.toren(0.12)); if (om(TIJD.weg - 0.4)) this.golf(0, 190, 560, 0.75, 6.4, 0.3);
     if (t > TIJD.golfAf - 0.6) { const b = kijk(t), dx = b.naar.x - b.pos.x, dz = b.naar.z - b.pos.z; this.rondom(b.pos, Math.atan2(-dx, -dz), t); }
   }
 
@@ -118,7 +121,7 @@ export class Geluid extends Toen {
     else if (naam === 'markt') { for (const [o, f, k] of [[0.1, 172, 0.4], [0.7, 232, -0.4], [1.4, 158, 0.1]]) roep(o, f, k, 0.1); golf(0, 230, 980, 0.7, 2); }
     else if (naam === 'nest') { this.klepper(0, 0.26, 0.1); for (let i = 0; i < 9; i++) this.los({ ruis: true, van: 360, naar: 170, duur: 0.22, hard: 0.34, kant: 0.1 + 0.04 * i, q: 0.9, over: 0.5 + i * 0.37 }); }
     else if (naam === 'twaalf') golf(0, 110, 560, 1.1, 2.8, 0.6);
-    else if (naam === 'slag') { super.voorval(naam, slagen); golf(0, 150 + 20 * slagen, 320 + 70 * slagen, 0.2 + 0.1 * slagen, 0.98); } // bij elke tel komt het water hoger
+    else if (naam === 'slag') { super.voorval(naam, slagen); golf(0, 170 + 25 * slagen, 340 + 80 * slagen, 0.15 + 0.06 * slagen, 0.98); } // bij elke tel komt het water hoger
     else if (naam === 'tik') { this.druppel(0, 0.2, this.wissel() ? 0.25 : -0.25, this.was.tik > 0 ? 780 : 640); this.los({ van: 74, naar: 48, duur: 0.13, hard: 0.2, kant: 0, q: 0.8 }); } // druppels in plaats van een uurwerk, met je eigen hartslag erdoor
     else if (naam === 'touw') { this.los({ van: 98, naar: 84, duur: 0.9, hard: 0.5, kant: 0, vorm: 'triangle', band: 190, q: 1.1, galm: true }); kraak(0.08, 260, 0.9); kraak(0.7, 220, 0.6); this.ijzer(0.22, 0.09, 0.3); this.ijzer(0.5, 0.06, -0.3); }
     else super.voorval(naam, slagen);
@@ -128,7 +131,7 @@ export class Geluid extends Toen {
   override omringd(oog: { pos: Plek3; yaw: number } | null, tijd = 0) {
     const c = this.c; if (!c) return; const aan = !!oog && this.aan; if (!this.uit) { if (!aan) return; this.bouw(c); } if (!oog && c.currentTime - this.sprong < 0.3) return; // tijdens de sprong vlieg je nog niet, maar klinkt de stad al wel
     this.zet(this.uit!.gain, aan ? 1 : 0, 0.5); if (!aan) { this.rij = []; this.was.deur = this.was.mast = 9; this.zet(this.echo.gain, 0, 0.2); return; }
-    this.zet(this.echo.gain, 1.5 * overwelfd(oog!.pos), 0.12); this.rondom(oog!.pos, oog!.yaw, tijd); this.werkAf();
+    this.zet(this.echo.gain, 2.4 * overwelfd(oog!.pos), 0.12); this.rondom(oog!.pos, oog!.yaw, tijd); this.werkAf();
   }
 
   /** Alles wat je om je heen hoort op een plek in de stad. `klok` is de klok van de stad. */
