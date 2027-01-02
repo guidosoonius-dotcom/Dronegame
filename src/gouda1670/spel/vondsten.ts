@@ -21,6 +21,6 @@ export const VONDSTEN: Vondst[] = [
   v('zand', 26, 'zeker', ['Nog een stadhuis', 'One more town hall'], ['Voor de straat rond de Waag kwamen 32 schepen zand. Niet alles ligt al onder de stenen.', 'Thirty-two shiploads of sand came for the paving round the Weigh House. Not all of it is in place yet.']),
   v('niets', 30, 'zeker', ['Omkijken', 'Look behind you'], ['Een Poolse reiziger vond in 1657 dat Gouda geen mooie gebouwen had. Hij keek de verkeerde kant op.', 'In 1657 a Polish traveller found no fine buildings in Gouda. He was looking the wrong way.']),
   v('kip', 36, 'denk', ['Hoog en droog', 'High and dry'], ['Op marktdagen stonden de kippenverkopers onder dit schavot. Deze zes zochten het hogerop.', 'On market days the poultry sellers stood under this scaffold. These six moved up in the world.']),
-  v('salm', 46, 'zeker', ['Van passe', 'Just right'], ['De buurman moest zijn goot lager houden dan die van de Waag. Op zijn steen: niet te hoog, niet te laag.', 'The neighbour had to keep his gutter below the Weigh House. His stone says: not too high, not too low.']),
+  v('salm', 46, 'zeker', ['Van passe', 'Just right'], ['De goot van de buurman moest lager dan die van de Waag. Deze steen zit nog altijd in de zijgevel.', 'The neighbour\'s gutter had to stay below the Weigh House. This stone is still in the side wall today.']),
 ];
 export const MAKERS: Vondst[] = [], MAKER = { zoek: '', klaar: '' };

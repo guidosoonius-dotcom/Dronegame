@@ -95,6 +95,9 @@ def haar(w, kleur):
     c = np.asarray(kleur, np.float32); lab = m.oklab(c.reshape(-1, 3)); L, C = lab[:, 0], np.hypot(lab[:, 1], lab[:, 2]); g = S(.045, .025, C) * S(.17, .22, L); nieuw = L * (1 - g) + g * (.17 + (L - .17) * .28); return m.srgb(np.clip(m.lin(c.reshape(-1, 3)) * (nieuw / np.maximum(L, 1e-3))[:, None] ** 3, 0, 1)).reshape(c.shape).astype(np.float32)
 
 
+MANEN = .3 # zo zwak staan manen, staart en onderbenen in het masker: alleen bij een schimmel worden die licht (beeld/shaders/mens.ts)
+
+
 def vacht(w, kleur, vormen):
     """Welk deel van de vacht een andere kleur mag krijgen. Bij het paard het bruin; manen, staart en onderbenen blijven zwart. Bij de koe juist het wit, maar niet op de kop: zo wordt een bonte koe een rode met een witte kol."""
     from scipy import ndimage as nd
@@ -103,7 +106,9 @@ def vacht(w, kleur, vormen):
     t = kleur.shape[0]; som = np.zeros((t, t), np.float32); overal = np.zeros((t, t), bool); keus = []
     for j in vormen:
         vm, ix, uv = [np.array(q) for q in (w['uv512'] + w['uv256'])[j]]; P, N, b, x = [np.array(q) for q in w['lod'][j]]; pl, _ = plek_per_punt(t, uv, ix, P[vm], N[vm]); hier = ~np.isnan(pl[..., 0]); p = pl[hier]; lab = m.oklab(kleur[hier]); L, C = lab[:, 0], np.hypot(lab[:, 1], lab[:, 2]); bij = cKDTree(P).query(p)[1]; kop = ((b == KOP) * x).sum(1)[bij] / 255
-        g = S(.028, .055, C) * S(.24, .36, L) * S(.08, .16, p[:, 1]) if w['naam'] == 'paard' else S(.56, .68, L) * S(.085, .05, C) * (1 - kop) * S(.06, .12, p[:, 1]); som[hier] = g; overal |= hier; keus.append(kleur[hier][g > .9])
+        g = S(.028, .055, C) * S(.24, .36, L) * S(.08, .16, p[:, 1]) if w['naam'] == 'paard' else S(.56, .68, L) * S(.085, .05, C) * (1 - kop) * S(.06, .12, p[:, 1]); keus.append(kleur[hier][g > .9])
+        if w['naam'] == 'paard': g = np.where(g > .5, g, np.maximum(g * .2, MANEN * np.maximum(S(.36, .26, L), S(.06, .04, C) * S(.66, .56, L)) * S(.09, .15, p[:, 1]) * S(.05, .075, np.hypot(p[:, 2] - 1.40, p[:, 1] - 1.70)) * S(.13, .20, np.hypot(p[:, 2] - 1.57, p[:, 1] - 1.34)))) # de ogen, de neus en de hoeven blijven donker
+        som[hier] = g; overal |= hier
     return np.clip(som, 0, 1)[tuple(nd.distance_transform_edt(~overal, return_distances=False, return_indices=True))].astype(np.float32), [round(float(z), 4) for z in m.lin(np.median(np.concatenate(keus), 0))]
 
 
