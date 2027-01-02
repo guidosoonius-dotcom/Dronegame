@@ -4,6 +4,10 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 
 /** Het midden van het stadhuis (oost, noord). */
 export const MIDDEN = { x: 44.6, y: 18.4 } as const;
+/** Het jaar waar je uitkomt, en de dag erbij. */
+export const JAAR = 1450, DATUM = ['Donderdag 15 oktober', 'Thursday 15 October'] as const;
+/** Het stadhuis van nu gaat steen voor steen uit elkaar, tot de bouwplaats van toen overblijft. */
+export const STENEN = true;
 /** Wanneer wat gebeurt, in seconden. De golf is de grens van de tijd die over de Markt naar buiten loopt. */
 export const TIJD = { stenen: 3.1, stenenAf: 8.4, golf: 6.9, golfAf: 9.3, weg: 9.3, eind: 15.4 } as const;
 /** Zoveel keer is de Markt van nu vastgelegd, verdeeld over het rondje. */
@@ -11,6 +15,8 @@ export const SCHOTEN = { aantal: 16, tot: 9.4, hoek: 84, breed: 1280, hoog: 720 
 
 const G = Math.PI / 180, zacht = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export interface Blik { pos: Vector3; naar: Vector3; hoek: number; rol: number }
+/** Hoe ver de golf is, in meters vanaf het midden. */
+export const golf = (t: number) => (t < TIJD.golf ? 0 : 6 + 230 * ((t - TIJD.golf) / (TIJD.golfAf - TIJD.golf)) ** 1.7);
 
 /** Het rondje om het stadhuis. Je begint laag voor de voorgevel, zwaait langs de zonkant naar achteren en stijgt; aan het eind hang je bijna stil boven de bouwplaats. */
 function rondje(t: number): Blik {
@@ -37,4 +43,4 @@ export function kijk(t: number): Blik {
 export const schotTijd = (i: number) => (SCHOTEN.tot * i) / (SCHOTEN.aantal - 1);
 export const tussen = (t: number): [i: number, deel: number] => { const v = Math.min(SCHOTEN.aantal - 1.0001, Math.max(0, (t / SCHOTEN.tot) * (SCHOTEN.aantal - 1))), i = Math.floor(v); return [i, v - i]; };
 /** Het jaartal: eerst 2027, dan steeds sneller terug, en rustig uitlopen in 1450. */
-export function jaar(t: number, nu: number): number { const v = Math.min(1, Math.max(0, (t - TIJD.stenen + 0.5) / (TIJD.golfAf - 0.3 - TIJD.stenen + 0.5))), s = v * v * v * (v * (6 * v - 15) + 10); return Math.round(nu - (nu - 1450) * s); }
+export function jaar(t: number, nu: number): number { const v = Math.min(1, Math.max(0, (t - TIJD.stenen + 0.5) / (TIJD.golfAf - 0.3 - TIJD.stenen + 0.5))), s = v * v * v * (v * (6 * v - 15) + 10); return Math.round(nu - (nu - JAAR) * s); }

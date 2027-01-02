@@ -1,25 +1,31 @@
-// Hoe de sprong naar 1450 eruitziet: de Markt van nu, vastgelegd vanaf het rondje dat je vliegt en weer op de huizen geprojecteerd, en het stadhuis waarvan de stenen in een werveling verdwijnen.
+// Hoe de sprong eruitziet: de Markt van nu, vastgelegd vanaf het rondje dat je vliegt en weer op de huizen geprojecteerd, en het stadhuis waarvan de stenen in een werveling verdwijnen.
 import { gedeeld } from '../../../beeld/shaders/gedeeld';
 import { MIDDEN } from '../../spel/sprongpad';
+import { VERTE } from '../verte';
 import { model } from './model';
 import { wissel } from './wissel';
 
 const f = (v: number) => v.toFixed(3), hart = `vec2(${f(MIDDEN.x)},${f(-MIDDEN.y)})`;
-/** De golf van de tijd: hoe ver een plek nog van de rand is. Kleiner dan nul: hier is het al 1450. */
+/** De golf van de tijd: hoe ver een plek nog van de rand is. Kleiner dan nul: hier is het al toen. */
 const golf = /* glsl */ `uniform float uTijdgolf; float h3(vec3 c){ return h2(c.xy*1.7+c.z*vec2(7.3,3.1)); }
 float rand(vec3 p){ vec3 c=floor(p/vec3(1.3,.62,1.3)); return length(p.xz-${hart})+p.y*.55+h3(c)*9.+ruis(p.xz*.16)*9.-uTijdgolf; }`;
 
-/** `uMa` en `uMb`: van de wereld naar de twee dichtstbijzijnde opnamen; `uDeel`: waar je daartussen zit. */
+/** `uMa` en `uMb`: van de wereld naar de twee dichtstbijzijnde opnamen; `uDeel`: waar je daartussen zit. Met VOORBIJ merkt dezelfde vorm alleen de punten waar de golf al geweest is. */
 export const nu = {
   vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }',
   fragmentShader: `${gedeeld}${golf}
-varying vec3 vP; uniform sampler2D uA, uB; uniform mat4 uMa, uMb; uniform float uDeel, uSterk, uDag, uSteenweg;
-vec4 pak(sampler2D t, mat4 m, vec3 p){ vec4 q=m*vec4(p,1.); vec2 u=q.xy/q.w*.5+.5, r=abs(u-.5)*2.; float w=q.w>0.?smoothstep(1.02,.94,max(r.x,r.y)):0.; vec3 c=texture(t,clamp(u,.002,.998)).rgb; c*=c; return vec4(c/max(1.-c,.02),w+1e-4); }
+varying vec3 vP; uniform sampler2D uA, uB, uDa, uDb; uniform mat4 uMa, uMb; uniform float uDeel, uSterk, uDag, uSteenweg;
+// hoe ver het dichtstbijzijnde staat dat de foto hier (of een punt ernaast) laat zien
+float ver(sampler2D d, vec2 u){ vec2 e=vec2(${f(1.4 / VERTE.breed)},0.), g=vec2(0.,${f(1.4 / VERTE.hoog)}); float z=min(texture(d,u).r,min(min(texture(d,u+e).r,texture(d,u-e).r),min(texture(d,u+g).r,texture(d,u-g).r))); return ${f(VERTE.ver * VERTE.dichtbij)}/(${f(VERTE.ver)}-z*${f(VERTE.ver - VERTE.dichtbij)}); }
+vec4 pak(sampler2D t, sampler2D d, mat4 m, vec3 p){ vec4 q=m*vec4(p,1.); vec2 u=q.xy/q.w*.5+.5, r=abs(u-.5)*2.; float w=q.w>0.?smoothstep(1.02,.94,max(r.x,r.y)):0., z=ver(d,u); w*=step(q.w,z*1.03+.25)+.002; vec3 c=texture(t,clamp(u,.002,.998)).rgb; c*=c; return vec4(c/max(1.-c,.02),w+1e-5); }
 void main(){ float g=rand(vP);
 #ifdef KOEPEL
-  g=g*.35+118.-uTijdgolf*.65+ruis(vP.xy*.05+vP.z*.03)*40.;
+  g=14.+max(vP.y,0.)*.55+ruis(vP.xy*.05+vP.z*.03)*26.-uTijdgolf*.9; // de lucht brandt van de horizon omhoog weg, tegelijk met de huizen dichtbij
 #endif
-  if(g<0.) discard; vec4 a=pak(uA,uMa,vP), b=pak(uB,uMb,vP); float wa=a.w*(1.-uDeel), wb=b.w*uDeel; vec3 k=(a.rgb*wa+b.rgb*wb)/(wa+wb)*uSterk;
+#ifdef VOORBIJ
+  if(g>=0.) discard; gl_FragColor=vec4(0.); return; // alleen een merk: hier is de golf al geweest
+#endif
+  g=max(g,0.); vec4 a=pak(uA,uDa,uMa,vP), b=pak(uB,uDb,uMb,vP); float wa=a.w*(1.-uDeel), wb=b.w*uDeel; vec3 k=(a.rgb*wa+b.rgb*wb)/(wa+wb)*uSterk;
 #ifndef KOEPEL
   float w, s=nabij(vP,w); k*=mix(1.,mix(.50,1.,s),w*uSteenweg); // de schaduw van het stadhuis, die met de stenen verdwijnt
 #endif
@@ -50,8 +56,8 @@ export const plaats = {
     ['gl_FragColor=af(mist(k,p),p); }', 'gl_FragColor=af(mist(k+vec3(2.6,1.3,.45)*exp(-er*9.)*step(uPlaats,.999),p),p); }'],
   ]),
 };
-/** Waar het heden nog te zien is, komt de diepte helemaal vooraan te liggen: daar hoeft 1450 niet getekend te worden. */
-export const deksel = { vertexShader: 'void main(){ gl_Position=vec4(position.xy*2.,-1.,1.); }', fragmentShader: 'void main(){ gl_FragColor=vec4(0.); }' };
+/** Een vlak over het hele beeld dat alleen de diepte zet: -1 is helemaal vooraan (daar wordt toen niet getekend), 1 helemaal achteraan. */
+export const deksel = (diep: string) => ({ vertexShader: `void main(){ gl_Position=vec4(position.xy*2.,${diep},1.); }`, fragmentShader: 'void main(){ gl_FragColor=vec4(0.); }' });
 /** Vonken die met de stenen meewervelen. */
 export const vonk = {
   vertexShader: `attribute vec4 aVonk; uniform float uTijd, uVonk, uPx; varying float vL; void main(){ float t=fract(aVonk.w+uTijd*(.10+.12*aVonk.x)), a=aVonk.y*6.2832+t*5.+uTijd*.35, r=6.+22.*aVonk.z*(1.-.5*t); vec3 p=vec3(${f(MIDDEN.x)}+cos(a)*r,.5+26.*t*t+3.*aVonk.x,${f(-MIDDEN.y)}+sin(a)*r); vL=sin(3.1416*t)*uVonk*(.6+.4*sin(uTijd*9.+aVonk.y*60.)); vec4 o=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*o; gl_PointSize=clamp(uPx*.11/-o.z,1.5,16.)*step(.01,vL); }`,
