@@ -4,6 +4,7 @@ import { Bouwer, MAT, type Kleur } from '../../stad/bouwer';
 import { bouwStadhuis, leeuw } from '../../stad/stadhuisbouw';
 import { dobbel, DONKER, EIK, H, IJZER, LEI, nrVan, tint, ZIE, type Timmer, type Werk } from '../../gouda1450/stad/hout';
 import { kist } from '../../gouda1450/stad/spullen';
+import { bult } from './drukte';
 
 /** Midden van de voorgevel, en de richting naar achter: naar de Waag toe. */
 export const RAADHUIS = { x: 39.37, y: 2.41, ux: 13 / Math.hypot(13, 40), uy: 40 / Math.hypot(13, 40), half: 5.95, lang: 33.7, goot: 12.8, nok: 21.7 };
@@ -61,7 +62,7 @@ function nest(w: Werk) { const t = hier(w.vast), r = dobbel(1653), { t: d, h } =
 /** De stratenmakers zijn nog bezig: hopen zand, stapels klinkers en hun gereedschap. Zeker: 32 schepen zand en nieuw straatwerk bij de Waag. */
 function straatwerk(w: Werk) {
   const { vast: t, vorm } = w, r = dobbel(32);
-  for (const [x, y, m, h] of [[40.5, 82, 2.3, 1.35], [34.6, 76.4, 2.7, 1.6], [45.5, 74.5, 1.9, 1.05], [88.2, 104.5, 2, 1.2], [29, 88.5, 2.4, 1.3]] as const) { t.langs(x, y, 0, r() * 6).verf(tint(ZAND, 0.94 + 0.1 * r()), H.leem); const n = 13, bult = Array.from({ length: n }, () => 0.86 + 0.28 * r()), p = (i: number, q: number, y0: number): P => { const a = ((i % n) / n) * 6.2832, k = m * q * (0.5 + bult[i % n] * 0.5); return [Math.cos(a) * k, y0, Math.sin(a) * k]; }; for (const [q0, q1, a, b] of [[1.12, 0.86, -0.05, 0.14], [0.86, 0.5, 0.14, 0.62], [0.5, 0.2, 0.62, 0.93], [0.2, 0, 0.93, 1]]) for (let i = 0; i < n; i++) t.vlak(p(i + 1, q0, a * h), p(i, q0, a * h), p(i, q1, b * h), p(i + 1, q1, b * h)); vorm.langs(x, y, 0, 0); vorm.nr = nrVan(ZIE.leem); vorm.ring(0, 0, m * 1.05, 0.1, 0, h, 8); }
+  for (const [x, y, m, h] of [[40.5, 82, 2.3, 1.35], [34.6, 76.4, 2.7, 1.6], [45.5, 74.5, 1.9, 1.05], [88.2, 104.5, 2, 1.2], [29, 88.5, 2.4, 1.3]] as const) { const a = r() * 6; t.langs(x, y, 0, a); bult(t, m, m * (0.8 + 0.2 * r()), h, tint(ZAND, 0.94 + 0.1 * r()), H.leem, r); t.langs(x + Math.cos(a) * m * 0.7, y + Math.sin(a) * m * 0.7, 0, a + 1); bult(t, m * 0.55, m * 0.5, h * 0.42, tint(ZAND, 0.96), H.leem, r); vorm.langs(x, y, 0, 0); vorm.nr = nrVan(ZIE.leem); vorm.ring(0, 0, m * 1.05, 0.1, 0, h, 8); }
   for (const [x, y, a] of [[49.6, 86.2, 0.3], [50.6, 83.9, 0.45], [55.5, 76.4, 1.2], [92.5, 101.6, 0.2]] as const) { t.langs(x, y, 0, a); const n = 5 + Math.floor(r() * 3); for (let i = 0; i < n; i++) t.verf(tint(KLINKER, 0.84 + 0.3 * r()), MAT.baksteen).blok(-0.9 + 0.05 * (r() - 0.5), i * 0.11, -0.44, 0.9 - (i > n - 2 ? 0.5 * r() : 0), i * 0.11 + 0.1, 0.44, 'o'); vorm.langs(x, y, 0, a); vorm.nr = nrVan(ZIE.steen); vorm.blok(-0.9, 0, -0.45, 0.9, n * 0.11, 0.45, 'o'); }
   // losse klinkers, een stamper, een krukje en het touwtje waar ze langs werken
   t.verf(tint(KLINKER, 0.9), 0); for (let i = 0; i < 46; i++) { const x = 46.5 + 5.4 * r(), y = 76.4 + 9 * r(); t.langs(x, y, 0, r() * 6).verf(tint(KLINKER, 0.72 + 0.45 * r()), 0).blok(-0.1, 0, -0.05, 0.1, 0.06, 0.05, 'o'); }

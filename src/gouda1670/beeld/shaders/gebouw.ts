@@ -4,7 +4,9 @@ import { wissel } from '../../../gouda1450/beeld/shaders/wissel';
 
 /** Zo hoog staat het water in de stad, en zo hoog komt het bij vloed in de Haven. */
 const PEIL = '-1.10', VLOED = '-.20';
-const bron = wissel(toen.fragmentShader, [
+/** Het nummer van een stuk muur niet mengen tussen de hoeken: een afrondfout wordt anders een vlek van losse spikkels. */
+const VAST: [string, string] = ['varying vec2 vS;', 'flat varying vec2 vS;'];
+const bron = wissel(toen.fragmentShader, [VAST,
   ['nat=smoothstep(-.10,-.55,', 'nat=smoothstep(-.78,-1.02,'], ['smoothstep(-.02,-.34,p.y', 'smoothstep(-.80,-1.0,p.y'], ['hemelBasis(r)*(vS.y<.5?', 'hemelBasis(r)*(vS.y<.5||vS.y>1.5?'], ['smoothstep(-.50,-.05,p.y', 'smoothstep(-1.0,-.45,p.y'],
   ['float x=vM.x;\n  if(vS.y<.5){', /* glsl */ `float x=dot(p,t); bool haven=vS.y>3.5;
   if(vS.y<.5||haven||(vS.y>1.5&&vS.y<2.5)){ // 0 kade, 2 voet van de stadsmuur, 4 kade in de Haven
@@ -19,4 +21,4 @@ const bron = wissel(toen.fragmentShader, [
     n=normalize(n+t*(sg.x*.9)*(1.-.6*slijm)+vec3(0.,sg.y*.6,0.)); }
   else if(vS.y>2.5){`],
 ]);
-export const gebouw = { vertexShader: toen.vertexShader, fragmentShader: bron };
+export const gebouw = { vertexShader: wissel(toen.vertexShader, [VAST]), fragmentShader: bron };

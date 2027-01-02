@@ -21,7 +21,7 @@ const ZALEN: Zaal[] = [
   { naam: 'Elisabeth Gasthuis', x: 6.5, y: 246.6, ux: 0.94, uy: 0.342, b: 8.4, l: 42, goot: 6.8, nok: 13.2, dak: 'pan', ramen: 'kruis', vak: 4, raam: [1.4, 2.1, 1.6] },
 ];
 /** Gewone huizen die op de plek van een groot gebouw staan: het midden van hun voorgevel. */
-export const OPZIJ: [number, number][] = [[86.4, -179.6], [84.4, -175], [82.3, -170.3], [80.2, -165.7], [78.1, -161], [-194.2, -152.7], [-197.5, -149.2], [215.1, -95], [-118.4, 229.1], [9.6, -380.3]];
+export const OPZIJ: [number, number][] = [[86.4, -179.6], [84.4, -175], [82.3, -170.3], [80.2, -165.7], [78.1, -161], [-194.2, -152.7], [-197.5, -149.2], [215.1, -95], [-118.4, 229.1], [9.6, -380.3], [91.1, 115.8]];
 
 export function bouwGebouwen(w: Werk) { for (const z of ZALEN) zaal(w, z); kapelgevel(w); voorhuis(w); jeruzalem(w); torens(w); tuinmuur(w); }
 

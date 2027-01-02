@@ -2,7 +2,7 @@
 // Elke stand hangt alleen af van deze getallen. Daardoor klopt alles ook als je terugspoelt of de herhaling bekijkt.
 
 /** Seconden sinds iets begon; kleiner dan nul als het nog moet komen. */
-export const TONEEL = { aan: false, tijd: 0, /** peil van de Haven in meters */ haven: -2, /** hoe ver de deuren van de Donkere Sluis dicht zijn, van 0 tot 1 */ deur: 0 };
+export const TONEEL = { aan: false, tijd: 0, /** peil van de Haven in meters */ haven: -2, /** hoe ver de deuren van de Donkere Sluis dicht zijn, van 0 tot 1 */ deur: 0, /** hoeveel meter het schip voor je al gevaren heeft */ schip: 0, /** hoe plat zijn mast ligt, van 0 tot 1 */ mast: 0, /** seconden sinds de ooievaar van zijn nest opvloog */ nest: -1 };
 
 export const klem = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** Loopt zacht van 0 naar 1 tussen a en b. */

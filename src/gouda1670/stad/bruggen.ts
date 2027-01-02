@@ -21,6 +21,12 @@ export const STOOFSTEEG = { x: 158.7, y: 57.8, graden: 30, dek: 2.9, b: 1.5, hal
 /** De lange houten brug van het Bolwerk naar het jaagpad, hoog genoeg voor schepen. */
 export const JANKATTEN = { x: -467.6, y: 51.5, graden: 99, dek: 4.3, b: 1.9, half: 10.5 };
 
+/** Een plek op het wegdek van een brug: `u` meter over het water heen vanaf het midden, `z` meter rechts daarvan. */
+export function opBrug(naam: string, u: number, z = 0): [x: number, y: number, h: number] {
+  const b = BRUGGEN.find(q => q.naam === naam)!, a = (b.graden * Math.PI) / 180, hout = b.soort === 'hout', half = b.water / 2 + (hout ? 0.6 : 0), op = b.oprit ?? 5, top = b.top ?? (hout ? 1.5 : 1.55), m = Math.abs(u);
+  return [b.x + Math.cos(a) * u + Math.sin(a) * z, b.y + Math.sin(a) * u - Math.cos(a) * z, m >= half + op ? 0 : hout ? (m < half ? top + 0.12 * (1 - (m / half) ** 2) : top * (1 - (m - half) / op) + 0.02) : Math.max(0.03, top * (1 - (m / (half + op)) ** 2.2))];
+}
+
 export function bouwBruggen(w: Werk) {
   for (const b of BRUGGEN) if (b.soort === 'hout') houten(w, b.x, b.y, (b.graden * Math.PI) / 180, b.water / 2 + 0.6, b.b ?? 3, b.top ?? 1.5, b.oprit ?? 5, 3); else boogbrug(w, b);
   const S = STOOFSTEEG; houten(w, S.x, S.y, (S.graden * Math.PI) / 180, S.half, S.b, S.dek, 4.6, 0, true); const J = JANKATTEN; houten(w, J.x, J.y, (J.graden * Math.PI) / 180, J.half, J.b, J.dek, 9, 2);

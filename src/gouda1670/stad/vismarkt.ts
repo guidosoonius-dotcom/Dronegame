@@ -8,7 +8,7 @@ import { mand } from '../../gouda1450/stad/spullen';
 type P = [number, number, number];
 export interface Hal { x0: number; y0: number; x1: number; y1: number; /** aan welke kant het water ligt: 1 is rechts van de looprichting */ water: 1 | -1; zaad: number; vol: number }
 /** De as van elke hal, van west naar oost. */
-export const HALLEN: Record<'zuid' | 'noord', Hal> = { zuid: { x0: -60.5, y0: -214, x1: -28.5, y1: -189, water: -1, zaad: 7, vol: 1 }, noord: { x0: -72.5, y0: -201, x1: -36.5, y1: -174, water: 1, zaad: 31, vol: 0.55 } };
+export const HALLEN: Record<'zuid' | 'noord', Hal> = { zuid: { x0: -58.7, y0: -204.7, x1: -35.4, y1: -185.7, water: -1, zaad: 7, vol: 1 }, noord: { x0: -65.3, y0: -193.2, x1: -42.3, y1: -174.7, water: 1, zaad: 31, vol: 0.55 } };
 /** Maten: palen op 2,3 meter uit het midden, een lage dakrand, en de onderkant van de trekbalken op 3,15 meter. */
 export const HALMAAT = { paal: 2.3, rand: 3, goot: 2.95, nok: 5.5, balk: 3.15, pad: 1.42, bank: 0.86 } as const;
 

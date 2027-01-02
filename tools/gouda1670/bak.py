@@ -38,6 +38,8 @@ BOOG = [(-424, 44), (-412, 34)]; wat = np.maximum(wat, laag(lijnen=[([(-430, 49)
 wat = np.maximum(wat, laag(lijnen=[([(-366, 35), (-386, 15)], 8), ([(-334, -56), (-315, -37)], 10), ([(-268, -53), (-287, -70)], 8), ([(-34, -170), (-19, -181)], 4.5)]))
 # de Donkere Sluis: een gewelf van 4,66 meter breed onder de straat door. De straat zelf ligt er als brug overheen (src/gouda1670/stad/sluis.ts)
 SLUISVAK = [(46, -134), (25.6, -156.2), (38, -168), (58.4, -145.8)]; wat = np.where(laag([SLUISVAK]) > .5, 0, wat); wat = np.maximum(wat, laag(lijnen=[([(27, -137), (57, -164.9)], 5.3)]))
+# de zuidelijke vishal staat op een stuk kade dat vooruitsteekt in de Gouwe: de perceelkaart geeft de plek, Blaeu de lengte van dertig meter
+VISKADE = [(-61.7, -202.9), (-36.6, -182.4), (-30.6, -189.6), (-55.8, -210.1)]; NOORDKADE = [(-64, -196.5), (-37.5, -175.1), (-41.1, -170.6), (-67.6, -192)]; wat = np.where(laag([VISKADE, NOORDKADE]) > .5, 0, wat)
 smal = nd.distance_transform_edt(wat > .5) / PX; breed = nd.maximum_filter(smal, int(9 * PX)) # halve breedte van het water waar je bij staat
 
 # ---- tuinen en erven
@@ -131,7 +133,27 @@ def langs(L, kant, stap, af_, kans, b0, b1, diep):
             if r.random() > kans: continue
             s = (k + .5) * stap + (r.random() - .5) * stap * .3; H.append((a[0] + vx * s + nx * af_, a[1] + vy * s + ny * af_, nx, ny, b0 + r.random() * (b1 - b0), diep, diep + 20))
 langs(JAAG, 1, 23, 9.5, .62, 4, 6, 7); langs(ZUID, 1, 6.2, 9, .9, 5, 6.2, 11); langs([(-492, -58), (-489, -88), (-490, -150)], -1, 6.3, 9, .85, 5, 6.2, 10); H += [(-538, -36, .25, -.97, 9, 8, 20), (-529, -33.6, .25, -.97, 8.4, 8, 20)]
-H = [h for h in H if all(W(h[0] + h[2] * t - h[3] * s, h[1] + h[3] * t + h[2] * s) < .5 for t in (.8, min(h[5], 6)) for s in (-h[4] * .4, h[4] * .4))]
+droog = lambda h: all(W(h[0] + h[2] * t - h[3] * s, h[1] + h[3] * t + h[2] * s) < .5 for t in (.8, min(h[5], 6)) for s in (-h[4] * .4, h[4] * .4)); H0 = H; H = [h for h in H if droog(h)]
+# erbij, achteraan de lijst zodat elk ander huis zijn eigen gevel houdt: rijen die Blaeu (1649) tekent maar die op de perceelkaart van 1832 al weg zijn, en huizen waarvan de voorgevel net in het water viel
+NIEUW = [(-62.1, -216.9, .67, -.75, 5.1, 10), (-58.3, -214.4, .68, -.74, 4.8, 14), (-48.2, -206.5, .67, -.74, 7.8, 14), (-43.3, -202.3, .71, -.71, 5.6, 11), (-37.2, -197.1, .71, -.7, 4.2, 13), (-31.1, -190.8, .7, -.71, 5.4, 9), (-66.3, -219.5, .66, -.75, 5.2, 12), (-53.6, -210.7, .67, -.745, 6.1, 13), (-34.4, -194, .71, -.705, 3.9, 11)] # de rij achter de zuidelijke vishal; de brede is branderij Het Compas
+mol = lambda t, b, l: NIEUW.append((142.2 + .735 * t, -155.7 + .678 * t, -.678, .735, b, l)); [mol(*q) for q in ((3, 5.2, 6), (8.4, 5.3, 8.5), (13.9, 5.4, 10), (19.5, 5.5, 10), (25.1, 5.4, 10), (30.6, 5.2, 9))] # de noordkant van de Molenwerf
+NIEUW += [(134.8, -129.2, 1, -.04, 5.2, 8.5), (134.2, -134.5, 1, -.04, 5.2, 8.5), (134.1, -139.8, 1, -.04, 5.2, 8)] # langs het water achter de kerk
+NIEUW += [(P_[0] + 9.2 * .562, P_[1] - 9.2 * .827, -.562, .827, b, 9) for P_, b in (((141.2, -118.1), 5), ((145.5, -115.2), 5), ((150, -112.1), 5.4), ((154.6, -109), 5.2))] # met hun achterkant in het water
+NIEUW += [(116.2, -176.7, -.66, .75, 5.2, 8), (120.2, -173.2, -.66, .75, 5.2, 8), (124.2, -169.7, -.66, .75, 5.3, 8), (128.3, -166.1, -.66, .75, 5.2, 6.5)] # tussen de Haven en het water
+NIEUW += [(58.8, 126.6, .17, .985, 6.4, 14.5), (65, 128.4, .2, .98, 4.8, 11.5), (93.4, 115.3, .49, .87, 5, 11), (97.8, 112.8, .49, .87, 5, 11), (117.9, 92.2, .83, .56, 6, 9.6), (122, 85.8, .86, .5, 5.4, 9.6)] # achter de Waag
+def over(p, q): # hoe ver twee huizen in elkaar steken
+    hoek = lambda h: np.array([(h[0] - h[3] * s + h[2] * t, h[1] + h[2] * s + h[3] * t) for s, t in ((-h[4] / 2, 0), (h[4] / 2, 0), (h[4] / 2, h[5]), (-h[4] / 2, h[5]))]); A, B_ = hoek(p), hoek(q); m = 9
+    for ux, uy in (p[2:4], q[2:4]):
+        for n in ((ux, uy), (-uy, ux)): a, b = A @ n, B_ @ n; m = min(m, a.max() - b.min(), b.max() - a.min())
+    return m
+for h in H0:
+    if droog(h) or any(math.dist(h[:2], p) < 1 for p in ((-438.2, 20.8), (61.5, 143.6), (66.5, 142.9))): continue
+    for d in np.arange(.2, 3.2, .2):
+        k = (h[0] + h[2] * d, h[1] + h[3] * d, *h[2:5], max(5, h[5] - d), h[6])
+        if droog(k):
+            if all(over(k, n) < .35 for n in [*H, *NIEUW] if math.dist(k[:2], n[:2]) < 32): NIEUW.append(k[:6])
+            break
+H += [(x, y, ux / math.hypot(ux, uy), uy / math.hypot(ux, uy), b, l, l + 4) for x, y, ux, uy, b, l in NIEUW]
 pak('huizen', np.array([[round(x * Q), round(y * Q), round(math.atan2(uy, ux) * 10000), round(b * Q), round(l * Q), round(e * Q)] for x, y, ux, uy, b, l, e in H], '<i2').tobytes()); print('huizen', len(H))
 
 # ---- bomen: fruitbomen in de tuinen, jonge bomen langs de singels, wilgen in het land en een paar jonge lindes aan de Haven
