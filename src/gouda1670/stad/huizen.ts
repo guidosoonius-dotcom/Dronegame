@@ -18,6 +18,9 @@ const KOZIJN: Kleur[] = [[184, 174, 154], [160, 148, 130], [198, 186, 160], [134
 const HAVEN: [number, number][] = [[50, -165], [113, -243], [154, -300], [214, -420], [261, -486]], GOUWE: [number, number][] = [[-412, 37], [-350, 0], [-293, -62], [-262, -98], [-211, -152], [-160, -205], [-117, -222], [-78, -212], [-34, -176], [14, -138]];
 const naast = (x: number, y: number, l: [number, number][]) => { let d = 1e9; for (let i = 1; i < l.length; i++) { const [a, b] = l[i - 1], [c, e] = l[i], u = c - a, v = e - b, t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v))); d = Math.min(d, Math.hypot(x - a - t * u, y - b - t * v)); } return d; };
 
+/** Huizen waarvan we meer weten dan de breedte: 't Hooge Huys van zeeheld Jan den Haen op de Molenwerf (Gouda Tijdmachine, 1667), en Hoge Gouwe 129, een van de twee halsgevels die uit deze tijd bekend zijn. */
+const BEKEND: [x: number, y: number, wat: Partial<Huis>][] = [[151.9, -153.9, { soort: 1, goot: 11.2, nok: 17.4 }], [-267.5, -112.8, { soort: 6, goot: 8.6, nok: 13.4 }]];
+
 export function leesHuizen(a: Int16Array, bezet: (x: number, y: number) => boolean = () => false): Huis[] {
   const uit: Huis[] = [];
   for (let i = 0; i < a.length; i += 6) {
@@ -27,6 +30,7 @@ export function leesHuizen(a: Int16Array, bezet: (x: number, y: number) => boole
     const klein = !buiten && !rijk && z < 0.3 && b < 5.4; if (klein && soort !== 4) soort = 3; if (soort === 4 && b < 5 && !klein) soort = 2; if (soort === 6 && b < 4.8) soort = 1; if (b > 9.5 && soort !== 7) soort = 4; if (soort === 7 && b < 4.2) soort = 2;
     const goot = soort === 3 || klein ? 3.3 + 0.6 * q : rijk === 2 ? 8.4 + 1.6 * z : rijk ? 6.6 + 1.6 * z : 5.4 + 1.6 * z, bb = Math.max(2.6, b - 0.1), steil = Math.min(6.2, Math.max(2.2, bb * (0.7 + 0.1 * q))), diep = Math.max(4.2, l);
     uit.push({ x, y, ux, uy, b: bb, diep, erf: Math.max(erf, diep), soort, goot, nok: goot + (soort === 4 ? Math.min(5.4, diep * 0.46) : steil), zaad: i * 8 + 3, af, voor: af < 90 ? zietVoor(x, y, -ux, -uy) : Infinity, rijk });
+    for (const [p, q, wat] of BEKEND) if (Math.hypot(p - x, q - y) < 0.5) Object.assign(uit[uit.length - 1], wat);
   }
   return uit;
 }
