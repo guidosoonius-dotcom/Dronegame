@@ -12,6 +12,7 @@ import { bouwRaam } from './raam';
 import { bouwSchepen } from './schepen';
 import { bouwSluis } from './sluis';
 import { bouwVee } from './vee';
+import { bouwVerstopt } from './verstopt';
 import { bouwVismarkt } from './vismarkt';
 import { bouwWaag } from './waag';
 
@@ -20,4 +21,4 @@ const PLEK: [x: number, y: number, straal: number][] = [...MOLENS.map((m): [numb
 export const bezet = (x: number, y: number): boolean => PLEK.some(([a, b, r]) => Math.hypot(x - a, y - b) < r);
 
 /** `plan`: wat er los op straat staat; het rekenwerk van tools/gouda1670/drukte.mjs begint met een lege straat. */
-export function bouwWerken(w: Werk, plan?: readonly Plek[]) { bouwWaag(w); bouwRaadhuis(w); bouwMuren(w); bouwBruggen(w); bouwRaam(w); bouwMolens(w); bouwVismarkt(w); bouwSluis(w); bouwHaven(w); bouwSchepen(w); bouwGebouwen(w); bouwKerk(w); bouwVee(w); bouwDrukte(w, plan); }
+export function bouwWerken(w: Werk, plan?: readonly Plek[]) { bouwWaag(w); bouwRaadhuis(w); bouwMuren(w); bouwBruggen(w); bouwRaam(w); bouwMolens(w); bouwVismarkt(w); bouwSluis(w); bouwHaven(w); bouwSchepen(w); bouwGebouwen(w); bouwKerk(w); bouwVee(w); bouwVerstopt(w); bouwDrukte(w, plan); }

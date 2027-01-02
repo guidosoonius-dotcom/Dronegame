@@ -136,7 +136,7 @@ export const VLOOT: Schip[] = [
   { soort: 'schuit', x: -272.8, y: -216.2, hoek: -0.69, lading: 'leeg' }, { soort: 'schuit', x: -251.5, y: -234.5, hoek: 2.45, lading: 'turf' }, { soort: 'schuit', x: -154.8, y: -308.0, hoek: -0.61, lading: 'groente' },
   { soort: 'schuit', x: -138.5, y: -328.5, hoek: -0.65, lading: 'turf' }, { soort: 'schuit', x: -90.2, y: -211.0, hoek: 0.38, lading: 'vis' }, { soort: 'schuit', x: -79.2, y: -219.2, hoek: 0.62, lading: 'vis' },
   { soort: 'schuit', x: -53.7, y: -195.0, hoek: -2.46, lading: 'vis' }, { soort: 'schuit', x: -44.1, y: -186.8, hoek: 0.69, lading: 'vis' }, { soort: 'kaag', x: -152.0, y: -212.2, hoek: 2.56 },
-  { soort: 'schuit', x: -195.2, y: -179.8, hoek: 2.26, lading: 'zand' }, { soort: 'kaag', x: -12.0, y: -157.8, hoek: 0.77, mast: 'plat', lading: 'zak' }, { soort: 'kaag', x: 3.2, y: -143.2, hoek: 0.69, mast: 'plat' },
+  { soort: 'schuit', x: -195.2, y: -179.8, hoek: 2.26, lading: 'zand' }, { soort: 'kaag', x: -12.0, y: -157.8, hoek: 0.77, mast: 'plat', lading: 'leeg' }, { soort: 'kaag', x: 3.2, y: -143.2, hoek: 0.69, mast: 'plat' },
   { soort: 'pont', x: -149.8, y: 43.2, hoek: 0.62, lading: 'turf' }, { soort: 'pont', x: -135.2, y: 54.0, hoek: -2.51, lading: 'turf' }, { soort: 'kaag', x: -103.0, y: 72.5, hoek: -2.47 },
   { soort: 'schuit', x: -58.8, y: 106.0, hoek: -2.50, lading: 'groente' }, { soort: 'schuit', x: -213.2, y: 158.5, hoek: -2.44, lading: 'leeg' }, { soort: 'schuit', x: 194.2, y: 3.2, hoek: -1.09, lading: 'melk' },
   { soort: 'schuit', x: 180.5, y: 27.5, hoek: 2.16, lading: 'groente' }, { soort: 'schuit', x: 141.8, y: 88.5, hoek: -0.99, lading: 'turf' }, { soort: 'schuit', x: 106.5, y: 122.5, hoek: -0.58, lading: 'zak' },

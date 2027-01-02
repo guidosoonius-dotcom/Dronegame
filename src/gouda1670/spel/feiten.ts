@@ -28,7 +28,7 @@ export const TIPS: [kop: string, tekst: string][] = [
   [zeg('Hoe zeker is het?', 'How certain is it?'), zeg(`Achter elk weetje staat een teken: ${TEKEN.zeker}, ${TEKEN.denk}, ${TEKEN.elders} of ${TEKEN.eigen}.`, `Every fact carries a sign: ${TEKEN.zeker}, ${TEKEN.denk}, ${TEKEN.elders} or ${TEKEN.eigen}.`)],
   [zeg('Eerst laag water', 'Low water first'), w('zeker', 'De Donkere Sluis staat open bij laag water. Zodra de vloed komt, gaan de deuren dicht.', 'The Donkere Sluis stands open at low water. As soon as the tide comes in, its doors close.')],
   [zeg('Veertig per dag', 'Forty a day'), w('zeker', 'In deze jaren varen er bijna vijftienduizend schepen per jaar dwars door de stad.', 'In these years almost fifteen thousand ships a year sail right through the town.')],
-  [zeg('De buurman', 'The neighbour'), w('zeker', 'De dakgoot naast de Waag moest zes voet lager blijven. Op de gevel kwam: niet te hooch, niet te laech, van passe.', 'The gutter next to the Weigh House had to stay six feet lower. The front says: not too high, not too low, just right.')],
+  [zeg('Eenenzeventig namen', 'Seventy-one names'), w('zeker', 'Aan de Waag bouwden ongeveer honderd mensen mee, van vijf uur \'s ochtends tot zeven uur \'s avonds. Van 71 kennen we de naam.', 'About a hundred people worked on the Weigh House, from five in the morning until seven at night. We know 71 by name.')],
   [zeg('Opgemeten', 'Measured'), w('zeker', 'In 1617 is elke voorgevel van de stad opgemeten. Een gewoon huis is nog geen vijf meter breed.', 'In 1617 every house front in town was measured. An ordinary house is less than five metres wide.')],
   ...gewoon.filter((_, i) => i < 2),
 ];

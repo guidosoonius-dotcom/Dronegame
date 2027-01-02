@@ -14,6 +14,7 @@ import { LAZARUS, PIJPMAKER } from './raam';
 import { hetSchip, HAVENVLOOT, jaagpaard, MAAT as SCHIPMAAT, schuit, VLOOT, WATER } from './schepen';
 import { dekHoogte, SP } from './sluis';
 import { TONEEL } from './toneel';
+import { BODE, MUURGAT, TUIN, VERSTOPT as V } from './verstopt';
 import { WAAG, WP } from './waag';
 import { WIE as W } from './wie';
 
@@ -131,6 +132,24 @@ loopt(W.knecht, K.hoepel, [[24, -36], [31, -33], [40, -34.5], [47, -31]], 0, { b
 
 // ---- de tuin van het Catharina Gasthuis, waar je achterlangs vliegt
 staat(W.vrouw, K.buk, 119, -141, 0.4, { groet: -1 }); staat(W.boerin, K.hak, 117.5, -133.5, 1.2, { groet: -1, bij: undefined }); staat(W.vrouw, K.wijs, 120.5, -149.5, 2.2, { groet: -1 }); loopt(W.grijs, K.stok, [[108, -131], [114, -134.5], [118.5, -138.5], [119.5, -146.5], [121.5, -153.5]], 0, { bij: BIJ.wandelstok, vaart: 0.6 });
+
+// ---- de mensen in de verstopte verhalen; de spullen staan in verstopt.ts. `bij_`: `u` langs het stuk, en `z` ervoor
+{ const bij_ = (p: { x: number; y: number; w: number }, u: number, z: number): [number, number] => [p.x - Math.sin(p.w) * u + Math.cos(p.w) * z, p.y + Math.cos(p.w) * u + Math.sin(p.w) * z], zet = (p: { x: number; y: number; w: number }, wie: number, klip: number, u: number, z: number, naar: number, meer: Partial<Rol> = {}) => staat(wie, klip, ...bij_(p, u, z), p.w + naar, { groet: -1, ...meer });
+  const muur = { x: MUURGAT.x, y: MUURGAT.y, w: MUURGAT.hoek - PI / 2 }; zet(muur, W.knecht, K.hijs, 0.1, 0.12, 0, { h: 5.4, vast: true, stof: KLEED[W.knecht][1] }); zet(muur, W.grijs, K.kijk, 1.25, -0.1, 0.5, { h: 5.4, vast: true }); aanBoord(() => BODE, W.heer, K.wijs, 0.95, 0.05, -0.05, PI / 2 + 0.25, { stof: KLEED[W.heer][4] }); // de post: trekken, toekijken, en de bode beneden
+  zet(V.leerling, W.knecht, K.rol, 0.3, -0.62, 0.15, { maat: 0.68, stof: KLEED[W.knecht][4] });
+  // de schuilkerk: om de paar tellen glipt er iemand de gang in, en op de hoek staat er een te kijken of de kust veilig is
+  { const pad: Punt[] = [[-157.5, -303], [-163.5, -297.6], [-168.2, -293.2], [-165.6, -290.2], [-160.6, -284.6], [-156.5, -280]], d = [0]; for (let i = 1; i < pad.length; i++) d.push(d[i - 1] + Math.hypot(pad[i][0] - pad[i - 1][0], pad[i][1] - pad[i - 1][1])); const lang = d[d.length - 1], keer = 30, vaart = 1.2;
+    for (const [i, wie] of [W.vrouw, W.heer, W.grijs, W.boerin, W.werkman].entries()) ROLLEN.push({ wie, klip: wie === W.grijs ? K.stok : K.wandel, x: pad[0][0], y: pad[0][1], naar: 0, groet: -1, stof: [KLEED[W.vrouw][6], null, KLEED[W.grijs][1], KLEED[W.boerin][5], KLEED[W.werkman][4]][i], ...(wie === W.grijs && { bij: BIJ.wandelstok }), volgt: tijd => { const s = ((((tijd + i * 5.6 + (i % 2)) % keer) + keer) % keer) * vaart; if (s >= lang) return null; let k = 1; while (d[k] < s) k++; const f = (s - d[k - 1]) / (d[k] - d[k - 1]), [a, b] = [pad[k - 1], pad[k]]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 0, Math.atan2(b[1] - a[1], b[0] - a[0]), s]; } });
+    staat(W.boer, K.kijk, -170.6, -290.9, -2.5, { groet: -1, stof: KLEED[W.boer][1] }); }
+  zet(V.paard, W.paard, K.sta, 0.5, 2.35, PI - 0.16, { bij: BIJ.halster, stof: VACHT.vos }); zet(V.paard, W.boer, K.kijk, 1.5, 1.35, PI + 0.5, { stof: KLEED[W.boer][0] });
+  zet(V.vis, W.schipper, K.wijs, -1.15, -0.75, 0.75, {}); zet(V.vis, W.vrouw, K.kruis, 1.15, 1.1, PI + 0.7, { stof: KLEED[W.vrouw][2] }); zet(V.vis, W.knecht, K.kijk, -0.2, 1.3, PI, { maat: 0.66, stof: KLEED[W.knecht][2] });
+  aanBoord(() => [TUIN.x, TUIN.y, TUIN.hoek], W.boerin, K.buk, 1.75, -0.5, 0.49, PI - 0.5, { stof: KLEED[W.boerin][0] });
+  zet(V.kwakel, W.grijs, K.zit, -1.15, 0.05, 0.3, { h: 0.5 - 0.514, stof: KLEED[W.grijs][1] }); zet(V.kwakel, W.schipper, K.zit, -0.05, 0.05, -0.1, { h: 0.5 - 0.589 }); zet(V.kwakel, W.grijs, K.zit, 1.1, 0.05, -0.4, { h: 0.5 - 0.514, maat: 0.97, stof: KLEED[W.grijs][4] }); zet(V.kwakel, W.grijs, K.stok, 2.35, 0.35, 2.5, { bij: BIJ.wandelstok, stof: KLEED[W.grijs][3] });
+  zet(V.delft, W.werkman, K.wijs, 0.35, -0.5, 0.2, { h: 0.02, stof: KLEED[W.werkman][5] }); zet(V.delft, W.heer, K.kijk, -0.75, 0.95, PI + 0.3); zet(V.delft, W.vrouw, K.kruis, 1.7, 0.9, PI - 0.6, { stof: KLEED[W.vrouw][4] });
+  zet(V.spin, W.werkman, K.wijs, 0.9, 0.9, 1.1, { stof: KLEED[W.werkman][6] });
+  zet(V.zand, W.knecht, K.kniel, -0.85, 0.9, 2.5, { maat: 0.66, stof: KLEED[W.knecht][5] }); zet(V.zand, W.vrouw, K.kijk, 1.05, 1.5, PI + 0.5, { maat: 0.64, stof: KLEED[W.vrouw][3] });
+  zet(V.niets, W.heer, K.zit, 0, 0.02, 0, { h: 0.49 - 0.499, stof: KLEED[W.heer][6] });
+  zet(V.salm, W.werkman, K.hijs, 1.9, 2.55, PI + 0.6, { stof: KLEED[W.werkman][3] }); zet(V.salm, W.heer, K.wijs, -1.1, 3.1, PI - 0.3, { stof: KLEED[W.heer][4] }); zet(V.salm, W.werkman, K.kijk, 2.9, 1.7, PI + 0.9, { stof: KLEED[W.werkman][4] }); }
 
 // ---- en de rest van de stad: wie waar staat en loopt is uitgerekend door tools/gouda1670/drukte.mjs
 for (const q of MENIGTE) {

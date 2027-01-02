@@ -89,6 +89,12 @@ def vorm(glb, tussen, namen):
     m.Geraamte = Viervoeter; m.HOOFD = (1., 1., 1.); [(nu.__setitem__(0, n), m.zet_om(glb, tussen, n), los(tussen, n)) for n in namen]
 
 
+def haar(w, kleur):
+    """De staart en de manen van het paard zijn geschilderd met grijze glans op zwart haar; in de zon wordt dat een gestreepte staart. Haal het meeste van die glans weg."""
+    if w['naam'] != 'paard': return kleur
+    c = np.asarray(kleur, np.float32); lab = m.oklab(c.reshape(-1, 3)); L, C = lab[:, 0], np.hypot(lab[:, 1], lab[:, 2]); g = S(.045, .025, C) * S(.17, .22, L); nieuw = L * (1 - g) + g * (.17 + (L - .17) * .28); return m.srgb(np.clip(m.lin(c.reshape(-1, 3)) * (nieuw / np.maximum(L, 1e-3))[:, None] ** 3, 0, 1)).reshape(c.shape).astype(np.float32)
+
+
 def vacht(w, kleur, vormen):
     """Welk deel van de vacht een andere kleur mag krijgen. Bij het paard het bruin; manen, staart en onderbenen blijven zwart. Bij de koe juist het wit, maar niet op de kop: zo wordt een bonte koe een rode met een witte kol."""
     from scipy import ndimage as nd

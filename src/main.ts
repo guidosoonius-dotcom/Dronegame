@@ -294,14 +294,15 @@ function vlieg(dt: number) {
   if (!uitlegAf) { if (faseTijd > 7) uitlegAf = true; if (uitlegAf || duimen.gebruikt.links) hud.stuurt(); }
 }
 
-/** Vlieg je langs iets wat verstopt zit en kijk je er even naar, dan heb je het gevonden. Voor punten maakt het niet uit, en in een race leidt het niet af. */
-let ziet: Vondst | null = null, zietTijd = 0; const TE_ZIEN = [...VONDSTEN, ...MAKERS], vondstPlek = new Vector3();
+/** Vlieg je langs iets wat verstopt zit en kijk je er even naar, dan heb je het gevonden. Voor punten maakt het niet uit, en in een race leidt het niet af. Na een vondst telt de volgende pas na `leest` seconden: anders lees je er geen een. Wie er dan nog hangt, vind je de volgende vlucht. */
+let ziet: Vondst | null = null, zietTijd = 0, leest = 0; const TE_ZIEN = [...VONDSTEN, ...MAKERS], vondstPlek = new Vector3();
 function speur(dt: number) {
+  if ((leest -= dt) > 0) return;
   const v = TE_ZIEN.find(v => {
     if (bewaard.vondsten.includes(v.id) || (v.stijl && v.stijl !== bewaard.stijl) || (v.beeld && !beeld.bewoond)) return false; const d = vondstPlek.set(...v.pos).distanceTo(t.pos); if (d > v.straal) return false;
     scherm.copy(vondstPlek).project(beeld.cam); if (scherm.z > 1 || Math.abs(scherm.x) > 0.8 || Math.abs(scherm.y) > 0.86) return false; return omgeving.kijk(t.pos, vondstPlek.sub(t.pos).divideScalar(d), d) > d - 2.5;
   }) ?? null;
-  if (v !== ziet) { ziet = v; zietTijd = 0; if (v?.beeld) portret(v.beeld[bewaard.stijl]); /* vast ophalen */ } if (!v || (zietTijd += dt) < 0.3) return; ziet = null;
+  if (v !== ziet) { ziet = v; zietTijd = 0; if (v?.beeld) portret(v.beeld[bewaard.stijl]); /* vast ophalen */ } if (!v || (zietTijd += dt) < 0.3) return; ziet = null; leest = 3.2;
   bewaard.vondsten.push(v.id); bewaar(bewaard); geluid.vondst(); const maker = MAKERS.includes(v), rij = maker ? MAKERS : VONDSTEN, n = hoeveel(rij, bewaard.vondsten); hud.kaartje(v.kop, maker && n === rij.length ? `${v.tekst} ${MAKER.klaar}` : v.tekst, 6.5, v.beeld?.[bewaard.stijl]); hud.meld(maker ? zeg(`De maker: ${n} van ${rij.length}`, `The maker: ${n} of ${rij.length}`) : zeg(`Gevonden: ${n} van ${rij.length}`, `Found: ${n} of ${rij.length}`), 2.6);
 }
 
