@@ -7,7 +7,7 @@ import type { Toestand } from '../../sim/vlucht';
 import { getal, zeg } from '../../taal';
 import { BANEN } from '../route';
 import { KRAAN } from '../stad/haven';
-import { RP } from '../stad/raadhuis';
+import { NEST, RP } from '../stad/raadhuis';
 import { BIJBOOG, hetSchip, VAART } from '../stad/schepen';
 import { DEUR, inSluis, SLUIS } from '../stad/sluis';
 import { hijst, klem, krimp, SLAGEN, SLUITEN, sluit, TIJ, TIJDPOORT, TONEEL, VOET, zacht, zetGetij } from '../stad/toneel';
@@ -55,7 +55,7 @@ const TE_LAAT = zeg('Te laat: over de straat heen!', 'Too late: over the street!
 /** Bij deze delen zie je op een briefje hoe je ervoor staat. */
 const TUSSENSTAND: Ding[] = ['raam', 'vis', 'kerk', 'waag', 'open'];
 
-const P = TIJDPOORT, HART = new Vector3(P.x, P.h, -P.y), NEUS = new Vector3(P.naar[0], 0, -P.naar[1]).normalize(), SLUISHART = new Vector3(SLUIS.x, 1.5, -SLUIS.y), r1 = new Vector3(), r2 = new Vector3();
+const P = TIJDPOORT, HART = new Vector3(P.x, P.h, -P.y), NEUS = new Vector3(P.naar[0], 0, -P.naar[1]).normalize(), SLUISHART = new Vector3(SLUIS.x, 1.5, -SLUIS.y), NESTHART = (([x, y]) => new Vector3(x, NEST.h + 2, -y))(RP(0, NEST.t)), r1 = new Vector3(), r2 = new Vector3();
 /** Een rij getallen, om de kwart seconde een, op een moment ertussenin. */
 const lees = (rij: readonly number[], tijd: number) => { const i = klem(tijd / PAS, 0, rij.length - 1), a = Math.floor(i), b = Math.min(rij.length - 1, a + 1); return rij[a] + (rij[b] - rij[a]) * (i - a); };
 
@@ -128,7 +128,8 @@ class Verhaal implements Vorm {
   }
   doel(pos: Vector3) {
     if (TONEEL.open >= 0 && TONEEL.dicht < 0) return { doe: TONEEL.twaalf >= 0 ? zeg('Nu! Nog voor het vloed is', 'Now! Before the tide is in') : zeg('Voor het vloed is door', 'Before high tide, through'), wat: zeg('De tijdpoort', 'The time gate'), ver: pos.distanceTo(HART) };
-    if (this.op.sluis <= this.tijd && this.ver < DEUREN) return { doe: this.over <= this.tijd ? zeg('De sluis is dicht: eroverheen', 'The lock has closed: go over') : zeg('Erdoor voor de deuren dicht zijn', 'Through, before the doors close'), wat: zeg('De Donkere Sluis', 'The Donkere Sluis'), ver: pos.distanceTo(SLUISHART) }; return null;
+    if (this.op.sluis <= this.tijd && this.ver < DEUREN) return { doe: this.over <= this.tijd ? zeg('De sluis is dicht: eroverheen', 'The lock has closed: go over') : zeg('Erdoor voor de deuren dicht zijn', 'Through, before the doors close'), wat: zeg('De Donkere Sluis', 'The Donkere Sluis'), ver: pos.distanceTo(SLUISHART) };
+    if (this.ver >= BEGINT.markt) return { doe: zeg('Omhoog langs het dak', 'Up along the roof'), wat: zeg('Het ooievaarsnest', 'The stork’s nest'), ver: pos.distanceTo(NESTHART) }; return null;
   }
   /** Van alles duwt je een beetje, maar er is nooit iets waar je tegen te pletter vliegt: het schip tilt je op, de sluisdeuren drukken je naar het midden en voor een dichte sluis stijg je vanzelf. */
   duw(t: Toestand) {
