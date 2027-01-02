@@ -228,9 +228,16 @@ function vraagSlot() {
 function slotKlaar(vast: boolean) { if (vast) { bewaard.scherm.vast = true; bewaar(bewaard); } $('slot').hidden = true; hud.toon(besturing, !uitlegAf); hud.flow(take ? 1 : null); toonLijst(); nul = null; stilTijd = 0; geluid.start(); draai.legUit(true); naarFase('aanloop'); }
 
 // ---- de route: lichtspoor, volgende plek en de pijl voor wie verdwaalt
-const verderop = new Vector3();
+const verderop = new Vector3(), lampje = new Vector3();
+/** Gaat er in het verhaal een doorgang dicht, dan komen de lijn en zijn lichtjes omhoog, zodat ze eroverheen wijzen. */
+let gehesen = 0;
+function hijsLijn() {
+  const h = take && fase !== 'start' ? (VERLOOP?.hef ?? null) : null, d = h?.deel ?? 0; if (d === gehesen) return; const op = h ?? rondeGids.hef!, L = teller.lichtjes; rondeGids.hef = h; gehesen = d;
+  for (let i = Math.ceil((op.van - tuning.lichtjes.eerste) / baan.tussen); i < L.length && tuning.lichtjes.eerste + i * baan.tussen < op.tot; i++) L[i].copy(rondeGids.op(tuning.lichtjes.eerste + i * baan.tussen, lampje));
+  beeld.hangSlinger(L); beeld.zetLichtjes(teller.aan, metLichtjes());
+}
 function wijsWeg(dt: number) {
-  const bezig = fase === 'vliegt' || fase === 'terug' || fase === 'aanloop' || fase === 'start'; beeld.zetSpoor(bezig ? gids : null); if (!gids || fase !== 'vliegt') { hud.wijzer(null); return; }
+  const bezig = fase === 'vliegt' || fase === 'terug' || fase === 'aanloop' || fase === 'start'; hijsLijn(); beeld.zetSpoor(bezig ? gids : null); if (!gids || fase !== 'vliegt') { hud.wijzer(null); return; }
   gids.volg(t.pos);
   gids.op(gids.s + 14 + Math.min(20, gids.naast * 0.5), verderop).applyMatrix4(beeld.cam.matrixWorldInverse); const w = wijs(verderop, gids.naast, wijst); kwijt = w ? kwijt + dt : 0; wijst = !!w && kwijt > 0.6; hud.wijzer(wijst ? w : null);
   if (gids.ronden > topRonden) { topRonden = gids.ronden; if (!race) rondeRond(); }
@@ -315,7 +322,7 @@ function verhaal(): boolean {
   const V = VERLOOP!, T = take!; if (V.duw(t)) { if (t.dichtst > 0.4) T.s.flow = Math.max(1, T.s.flow - DT * 3); }
   for (const v of V.stap((gids ?? rondeGids).s, T.tijd, T.avond)) voorval(v); const k = V.knap(t); if (k) { for (const g of T.extra(k.naam, k.punten)) gebeurt(g); const w = V.winst; if (w) { T.s.klok = Math.max(0, T.s.klok - w); hud.briefje(V.tekst.winst, 'winst', rustig); geluid.voorval('winst'); } } return V.door(vorige.pos, t.pos);
 }
-function voorval(v: Voorval) { geluid.voorval(v.naam, v.slagen); if (v.tel) hud.slag(v.tel, rustig); if (v.briefje) hud.briefje(v.briefje[0], v.briefje[1] ? 'goed' : 'laat', rustig); if (v.kop) { lijstAf = true; hud.lijstWeg(rustig); toonDeel(v.kop, v.meld); } else if (v.meld) hud.meld(v.meld, 2.8); if (v.kaart) hud.kaartje(...v.kaart, 6); }
+function voorval(v: Voorval) { geluid.voorval(v.naam, v.slagen); if (v.tel) hud.slag(v.tel, rustig, v.slagen); if (v.briefje) hud.briefje(v.briefje[0], v.briefje[1] ? 'goed' : 'laat', rustig); if (v.kop) { lijstAf = true; hud.lijstWeg(rustig); toonDeel(v.kop, v.meld); } else if (v.meld) hud.meld(v.meld, 2.8); if (v.kaart) hud.kaartje(...v.kaart, 6); }
 function poortje(w: 'door' | 'mis' | 'klaar') {
   if (samen) {
     if (samen.poort(race!.bij, race!.eind) && w !== 'klaar') kamer()?.stand(samen.splits, null); beeld.zetPoorten(race!.poorten, race!.bij); if (w === 'mis') { geluid.mis(); hud.meld(zeg(`Poort gemist, plus ${tuning.race.straf} seconden`, `Gate missed, plus ${tuning.race.straf} seconds`), 1.4); return; }
@@ -328,7 +335,7 @@ function poortje(w: 'door' | 'mis' | 'klaar') {
 const poortNu = (r: Race) => `${zeg('poort', 'gate')} ${Math.min(r.bij + 1, r.poorten.length)} ${zeg('van', 'of')} ${r.poorten.length}`;
 /** De regels boven in beeld; per soort vlucht een andere klok. */
 function klokStand() {
-  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} ${zeg('punten', 'points')}`, VERLOOP?.klok(take.avond)); if (VERLOOP) hud.haast(VERLOOP.haast(take.avond)); hud.doelen(take.s.opdrachten, baan.opdrachten.map(o => o.soort), wenk?.nummer ?? -1); hud.flow(take.s.flow); }
+  if (take) { hud.accu(1 - take.avond, `${nl(Math.round(take.s.punten))} ${zeg('punten', 'points')}`, VERLOOP?.klok(take.avond), VERLOOP?.peil); if (VERLOOP) hud.haast(VERLOOP.haast(take.avond)); hud.doelen(take.s.opdrachten, baan.opdrachten.map(o => o.soort), wenk?.nummer ?? -1); hud.flow(take.s.flow); }
   else if (samen && race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), `${samen.anderen.size ? `${rang(samen.plaats)} ${zeg('van', 'of')} ${samen.anderen.size + 1}, ` : ''}${poortNu(race)}`, race.bij / race.poorten.length);
   else if (race) hud.klok(nl(Math.floor(race.eind * 10) / 10, 1), poortNu(race), race.bij / race.poorten.length);
   else hud.klok(nl(Math.floor(tijd * 10) / 10, 1), lampjes(teller.gepakt), tijd / tuning.proef.doel);

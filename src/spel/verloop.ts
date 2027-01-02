@@ -4,7 +4,9 @@ import type { Toestand } from '../sim/vlucht';
 import type { Reden } from './take';
 
 /** Iets wat nu gebeurt. `kop`: het begin van een nieuw deel. `naam` is ook de naam van het geluid. */
-export interface Voorval { naam: string; kop?: string; meld?: string; kaart?: [kop: string, tekst: string]; slagen?: number; /** Groot in beeld, één tel lang: de zoveelste slag. */ tel?: number; /** Een los briefje onder de klok: goed of slecht nieuws over de tijd. */ briefje?: [tekst: string, goed: boolean] }
+export interface Voorval { naam: string; kop?: string; meld?: string; kaart?: [kop: string, tekst: string]; slagen?: number; /** Groot in beeld, één tel lang: de zoveelste slag, of hoeveel tellen je nog hebt. */ tel?: number; /** Een los briefje onder de klok: goed of slecht nieuws over de tijd. */ briefje?: [tekst: string, goed: boolean] }
+/** Een stuk van de route waar de lijn hoger loopt dan gewoonlijk, in meters langs de route. `deel` gaat van 0 naar 1 terwijl hij omhoogkomt. */
+export interface Hef { van: number; tot: number; h: number; deel: number }
 export interface Verloop {
   /** Een nieuwe vlucht: alles staat klaar. */
   begin(): void;
@@ -30,6 +32,10 @@ export interface Verloop {
   haast(deel: number): 0 | 1 | 2;
   /** Waar je nu heen moet, als het verhaal dat bepaalt. */
   doel(pos: Vector3): { doe: string; wat: string; ver: number } | null;
+  /** De klok is water dat stijgt: het vakje bovenin loopt dan vol in plaats van leeg. */
+  readonly peil?: boolean;
+  /** Een doorgang is dicht: daar loopt de lijn nu bovenlangs. */
+  readonly hef?: Hef | null;
   readonly kop: Partial<Record<Reden, string>>;
   readonly tekst: { winst: string; bijna: string; over: string; opnieuw: string; slot: string; merk: string };
 }

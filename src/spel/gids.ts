@@ -1,9 +1,10 @@
 // De gids weet waar je op de route bent, waar je heen moet en of je verdwaald bent. Zuivere logica, zonder browser.
-import { CatmullRomCurve3, Vector3 } from 'three';
+import { CatmullRomCurve3, MathUtils, Vector3 } from 'three';
 import type { Houding, Opname } from './opname';
 import type { Baan } from '../baan';
 import { BANEN } from '../route';
 import { tuning } from '../tuning';
+import type { Hef } from './verloop';
 
 export interface Halte { naam: string; s: number }
 const STAP = 1; // één punt per meter
@@ -29,6 +30,8 @@ export class Gids {
   /** Zo vaak ben je de start weer voorbij gekomen. */
   ronden = 0;
   private readonly p: Vector3[] = [];
+  /** Hier loopt de lijn nu hoger, omdat je er niet onderdoor kunt. */
+  hef: Hef | null = null;
 
   constructor(punten: Vector3[], rond: boolean) {
     this.rond = rond; const lijn = new CatmullRomCurve3(punten, rond, 'centripetal'); lijn.arcLengthDivisions = punten.length * 24;
@@ -37,7 +40,10 @@ export class Gids {
 
   /** Brengt een afstand terug naar de lijn: rond loopt door, een open lijn stopt aan het eind. */
   private eerlijk(s: number) { return this.rond ? ((s % this.lengte) + this.lengte) % this.lengte : Math.min(this.lengte, Math.max(0, s)); }
-  op(s: number, uit: Vector3): Vector3 { const e = this.eerlijk(s) / STAP, i = Math.min(this.p.length - 2, Math.floor(e)); return uit.lerpVectors(this.p[i], this.p[i + 1], e - i); }
+  op(s: number, uit: Vector3): Vector3 {
+    const e = this.eerlijk(s) / STAP, i = Math.min(this.p.length - 2, Math.floor(e)), h = this.hef; uit.lerpVectors(this.p[i], this.p[i + 1], e - i);
+    if (h && uit.y < h.h && e > h.van && e < h.tot) uit.y += (h.h - uit.y) * h.deel * MathUtils.smoothstep(e, h.van, h.van + 20) * (1 - MathUtils.smoothstep(e, h.tot - 20, h.tot)); return uit;
+  }
   dichtstOver(x: number, z: number): number { let best = 0, d = 1e9; this.p.forEach((p, i) => { const q = (p.x - x) ** 2 + (p.z - z) ** 2; if (q < d) { d = q; best = i; } }); return best * STAP; }
   opnieuw(s = 0) { this.s = s; this.naast = this.ronden = 0; }
 

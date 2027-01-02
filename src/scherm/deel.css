@@ -8,8 +8,15 @@
 /* De klok wordt krap: eerst klopt hij rood, bij de slagen staat hij vast op twaalf. */
 #accu.krap>i,#accu.slaat>i{box-shadow:0 0 0 2px #ff5a3c,0 0 18px rgba(255,80,40,.65)}#accu.krap{animation:krap 1s ease-out infinite}#accu.slaat>i{background:#8f1d14}#accu.slaat #accuvol{opacity:0}#accu.slaat~#licht,#accu.slaat~#doelen{visibility:hidden}
 @keyframes krap{0%{scale:1.07}35%{scale:1}}
+/* 1670: de klok is het water zelf. Het vakje is een peilglas dat volloopt tot het vloed is, met aan de zijkant de voeten van een peilschaal. */
+#accu.peil{width:136px}#accu.peil>i{padding:0;border-radius:11px;background:rgba(14,24,30,.66)}#accu.peil #accudonker{display:none}#klok #accu.peil b{font-size:17px;text-shadow:0 1px 5px rgba(4,18,24,.95),0 0 2px rgba(4,18,24,.8)}
+#accu.peil #accuvol,#accu.peil.laag #accuvol,#accu.peil.leeg #accuvol{position:relative;border-radius:0;opacity:1;background:linear-gradient(#5fb0a8,#2c7d80 45%,#164c58)}#accu.peil.leeg>i{animation:none}
+#accu.peil #accuvol::before{content:"";position:absolute;left:-24px;right:0;bottom:calc(100% - 2px);height:5px;background:radial-gradient(9px 5px at 50% 100%,#8fd0c4 92%,transparent) 0 0/24px 5px;animation:golfje 1.9s linear infinite}
+#accu.peil>i::after{content:"";position:absolute;left:6px;top:3px;bottom:3px;width:8px;opacity:.8;background:repeating-linear-gradient(0deg,#fff6e4 0 1.5px,transparent 1.5px 4.7px)}
+#accu.peil.slaat>i{background:rgba(14,24,30,.66)}#accu.peil~#briefje{right:calc(50% + 78px)}
+@keyframes golfje{to{transform:translateX(24px)}}
 #briefje{position:absolute;top:2px;right:calc(50% + 62px);white-space:nowrap;font-style:normal;font-weight:700;font-size:15px;line-height:30px;padding:0 11px;border-radius:15px;color:#fff6e4;background:#2f6b45;text-shadow:none;animation:briefje .32s cubic-bezier(.2,1.5,.4,1)}#briefje.laat{background:#a5301f}#briefje.winst{background:#ffd34d;color:#3a0d1a}
 @keyframes briefje{from{opacity:0;transform:translateX(14px)}}
 #slag{position:absolute;inset:0;pointer-events:none}#slag>b{position:absolute;left:0;right:0;top:calc(62px + var(--vb));text-align:center;font-family:Federo,serif;font-weight:400;font-size:76px;line-height:1;color:#fff6e4;text-shadow:0 2px 22px rgba(70,10,0,.9),0 0 4px rgba(70,10,0,.8)}#slag.laatste>b{color:#ffb199}
 #slag>i{position:absolute;inset:0;opacity:0;background:radial-gradient(closest-side at 50% 50%,transparent 62%,rgba(206,38,16,.85) 125%)}
-@media (prefers-reduced-motion:reduce){#accu.krap,#briefje{animation:none}}
+@media (prefers-reduced-motion:reduce){#accu.krap,#briefje,#accu.peil #accuvol::before{animation:none}}

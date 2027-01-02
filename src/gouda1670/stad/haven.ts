@@ -19,7 +19,14 @@ export function spitsraam(t: Timmer, x: number, y0: number, b: number, h: number
 /** Midden van de stadskraan op de kaderand, en de punt van de arm boven het water. */
 export const KRAAN = { x: 80.6, y: -174.8, hoek: 0.785, punt: [74.5, -180.3] as [number, number] };
 /** De stadskraan: nummer 27 op de kaart van Blaeu, aan de kaderand recht voor het Gasthuis. Hij stond er in 1429 al en tilde in juni 1668 de stenen voor de Waag uit het schip, dus het is nog dezelfde hoge, dichte kast als in 1450, nu zwart van de teer. */
-export const bouwHaven = (w: Werk) => stadskraan(w, KRAAN.x, KRAAN.y, KRAAN.hoek, 0.62);
+export const bouwHaven = (w: Werk) => stadskraan(w, KRAAN.x, KRAAN.y, KRAAN.hoek, 0.62, false);
+/** Wat er aan de kraan hangt: een blok blauwe steen in een strop van touw. De haak zit op de oorsprong, de onderkant 1,65 meter lager. */
+export const HAAK = 1.65;
+export function steenlast(t: Timmer) {
+  const touw: Kleur = [150, 126, 88], steen: Kleur = [118, 124, 130], a = 0.62, b = 0.4, o = -HAAK, h = 0.72; t.verf([58, 54, 52], MAT.glans).ring(0, 0, 0.05, 0.05, -0.12, 0.16, 6).staaf([0, -0.1, 0], [0.13, -0.24, 0], 0.03, 5).staaf([0.13, -0.24, 0], [0.02, -0.33, 0], 0.03, 5);
+  t.verf(steen, 0).blok(-a, o, -b, a, o + h, b, ''); t.verf(tint(steen, 1.16), 0).blok(-a - 0.012, o + h - 0.06, -b - 0.012, a + 0.012, o + h + 0.01, b + 0.012, '').blok(-a - 0.012, o - 0.01, -b - 0.012, a + 0.012, o + 0.05, b + 0.012, '');
+  t.verf(touw, 0); for (const x of [-0.34, 0.34]) { t.blok(x - 0.03, o - 0.035, -b - 0.035, x + 0.03, o + h + 0.035, b + 0.035, 't'); for (const z of [-b - 0.01, b + 0.01]) t.staaf([x, o + h, z], [0, -0.3, 0], 0.026, 5); } t.staaf([a, o + 0.2, 0.2], [a + 0.5, o - 1.1, 0.5], 0.014, 4); // en een lijntje om hem recht te houden
+}
 
 /** Palen en een ligger langs de houten kanten: het Bolwerk, het Verlaat, de IJssel en de smalle sloten. */
 export function bouwPalen(w: Werk, kade: Int16Array) {

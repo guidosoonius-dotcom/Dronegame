@@ -34,17 +34,17 @@ export const hud = {
   },
   klok(groot: string, klein: string, deel: number) { this.wijzerplaat(false); tekst($('tijd'), groot); tekst($('licht'), klein); $('balk').style.transform = `scaleX(${Math.min(1, Math.max(0, deel)).toFixed(3)})`; },
   /** De accu: het vak loopt zichtbaar leeg. Het donkere cijfer ligt op het gevulde deel, het lichte op de rest. */
-  /** `uur`: vlieg je op de klok, dan staat de tijd erin in plaats van het percentage. */
-  accu(deel: number, klein: string, uur?: string) {
-    this.wijzerplaat(true); const p = uur ?? `${Math.ceil(deel * 100)}%`; $('accu').classList.toggle('uur', !!uur); tekst($('accudeel'), p); tekst($('accudonker'), p); tekst($('licht'), klein);
-    $('accuvol').style.transform = `scaleX(${deel.toFixed(4)})`; $('accudonker').style.clipPath = `inset(0 ${((1 - deel) * 100).toFixed(2)}% 0 0)`; const a = $('accu').classList; a.toggle('laag', deel <= 0.3); a.toggle('leeg', deel <= 0.12);
+  /** `uur`: vlieg je op de klok, dan staat de tijd erin in plaats van het percentage. `peil`: de klok is water, en dat stijgt van onderen. */
+  accu(deel: number, klein: string, uur?: string, peil = false) {
+    this.wijzerplaat(true); const p = uur ?? `${Math.ceil(deel * 100)}%`; $('accu').classList.toggle('uur', !!uur); $('accu').classList.toggle('peil', peil); tekst($('accudeel'), p); tekst($('accudonker'), p); tekst($('licht'), klein);
+    $('accuvol').style.transform = peil ? `translateY(${(deel * 100).toFixed(2)}%)` : `scaleX(${deel.toFixed(4)})`; $('accudonker').style.clipPath = `inset(0 ${((1 - deel) * 100).toFixed(2)}% 0 0)`; const a = $('accu').classList; a.toggle('laag', deel <= 0.3); a.toggle('leeg', deel <= 0.12);
   },
   /** Alleen bij een vlucht op de klok. 0 rustig, 1 het laatste uur: de klok klopt rood, 2 de klok slaat. */
   haast(n: number) { const a = $('accu').classList; a.toggle('krap', n === 1); a.toggle('slaat', n === 2); },
   /** Een briefje onder de klok: tijd gewonnen, voor op schema of te laat. */
   briefje(t: string, soort: 'goed' | 'laat' | 'winst', stil: boolean) { const e = $('briefje'); tekst(e, t); e.className = soort; e.hidden = true; void e.offsetWidth; e.hidden = false; clearTimeout(briefKlok); briefKlok = window.setTimeout(() => { e.hidden = true; }, soort === 'winst' ? 2000 : 3000); if (soort === 'winst' && !stil) $('accu').animate([{ transform: 'scale(1.22)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,1.8,.4,1)' }); },
-  /** De zoveelste slag: kort een groot cijfer onder de klok, en een rode gloed langs de rand van het beeld. */
-  slag(n: number, stil: boolean) { const e = $('slag'); tekst(e.firstElementChild as HTMLElement, String(n)); e.hidden = false; e.classList.toggle('laatste', n > 9); for (const a of e.getAnimations({ subtree: true })) a.cancel(); const D = { duration: 900, fill: 'forwards' as const, easing: 'ease-out' }; (e.firstElementChild as HTMLElement).animate(stil ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }] : [{ opacity: 0, transform: 'scale(1.7)' }, { opacity: 1, transform: 'none', offset: 0.14 }, { opacity: 0.95, offset: 0.6 }, { opacity: 0, transform: 'scale(.94)' }], D); if (!stil) (e.lastElementChild as HTMLElement).animate([{ opacity: 0.35 + 0.05 * n }, { opacity: 0 }], D); },
+  /** De zoveelste slag: kort een groot cijfer onder de klok, en een rode gloed langs de rand van het beeld. `hoe`: de hoeveelste het is, als het cijfer aftelt. */
+  slag(n: number, stil: boolean, hoe = n) { const e = $('slag'); tekst(e.firstElementChild as HTMLElement, String(n)); e.hidden = false; e.classList.toggle('laatste', hoe > 9); for (const a of e.getAnimations({ subtree: true })) a.cancel(); const D = { duration: 900, fill: 'forwards' as const, easing: 'ease-out' }; (e.firstElementChild as HTMLElement).animate(stil ? [{ opacity: 1 }, { opacity: 1, offset: 0.7 }, { opacity: 0 }] : [{ opacity: 0, transform: 'scale(1.7)' }, { opacity: 1, transform: 'none', offset: 0.14 }, { opacity: 0.95, offset: 0.6 }, { opacity: 0, transform: 'scale(.94)' }], D); if (!stil) (e.lastElementChild as HTMLElement).animate([{ opacity: 0.35 + 0.05 * hoe }, { opacity: 0 }], D); },
   /** Onder de accu het teken van elke opdracht: de rand loopt vol, en gehaald is een vinkje. `nu` is de opdracht die aan de beurt is. */
   doelen(d: { deel: number; klaar: boolean }[], soorten: Soort[], nu: number) {
     const p = $('doelen'); p.hidden = !d.length; d.forEach((x, i) => {

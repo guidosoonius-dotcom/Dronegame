@@ -6,12 +6,12 @@ import { heet, zeg } from '../taal';
 import { vind } from './panden';
 
 type Plek = readonly [number, number]; // oost, noord
-/** `top`: tot welke hoogte je er nog in vliegt (gewoon 9 meter); `bord`: hoe hoog het bordje bij het begin hangt. */
-export interface Steeg { naam: string; a: Plek; b: Plek; top?: number; bord?: number; hoe?: 'onder' | 'over' } // `hoe`: je vliegt er niet door, maar onder of over
+/** `top`: tot welke hoogte je er nog in vliegt (gewoon 9 meter), `laag`: vanaf welke hoogte; `half`: een smalle doorgang, het telt als je halverwege zo dicht bij het midden zit (in meters); `bord`: hoe hoog het bordje bij het begin hangt. */
+export interface Steeg { naam: string; a: Plek; b: Plek; top?: number; laag?: number; half?: number; bord?: number; hoe?: 'onder' | 'over' } // `hoe`: je vliegt er niet door, maar onder of over
 export type Doel =
   | { wat: 'iconen'; namen: string[] }
   | { wat: 'rakel'; meters: number; binnen: number }
-  | { wat: 'stegen'; stegen: Steeg[] }
+  | { wat: 'stegen'; stegen: Steeg[]; nodig?: number } // `nodig`: zoveel ervan is genoeg; gewoon moet je ze allemaal
   | { wat: 'onder'; plek: string; hoog: number; meters: number; vakken: { a: Plek; b: Plek; diep: number }[] }
   | { wat: 'rondje'; om: string; x: number; z: number; straal: number }
   | { wat: 'onthulling'; steeg: Steeg; toon: string; sec: number; ver?: number } // `ver`: ook in beeld als het verder weg is dan gewoonlijk
@@ -49,13 +49,17 @@ export function stapOpdracht(o: Opdracht, s: OpStand, k: Kijk): string | null {
     case 'iconen': { const n = d.namen.filter(k.gefilmd).length, voor = h[0] ?? 0; h[0] = n; s.deel = n / d.namen.length; if (n === d.namen.length) return af(''); return n > voor ? zeg(`${n} van ${d.namen.length} iconen`, `${n} of ${d.namen.length} landmarks`) : null; }
     case 'rakel': { if (k.t.dichtst < d.binnen) h[0] = (h[0] ?? 0) + k.weg; s.deel = Math.min(1, (h[0] ?? 0) / d.meters); return s.deel >= 1 ? af('') : null; }
     case 'stegen': { // per steeg: van welk uiteinde kwam je, en hoe ver ben je
-      let uit: string | null = null, klaar = 0;
+      let uit: string | null = null, klaar = 0; const nodig = d.nodig ?? d.stegen.length;
       d.stegen.forEach((st, i) => {
-        const j = i * 2; if (h[j] === 9) { klaar++; return; } const u = inSteeg(k, st); if (u === null) { h[j] = 0; return; }
+        const j = i * 2, af1 = () => { h[j] = 9; klaar++; uit = `${heet(st.naam)}, ${klaar} ${zeg('van', 'of')} ${nodig}`; }; if (h[j] === 9) { klaar++; return; }
+        if (st.half) { // zo kort dat je er in één stap doorheen kunt zijn: kijk waar je het midden kruist, h[j] is waar je net was (plus 100)
+          const p = langs(k.t.pos.x, -k.t.pos.z, st.a, st.b), u0 = h[j] - 100, zij = h[j + 1], f = (0.5 - u0) / (p.u - u0), ver = Math.abs(p.u - u0) * p.l; if (h[j] && f > 0 && f <= 1 && ver < 4 && Math.abs(zij + (p.zij - zij) * f) < st.half && k.t.pos.y < (st.top ?? 9) && k.t.pos.y > (st.laag ?? -9)) return af1(); h[j] = p.u + 100; h[j + 1] = p.zij; return;
+        }
+        const u = inSteeg(k, st); if (u === null) { h[j] = 0; return; }
         if (!h[j]) { if (u < 0.3) { h[j] = 1; h[j + 1] = u; } else if (u > 0.7) { h[j] = -1; h[j + 1] = 1 - u; } return; } // alleen wie vooraan begint telt
-        h[j + 1] = h[j] > 0 ? u : 1 - u; if (h[j + 1] > 0.88) { h[j] = 9; klaar++; uit = `${heet(st.naam)}, ${klaar} ${zeg('van', 'of')} ${d.stegen.length}`; }
+        h[j + 1] = h[j] > 0 ? u : 1 - u; if (h[j + 1] > 0.88) af1();
       });
-      s.deel = klaar / d.stegen.length; return klaar === d.stegen.length ? af('') : uit;
+      s.deel = Math.min(1, klaar / nodig); return klaar >= nodig ? af('') : uit;
     }
     case 'onder': { const v = d.vakken.some(v => { const p = langs(k.t.pos.x, -k.t.pos.z, v.a, v.b); return p.u > 0 && p.u < 1 && p.zij < 0 && p.zij > -v.diep; }); h[0] = v && k.t.pos.y < d.hoog ? (h[0] ?? 0) + k.weg : 0; s.deel = Math.min(1, h[0] / d.meters); return s.deel >= 1 ? af('') : null; }
     case 'rondje': {

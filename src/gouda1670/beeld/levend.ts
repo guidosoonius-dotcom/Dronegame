@@ -17,6 +17,7 @@ import { Volk } from '../stad/volk';
 import mensenFoto from './later/mensen.webp?url';
 import mensenUrl from './later/mensen.txt?url';
 import { Rook, type Schoorsteen } from '../../gouda1450/beeld/rook';
+import { Tijdpoort } from '../../gouda1450/beeld/tijdpoort';
 import { Vliegen } from '../../gouda1450/beeld/vliegen';
 import { Getij } from './getij';
 import { VUUR_VOL } from './sfeer';
@@ -24,14 +25,14 @@ import { vliegenplek } from '../stad/drukte';
 export type { Levend, Podium };
 
 class Leven1670 implements Levend {
-  private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private readonly gloed: Gloed; private readonly p: Podium; private readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4(); private readonly raderen: Grapjes; private readonly getij: Getij;
-  constructor(p: Podium, pijpen: readonly Schoorsteen[]) { this.p = p; this.getij = new Getij(p); new Rook(p, pijpen); new Vliegen(p, vliegenplek()); this.gloed = new Gloed(p); this.raderen = new Grapjes(p, [...ROEREND, ...STUKKEN]); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)); }
+  private volk: Volk | null = null; private beeld: Volkbeeld | null = null; private readonly gloed: Gloed; private readonly p: Podium; private readonly kegel = new THREE.Frustum(); private readonly kijk = new THREE.Matrix4(); private readonly raderen: Grapjes; private readonly getij: Getij; private readonly poort: Tijdpoort;
+  constructor(p: Podium, pijpen: readonly Schoorsteen[]) { this.p = p; this.getij = new Getij(p); new Rook(p, pijpen); new Vliegen(p, vliegenplek()); this.gloed = new Gloed(p); this.raderen = new Grapjes(p, [...ROEREND, ...STUKKEN]); this.poort = new Tijdpoort(p); void this.haal().catch(e => console.warn('De mensen bleven weg:', e)); }
   private async haal() {
     const [lijven, huid] = await Promise.all([pakUit(mensenUrl), beeldVan(mensenFoto)]); await adem(); const pak = new Pakket<MensKop>(lijven), n = pak.kop.lagen, vellen = stapel(new Vlakvuller(this.p.gl), huid, n, 512, i => [((n + (i >> 2)) % 4) * 512 + (i % 2) * 256, ((n + (i >> 2)) >> 2) * 512 + ((i % 4) >> 1) * 256]); await adem();
     const volk = new Volk(), beeld = new Volkbeeld(this.p, pak, vellen, volk.mensen, volk.paren); await warm(this.p, beeld.beelden); this.volk = volk; this.beeld = beeld;
   }
   stap(tijd: number, b: Blik, wie: Wie) {
-    this.getij.stap(); this.kegel.setFromProjectionMatrix(this.kijk.multiplyMatrices(this.p.cam.projectionMatrix, this.p.cam.matrixWorldInverse)); this.raderen.stap(this.p.cam.position, tijd, this.kegel); this.vuren(tijd); if (!this.volk || !this.beeld) return this.gloed.klaar();
+    this.getij.stap(); this.poort.stap(); this.kegel.setFromProjectionMatrix(this.kijk.multiplyMatrices(this.p.cam.projectionMatrix, this.p.cam.matrixWorldInverse)); this.raderen.stap(this.p.cam.position, tijd, this.kegel); this.vuren(tijd); if (!this.volk || !this.beeld) return this.gloed.klaar();
     this.volk.stap(tijd, wie); this.beeld.stap(b, this.p.cam.position, this.p.u.uLampen.value as number, this.gloed, this.kegel); this.gloed.klaar();
   }
   /** De vuren flakkeren, elk op zijn eigen maat. */

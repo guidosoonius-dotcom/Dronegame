@@ -16,6 +16,8 @@ export const BALANS = { h: 3.42, arm: 1.25 };
 
 const ZAND: Kleur = [205, 192, 162], MARMER: Kleur = [232, 229, 220], BAKSTEEN: Kleur = [150, 98, 76], WITTEKALK: Kleur = [218, 208, 186], PLANK: Kleur = [128, 100, 68], LUIK: Kleur = [132, 58, 42], BUITEN: Kleur = [96, 100, 78], DEUR: Kleur = [112, 84, 58], KLINKER: Kleur = [150, 112, 86], HARDSTEEN: Kleur = [118, 126, 132];
 const B = WAAG.half, D = WAAG.diep, ZW = 0.8, VW = 0.9, VERD = 6.5, LIJST = 11.2, GOOT = 12.3, ZOLDER = 6.02;
+/** Zo ver boven de balk hangt een schaal aan de zolder. */
+export const OPHANG = ZOLDER - 0.5 - BALANS.h;
 const WAPENS: Kleur[][] = [[[60, 96, 150], [222, 182, 74]], [[170, 50, 44], [230, 214, 170]]];
 type P = [number, number, number]; interface Ruit { x: number; b: number; y0: number; y1: number }
 const VOOR: Boog = { x: 0, b: 2.86, y0: 0, ys: 3.8 }, ZIJ = (oost: boolean): Boog[] => (oost ? [3.95, 9.28] : [4, 9.31]).map(v => ({ x: oost ? v - D / 2 : D / 2 - v, b: 2.64, y0: 0, ys: 3.9 }));
@@ -143,7 +145,7 @@ export function bouwWaag(w: Werk) {
 
 /** Een weegschaal, met het draaipunt op de oorsprong en de balk langs x. Links de koopwaar, rechts de gewichten: de kant met kaas rust op de vloer. */
 export function weegschaal(t: Timmer, lading: 'kaas' | 'vlas' | 'zak' | 'leeg', zaad: number) {
-  const r = dobbel(zaad), { h, arm } = BALANS, ijzer: Kleur = [70, 64, 60], touw: Kleur = [146, 120, 82], tot = ZOLDER - 0.5 - h; t.verf(ijzer, MAT.glans).staaf([0, 0.5, 0], [0, tot, 0], 0.028, 5).blok(-0.05, -0.08, -0.06, -0.03, 0.55, 0.06).blok(0.03, -0.08, -0.06, 0.05, 0.55, 0.06).blok(-0.06, 0.48, -0.07, 0.06, 0.56, 0.07).staaf([0, 0, 0], [0, 0.42, 0], 0.016, 4);
+  const r = dobbel(zaad), { h, arm } = BALANS, ijzer: Kleur = [70, 64, 60], touw: Kleur = [146, 120, 82], tot = OPHANG; t.verf(ijzer, MAT.glans).staaf([0, 0.5, 0], [0, tot, 0], 0.028, 5).blok(-0.05, -0.08, -0.06, -0.03, 0.55, 0.06).blok(0.03, -0.08, -0.06, 0.05, 0.55, 0.06).blok(-0.06, 0.48, -0.07, 0.06, 0.56, 0.07).staaf([0, 0, 0], [0, 0.42, 0], 0.016, 4);
   for (const s of [-1, 1]) { t.verf(ijzer, MAT.glans); const A: P[] = [[0, 0.05, 0], [s * 0.5, 0.07, 0], [s * 1, 0.02, 0], [s * arm, 0.05, 0]]; for (let i = 0; i < 3; i++) t.balk(A[i], A[i + 1], 0.05, 0.1 - i * 0.02, false); t.staaf([s * arm, 0.05, 0], [s * arm, -0.14, 0], 0.02, 4);
     const y = s < 0 ? 0.08 - h : 0.36 - h, a = 0.385, c = 0.5; t.verf([122, 92, 60], H.lig).blok(s * arm - a, y, -c, s * arm + a, y + 0.05, c).verf([86, 64, 44], 0).blok(s * arm - a, y - 0.05, -c + 0.1, s * arm + a, y, -c + 0.18).blok(s * arm - a, y - 0.05, c - 0.18, s * arm + a, y, c - 0.1);
     for (const p of [-1, 1]) for (const q of [-1, 1]) { const o: P = [s * arm, -0.14, 0], e: P = [s * arm + p * (a - 0.03), y + 0.04, q * (c - 0.04)], m = (f: number): P => [o[0] + (e[0] - o[0]) * f, o[1] + (e[1] - o[1]) * f, e[2] * f]; t.verf(touw, 0).staaf(o, e, 0.0145, 5).verf([86, 60, 42], 0).staaf(m(0.57), m(0.66), 0.022, 5).staaf(m(0.95), e, 0.024, 5); }
