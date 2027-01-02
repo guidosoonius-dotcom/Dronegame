@@ -7,6 +7,7 @@ import { dobbel, DONKER, EIK, H, HOUT, IJZER, nrVan, tint, Timmer, ZIE, type Wer
 import { mand, zak } from '../../gouda1450/stad/spullen';
 import { naastBaan } from '../baanlijn';
 import { TIJ, TONEEL } from './toneel';
+import { vismand } from './vismarkt';
 
 type P = [number, number, number];
 type Rnd = () => number;
@@ -87,7 +88,8 @@ function lading(t: Timmer, soort: Lading, x0: number, x1: number, B: number, y: 
   else if (soort === 'hout') { for (let i = 0; i < 9; i++) t.verf(tint(i % 2 ? EIK : BLANK, 0.85 + 0.3 * r()), H.ligger).blok(x0 + 0.3 * r(), y + Math.floor(i / 4) * 0.24, -B * 0.82 + (i % 4) * B * 0.42, x1 - 0.3 * r(), y + Math.floor(i / 4) * 0.24 + 0.22, -B * 0.82 + (i % 4) * B * 0.42 + 0.24, 'o'); }
   else if (soort === 'melk') los(Math.round(l * 3), (x, z, i) => { if (i % 3 === 2) { t.verf([190, 128, 66], MAT.glans).romp([[y, 0.1, 0.1, z, x], [y + 0.16, 0.17, 0.17, z, x], [y + 0.3, 0.16, 0.16, z, x], [y + 0.4, 0.07, 0.07, z, x], [y + 0.46, 0.09, 0.09, z, x]], 9); } else t.verf(tint(HOUT[5], 0.9 + 0.2 * r()), H.balk).ring(x, z, 0.16, 0.19, y, y + 0.34, 9, 0.5, true).verf([236, 232, 220], 0).schijf(x, y + 0.3, z, 0.17, 9); });
   else if (soort === 'pot') { t.verf([196, 170, 104], H.riet).blok(x0, y, -B * 0.9, x1, y + 0.1, B * 0.9, 'o'); los(Math.round(l * 7), (x, z, i) => { const s = 0.7 + 0.5 * r(), h = y + 0.08 + (i % 4 === 3 ? 0.24 : 0); t.verf(tint(i % 5 === 4 ? [172, 132, 64] : [158, 82, 50], 0.85 + 0.3 * r()), MAT.glans).romp([[h, 0.07 * s, 0.07 * s, z, x], [h + 0.1 * s, 0.14 * s, 0.14 * s, z, x], [h + 0.19 * s, 0.13 * s, 0.13 * s, z, x], [h + 0.25 * s, 0.09 * s, 0.09 * s, z, x], [h + 0.28 * s, 0.11 * s, 0.11 * s, z, x]], 8); }); }
-  else if (soort === 'groente' || soort === 'vis') los(Math.round(l * 2.6), (x, z) => mand(t, x, y, z, 0.5 + 0.12 * r(), 0.3 + 0.1 * r(), soort === 'vis' ? tint([168, 178, 184], 0.85 + 0.25 * r()) : GROEN[Math.floor(r() * 4)], r));
+  else if (soort === 'vis') los(Math.round(l * 2.6), (x, z) => vismand(t, x, y, z, 0.5 + 0.12 * r(), 0.3 + 0.1 * r(), r, 1));
+  else if (soort === 'groente') los(Math.round(l * 2.6), (x, z) => mand(t, x, y, z, 0.5 + 0.12 * r(), 0.3 + 0.1 * r(), GROEN[Math.floor(r() * 4)], r));
 }
 
 /** Een heel schip, met het water op hoogte 0. `fijn`: 2 van vlakbij, 0 van heel ver. */
@@ -194,5 +196,5 @@ export const schuit = (tijd: number): [x: number, y: number, hoek: number] => { 
 export const jaagpaard = (tijd: number): [x: number, y: number, hoek: number, liep: number] => { const s = (gejaagd(tijd) + 25) * (PAD.lang / SCHUIT.lang); return [...PAD.op(s), PAD.naar(s, 1.6), s]; };
 const bijSchuit = { x: -540, y: 0, h: 0, w: 0 }, trek = lijnen(MAAT.trek), TOP: P = [trek.x(MAAT.trek.mx), MAAT.trek.boord - SCHIPDEK + MAAT.trek.mast * 0.9, 0], haak = new Vector3(), borst = new Vector3();
 stuk.push({ ver: 260, straal: 120, nat: true, bij: bijSchuit, vorm: bouw(t => schip(t, { soort: 'trek' }, 9)), stand: (m => tijd => opWater(m, ...schuit(tijd), tijd))(new Matrix4()) },
-  { ver: 170, straal: 120, bij: bijSchuit, vorm: lijntje(0.016), stand: ((m, s) => (tijd: number) => { opWater(s, ...schuit(tijd), tijd); const [x, y, a] = jaagpaard(tijd); return touw(m, haak.set(...TOP).applyMatrix4(s), borst.set(x - Math.cos(a) * 0.95, 1.05, -(y - Math.sin(a) * 0.95))); })(new Matrix4(), new Matrix4()) });
+  { ver: 170, straal: 120, bij: bijSchuit, vorm: lijntje(0.016), stand: ((m, s) => (tijd: number) => { opWater(s, ...schuit(tijd), tijd); const [x, y, a] = jaagpaard(tijd); return touw(m, haak.set(...TOP).applyMatrix4(s), borst.set(x - Math.cos(a) * 1.44, 0.75, -(y - Math.sin(a) * 1.44))); })(new Matrix4(), new Matrix4()) });
 export const VAREND: Roerend[] = [...stuk, ...drijvend()];

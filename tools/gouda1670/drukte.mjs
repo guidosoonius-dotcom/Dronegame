@@ -95,7 +95,7 @@ const rondom = (so, x, y, a, straal = 4, o = {}, n = 200) => { for (let k = 0; k
 // 3. de gaten tussen de huizen: een schutting of een hek op de rooilijn, met iets erachter
 for (const h of dicht) for (const z of [-1, 1]) { // plaatselijk: a langs de gevel, z naar de straat toe
   const P = (a, d) => [h.x + h.uy * a * z - h.ux * d, h.y - h.ux * a * z - h.uy * d], B = h.b / 2, draai = Math.atan2(-h.ux, h.uy); let g = 0.3; while (g < 9 && vrij(...P(B + g, -0.7), 8) && vrij(...P(B + g, 0.2), 8)) g += 0.2; if (g < 1) continue;
-  let a = B + 0.2, n = 0; while (a + 1.4 < B + g && n++ < 3) { const [x, y] = P(a + 1.5, -0.35); if (r() < 0.8) plaats(r() < 0.7 ? 'schutting' : 'hek', x, y, draai, { ruim: 0, mag: 8 }); a += 3.02; }
+  let a = B + 0.2, n = 0; while (a + 1.4 < B + g && n++ < 3) { const [x, y] = P(a + 1.5, -0.35); if (r() < 0.8 && Math.hypot(x - 87.3, y - 119.1) > 6) plaats(r() < 0.7 ? 'schutting' : 'hek', x, y, draai, { ruim: 0, mag: 8 }); a += 3.02; }
   if (g > 4.5 && r() < 0.6) { const [x, y] = P(B + g / 2, -3.2); plaats(soortBij(['hok', 'privaat', 'hout', 'was', 'turf'], x, y), x, y, draai + (r() - 0.5) * 0.2, { mag: 8 }); }
   const [x, y] = P(B + 0.85, 0.75); if (g > 1.7 && r() < 0.5) plaats(soortBij(['turf', 'hout', 'vaten', 'kruiwagen', 'tobbe'], x, y), x, y, draai, { ruim: 0.05 });
 }

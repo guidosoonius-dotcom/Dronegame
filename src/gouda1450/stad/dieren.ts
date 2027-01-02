@@ -9,7 +9,7 @@ import type { Kist } from '../../stad/modellen';
 import type { Ding } from '../../stad/straat';
 import { codeVan } from '../../stad/tegels';
 import { BEEN } from './been';
-import { GANZEN, HONDEN, KADEROND, KIPPEN, rijtuig, SPAN, VARKENS, VOGELS, ZWANEN } from './dierplan';
+import { GANZEN, HONDEN, KADEROND, KIPPEN, rijtuig, SPAN, TREKT, VARKENS, VOGELS, ZWANEN } from './dierplan';
 import { dobbel } from './hout';
 import { BIG } from './verstopt';
 
@@ -54,7 +54,7 @@ export class Dieren extends Gewoon {
     const stil = SPAN.map(([x, y, a], i): Exemplaar => ({ x: x + Math.cos(a) * 3.15, y: y + Math.sin(a) * 3.15, w: a + PI / 2, tint: vacht[i % 4], maat: 0.95 + 0.06 * r() })), rit = { ...BASIS, lijn, start: 0, snel: 1.15, neus: 1.7 };
     const vee = (vorm: Groep['vorm'], plekken: [number, number, number][], kleuren: Kleur[], straal: number, maat: number, snel: number) => { const l: Exemplaar[] = plekken.flatMap(([x, y, n]) => Array.from({ length: n }, (_, i) => { const a = i * 2.4 + x, d = straal * Math.sqrt((i + 0.4) / n); return { x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, w: r() * 6.28, tint: kleuren[Math.floor(r() * kleuren.length)], maat: maat * (0.9 + 0.2 * r()) }; })), g = groep(vorm, l, { ver: 70, zacht: 12 }); l.forEach((e, i) => this.kleinvee.push({ g, i, x: e.x!, z: -e.y!, w: e.w!, bang: 0, vx: 0, vz: 1, snel })); return g; };
     const zwanen = groep(gans(true).bouw(), [0, 1].map(i => ({ rit: { ...BASIS, lijn: maakLijn(Array.from({ length: 14 }, (_, j) => { const a = (j / 14) * PI * 2; return [ZWANEN[0] + Math.cos(a) * 2.2, -ZWANEN[1] + Math.sin(a) * 1.3] as [number, number]; })), start: i * 5.6, snel: 0.22, neus: 0.8, deint: 0.012, y: -1.24 }, maat: 1 - i * 0.06 })), { ver: 120, zacht: 14 });
-    this.varken = zwijn; this.groepen.push(zwanen, groep(dier(k.vorm('hond')), HONDEN.map(([x, y, w], i): Exemplaar => ({ x, y, w, tint: vacht[(i + 3) % 4], maat: i ? 0.85 + 0.25 * r() : 1 })), { ver: 90, zacht: 12 }), zwijn, paarden(k, [...stil, { rit: { ...rit, voor: 1.55 }, tint: vacht[0], maat: 1 + LOOPT }]), groep(rijtuig(), [{ rit: { ...rit, voor: -1.6 } }], { ver: 170, zacht: 20 }),
+    this.varken = zwijn; this.groepen.push(zwanen, groep(dier(k.vorm('hond')), HONDEN.map(([x, y, w], i): Exemplaar => ({ x, y, w, tint: vacht[(i + 3) % 4], maat: i ? 0.85 + 0.25 * r() : 1 })), { ver: 90, zacht: 12 }), zwijn, ...(TREKT ? [paarden(k, [...stil, { rit: { ...rit, voor: 1.55 }, tint: vacht[0], maat: 1 + LOOPT }])] : []), groep(rijtuig(), [{ rit: { ...rit, voor: -1.6 } }], { ver: 170, zacht: 20 }),
       vee(dier(k.vorm('kip')), KIPPEN, [[190, 110, 56], [226, 214, 196], [96, 70, 56]], 1.5, 1, 2.1), vee(gans().bouw(), GANZEN, [[240, 238, 230], [176, 168, 158]], 1.7, 1, 1.5));
   }
   override stap(tijd: number, wie: Wie): number {

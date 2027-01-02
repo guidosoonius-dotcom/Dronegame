@@ -1,15 +1,17 @@
 // Wie er op donderdagochtend 29 mei 1670 op straat is. Het is marktdag: boeren met kaas, sjouwers, schippers, vrouwen met manden, en in de Waag de mannen die er werken.
 // Wie er bij een weegschaal staat komt van het reliëf van Eggers (1669) en de prenten van de Waag. De kleuren zijn geteld op een schilderij uit 1672: twee derde van de mantels is zwart, een derde bruin of grijs; wie sjouwt draagt rood, groen, blauwgroen of zand. Wie welke kleur draagt, is eigen keuze. Zuivere rekenkunde; src/beeld/volk.ts tekent ze.
+import type { Groep } from '../../stad/aankleding';
+import { BASIS, maakLijn, rijdRit } from '../../stad/leven';
 import { Gangers, type Punt, type Rol } from '../../gouda1450/stad/gangers';
 import { dobbel } from '../../gouda1450/stad/hout';
 import { opBrug, STOOFSTEEG } from './bruggen';
-import { KADEROND } from './dierplan';
+import { KADEROND, KOEIEN, SPAN } from './dierplan';
 import { MENIGTE } from './drukteplan';
 import { BIJ, KLIP as K, type Stof } from './mens';
 import { HALLEN } from './vismarkt';
 import { RP } from './raadhuis';
 import { LAZARUS, PIJPMAKER } from './raam';
-import { hetSchip, HAVENVLOOT, jaagpaard, koers, MAAT as SCHIPMAAT, schuit, VLOOT, WATER } from './schepen';
+import { hetSchip, HAVENVLOOT, jaagpaard, MAAT as SCHIPMAAT, schuit, VLOOT, WATER } from './schepen';
 import { dekHoogte, SP } from './sluis';
 import { TONEEL } from './toneel';
 import { WAAG, WP } from './waag';
@@ -28,7 +30,7 @@ KLEED[W.boerin] = [null, null, [0.02, 0.032, 0.06], [0.06, 0.04, 0.025], [0.04, 
 KLEED[W.boer] = [null, [0.07, 0.045, 0.028], [0.06, 0.058, 0.055], [0.05, 0.07, 0.036], [0.13, 0.1, 0.06], [0.1, 0.026, 0.02]];
 KLEED[W.schipper] = [null, null, [0.02, 0.03, 0.05], [0.07, 0.03, 0.02], [0.05, 0.05, 0.052]];
 KLEED[W.grijs] = [null, [0.02, 0.02, 0.022], [0.06, 0.042, 0.03], [0.055, 0.055, 0.058], [0.1, 0.078, 0.055]];
-const kleed = (wie: number): Stof => kies(KLEED[wie]);
+const kleed = (wie: number): Stof => (KLEED[wie] ? kies(KLEED[wie]) : null);
 
 export const ROLLEN: Rol[] = [];
 const staat = (wie: number, klip: number, x: number, y: number, naar: number, meer: Partial<Rol> = {}) => { ROLLEN.push({ wie, klip, x, y, naar, stof: kleed(wie), ...(meer.bij !== undefined && { groet: -1 }), ...meer }); };
@@ -46,8 +48,18 @@ function over(wie: number, klip: number, lijn: readonly (readonly [x: number, y:
 /** Iemand aan boord: `u` naar voren, `z` naar rechts, `h` boven het water, en waarheen hij kijkt vanaf de boeg geteld. */
 const aanBoord = (waar: (tijd: number) => readonly [x: number, y: number, hoek: number], wie: number, klip: number, u: number, z: number, h: number, naar: number, meer: Partial<Rol> = {}, peil: (tijd: number) => number = () => WATER) => ROLLEN.push({ wie, klip, x: 0, y: 0, naar: 0, groet: -1, vast: true, stof: kleed(wie), ...meer, volgt: tijd => { const [x, y, a] = waar(tijd), c = Math.cos(a), s = Math.sin(a); return [x + c * u + s * z, y + s * u - c * z, peil(tijd) + h, a + naar, tijd]; } });
 
+/** Wie met de slede op de Markt meeloopt: `voor` meter voor het midden en `zij` meter opzij. */
+const opRit = (voor: number, zij = 0) => { const g = { plek: new Float32Array(4), rit: [{ i: 0, ...BASIS, lijn: maakLijn(KADEROND.map(([x, y]) => [x, -y])), start: 0, snel: 1.15, neus: 1.7, voor, zij: -zij }] } as unknown as Groep; return (tijd: number): [x: number, y: number, hoek: number] => { rijdRit(g, tijd); return [g.plek[0], -g.plek[2], g.plek[3] - PI / 2]; }; };
+
+// ---- paarden en koeien. Zwaar gebouwd, bruin met een zwarte staart of grijs; de koeien rood en roodbont, want zo staan ze op schilderijen van toen. Zwartbont kwam pas later.
+const VACHT = { schimmel: [0.36, 0.345, 0.32], zwart: [0.03, 0.02, 0.015], vos: [0.25, 0.105, 0.04], bruin: null, rood: [0.17, 0.05, 0.02], vaal: [0.3, 0.17, 0.07], donker: [0.07, 0.028, 0.014] } satisfies Record<string, Stof>;
+ROLLEN.push({ wie: W.paard, klip: K.stap, x: 0, y: 0, naar: 0, groet: -1, bij: BIJ.jaagtuig, stof: VACHT.bruin, volgt: tijd => { const [x, y, a, liep] = jaagpaard(tijd); return [x, y, 0.02, a, liep]; } });
+{ const voor = opRit(1.55); ROLLEN.push({ wie: W.paard, klip: K.stap, x: 0, y: 0, naar: 0, groet: -1, bij: BIJ.tuig, stof: VACHT.schimmel, volgt: tijd => { const [x, y, a] = voor(tijd); return [x, y, 0, a, tijd * 1.15]; } }); }
+SPAN.forEach(([x, y, a], i) => staat(W.paard, K.sta, x + Math.cos(a) * 3.15, y + Math.sin(a) * 3.15, a, { bij: BIJ.tuig, stof: [VACHT.bruin, VACHT.vos, VACHT.zwart, VACHT.schimmel][i] }));
+KOEIEN.forEach(([x, y, a, bont, graast], i) => staat(W.koe, graast ? K.graas : K.sta, x, y, a, { stof: bont ? null : [VACHT.rood, VACHT.vaal, VACHT.donker][i % 3], groet: -1, ...(x > 0 && { bij: BIJ.halster }) }));
+
 // ---- buiten de stad: de trekschuit met zijn jager, het schip dat zijn mast moet strijken, en wie er op de kant staat te kijken
-ROLLEN.push({ wie: W.boer, klip: K.zit, x: 0, y: 0, naar: 0, groet: -1, vast: true, maat: 0.84, stof: KLEED[W.boer][1], volgt: tijd => { const [x, y, a] = jaagpaard(tijd); return [x - Math.cos(a) * 0.12, y - Math.sin(a) * 0.12, 1.02 + 0.03 * Math.abs(Math.sin(tijd * 2.6)), a - PI / 2, tijd]; } }); // de jager zit dwars op zijn paard
+ROLLEN.push({ wie: W.boer, klip: K.zit, x: 0, y: 0, naar: 0, groet: -1, vast: true, maat: 0.84, stof: KLEED[W.boer][1], volgt: tijd => { const [x, y, a] = jaagpaard(tijd); return [x + Math.cos(a) * 0.06, y + Math.sin(a) * 0.06, 1.08 + 0.02 * Math.abs(Math.sin(tijd * 4.07)), a - PI / 2, tijd]; } }); // de jager zit dwars op zijn paard
 aanBoord(schuit, W.schipper, K.stok, -5.75, 0.1, 0.44, 0.15); aanBoord(schuit, W.heer, K.kijk, 4.9, -0.3, 0.5, 0.7);
 aanBoord(hetSchip, W.schipper, K.kijk, -5.5, 0.15, 0.6, 0.1); aanBoord(hetSchip, W.knecht, K.hijs, 4.35, 0.35, 0.62, PI); aanBoord(hetSchip, W.schipper, K.hijs, 3.6, -0.45, 0.62, PI, { maat: 0.96 }); aanBoord(hetSchip, W.boerin, K.wijs, -4.9, -0.8, 0.6, 0.6);
 { const J = (l: number, z: number): [number, number, number] => { const a = (99 * PI) / 180; return [-467.6 + Math.cos(a) * l + Math.sin(a) * z, 51.5 + Math.sin(a) * l - Math.cos(a) * z, 4.36]; }, W1 = (99 * PI) / 180 + PI / 2; // op de Jan Kattenbrug hangen ze over de leuning: daar komt een schip aan
@@ -112,7 +124,7 @@ for (const [wie, x, y, a] of [[W.werkman, 47.6, 80.4, 1.9], [W.knecht, 49.2, 77.
   R(W.boerin, K.zit, -2.6, 36.2, N, { groet: -1, h: -0.02 }); R(W.vrouw, K.praat, 0.2, 35.9, N, { groet: -1 }); R(W.boer, K.klets, 2.8, 36.1, N, { groet: -1 }); R(W.vrouw, K.kijk, -2.1, 40.6, Z); R(W.heer, K.wijs, 1.2, 40.9, Z); R(W.boerin, K.kijk, 3.2, 40.5, Z - 0.3);
   R(W.boer, K.kruis, -7.3, 6.4, PI, { groet: -1 }); R(W.vrouw, K.praat, -7.3, 10.8, PI, { groet: -1 }); R(W.knecht, K.kijk, -10, 7.1, 0); R(W.vrouw, K.mand, -10.2, 11.5, 0.1, { bij: BIJ.mand, vast: true });
   groepje(...RP(-1.6, -5.2), [W.heer, W.heer, W.grijs], 0.9, 0.72); R(W.heer, K.slenter, 2.6, -4.6, Z, { vast: true }); staat(W.knecht, K.kijk, 51.6, 7.2, PI); R(W.boerin, K.mand, 9, 12.4, PI - 0.4, { bij: BIJ.mand, vast: true });
-  const rond = koers([...KADEROND, KADEROND[0]]); ROLLEN.push({ wie: W.knecht, klip: K.wandel, x: 0, y: 0, naar: 0, groet: -1, stof: kleed(W.knecht), volgt: tijd => { const s = ((tijd * 1.15 + 1.2) % rond.lang + rond.lang) % rond.lang, [x, y] = rond.op(s), a = rond.naar(s, 1); return [x + Math.sin(a) * 1.15, y - Math.cos(a) * 1.15, 0, a, tijd * 1.15]; } }); } // de voerman loopt naast zijn slede
+  const slee = opRit(1.95, 1.05); ROLLEN.push({ wie: W.knecht, klip: K.wandel, x: 0, y: 0, naar: 0, groet: -1, stof: kleed(W.knecht), volgt: tijd => { const [x, y, a] = slee(tijd); return [x, y, 0, a, tijd * 1.15]; } }); } // de voerman loopt naast zijn paard
 // de koemarkt aan de westkant: een boer bij zijn koe, en een slager die keurt
 for (const [wie, klip, x, y, a] of [[W.boer, K.praat, 17.3, 9.4, 0.3], [W.heer, K.wijs, 17.1, 14.1, 0.2], [W.boer, K.rook, 17.2, 20.9, 0.4], [W.grijs, K.kijk, 15.6, 18.1, 0.3], [W.boer, K.klets, 15.4, 13.2, 0.9], [W.boerin, K.kijk, 17.4, 26, 0.1]] as const) staat(wie, klip, x, y, a, { ...(klip === K.rook && { bij: BIJ.pijp }) });
 loopt(W.knecht, K.hoepel, [[24, -36], [31, -33], [40, -34.5], [47, -31]], 0, { bij: BIJ.hoepel, maat: 0.68, vaart: 2 }); loopt(W.vrouw, K.ren, [[23, -37.5], [30, -34.6], [39, -36], [45, -33]], 0, { maat: 0.64, vaart: 2.1 });
@@ -127,5 +139,8 @@ for (const q of MENIGTE) {
   else ROLLEN.push({ wie, klip, x: q[3] / 100, y: q[4] / 100, naar: q[5] / 100, stof: kleur(q[7]), bij: bij(q[6]), maat: q[8] / 100, ...(klip === K.zit && { h: -0.06 }), ...(klip === K.buk || klip === K.zit || klip === K.kniel ? { groet: -1 } : {}) });
 }
 
-/** Wie niets te doen heeft, kijkt op als de drone langskomt of wijst ernaar. */
-export class Volk extends Gangers { constructor() { super(ROLLEN, [K.wijs, K.kijk, 0.5]); } }
+// de meesten gaan gewoon door met wat ze deden: kijkt iedereen tegelijk op, dan lijkt het een toneelstuk
+for (const q of ROLLEN) if (q.groet === undefined && q.bij === undefined && !q.pad && r() < 0.62) q.groet = -1;
+
+/** Wie niets te doen heeft, kijkt soms op als de drone langskomt, of wijst ernaar. */
+export class Volk extends Gangers { constructor() { super(ROLLEN, [K.wijs, K.kijk, 0.3]); } }

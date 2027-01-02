@@ -1,5 +1,5 @@
 // Het land buiten de kaart van 1670: waar de Hollandse IJssel en de Gouwe lopen, hoe groen de bomen eind mei zijn en waar de wind vandaan komt (oost, zodat alle rook en alle molens dezelfde kant op staan; eigen keuze).
-export const BLAD = 'C(84.,108.,46.),C(122.,138.,62.)';
+export const BLAD = 'C(68.,104.,44.),C(106.,134.,56.)';
 /** Waar de rook heen waait. */
 export const WIND = 'vec3(-.96,0.,-.28)';
 type P = readonly [oost: number, noord: number];

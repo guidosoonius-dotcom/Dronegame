@@ -2,6 +2,8 @@
 import { DING, type Ding } from '../../stad/straat';
 import { dobbel } from '../../gouda1450/stad/hout';
 export { rijtuig } from './vee';
+/** De paarden en koeien staan bij de mensen in volk.ts: ze lopen, grazen en zwaaien met hun staart op dezelfde manier als mensen bewegen. */
+export const TREKT: boolean = false;
 
 const r = dobbel(1670), ding = (soort: number, x: number, y: number, h = 0, a = x, b = y): Ding => ({ soort, x, y, h, hoek: r() * 6.28, a, b });
 
@@ -11,7 +13,7 @@ export const SPAN: [x: number, y: number, a: number][] = [[74.7, 84.1, 1.25], [4
 export const KADEROND: [number, number][] = [[24, 6], [26, 20], [31, 36], [38, 48], [48, 52], [58, 48], [64, 38], [64, 24], [60, 8], [54, -6], [42, -12], [30, -8]];
 /** Koeien: plek, richting van de kop, bont of egaal rood, en of hij graast. De eerste zes staan op de koemarkt, de rest buiten in de wei. */
 export const KOEIEN: [x: number, y: number, a: number, bont: boolean, graast: boolean][] = [
-  [20, 8.6, 3.1, true, false], [20.1, 11.4, 3.25, false, false], [19.9, 15.2, 3.05, true, false], [20.2, 18, 3.2, false, false], [20, 21.4, 3.1, true, false], [20.1, 24.6, 3, false, false],
+  [20, 8.6, 3.1, true, false], [20, 11.4, 3.22, false, false], [20, 15.2, 3.05, true, false], [20, 18, 3.2, false, false], [20, 21.4, 3.1, true, false], [20, 24.6, 3.04, false, false],
   [-562, 12, 0.7, true, true], [-566.5, 7.5, 2.1, false, true], [-559.5, 16.7, -0.6, true, false], [-540.5, 41.5, 0.9, false, true], [-545, 36, 2.6, true, true], [-519, 57.5, -0.5, true, true], [-514.5, 63, 1.2, false, false], [-486.5, 9, 2.7, true, true], [-481, 18.5, 2.2, false, true], [-484, -6, 3, true, false], [-478, 2, -1.4, false, true],
 ];
 /** Waar varkens scharrelen: begin, richting, meters, meters per seconde. */

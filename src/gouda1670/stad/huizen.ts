@@ -47,7 +47,8 @@ function strook(t: Timmer, gaten: Gat[], x0: number, x1: number, y0: number, y1:
 function boogje(t: Timmer, g: Gat, k: Kleur, fijn: boolean) {
   const x = (g.x0 + g.x1) / 2, h = (g.x1 - g.x0) / 2 + 0.09, s = h * 0.36, R = (h * h + s * s) / (2 * s), y = g.y1 + 0.05 + s - R, a = Math.asin(h / R), n = fijn ? 6 : 4, p = (q: number, l: number): P => [x + Math.sin(q) * l, y + Math.cos(q) * l, 0.016]; t.verf(k, MAT.baksteen);
   for (let i = 0; i < n; i++) { const u = a - (i / n) * 2 * a, v = a - ((i + 1) / n) * 2 * a; t.vlak(p(u, R), p(u, R + 0.25), p(v, R + 0.25), p(v, R)); }
-  if (fijn) { t.verf(ZANDSTEEN, MAT.steen); for (const q of [-a, 0, a]) { const u = q + 0.09 / R, v = q - 0.09 / R; t.vlak(...[p(u, R - 0.02), p(u, R + 0.28), p(v, R + 0.28), p(v, R - 0.02)].map(([i, j]): P => [i, j, 0.03])); } }
+  if (!fijn) return; const op = (q: P[]) => q.map(([i, j]): P => [i, j, 0.03]), c = 0.085 / R, e = a - 0.15 / R, xe = Math.sin(a) * R, yb = y + Math.cos(a) * R; t.verf(tint(ZANDSTEEN, 0.92), MAT.steen).vlak(...op([p(c, R - 0.02), p(c, R + 0.28), p(-c, R + 0.28), p(-c, R - 0.02)])); // de sluitsteen
+  for (const z of [1, -1]) { const q = op([[x + z * (xe - 0.02), yb, 0], [x + z * (xe + 0.18), yb, 0], [x + z * (xe + 0.18), yb + 0.16, 0], p(z * e, R + 0.27), p(z * e, R - 0.02)]); t.vlak(...(z > 0 ? q : q.reverse())); } // en de twee stenen waar de boog op rust
 }
 /** Een kruisvenster: boven glas in lood, onder luiken. `d` 3 in een echt gat, 2 en 1 er plat op. */
 function kruis(t: Timmer, g: Gat, r: () => number, v: Verf, d: number, hoog = 0.5) {

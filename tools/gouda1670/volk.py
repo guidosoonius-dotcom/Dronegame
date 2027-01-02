@@ -4,9 +4,10 @@
 import importlib.util, os, sys
 import numpy as np
 
-HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(HIER, '../gouda1450'), os.path.join(HIER, '../stad'), os.path.join(HIER, '../amstelveen')]
+HIER = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HIER, os.path.join(HIER, '../gouda1450'), os.path.join(HIER, '../stad'), os.path.join(HIER, '../amstelveen')]
 _s = importlib.util.spec_from_file_location('volk1450', os.path.join(HIER, '../gouda1450/volk.py')); oud = importlib.util.module_from_spec(_s); _s.loader.exec_module(oud)
 import mensen as m
+import vee
 from houding import Ding, Figuur, Houding, Rx, Ry, X, Y, Z, een, I
 
 WAAR = os.path.join(HIER, '../../src/gouda1670/beeld/later'); gewoon, hand = oud.gewoon, oud.hand; sin, cos, pi = np.sin, np.cos, np.pi
@@ -15,9 +16,51 @@ NIEUW = ['rol', 'draag', 'schep', 'kniel', 'rook', 'hijs', 'schrijf', 'sjouw', '
 KLIPS = oud.KLIPS + NIEUW
 LIJF = dict(knecht=.985, werkman=.968, heer=.965, vrouw=.982, boerin=.98, boer=.97, schipper=.972, grijs=.923) # welk deel van de hele lengte het lijf is: een hoed telt niet mee voor de gewrichten
 ZOOM = dict(knecht=.50, werkman=.50, heer=.50, vrouw=.10, boerin=.13, boer=.49, schipper=.49, grijs=.52) # tot hoe laag broek, jas of rok komt, in meters
-# van wie het bovenstuk een andere kleur mag krijgen (zie VERFT in tools/amstelveen/mensen.py)
-m.VERFT |= dict(knecht=(.07, .55, 1.4, .46, .84), werkman=(.09, .4, 1.6, .44, .84), heer=(.07, .35, 2.4, .27, .85), vrouw=(.09, .45, 1.5, .5, .80), boerin=(.09, .45, 1.5, .5, .82), boer=(.08, .45, 1.6, .46, .84), schipper=(.07, .45, 1.8, .46, .84), grijs=(.07, .5, 1.5, .28, .84))
-oud.KLEUR |= dict(kaas=(192, 148, 80), klei=(214, 206, 190), emmer=(40, 46, 58), zand=(186, 160, 112), papier=(226, 214, 184), koper=(178, 104, 58), doek=(196, 184, 156)); gewoon.KLEUR = oud.KLEUR; NR = oud.NR = gewoon.NR = {k: i for i, k in enumerate(oud.KLEUR)}
+oud.KLEUR |= dict(kaas=(192, 148, 80), klei=(214, 206, 190), emmer=(40, 46, 58), zand=(186, 160, 112), papier=(226, 214, 184), koper=(178, 104, 58), doek=(196, 184, 156), leer=(66, 44, 30), touw=(150, 126, 90), deken=(84, 40, 32), wol=(96, 84, 66), streng=(86, 68, 48)); gewoon.KLEUR = oud.KLEUR; NR = oud.NR = gewoon.NR = {k: i for i, k in enumerate(oud.KLEUR)}
+
+
+# ---- de kleur van de kleren ----
+# Per mens: waar op zijn borst het kledingstuk zit dat een andere kleur mag krijgen (meters opzij, deel van zijn lengte), hoeveel de kleurtoon mag afwijken, en van welke tot welke hoogte het loopt.
+STUK = dict(knecht=(.09, .70, .055, .565, .845), werkman=(.10, .70, .10, .52, .845), heer=(.10, .65, .09, .185, .85), vrouw=(.165, .71, .075, .565, .82), boerin=(.075, .68, .10, .50, .84), boer=(.10, .68, .07, .49, .845), schipper=(.11, .68, .06, .562, .845), grijs=(.11, .65, .05, .245, .85))
+_LICHT, _KLAAR = {}, {}
+
+
+def punten(w, t, j):
+    """Van elk beeldpunt van vorm `j`: waar het op het lijf zit, welke kant het op wijst, en hoe zwaar elk bot meetelt."""
+    from wagens import plek_per_punt
+    from scipy.spatial import cKDTree
+    vm, ix, uv = [np.array(q) for q in (w['uv512'] + w['uv256'])[j]]; P, N, b, x = [np.array(q) for q in w['lod'][j]]; pl, nn = plek_per_punt(t, uv, ix, P[vm], N[vm]); hier = ~np.isnan(pl[..., 0]); i = cKDTree(P).query(pl[hier])[1]; n = nn[hier]; n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
+    return hier, pl[hier], n, lambda namen: (np.isin(b, [m.BOT.index(q) for q in namen]) * x).sum(1)[i] / 255.
+
+
+def daglicht(w, kleur, vormen):
+    """De modellen zijn geschilderd met licht van voren: wie je van achteren ziet, loopt dan in zijn eigen schaduw. Meet per mens hoe de helderheid meedraait met de huid, bij gelijke kleur op gelijke hoogte, en haal het meeste daarvan eruit."""
+    sleutel = (w['naam'], tuple(vormen))
+    if sleutel in _KLAAR: return _KLAAR[sleutel]
+    t = kleur.shape[0]; uit = np.array(kleur, np.float32)
+    for j in vormen:
+        hier, p, n, _ = punten(w, t, j); c = np.asarray(kleur[hier], float); lab = m.oklab(c); L = np.maximum(lab[:, 0], .05)
+        if w['naam'] not in _LICHT:
+            from scipy.cluster.vq import kmeans2
+            k = lab[:, 1:] / np.maximum(lab[:, :1], .12); r = np.random.default_rng(2); i = r.choice(len(L), min(len(L), 40000), False); groep = kmeans2(k[i], 7, seed=4, minit='++')[1] * 12 + np.clip(p[i, 1] / w['hoog'] * 12, 0, 11).astype(int); y, X, a, g = np.log(L[i]), n[i], np.zeros(3), np.zeros(84)
+            for _ in range(25):
+                rest = y - X @ a; g = np.array([np.median(rest[groep == q]) if (groep == q).sum() > 20 else 0 for q in range(84)]); e = y - g[groep]; ww = 1 / np.maximum(np.abs(e - X @ a), .04); a = np.linalg.solve((X * ww[:, None]).T @ X + np.eye(3) * 5, (X * ww[:, None]).T @ e)
+            _LICHT[w['naam']] = a; print('  licht in de verf', w['naam'], a.round(2))
+        f = np.clip(np.exp(-3 * .78 * (n @ _LICHT[w['naam']])), .45, 3.2); uit[hier] = m.srgb(np.clip(m.lin(c) * f[:, None], 0, 1))
+    leeg = np.ones((t, t), bool)
+    for j in vormen: leeg &= ~punten(w, t, j)[0]
+    from scipy import ndimage as nd
+    uit = uit[tuple(nd.distance_transform_edt(leeg, return_distances=False, return_indices=True))]; _KLAAR[sleutel] = uit; return uit
+
+
+def kleding(w, kleur, vormen):
+    """Welke beeldpunten bij het kledingstuk horen (0 tot 1), en welke kleur dat heeft."""
+    from scipy import ndimage as nd
+    X, Y, ver, laag, hoog = STUK[w['naam']]; kleur = daglicht(w, kleur, vormen); t = kleur.shape[0]; som, overal, keus = np.zeros((t, t), np.float32), np.zeros((t, t), bool), []
+    for j in vormen:
+        hier, p, n, bot = punten(w, t, j); c = kleur[hier]; lab = m.oklab(c); k = lab[:, 1:] / np.maximum(lab[:, :1], .12); y = p[:, 1] / w['hoog']; bij = (np.abs(np.abs(p[:, 0]) - X) < .035) & (np.abs(y - Y) < .025) & (n[:, 2] > .2); mid, L = np.median(k[bij], 0), np.median(lab[bij, 0]); arm = bot(['LeftArm', 'LeftForeArm', 'RightArm', 'RightForeArm']) > .6
+        mee = (np.linalg.norm(k - mid, axis=1) < ver) & (lab[:, 0] > .3 * L) & (lab[:, 0] < 1.9 * L) & ((y > laag) | (arm & (y > .4))) & (y < hoog) & (bot(['LeftHand', 'RightHand']) < .5); g = np.zeros((t, t), np.float32); g[hier] = mee; vol = hier.astype(np.float32); g = np.where(nd.uniform_filter(g, 7) > .5 * nd.uniform_filter(vol, 7), 1, 0) * vol; som = np.where(hier, g, som); overal |= hier; keus.append(c[g[hier] > .5])
+    vol = overal.astype(np.float32); zacht = nd.gaussian_filter(som, .7) / np.maximum(nd.gaussian_filter(vol, .7), 1e-3); return np.clip(zacht, 0, 1)[tuple(nd.distance_transform_edt(~overal, return_distances=False, return_indices=True))].astype(np.float32), [round(float(z), 4) for z in m.lin(np.median(np.concatenate(keus), 0))]
 
 
 def vorm(glb, tussen, namen):
@@ -142,4 +185,6 @@ if __name__ == '__main__':
     if wat == 'vorm': vorm(rig, tussen, namen or NAMEN); sys.exit()
     from inpakken import mensen
     os.makedirs(WAAR, exist_ok=True); F, klips, los, houd = alles(rig, tussen); print('dingen', [(d[0], NAMEN[d[1]], len(d[3][1])) for d in los])
-    zit = {n: dict(zit=round(float(houd(n, 'zit').plekken()[:, 0, 1].mean() - .1 * F[n].hoog / 1.75), 3), mond=[round(float(q), 3) for q in gewoon.mond(F[n])[1:]]) for n in NAMEN}; print('zithoogte', zit); mensen(rig, tussen, NAMEN, klips, (gewoon.staal(), los), WAAR, 82, zit)
+    zit = {n: dict(zit=round(float(houd(n, 'zit').plekken()[:, 0, 1].mean() - .1 * F[n].hoog / 1.75), 3), mond=[round(float(q), 3) for q in gewoon.mond(F[n])[1:]]) for n in NAMEN}; print('zithoogte', zit)
+    # het paard en de koe gaan als laatste twee figuren mee, met hun eigen bewegingen en tuig
+    D = {n: vee.Dier(tussen, n) for n in vee.NAMEN}; stap = vee.bewegingen(D); m.kleding = lambda w, kleur, vormen: (vee.vacht if w['naam'] in vee.NAMEN else kleding)(w, kleur, vormen); klips += [(k, *stap[k].klaar()) for k in vee.KLIPS]; iedereen = NAMEN + vee.NAMEN; los += [(n, iedereen.index(w), ver, v) for n, w, ver, v in vee.spullen(D, Ding, NR)]; print('dieren', [(d[0], len(d[3][1])) for d in los[-len(vee.SPULLEN):]]); mensen(rig, tussen, iedereen, klips, (gewoon.staal(), los), WAAR, 82, zit | {n: dict(ouder=vee.OUDER) for n in vee.NAMEN}, verf=lambda w, kleur, vormen: kleur if w['naam'] in vee.NAMEN else daglicht(w, kleur, vormen))

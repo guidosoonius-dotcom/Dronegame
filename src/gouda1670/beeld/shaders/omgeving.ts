@@ -24,7 +24,11 @@ export const grond = {
   kei*=1.-nieuw; if(kei>.01){ vec4 s=keien(e*4.2);`],
     ['wolk(e*.31+40.)*.6+ruis(e*1.9+12.)*.4+rijdt*.05)*vuil*(1.-veel*.5)', 'wolk(e*.31+40.)*.6+ruis(e*1.9+12.)*.4+rijdt*.05)*vuil*(1.-veel*.5)*(1.-.8*markt)'],
     ['mix(C(92.,110.,46.),C(142.,136.,68.),', 'mix(C(80.,110.,44.),C(128.,140.,62.),'], ['gras,.62)*vec3(1.02,.90,.74),stadG*.8)', 'gras,.80)*vec3(1.02,.96,.86),stadG*.6)'],
-    ['droog=max(groen,kei*.6)', 'droog=max(groen,max(kei,nieuw)*.5)'], ['laag-.632+', 'laag-.606+'], // de nacht was nat
+    ['droog=max(groen,kei*.6)', 'droog=max(groen,max(kei,nieuw)*.5)'], ['laag-.632+', 'laag-.612+'], // de nacht was nat
+    // het water in de plassen is troebel: lucht en gevels spiegelen erin, maar niet feller dan ze zelf zijn
+    ['spiegelbeeld(p+OP*.02,normalize(rp),12)*vec3(.80,.77,.70)', 'sp'], ['float drab=smoothstep(.42,.62,wolk(e*1.3+5.))*.55;', 'float drab=smoothstep(.36,.60,wolk(e*1.3+5.))*.62; vec3 sp=spiegelbeeld(p+OP*.02,normalize(rp),12); sp=mix(vec3(dot(sp,vec3(.3,.5,.2))),sp,.36)*vec3(.80,.755,.67);'],
+    // botjes en scherven: kleiner en ronder dan in 1450, en minder wit
+    ['if(sr<.13+.16*vl)', 'if(sr<.05+.13*vl)'], ['d=max(abs(sf.x)*(kort>.5?1.:2.6),abs(sf.y)*3.4)-.20*kort-.06', 'd=length(vec2(sf.x*(kort>.5?1.5:3.2),sf.y*4.4))-.17*kort-.05'], ['C(214.,202.,178.)', 'C(172.,156.,128.)'],
   ]),
 };
 const basis = wissel(toen.water.fragmentShader, [['C(88.,74.,44.)', 'C(70.,72.,50.)'], ['k=mix(k,mist(C(150.,126.,76.)*st*licht,p),stro*.85);', 'k=mix(k,mist(C(150.,132.,84.)*st*licht,p),stro*.45);'], ['k=mix(k,k*vec3(.86,.76,.56),.55+.3*baanv);', 'k=mix(k,k*vec3(.90,.86,.72),.40+.3*baanv);']]);

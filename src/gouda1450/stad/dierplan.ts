@@ -6,6 +6,9 @@ import { dobbel, HOUT, tint, Werk } from './hout';
 import { karbak } from './spullen';
 import { VERSTOPT as V } from './verstopt';
 
+/** De trekpaarden horen bij de dieren. In een later tijdperk lopen ze bij de mensen mee. */
+export const TREKT: boolean = true;
+
 const r = dobbel(1450), ding = (soort: number, x: number, y: number, h = 0, a = x, b = y): Ding => ({ soort, x, y, h, hoek: r() * 6.28, a, b });
 
 /** Karren die bespannen klaarstaan (haven.ts en marktveld.ts): plek en richting. Het paard staat tussen de bomen. */
