@@ -1,6 +1,6 @@
 // Hoe de sprong eruitziet: de Markt van nu, vastgelegd vanaf het rondje dat je vliegt en weer op de huizen geprojecteerd, en het stadhuis waarvan de stenen in een werveling verdwijnen.
 import { gedeeld } from '../../../beeld/shaders/gedeeld';
-import { MIDDEN } from '../../spel/sprongpad';
+import { LUCHT, MIDDEN } from '../../spel/sprongpad';
 import { VERTE } from '../verte';
 import { model } from './model';
 import { wissel } from './wissel';
@@ -20,7 +20,7 @@ float ver(sampler2D d, vec2 u){ vec2 e=vec2(${f(1.4 / VERTE.breed)},0.), g=vec2(
 vec4 pak(sampler2D t, sampler2D d, mat4 m, vec3 p){ vec4 q=m*vec4(p,1.); vec2 u=q.xy/q.w*.5+.5, r=abs(u-.5)*2.; float w=q.w>0.?smoothstep(1.02,.94,max(r.x,r.y)):0., z=ver(d,u); w*=step(q.w,z*1.03+.25)+.002; vec3 c=texture(t,clamp(u,.002,.998)).rgb; c*=c; return vec4(c/max(1.-c,.02),w+1e-5); }
 void main(){ float g=rand(vP);
 #ifdef KOEPEL
-  g=14.+max(vP.y,0.)*.55+ruis(vP.xy*.05+vP.z*.03)*26.-uTijdgolf*.9; // de lucht brandt van de horizon omhoog weg, tegelijk met de huizen dichtbij
+  g=${f(LUCHT.van)}+max(vP.y,0.)*${f(LUCHT.hoog)}+ruis(vP.xy*.05+vP.z*.03)*${f(LUCHT.grillig)}-uTijdgolf*${f(LUCHT.vaart)}; // de lucht brandt van de horizon omhoog weg, tegelijk met de huizen dichtbij
 #endif
 #ifdef VOORBIJ
   if(g>=0.) discard; gl_FragColor=vec4(0.); return; // alleen een merk: hier is de golf al geweest

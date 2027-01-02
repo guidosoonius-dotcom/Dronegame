@@ -10,6 +10,8 @@ export const JAAR = 1670, DATUM = ['Donderdag 29 mei', 'Thursday 29 May'] as con
 export const STENEN = false;
 /** Wanneer wat gebeurt, in seconden. De golf is de grens van de tijd die over de Markt naar buiten loopt. */
 export const TIJD = { stenen: 2.1, stenenAf: 6, golf: 3.1, golfAf: 9.2, weg: 9.3, eind: 16 } as const;
+/** Hoe de lucht van nu wegbrandt: vanaf welke golf, hoeveel later hogerop, hoe grillig de rand is, en hoe snel. Hier samen met de buurhuizen, anders blijft er een rechte rand in de lucht staan waar zo'n huis stond. */
+export const LUCHT = { van: 16, hoog: 0.34, grillig: 20, vaart: 1.15 } as const;
 /** Zoveel keer is de Markt van nu vastgelegd, verdeeld over het rondje. */
 export const SCHOTEN = { aantal: 16, tot: 9.3, hoek: 84, breed: 1280, hoog: 720 } as const;
 

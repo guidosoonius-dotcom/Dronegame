@@ -15,6 +15,8 @@ export const SCHOTEN = { aantal: 16, tot: 9.4, hoek: 84, breed: 1280, hoog: 720 
 
 const G = Math.PI / 180, zacht = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export interface Blik { pos: Vector3; naar: Vector3; hoek: number; rol: number }
+/** Hoe de lucht van nu wegbrandt: vanaf welke golf, hoeveel later hogerop, hoe grillig de rand is, en hoe snel. */
+export const LUCHT = { van: 14, hoog: 0.55, grillig: 26, vaart: 0.9 } as const;
 /** Hoe ver de golf is, in meters vanaf het midden. */
 export const golf = (t: number) => (t < TIJD.golf ? 0 : 6 + 230 * ((t - TIJD.golf) / (TIJD.golfAf - TIJD.golf)) ** 1.7);
 
