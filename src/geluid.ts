@@ -5,7 +5,7 @@ import type { Klinkt, Zaalklank } from './orgel';
 export class Geluid {
   aan = true; readonly muziek = new Muziek();
   protected c: AudioContext | null = null;
-  private vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode; private dreun!: GainNode; private brom!: GainNode;
+  protected vol!: GainNode; private filter!: BiquadFilterNode; private wind!: GainNode; private zoef!: GainNode; private dreun!: GainNode; private brom!: GainNode;
   private readonly motor: [OscillatorNode, number][] = [];
   protected ruisB!: AudioBuffer; protected galm!: ConvolverNode; private hal: Zaalklank | null = null; private haalt = false;
 
@@ -48,12 +48,12 @@ export class Geluid {
     const speelt = hoor && this.muziek.aan ? z.orgel : 0, { tel, tot } = this.muziek.maat; this.muziek.demp = speelt ? z!.galm : 0; this.hal.stap(hoor ? { ...z, orgel: speelt } : { galm: 0, orgel: 0, helder: 0 }, this.muziek.toon, tel, tot);
   }
 
-  /** Wat je om je heen hoort terwijl je vliegt; `null` als je stilhangt. Alleen een stad met eigen straatgeluid vult dit in. */
   /** Het filmpje voor de eerste vlucht: hoe ver het is, in seconden. */
   tijdreis(_t: number) {}
   /** Het geluid bij iets wat onderweg gebeurt (src/spel/verloop.ts). */
   voorval(_naam: string, _slagen = 0) {}
-  omringd(_oog: { pos: { x: number; y: number; z: number }; yaw: number } | null) {}
+  /** Wat je om je heen hoort terwijl je vliegt; `null` als je stilhangt. `tijd` is de klok van de stad, voor alles wat rijdt en loopt. Alleen een stad met eigen straatgeluid vult dit in. */
+  omringd(_oog: { pos: { x: number; y: number; z: number }; yaw: number } | null, _tijd = 0) {}
 
   private toon(van: number, naar: number, sterk: number, duur: number, vorm: OscillatorType) {
     if (!this.c || !this.aan) return;
